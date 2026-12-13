@@ -1,0 +1,237 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"><title>iamnido</title><meta name="description" content="NIDO — the Void isn’t empty. It’s listening."><meta name="theme-color" content="#000000"><meta property="og:type" content="website"><meta property="og:title" content="The Void isn’t empty. It’s listening."><meta property="og:description" content="NIDO — the Void isn’t empty. It’s listening."><meta property="og:url" content="https://www.iamnido.love/"><meta property="og:image" content="https://www.iamnido.love/spark/spark-poster.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="./favicon.png" type="image/png"><link rel="stylesheet" href="./_astro/index.CeCZfraU.css"></head> <body class="font-body bg-black text-white flex items-center justify-center min-h-screen">   <div id="orientation-warning" class="fixed inset-0 z-50 bg-black text-white hidden flex items-center justify-center text-center px-6" data-astro-cid-hy7e4von> <p class="text-2xl font-bold font-burgundia leading-tight" data-astro-cid-hy7e4von>
+Please rotate your device<br data-astro-cid-hy7e4von>to portrait mode
+</p> </div> <div id="spark-scroll" class="relative h-[1000vh]" data-astro-cid-hy7e4von> <video id="white-video" class="fixed inset-0 w-full h-full object-cover" muted preload="auto" playsinline webkit-playsinline data-desktop="./spark/white-optimized.mp4" data-mobile="./spark/white-mobile.mp4" style="opacity: 0; transition: opacity 0.5s ease;" data-astro-cid-hy7e4von></video> <video id="spark-video" class="fixed inset-0 w-full h-full object-cover" muted preload="auto" playsinline webkit-playsinline data-desktop="./spark/spark-optimized.mp4" data-mobile="./spark/spark-mobile.mp4" style="opacity: 0; transition: opacity 0.5s ease;" data-astro-cid-hy7e4von></video> <div id="spark-text" style="--spark-text-offset: 2.5rem" class="absolute inset-0 flex items-center justify-center pointer-events-none mix-blend-difference" data-astro-cid-hy7e4von> <h1 class="text-5xl font-bold text-white handheld" data-astro-cid-hy7e4von> <span class="block leading-[0.8]" data-astro-cid-hy7e4von>The Void</span> <span class="block leading-[0.8]" data-astro-cid-hy7e4von>isn’t</span> <span class="block leading-[0.8]" data-astro-cid-hy7e4von>empty.</span> <span class="block font-burgundia mt-[1rem]" data-astro-cid-hy7e4von>It’s</span> <span class="block font-burgundia mt-[0rem]" data-astro-cid-hy7e4von>listening.</span> </h1> </div> <div id="are-you" class="fixed inset-0 mix-blend-difference flex items-center justify-center pointer-events-none opacity-0 whitespace-nowrap" style="transform: rotate(-90deg) translateY(0%);" data-astro-cid-hy7e4von> <span class="text-8xl font-semibold text-white" data-astro-cid-hy7e4von> <span class="font-aesthetic" data-astro-cid-hy7e4von>Are You?</span> </span> </div> <div id="know-text" style="--know-text-offset: 2.5rem" class="absolute inset-0 flex items-center justify-center pointer-events-auto mix-blend-difference" data-astro-cid-hy7e4von> <a href="./know" class="bounce-target block text-3xl font-bold text-white cursor-pointer" data-astro-cid-hy7e4von> <span class="block font-heading mt-[1rem]" data-astro-cid-hy7e4von>i Know What</span> <span class="block font-heading mt-[0rem]" data-astro-cid-hy7e4von>i'M lookiNg foR</span> </a> </div> <div id="show-text" style="--show-text-offset: 2.5rem" class="absolute inset-0 flex items-center justify-center pointer-events-auto mix-blend-difference" data-astro-cid-hy7e4von> <a href="./show" class="bounce-target block text-3xl font-bold text-white cursor-pointer" data-astro-cid-hy7e4von> <span class="block font-heading mt-[1rem]" data-astro-cid-hy7e4von>sHow Me</span> <span class="block font-heading mt-[0rem]" data-astro-cid-hy7e4von>Around First</span> </a> </div> </div> <script type="module">
+
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual';
+}
+
+window.onbeforeunload = () => {
+  window.scrollTo(0, 0);
+};
+
+const isMobile = window.innerWidth < 768;
+const isTablet = window.innerWidth >= 768 && window.innerWidth < 1024;
+const isDesktop = window.innerWidth >= 1024;
+
+document.body.dataset.device = isMobile ? 'mobile' : isTablet ? 'tablet' : 'desktop';
+
+window.addEventListener('DOMContentLoaded', () => {
+  const video  = document.getElementById('spark-video');
+  const white  = document.getElementById('white-video');
+  const text   = document.getElementById('spark-text');
+  const you    = document.getElementById('are-you');
+  const scroll = document.getElementById('spark-scroll');
+  const know   = document.getElementById('know-text');
+  const show   = document.getElementById('show-text');
+
+
+  if (!video || !white || !text || !you || !scroll || !know || !show) return;
+
+  let fadedIn = false, ticking = false;
+
+  // Safari ignores the `media` attribute on <source> inside <video>, so the page
+  // never picked a file there and stayed black. Choose it here instead. The
+  // timing, the crossfade and the text are untouched.
+  const wide = window.matchMedia('(min-width: 1025px)');
+  [video, white].forEach(el => {
+    const want = wide.matches ? el.dataset.desktop : el.dataset.mobile;
+    if (want) el.setAttribute('src', want);
+  });
+
+  function unlockMobile() {
+    [video, white].forEach(v => { v.muted = true; v.play().catch(() => {}); });
+    video.style.opacity = 1;
+    text.style.opacity = 1;
+  }
+  ['touchstart','pointerdown'].forEach(evt =>
+    [video, scroll].forEach(el => el.addEventListener(evt, unlockMobile, { once:true, passive:true }))
+  );
+
+  function initScroll() {
+    video.pause();
+    white.pause();
+    updateFrame();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  if (video.readyState >= 2 && white.readyState >= 2) initScroll();
+  else {
+    video.addEventListener('loadeddata', () => white.readyState >= 2 && initScroll());
+    white.addEventListener('loadeddata', () => video.readyState >= 2 && initScroll());
+  }
+
+  function onScroll() {
+    if (!ticking) {
+      requestAnimationFrame(() => { updateFrame(); ticking = false; });
+      ticking = true;
+    }
+  }
+
+  function updateFrame() {
+    const top = window.scrollY;
+    const max = scroll.scrollHeight - window.innerHeight;
+    const pct = Math.min(1, top / max);
+
+    const half = 0.5;
+    const isMobile = window.innerWidth < 768;
+    text.style.setProperty('--spark-text-offset', isMobile ? '-10rem' : '2.5rem');
+    know.style.setProperty('--know-text-offset', isMobile ? '-10rem' : '2.5rem');
+    show.style.setProperty('--show-text-offset', isMobile ? '-10rem' : '2.5rem');
+
+
+    if (pct <= 0) {
+      if (fadedIn) {
+        fadeOut(() => {
+          fadedIn = false;
+          video.currentTime = 0;
+          white.currentTime = 0;
+        });
+      }
+      return;
+    }
+
+    // Aggressive scroll-driven zoom-in on spark-video
+    const zoomStart = 0.475;
+    const zoomEnd = 0.5;
+    let zoomProgress = (pct - zoomStart) / (zoomEnd - zoomStart);
+    zoomProgress = Math.max(0, Math.min(1, zoomProgress)); // Clamp between 0–1
+
+    const zoomFactor = 1 + zoomProgress * 5; // from 1x to 5x
+    video.style.transform = `scale(${zoomFactor})`;
+    // Fade out spark-video and fade in white-video between 47.5%–50%
+    if (pct >= 0.475) {
+      const fadeT = (pct - 0.475) / 0.025;
+      const clamped = Math.min(1, Math.max(0, fadeT));
+      video.style.opacity = 1 - clamped;
+      white.style.opacity = clamped;
+    } else {
+      video.style.opacity = 1;
+      white.style.opacity = 0;
+    }
+
+
+    if (!fadedIn) {
+      fadedIn = true;
+      video.pause();
+      white.pause();
+      fadeIn();
+    }
+
+    const dur = video.duration;
+
+    if (pct < half) {
+      const subPct = pct / half;
+      video.currentTime = subPct * dur;
+      white.currentTime = 0;
+    } else {
+      const subPct = (pct - half) / half;
+      video.currentTime = dur;
+      white.currentTime = subPct * dur;
+    }
+
+
+    const youStart = 0.325, youEnd = 0.475;
+    let yt = (pct - youStart) / (youEnd - youStart);
+    yt = Math.max(0, Math.min(1, yt));
+    you.style.opacity = yt <= 0.5 ? yt / 0.5 : (1 - yt) / 0.5;
+    const x = -50 + 50 * yt;
+    you.style.transform = `rotate(-90deg) translateX(${x}px)`;
+
+    let vt = pct / 0.15;
+    vt = Math.max(0, Math.min(1, vt));
+    text.style.opacity = vt;
+
+    const offsetRem = parseFloat(getComputedStyle(text).getPropertyValue('--spark-text-offset'));
+    const slideRem = (1 - vt) * offsetRem - 9;
+
+    // add vertical offset in % — try 20% to move it lower
+    const verticalOffset = -20; 
+    text.style.transform = `translate(${slideRem}rem, ${verticalOffset}%)`;
+  
+    // Set responsive horizontal offset
+    know.style.setProperty('--know-text-offset', isMobile ? '-10rem' : '2.5rem');
+
+    // know‑text fade + slide (start at 85%, end at 100%)
+    const knowStart = 0.65;
+    const knowEnd   = 0.70;
+    let kt = (pct - knowStart) / (knowEnd - knowStart);
+    kt = Math.max(0, Math.min(1, kt));
+    know.style.opacity = kt;
+
+    const knowOffsetRem = parseFloat(
+      getComputedStyle(know).getPropertyValue('--know-text-offset')
+    );
+    const knowSlideRem = (1 - kt) * knowOffsetRem - -20;
+    const knowVerticalOffset = -20;  // or whatever % you prefer
+    know.style.transform = `translate(${knowSlideRem}rem, ${knowVerticalOffset}%)`;
+
+    const lockThreshold = 0.8;
+
+    if (pct >= lockThreshold) {
+      know.classList.add('locked');
+    } else {
+      know.classList.remove('locked');
+    }
+
+    // Set responsive horizontal offset
+    show.style.setProperty('--show-text-offset', isMobile ? '-10rem' : '2.5rem');
+
+    // show‑text fade + slide (start at 85%, end at 100%)
+    const showStart = 0.82;
+    const showEnd   = 0.90;
+    let st = (pct - showStart) / (showEnd - showStart);
+    st = Math.max(0, Math.min(1, st));
+    show.style.opacity = st;
+
+    const showOffsetRem = parseFloat(
+      getComputedStyle(show).getPropertyValue('--show-text-offset')
+    );
+    const showSlideRem = (1 - st) * showOffsetRem - -20;
+    const showVerticalOffset = -20;  // or whatever % you prefer
+    show.style.transform = `translate(${showSlideRem}rem, ${showVerticalOffset}%)`;
+
+    if (pct >= 0.999 && !know.classList.contains('just-bounced')) {
+      know.classList.add('just-bounced');
+      show.classList.add('just-bounced');
+      setTimeout(() => {
+        know.classList.remove('just-bounced');
+        show.classList.remove('just-bounced');
+    }, 1000);
+
+    const knowTarget = know.querySelector('.bounce-target');
+    const showTarget = show.querySelector('.bounce-target');
+
+    if (showTarget) {
+      showTarget.classList.remove('bounce');
+      void showTarget.offsetWidth;
+      showTarget.classList.add('bounce');
+    }
+
+    if (knowTarget) {
+      setTimeout(() => {
+        knowTarget.classList.remove('bounce');
+        void knowTarget.offsetWidth;
+        knowTarget.classList.add('bounce');
+      }, 300); // delay in ms (tweak as you like)
+    }
+  }
+
+
+    
+ }
+
+  function fadeIn() { video.style.opacity = 1; }
+  function fadeOut(cb) { video.style.opacity = 0; if (cb) cb(); }
+
+  function handleOrientation() {
+    const warning = document.getElementById('orientation-warning');
+    const isPortrait = window.matchMedia("(orientation: portrait)").matches;
+    warning.classList.toggle('hidden', isPortrait);
+  }
+
+  window.addEventListener('DOMContentLoaded', handleOrientation);
+  window.addEventListener('orientationchange', handleOrientation);
+  window.addEventListener('resize', handleOrientation);
+});
+</script>   <script src="./scripts/spark-mobile.js" defer type="module"></script>  </body></html>
