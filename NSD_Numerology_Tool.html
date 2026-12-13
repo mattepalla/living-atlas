@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Numerology Scoring — Living Atlas</title>
+<style>
+:root{--acc:#0d545f;--acc2:#176f7d;--ink:#1f2226;--mut:#6b7178;--line:#d8dce0;--bg:#fbfcfd;--wash:#f1f6f7;--warn:#8a5a00;--gold:#b8860b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+header{background:#fff;border-bottom:3px solid var(--acc);padding:26px 40px 20px}
+.hd,main,footer{max-width:1080px;margin:0 auto}
+.kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc2);font-weight:700}
+h1{font-size:27px;margin:8px 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mut);font-size:13.5px;max-width:78ch}
+main{padding:24px 40px 70px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin:0 0 16px}
+h2{font-size:12.5px;margin:0 0 14px;color:var(--acc);text-transform:uppercase;letter-spacing:.1em}
+label{display:block;font-size:11.5px;font-weight:700;color:var(--mut);margin:0 0 5px;text-transform:uppercase;letter-spacing:.06em}
+input,select{width:100%;padding:10px 12px;font-size:15px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);font-family:inherit}
+input:focus,select:focus{outline:2px solid var(--acc2);outline-offset:1px;border-color:var(--acc2)}
+.grid{display:grid;gap:16px}.g3{grid-template-columns:2fr 1fr 1fr}
+.hint{font-size:12px;color:var(--mut);margin:6px 0 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--acc);background:var(--wash);font-weight:700}
+td.num{font-variant-numeric:tabular-nums;font-weight:700;color:var(--acc);white-space:nowrap}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:10px}
+.card{text-align:left;border:1px solid var(--line);border-radius:9px;padding:12px 13px;background:#fff;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,box-shadow .15s}
+.card:hover{border-color:var(--acc2);box-shadow:0 1px 6px rgba(13,84,95,.10)}
+.card.sel{border-color:var(--acc);box-shadow:0 0 0 2px rgba(13,84,95,.14)}
+.card .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:700}
+.card .v{font-size:30px;font-weight:700;color:var(--acc);line-height:1.15;margin:3px 0 1px;font-variant-numeric:tabular-nums}
+.card .m{font-size:11.5px;color:var(--mut)}
+.card.master{border-color:#e3b64d;background:#fffdf4}
+.card.debtcard{border-color:#e0c08a;background:#fffaf0}
+.pill{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;background:#fdecc8;color:var(--warn);margin-left:6px;vertical-align:3px;text-transform:uppercase;letter-spacing:.04em}
+.pill.gold{background:#f6ecc9;color:var(--gold)}
+.detail{margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:#fafcfc}
+.detail h3{margin:0 0 2px;font-size:16px;color:var(--acc)}
+.detail .theme{font-size:13px;font-weight:700;color:var(--ink);margin:8px 0 4px}
+.detail p{margin:0 0 8px;font-size:13.5px}
+.detail .src{font-size:11.5px;color:var(--mut)}
+.ymap{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ytok{border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:#fff;font-size:12.5px;display:flex;align-items:center;gap:6px}
+.ytok b{color:var(--acc)}
+.ytok select{width:auto;padding:3px 6px;font-size:12px}
+button.act{font:inherit;font-weight:600;padding:10px 16px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.act.ghost{background:#fff;color:var(--acc)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.dobrow{display:grid;grid-template-columns:64px 64px 1fr;gap:8px}
+.dobrow input{text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.lock{margin-top:14px;border:1px dashed #c4cfd3;border-radius:9px;padding:12px 14px;background:#f7fafb}
+.lockhead{display:flex;gap:10px;align-items:flex-start}
+.lockhead .lk{font-size:15px;line-height:1.2}
+.lockhead b{font-size:13px}
+.lockform{display:flex;gap:8px;align-items:center;margin-top:10px}
+.lockform input{width:120px;padding:7px 9px;font-size:13px}
+.lockform button{padding:7px 12px;font-size:13px;border-radius:7px}
+.lockform .err{font-size:12px;color:#a03030}
+.fulltext{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.fulltext p{font-size:13px;line-height:1.6;margin:0 0 10px}
+.fulltext ul{margin:0 0 10px 18px;padding:0}
+.fulltext li{font-size:13px;line-height:1.55;margin:0 0 3px}
+.fulltext .debtnote{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.letters{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.lt{width:27px;text-align:center;border:1px solid var(--line);border-radius:5px;padding:3px 0;font-size:11.5px;background:#fff}
+.lt span{display:block;color:var(--acc);font-weight:700;font-size:11px}
+.lt.v{background:#eef7f8;border-color:#bcd9de}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;font-size:12.5px;max-width:330px}
+.chip b{color:var(--acc)}
+footer{padding:0 40px 60px;color:var(--mut);font-size:12px}
+@media print{header,section.controls,.actions{display:none}body{background:#fff}main{padding:0}section{border:0;padding:0 0 12px}.card{cursor:default}}
+@media(max-width:760px){.g3{grid-template-columns:1fr}header,main,footer{padding-left:18px;padding-right:18px}}
+
+/* ============================================================
+   Living Atlas — shared watercolour design system
+   Five element assessment · Pythagorean numerology · NSD tool flows
+   One stylesheet for every page. Edit here, not in the pages.
+   ============================================================ */
+
+:root{
+  /* paper + ink */
+  --paper:#fbf8f1;
+  --paper-2:#f4efe4;
+  --ink:#2b2822;
+  --ink-soft:#4a453c;
+  --mut:#7a7367;
+  --line:rgba(70,58,44,.16);
+  --line-soft:rgba(70,58,44,.09);
+
+  /* elements — watercolour pigments */
+  --wood:#5c8a5c;
+  --wood-ink:#3c633d;
+  --wood-wash:#e4efe0;
+  --fire:#c1573f;
+  --fire-ink:#8f3629;
+  --fire-wash:#f9e2da;
+  --earth:#b3894b;
+  --earth-ink:#7d5c2b;
+  --earth-wash:#f6ecd8;
+  --metal:#6f7d8b;
+  --metal-ink:#4a5764;
+  --metal-wash:#e7ecef;
+  --water:#456d9c;
+  --water-ink:#2d4c72;
+  --water-wash:#dfe8f4;
+
+  --accent:#2f6d6a;
+  --gold:#a8873c;
+
+  --r-lg:22px;
+  --r-md:14px;
+  --r-sm:9px;
+
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+
+  --shadow:0 18px 46px -30px rgba(60,48,34,.55), 0 2px 8px -4px rgba(60,48,34,.14);
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+
+body{
+  margin:0;
+  color:var(--ink);
+  font:16px/1.62 var(--sans);
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(1100px 760px at 8% -12%,  rgba(150,192,150,.42), transparent 62%),
+    radial-gradient(940px 720px at 96% -4%,   rgba(238,178,152,.40), transparent 58%),
+    radial-gradient(1000px 860px at 78% 44%,  rgba(178,203,228,.34), transparent 62%),
+    radial-gradient(900px 780px at 12% 78%,   rgba(232,206,150,.32), transparent 60%),
+    radial-gradient(1200px 900px at 50% 112%, rgba(150,175,205,.30), transparent 64%),
+    linear-gradient(178deg,#fdfbf5 0%,#f8f4ea 46%,#f5f0e4 100%);
+  background-attachment:fixed;
+  background-repeat:no-repeat;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* paper grain */
+body::before{
+  content:"";
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  opacity:.055;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* floating pigment washes */
+.wash{position:fixed;border-radius:50%;filter:blur(64px);opacity:.34;pointer-events:none;z-index:0;mix-blend-mode:multiply}
+.wash.w1{width:520px;height:520px;left:-140px;top:-120px;background:#b9d6b0}
+.wash.w2{width:460px;height:460px;right:-120px;top:80px;background:#f2bba8}
+.wash.w3{width:560px;height:560px;left:38%;bottom:-260px;background:#bcd0e8}
+.wash.w4{width:360px;height:360px;right:8%;bottom:6%;background:#ecd7a6}
+.wash.w5{width:300px;height:300px;left:6%;top:46%;background:#c9dcc0}
+
+/* layout */
+.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 28px}
+main{position:relative;z-index:1;padding:30px 0 90px}
+section{margin:0 0 30px}
+
+/* masthead */
+.masthead{position:relative;z-index:1;padding:34px 0 22px}
+.masthead .kicker{
+  font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--accent);font-weight:700
+}
+h1{
+  font-family:var(--serif);font-weight:400;font-size:clamp(30px,4.2vw,46px);
+  line-height:1.1;letter-spacing:-.015em;margin:10px 0 8px
+}
+h1 em{font-style:italic;color:var(--accent)}
+.lede{color:var(--ink-soft);font-size:16.5px;max-width:74ch;margin:0}
+h2{
+  font-family:var(--serif);font-weight:400;font-size:clamp(21px,2.4vw,27px);
+  letter-spacing:-.01em;margin:0 0 4px
+}
+h3{font-size:15px;margin:0 0 6px;letter-spacing:.01em}
+h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.13em;color:var(--accent);margin:0 0 6px;font-weight:700}
+p{margin:0 0 12px}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(47,109,106,.32)}
+a:hover{border-bottom-color:var(--accent)}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 14px}
+.sec-head .note{font-size:13px;color:var(--mut);margin-left:auto}
+.rule{height:1px;border:0;margin:26px 0;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+
+/* cards */
+.card{
+  position:relative;border:1px solid var(--line);border-radius:var(--r-lg);
+  background:linear-gradient(165deg,rgba(255,255,255,.90),rgba(255,255,255,.62));
+  box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+  padding:22px 24px;
+}
+.card.tight{padding:16px 18px}
+.card + .card{margin-top:16px}
+.card h2 + .note{margin-top:2px}
+
+.panel{
+  border:1px solid var(--line);border-radius:var(--r-md);
+  background:rgba(255,255,255,.66);padding:16px 18px
+}
+
+/* tinted element surfaces */
+.el-wood{--e:var(--wood);--ei:var(--wood-ink);--ew:var(--wood-wash)}
+.el-fire{--e:var(--fire);--ei:var(--fire-ink);--ew:var(--fire-wash)}
+.el-earth{--e:var(--earth);--ei:var(--earth-ink);--ew:var(--earth-wash)}
+.el-metal{--e:var(--metal);--ei:var(--metal-ink);--ew:var(--metal-wash)}
+.el-water{--e:var(--water);--ei:var(--water-ink);--ew:var(--water-wash)}
+.tinted{background:linear-gradient(160deg,var(--ew),rgba(255,255,255,.72));border-color:color-mix(in srgb,var(--e) 28%,transparent)}
+
+/* type helpers */
+.mut{color:var(--mut)}
+.small{font-size:13px}
+.tiny{font-size:11.5px;letter-spacing:.02em}
+.serif{font-family:var(--serif)}
+.center{text-align:center}
+.mono{font-variant-numeric:tabular-nums}
+.tag{
+  display:inline-block;font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  padding:3px 8px;border-radius:20px;background:rgba(47,109,106,.10);color:var(--accent);
+  vertical-align:2px;border:1px solid rgba(47,109,106,.18)
+}
+.tag.warn{background:rgba(184,134,11,.12);color:#87650f;border-color:rgba(184,134,11,.24)}
+.tag.e{background:color-mix(in srgb,var(--e) 14%,transparent);color:var(--ei);border-color:color-mix(in srgb,var(--e) 30%,transparent)}
+.tag.synth{background:rgba(120,110,160,.12);color:#5c5385;border-color:rgba(120,110,160,.26)}
+
+/* buttons */
+.btn{
+  font:inherit;font-weight:600;font-size:14px;cursor:pointer;
+  padding:10px 18px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);
+  background:linear-gradient(160deg,#357a76,#2b625f);color:#fff;
+  box-shadow:0 8px 20px -14px rgba(28,74,71,.9);
+  transition:transform .14s ease, box-shadow .14s ease, filter .14s ease
+}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.btn:active{transform:translateY(0)}
+.btn.ghost{background:rgba(255,255,255,.7);color:var(--accent);box-shadow:none}
+.btn.soft{background:rgba(255,255,255,.55);color:var(--ink-soft);border-color:var(--line)}
+.btn.sm{padding:7px 13px;font-size:12.5px}
+.btn.el{background:linear-gradient(160deg,var(--e),var(--ei));border-color:transparent}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* inputs */
+input,select,textarea{
+  width:100%;font:inherit;font-size:15px;color:var(--ink);
+  padding:11px 14px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.82);
+  transition:border-color .14s,box-shadow .14s
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:color-mix(in srgb,var(--accent) 55%,transparent);
+  box-shadow:0 0 0 4px rgba(47,109,106,.12)
+}
+input::placeholder,textarea::placeholder{color:#a9a294}
+label.fl{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:0 0 6px}
+.field + .field{margin-top:14px}
+.hint{font-size:12px;color:var(--mut);margin:6px 0 0}
+
+/* chips + pills */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  font:inherit;font-size:13px;cursor:pointer;text-align:left;
+  padding:8px 13px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,.7);color:var(--ink-soft);
+  transition:all .14s ease
+}
+.chip:hover{border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:#fff}
+.chip.on{background:linear-gradient(160deg,#357a76,#2b625f);color:#fff;border-color:transparent}
+.chip .n{font-size:11px;opacity:.7;margin-left:5px}
+
+/* grids */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+
+/* waterfall / meter */
+.meter{height:10px;border-radius:99px;background:rgba(70,58,44,.10);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:99px;transition:width .5s cubic-bezier(.22,1,.36,1)}
+
+/* lock (same password pattern as the numerology tool) */
+.lock{border:1px dashed color-mix(in srgb,var(--accent) 34%,transparent);border-radius:var(--r-md);
+  padding:16px 18px;background:rgba(255,255,255,.55);margin-top:16px}
+.lockhead{display:flex;gap:12px;align-items:flex-start}
+.lockhead .lk{font-size:19px;line-height:1.1}
+.lockform{display:flex;gap:9px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.lockform input{width:130px;padding:9px 12px}
+.lockform .err{font-size:12.5px;color:#a03030}
+.unlocked{animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* nav */
+.topnav{position:relative;z-index:2;padding:14px 0 0}
+.topnav .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.topnav .brand{font-family:var(--serif);font-size:18px;margin-right:auto;color:var(--ink)}
+.topnav .brand span{color:var(--accent)}
+.navlink{
+  font-size:13px;padding:7px 13px;border-radius:999px;border:1px solid transparent;
+  color:var(--ink-soft);border-bottom:1px solid transparent
+}
+.navlink:hover{background:rgba(255,255,255,.7);border-color:var(--line)}
+.navlink.here{background:rgba(255,255,255,.85);border-color:var(--line);color:var(--accent);font-weight:600}
+
+/* footer */
+.foot{
+  position:relative;z-index:1;border-top:1px solid var(--line-soft);
+  padding:22px 0 46px;color:var(--mut);font-size:12.5px
+}
+.foot p{margin:0 0 6px}
+
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);font-weight:700;background:rgba(255,255,255,.5)}
+tbody tr:hover{background:rgba(255,255,255,.45)}
+
+/* misc */
+.stack > * + *{margin-top:12px}
+.hidden{display:none !important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media print{
+  body{background:#fff;font-size:12px}
+  body::before,.wash,.topnav,.actions,.lockform,.btn{display:none !important}
+  .card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+  main{padding:0}
+}
+@media(max-width:720px){
+  .wrap{padding:0 16px}
+  .card{padding:18px 16px;border-radius:18px}
+  h1{font-size:30px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important}
+  html{scroll-behavior:auto}
+}
+
+/* --- Living Atlas skin: compatibility layer over the tool's own rules --- */
+:root{--acc:var(--accent);--acc2:var(--accent);--bg:transparent;--wash:rgba(255,255,255,.55);--warn:#8a5a00;--gold:var(--gold)}
+header{background:transparent;border:0;padding:0}
+main{max-width:1120px;margin:0 auto;padding:26px 28px 80px}
+section{background:rgba(255,255,255,.68);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 16px}
+h1{font-family:var(--serif);font-size:36px;line-height:1.1;margin:0 0 8px;color:var(--ink)}
+h2{font-family:var(--serif);font-size:21px;margin:0 0 12px;color:var(--ink)}
+h3{font-family:var(--serif);font-size:17px;margin:0 0 8px}
+.sub,.lede{color:var(--ink-soft);font-size:15px;max-width:74ch}
+.kicker{color:var(--accent)}
+.card{background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:0 8px 22px -18px rgba(60,48,34,.5)}
+.card:hover{border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.card .v{font-family:var(--serif);font-size:26px;color:var(--accent)}
+.card .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);font-weight:700}
+.detail{background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:var(--r-md)}
+.theme{font-family:var(--serif);font-size:16px;color:var(--accent);margin-bottom:4px}
+button.act{font:inherit;font-weight:600;padding:10px 18px;border-radius:999px;border:1px solid transparent;background:linear-gradient(160deg,#357a76,#2b625f);color:#fff;cursor:pointer;transition:transform .14s ease,filter .14s ease}
+button.act:hover{transform:translateY(-1px);filter:brightness(1.06)}
+button.act.ghost{background:rgba(255,255,255,.75);color:var(--accent);border-color:var(--line)}
+input,select{background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:var(--r-sm);color:var(--ink)}
+input:focus{outline:2px solid color-mix(in srgb,var(--accent) 32%,transparent);border-color:var(--accent)}
+.chip{border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.72);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.lock{border:1px dashed color-mix(in srgb,var(--accent) 34%,transparent);border-radius:var(--r-md);background:rgba(255,255,255,.55)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);background:rgba(255,255,255,.5);font-weight:700}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+#profile .hint{margin-top:12px}
+</style></head><body>
+<div class="wash w1"></div><div class="wash w2"></div><div class="wash w3"></div><div class="wash w4"></div><div class="wash w5"></div>
+
+<header class="topnav"><div class="wrap"><div class="row">
+  <div class="brand">Living <span>Atlas</span></div>
+  <a class="navlink" href="Living_Atlas.html">Home</a>
+  <a class="navlink" href="Wheel_Of_Life_Assessment.html">Wheel of Life</a>
+  <a class="navlink" href="Five_Element_Wheel.html">Element wheel</a>
+  <a class="navlink" href="Sidereal_Birth_Chart.html">Birth chart</a>
+  <a class="navlink here" href="NSD_Numerology_Tool.html">Numerology</a>
+  <a class="navlink" href="NSD_Tool_Flows.html">Tool flows</a>
+  <a class="navlink" href="Huna_TCM_Hermetic.html">Models</a>
+</div></div></header>
+<div class="wrap"><div class="masthead">
+<div class="kicker">Pythagorean Numerology · Name, date and karmic lessons</div>
+<h1>Numerology Scoring Tool</h1>
+<p class="lede">The numerology working page. It scores your full birth name and birth date in the Pythagorean system — Expression, Soul Urge, Personality, Life Path, Attitude, Birthday — and shows how the letters and numbers distribute, the way the element page shows how the five elements distribute. Master numbers 11 / 22 / 33 survive, karmic debt and karmic lessons are flagged, and the extended reading sits behind the same passphrase. Everything runs inside this one file: no account, no internet.</p>
+</div></div>
+
+<main>
+<section class="controls">
+<h2>Client inputs</h2>
+<div class="grid g3">
+<div><label for="name">Full birth name</label><input id="name" placeholder="All birth certificate names, middle names included" autocomplete="off"><p class="hint">Spaces and hyphens split name parts. Apostrophes and full stops carry no value.</p></div>
+<div><label for="dday">Date of birth</label><div class="dobrow"><input id="dday" inputmode="numeric" maxlength="2" placeholder="DD" aria-label="Birth day"><input id="dmon" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="Birth month"><input id="dyr" inputmode="numeric" maxlength="4" placeholder="YYYY" aria-label="Birth year"></div><p class="hint">Day, month and year are reduced separately. Two digits move you to the month, two to the year, four to the personal year.</p></div>
+<div><label for="py">Personal year override</label><input id="py" type="number" min="1900" max="9999" placeholder="Optional year"><p class="hint">Leave blank to use the current year.</p></div>
+</div>
+<div id="ybox"></div>
+<div class="actions"><button class="act" id="score">Score</button><button class="act ghost" id="clear">Clear</button><button class="act ghost" id="print">Print / Save as PDF</button></div>
+</section>
+
+<section>
+<h2>Results — tap a card for its interpretation</h2>
+<div class="big" id="cards"></div>
+<div id="detail" class="detail"><h3>No result selected</h3><p class="src">Enter a name and date of birth, then tap any card to read what the number means in that category.</p></div>
+</section>
+
+<section>
+<h2>Number profile</h2>
+<div id="profile" class="stack"><p class="hint">Enter a name to see how its letters distribute across the numbers.</p></div>
+</section>
+
+<section id="karmasec">
+<h2>Karma</h2>
+<div id="karma"></div>
+</section>
+
+<section>
+<h2>Calculation basis</h2>
+<table><thead><tr><th>Category</th><th>Score</th><th>How it is derived</th></tr></thead><tbody id="basis"></tbody></table>
+</section>
+
+<section>
+<h2>Name workings</h2>
+<div id="workings"></div>
+</section>
+
+<section>
+<h2>Birth workings</h2>
+<div id="birth"></div>
+</section>
+<footer class="foot">
+<p><strong>Living Atlas · Pythagorean numerology.</strong> Pythagorean scoring with Y classification, karmic debt and karmic lessons. Master numbers 11, 22 and 33 survive reduction; everything else reduces to a single digit.</p>
+<p>Runs entirely in this file. Same 369 passphrase as the rest of the atlas.</p>
+</footer>
+</main>
+
+<script>
+const INTERP={"attitude":{"1":["Assertive","May first appear independent, driven, and ready to take charge. Strong focus and a wish to succeed can come across as distance or forcefulness."],"2":["Enduring","May first appear kind, agreeable, and sensitive. Picks up on subtle changes and may combine intuition with careful analysis."],"3":["Versatile","May first appear sociable, witty, and quick to bounce back. Mood and energy can shape how a conversation or group feels."],"4":["Sensitive","May first appear steady, dependable, and cautious. A quiet style can hide how carefully a situation has been thought through."],"5":["Creative","May first appear bold, expressive, and open to adventure. The appetite for experience can tip into overindulgence."],"6":["Harmonious","May first appear caring and keen to build close bonds. Looks for the source of a problem and brings high standards to helping people."],"7":["Intuitive","May first appear reserved and hard to read. Curiosity and a scholarly eye can uncover details or possibilities that others overlook."],"8":["Secretive","May first appear determined, direct, and willing to lead. Practical action and financial acumen are ways this attitude works towards change."],"9":["Prudent","May first appear gentle and socially aware. A concern for the common good can lead to taking on a great deal for a cause."]},"birthday":{"1":["Starting new things","Invents opportunities and has the determination to start and persist. Resolve can become stubbornness when circumstances call for a change."],"2":["Seeing both sides","Combines imagination and gentleness with an intuitive ability to weigh different sides of a problem and spot a good outcome."],"3":["Expressive conversation","Communicates ideas in an upbeat, persuasive way. Courage and ambition help bring those ideas to other people."],"4":["Practical resilience","Creates stability under pressure and has the persistence to turn broad ideas into practical work."],"5":["Flexibility and variety","Adapts quickly and spots opportunities in change. New experiences and varied settings make good use of that flexibility."],"6":["Encouraging others","Spots what is good in people and helps them bring it forward. This gift sits easily with care, the arts, children, and animals."],"7":["Research and expertise","Looks beneath the surface, analyses information, and asks bigger questions. Sustained study can build expertise quickly."],"8":["Achievement and resourcefulness","Finds unusual routes to ambitious goals. Material security and earning respect are strong motivators."],"9":["Working for the greater good","Uses vision to create change at a local or wider level. Contribution can remain rewarding even when recognition is limited."],"10":["Initiative and solutions","Takes the lead on original ideas and tackles difficult problems. Seeing the work through matters as much as starting it."],"11":["Intuitive problem-solving","Looks past the obvious and considers multiple sides of a difficult situation with intuition and impartiality."],"12":["Original expression","Conveys feelings and insights in an artistic, individual way. Creative vitality can encourage and inspire a community."],"13":["Practical innovation","Turns original ideas into reality through steady effort. Independent initiative and enterprise may come more naturally than teamwork."],"14":["Curiosity and connection","Balances a social appetite for varied experiences with careful decisions about priorities. Can bring people from different backgrounds together."],"15":["Generosity and protection","Connects readily with others and tends to show care through generosity, responsibility, and support for loved ones."],"16":["Insight and discernment","An inquisitive mind can pick up on what drives people. Quiet time to develop intuition can complement an analytical approach."],"17":["Organising and connecting","Works efficiently, leads independently, and links people who can help one another. Organisation and management are natural outlets."],"18":["Compassionate service","Finds satisfaction in creative or philanthropic work that benefits others. An open mind and heart support a wider sense of purpose."],"19":["Independent leadership","Combines ambition, resilience, and individual initiative. Willingness to take risks can open opportunities to lead."],"20":["Sensitive counsel","Reads unspoken feelings and needs. Uses empathy and fairness to build relationships and guide people towards workable outcomes."],"21":["Social creativity","Connects through charm, imagination, and an effort to understand different people. Kindness and tolerance support this gift."],"22":["Building with a team","Combines imagination, determination, practicality, and organisation. Brings people together to create something substantial."],"23":["Optimism and imagination","Inspires others with enthusiasm for what is possible. Curiosity, knowledge, and creative ambition support original work."],"24":["Relationship stability","Builds loyalty and balance in close relationships. Care and sensitivity are strengths that can become excessive self-sacrifice."],"25":["Curiosity and creativity","Processes ideas on several levels and explores a wide range of subjects. Modesty, sensitivity, and creative expression sit together."],"26":["Practical problem-solving","Senses what people need and organises inventive solutions. Keep the wish for visible success in proportion to the work itself."],"27":["Compassionate enterprise","Uses broad understanding and practical business skills for the greater good. Persistence supports meaningful achievement."],"28":["Collaborative leadership","Builds effective teams with compassion and a competitive drive. Works with others while keeping an independent point of view."],"29":["Connecting through insight","Notices links and brings ideas or people together. Sensitivity, liveliness, and independence sit together."],"30":["Inventive communication","Conveys fresh ideas with humour, charm, and ease. Guidance and follow-through can help creative talent mature."],"31":["Organised imagination","Turns imaginative ideas into practical results through discipline and organisation. Stay flexible when a creative plan needs to change."]},"debt":{"13/4":["Steady effort","The lesson focuses on applying talent consistently, finishing what matters, and taking responsibility for the work that shortcuts can leave undone."],"14/5":["Control and moderation","The lesson focuses on how control is used or surrendered. Practise moderation and attend to how decisions affect other people."],"16/7":["Humility and self-awareness","The lesson focuses on using ego constructively. Reflection, modesty, and patience can help develop a more grounded sense of self."],"19/1":["Independence and consideration","The lesson focuses on balancing individual drive with concern for others and building relationships through meaningful contribution."]},"destiny":{"1":["Determined leadership","Takes initiative, sets direction, and pursues goals with conviction. Explore how to lead and earn recognition without overpowering others."],"2":["Diplomacy and listening","Brings calm to tense situations and persuades tactfully. Caring for others works best when it leaves room for their choices."],"3":["Creative expression","Shares optimism and wit through creative or performance work. Making room for vulnerability can deepen connections when things disappoint."],"4":["Practical systems","Values efficiency, honesty, and reliability. Organises and improves systems, with room to flex when other approaches work."],"5":["Communication and variety","Connects readily with people and thrives on fresh experiences. Notice when seeking change becomes a way to avoid an issue."],"6":["Responsible care","Brings loyalty, empathy, and high standards to work and leadership. Practise trusting others and easing the pressure of perfectionism."],"7":["Study and teaching","Drawn to learning, evidence, and sharing ideas in original ways. Teaching has more impact when it is paired with openness and patience."],"8":["Business leadership","Organises people and works hard to achieve results. Explore how to share responsibility and balance career ambition with family commitments."],"9":["Generosity and beauty","Wants to improve the world and bring out what is good in others. Patience and forgiveness help generosity reach more people."],"11":["Public expression","Can share knowledge through writing, performance, or other public work. Pair persuasive communication and strong convictions with consideration for others."],"22":["Practical vision","Combines charm, ambition, and a practical sense of how to turn ideas into results. Use influence responsibly and give others credit."],"33":["Care with purpose","Brings generosity, intuition, and creativity to meaningful work. Sharing responsibility can ease the pressure of caring for others."]},"general":{"1":["The Leader","Independent and inventive, with a drive to lead. Watch for impatience or self-importance. Tarot association: The Magician."],"2":["The Diplomat","Sensitive to others and skilled at cooperation. The challenges are reliance on reassurance and difficulty deciding. Tarot association: The High Priestess."],"3":["The Communicator","Creative, enthusiastic, and expressive. Focus and discipline help ideas develop. Tarot association: The Empress."],"4":["The Organiser","Practical and diligent, with an instinct for structure. Allow room for change when a routine no longer serves. Tarot association: The Emperor."],"5":["The Adventurer","Curious and adaptable, with a need for movement and freedom. Watch for restlessness and impulsive decisions. Tarot association: The Hierophant."],"6":["The Nurturer","Compassionate, responsible, and caring. Notice when concern becomes overprotection or personal sacrifice. Tarot association: The Lovers."],"7":["The Seeker","Reflective, analytical, and drawn to deeper questions. Solitude and analysis can become isolation or overthinking. Tarot association: The Chariot."],"8":["The Achiever","Ambitious, disciplined, and comfortable with responsibility. Balance material goals and hard work with empathy. Tarot association: Strength."],"9":["The Humanitarian","Generous and committed to a broader good. Watch for idealism or giving beyond your limits. Tarot association: The Hermit."],"11":["The Intuitive","Associated with inspiration, spiritual insight, and strong sensitivity. Idealism or overwhelm can be challenges. Tarot association: Justice."],"22":["The Master Builder","Turns ambitious ideas into something practical. The scale of a goal can be demanding. Tarot association: The Fool."],"33":["The Master Teacher","Associated with teaching, healing, and compassionate service. Carrying too much responsibility may take a toll. Tarot association: The World."]},"life":{"1":["The Leader","A path of independence, originality, and decisive action. Practise leading with patience when others take a different approach."],"2":["The Peacemaker","A path of empathy, listening, and mediation. Keep the peace while speaking up for yourself and respecting others’ boundaries."],"3":["The Creative","A path of social energy, communication, and artistic expression. Focusing on fewer projects can help ideas take shape and build confidence."],"4":["The Foundation Builder","A path of discipline, loyal support, and creating lasting stability. Leave room for enjoyment, flexibility, and approaches different from your own."],"5":["The Adventurer","A path of freedom, travel, and learning through experience. Follow through on what matters and balance independence with commitments."],"6":["The Nurturer","A path of creativity, family, and care. Service is more sustainable when it includes self-care and gives others space to choose."],"7":["The Seeker","A path of analysis, spiritual inquiry, and lifelong learning. Make time for solitude and stay open to connection and different perspectives."],"8":["The Boss","A path of practical leadership, management, and achievement. Balance authority with trust, particularly in close relationships."],"9":["The Humanitarian","A path of compassion, community service, and seeing the bigger picture. Boundaries help protect the energy needed to contribute."],"11":["The Intuitive","Develops themes of Life Path 2 through intuition and spiritual inquiry. Sensitivity and insight can guide how you understand and support others."],"22":["The Master Builder","Develops themes of Life Path 4 by turning ideas into practical projects and helping others do the same. A worthwhile project gives ambition direction."],"33":["The Master Teacher","Combines the intuitive and practical themes of 11 and 22. Honesty, integrity, and guiding others are central."]},"personality":{"1":["Confident and pioneering","May come across as creative, loyal, and ready to lead. A gentler approach can make that confidence easier for others to engage with."],"2":["Warm and trustworthy","May be seen as honest, friendly, and easy to confide in. Speaking up early can help when shyness or keeping the peace hides strong feelings."],"3":["Expressive and engaging","May attract people through conversation, creativity, and quick judgement. Be clear about intentions so persuasion feels transparent."],"4":["Steady and dependable","May seem practical, mature, and composed in a crisis. Letting others see a more playful side can soften a serious impression."],"5":["Lively and adaptable","May appear adventurous and able to handle change with enthusiasm. Watch the tendency to take on too much when others need support."],"6":["Warm and responsible","May be seen as friendly, generous, and caring. Sensitivity to criticism and financial worry are worth exploring."],"7":["Thoughtful and reserved","May appear intelligent, dignified, and rational, with an air of mystery. Making feelings visible can help others connect."],"8":["Self-possessed and discerning","May come across as intuitive, persuasive, and in control. Consider when that strength feels dominating or status-conscious to others."],"9":["Charismatic and influential","May be seen as graceful, confident, and generous. Approachability helps balance the impression that can come with visibility and influence."],"11":["Gentle and perceptive","May be seen as patient, sensitive, and a good listener. Clear boundaries help protect this openness when interactions feel draining."],"22":["Reliable and capable","May be seen as consistent, efficient, and able to deliver demanding work. Self-doubt can sit alongside this outward capability."],"33":["Inspiring and nurturing","May come across as artistic, protective, and encouraging. Consider how to stay open to feedback and choose relationships with care."]},"py":{"1":["New beginnings","A year for starting projects and taking initiative. Work with the uncertainty of change and give new plans time to develop."],"2":["Cooperation and balance","A year for partnerships, diplomacy, and harmony. Be mindful of sensitivity and hesitation when a decision is needed."],"3":["Creativity and expression","A year for creative work, communication, and social activity. Focus effort where it can make a difference instead of spreading it thinly."],"4":["Building foundations","A year for structure, practical planning, and sustained work. Progress can feel slow when routines begin to feel restrictive."],"5":["Change and freedom","A year for exploration, adjustment, and fresh experiences. Give change enough direction to limit restlessness or scattered effort."],"6":["Responsibility and harmony","A year for home, relationships, and service. Notice when helping becomes over-involvement or too much self-sacrifice."],"7":["Reflection and growth","A year for study, introspection, and spiritual inquiry. Balance time alone with connection, and reflection with action."],"8":["Achievement and recognition","A year for stepping into leadership and pursuing tangible results. Keep ambition in balance with needs beyond work or material rewards."],"9":["Completion and transformation","A year for finishing, releasing, and contributing to others. Give endings and the feelings they bring time to settle."],"11":["The Intuitive (general meaning)","11 brings intuition, spiritual insight, and inspiration. There is no separate Personal Year reading for 11."],"22":["The Master Builder (general meaning)","22 turns large ideas into workable plans. There is no separate Personal Year reading for 22."],"33":["The Master Teacher (general meaning)","33 brings compassionate teaching and service. There is no separate Personal Year reading for 33."]},"soul":{"1":["Independence","Wants to be self-directed, make decisions, and inspire action. Give competition a constructive outlet and respect others’ autonomy."],"2":["Emotional security","Seeks comfort, reassurance, and connection. Sensitivity can inform good judgement when paired with trust in one’s own voice."],"3":["Artistic expression","Wants to communicate through words, art, or performance. Discipline helps turn creative talent into a way of expressing deeper feelings."],"4":["Order and stability","Finds satisfaction in routine, steady effort, and clear goals. Keep enough flexibility for loved ones to find their own way."],"5":["Exploration","Wants to learn, travel, and try different paths. Explore what makes commitment feel restrictive and where steady habits would help."],"6":["Harmony and care","Feels fulfilled by supporting loved ones and creating harmony. Make space for personal needs and for feelings that are easy to hide."],"7":["Truth and independence","Wants time and space to study, question, and reach conclusions independently. Expressing feelings is another way to build understanding."],"8":["Material mastery","Driven by achievement, resources, and influence. Consider what success serves and whether the pursuit of it is in balance with other priorities."],"9":["Service and perspective","Drawn to causes that benefit people beyond the immediate circle. Reflection can guide generous action while protecting personal needs."],"11":["Intuition and meaning","Seeks spiritual understanding and guidance from a strong inner compass. Insight and judgement help make sense of experience."],"22":["A lasting contribution","Wants to make a tangible contribution by combining intuition with practical action. Taking on meaningful responsibility includes deciding what is sustainable."],"33":["Nurturing through service","Seeks fulfilment in caring, teaching, and creating beauty or harmony. Listening and compassion can coexist with attention to personal needs."]}};
+const DEBT_CATS=["destiny","soul","personality","life","birthday"];
+const FULL={"life":{"1":"<p>If this is your number, you’re most likely:</p><ul><li>A born leader.</li><li>Determined and driven.</li><li>Original and authoritative.</li><li>Independent.</li></ul><p>Despite these strengths, try not to be:</p><ul><li>Conceited.</li><li>Condescending.</li></ul><p>Number 1s tend to be confident, outgoing, and assertive. They can be career-focused and are extremely driven, thriving on competition. Success often follows in whatever they do! Those with a 1 Life Path in their numerology are fiercely protective over those they love, even if they don’t always display it openly.</p><p>If you’re a number 1, the world is at your fingertips. Just be careful not to become aggressive or impatient with others when they aren’t on the same page as you.</p>","2":"<p>Those with a 2 Life Path number are:</p><ul><li>Empathetic.</li><li>Patient.</li><li>Introverted.</li><li>Great listeners.</li></ul><p>Be wary of:</p><ul><li>Becoming overly emotional.</li><li>Interfering in others’ situations.</li></ul><p>They prefer harmony and will do what they can to bring balance to any situation. Another quality they possess is that of a mediator, often finding themselves listening and offering advice.</p><p>It’s easy for them to understand how others are feeling. This can be an advantage in both business and love, but needs to be carefully balanced with standing up for oneself when necessary.</p><p>Numerology suggests that 2s are loyal, intuitive and caring. As long as they have a good handle on their emotions, they can make a huge difference in the world around them!</p>","3":"<p>If you have a 3 Life Path number, your qualities include:</p><ul><li>An abundance of creative ideas.</li><li>Independence.</li><li>Being playful and not too serious.</li><li>A high level of sociability.</li></ul><p>Be careful not to:</p><ul><li>Dive into too many things at once.</li><li>Divulge others’ secrets.</li></ul><p>Passion and creativity symbolize those with this Life Path. It spills into everything they do and they’re likely to find themselves doing a job that requires a combination of these traits and communication. They tend to be chatterboxes. Although this can be an advantage in situations requiring good communication, it can also hide self-doubt and low confidence.</p><p>Providing they keep focused and express themselves appropriately, number 3s are destined for art, love and romance!</p>","4":"<p>Those with a 4 Life Path number are often:</p><ul><li>Down-to-earth and practical.</li><li>Hard-working.</li><li>Highly organized.</li><li>Knowledgeable.</li></ul><p>Try not to become:</p><ul><li>Overly cautious.</li><li>Too hard on others who are not like them.</li></ul><p>Numerology indicates, practical and grounded people fall into this group. Due to this combination, plus being disciplined and supremely organized, they have a good head for business.</p><p>They’re loyal partners and value the comfort and stability of a happy home. The number 4 takes a practical approach to romance and is quietly supportive and loving in a relationship.</p><p>However, they need to remember to let their hair down now and then, but they’re great at building steady, stable foundations for a happy life-time!</p>","5":"<p>People with a 5 Life Path number are most likely:</p><ul><li>Outgoing and excited by life.</li><li>Quick learners.</li><li>Hyperactive and playful.</li><li>Always looking for something new.</li></ul><p>Watch out for:</p><ul><li>Doing many half-jobs and never finishing anything.</li><li>Becoming self-absorbed.</li></ul><p>Passionate 5s are all about freedom and chasing a high. They love travel, new experiences and meeting new people. The risk takers fit into this number. They’re daring and adventurous, and live life on their terms! While wary of committing to love, if they find someone who will run wild with them, they’ll be loyal and caring. Finding a balance between living for themselves and loving others, they’ll find a magical existence with everything they could hope for!</p>","6":"<p>If you have a 6 Life Path number, you may exhibit qualities such as being:</p><ul><li>Family-oriented.</li><li>A good listener.</li><li>Artistic and creative.</li><li>Responsible.</li></ul><p>Avoid:</p><ul><li>Being critical of others.</li><li>Becoming overly controlling.</li></ul><p>Protective, loving nurturers, the number 6 signifies those with strong family bonds and who feel a responsibility for the ones they love.</p><p>They’re often incredibly creative and find beauty in hidden places. Although faithful and supportive in any sort of relationship, they need to remember to look after themselves too!</p><p>By making sure not to control others and looking after themselves, they can live their lives filled with service, creativity, and great joy!</p>","7":"<p>If you’ve calculated your number to be a 7, you may embody some of the following characteristics:</p><ul><li>Intelligent and analytical.</li><li>In touch with nature.</li><li>Truth-seeking.</li><li>A bit of a loner.</li></ul><p>Be careful not to:</p><ul><li>Become a hermit.</li><li>Be condescending.</li></ul><p>This is an extremely spiritual number, and those with a 7 in their numerology are big on searching for the truth. These people can often be loners who pay no attention to what others think of them and can come across as a bit eccentric.</p><p>Highly intelligent and analytical, number 7s are constantly learning new things. They have a quick wit and can be charming, but need to be mindful that arrogance doesn’t take hold.</p>","8":"<p>Those with an 8 Life Path number are usually:</p><ul><li>Well-respected.</li><li>Good at making money.</li><li>Great at dealing with conflict.</li><li>Action-oriented.</li></ul><p>Step away from:</p><ul><li>Being too proud to take advice.</li><li>Acting overly controlling.</li></ul><p>The number 8 has a reputation for being all about power, which is not entirely accurate. They’re super when it comes to management, which makes them natural and respected leaders.</p><p>Their will, skill and wisdom often leads to wild success in their careers. While strict control has its place in business, those with this Life Path should be careful not to be too domineering in their relationships. Finding a balance between power and freedom is what every 8 needs to live their dreams.</p>","9":"<p>If you’ve discovered you have a 9 Life Path number, your attributes may include:</p><ul><li>Being community-oriented.</li><li>A focus on service.</li><li>Compassion.</li><li>Being highly charismatic.</li></ul><p>Take care not to:</p><ul><li>Let others take advantage.</li><li>Fall into depression.</li></ul><p>In numerology, 9 is the culmination of all those preceding it and contains all the wisdom of the other Life Path numbers combined.</p><p>They are, therefore, focused on the bigger picture and will help however and wherever they can. As long as they’re careful not to let others take advantage of their good nature, number 9s can, quite literally, change the world!</p>","11":"<p>In numerology, 11 is an incredibly powerful number. People with these Master Numbers tend to be highly intuitive and may exhibit psychic gifts.</p><p>As 1 + 1 = 2, they show characteristics of this Life Path number, but with an extra emphasis on spirituality, intuition, and a deep understanding of metaphysical matters.</p><p>They may seem to have their head in the clouds at times, but the 11s actually have one foot in reality and the other in another realm. Their intuition makes it easy for them to see beyond the veil.</p>","22":"<p>Those with a Master Number of 22 are also seen as Life Path number 4 with a supercharged talent for leading others. Sharing knowledge in a way that others can understand is an invaluable skill.</p><p>In numerology, 22s are often known as the Master builders, for their abilities to build realities from their dreams, and encourage others to do the same.</p><p>When they have a project to channel their energy into, 22s can achieve almost anything. Boredom is their worst enemy and can leave them feeling useless and aimless.</p>","33":"<p>Numerology suggests that 33 is a high-vibration number because it’s 11 + 22, embodying the unique qualities of each Master Number.</p><p>It resonates with purity. Those who have a 33 Master Number value honesty, integrity, and do all they can to bring those energies to the world around them.</p><p>The responsibility of a 33 is to guide others to learn and practice principles of purity and integrity in this lifetime.</p>"},"destiny":{"1":"<p>If your destiny number is 1, you were born to lead. You’re number one to match the destiny digit. Ones have willpower, determination and strength. Everything needed to reach goals and gain success. You’re well-suited to leadership positions. People telling you what to do isn’t your thing. You won’t tolerate it. You adore being the center of attention and having others praise you. They look up to you as a leader, and with the creative ways you’ve reached your goals, you don’t disappoint.</p><p>You don’t need to be overbearing or aggressive to hold this position. It’s your nature. Your experiences will have molded you to be the best for any top-job.</p>","2":"<p>Twos are naturally level-headed, calm and a born diplomat. You’re intrinsically persuasive and you use your powers for good. You’re the voice of calm in any hard situation and with difficult people. Sadly, you may not always want the role of keeping the peace. However, you REMAIN the go-to person. Your skills in this area are renowned and respected.</p><p>You may take on the peace-keeping role because you’re naturally caring and loving. Unfortunately, those wonderful traits aren’t always good ones. You might tend to be a little too over-protective over loved ones, which makes them feel stuck. But it’s just your nature and you mean no harm. You may seem patronizing because of this, which is an unfortunate truth of being the mediator. This and your tendency to be fearful, over-protective and cunning are areas you can work on. You’re probably a good listener and cooperative, so it shouldn’t be too difficult.</p><p>Overall you’re a caring person, sensitive, and you appreciate beauty and art. You’re calm and collected but may have a manipulative streak in your diplomatic tendencies that you’ll need to work on.</p>","3":"<p>As a number 3, you’re totally optimistic. You’re a joy to be around with your bright, cheerful enthusiasm. You’re an incredible companion to any platonic or romantic partner, which is good because you’ll need support in your life. Your need to succeed may let you down at times, so you’ll need that comfort. However, you won’t disclose this need to anyone. Any time you’re disappointed, you hide behind being humorous and witty. Nobody can see your pain. All they see is a successful person who often excels in business, due to your need for success. An issue that comes with your non-disclosure of disappointment is that you crave love. Yet, you find it difficult to show sadness or vulnerability. Plus, you need your independence.</p><p>But as a creative person, surely you’ll find a way you can open up to those you love. You excel at jobs in performance, so perhaps that’s where you’ll be able to share yourself more freely. It seems impractical, but being impractical is one of your negative traits. So it lines up well.</p>","4":"<p>Those with destiny number 4 tend to be rigid, and happy to be set in their ways. You prefer the company of yourself and pets. You also value efficiency, honesty and reliability. You make lists, you’re on top of things, and you can improve any system laid out before you. Any employer would be lucky to have you, and you’d excel in a managerial role. You prefer to get things done over sittng around, gossiping and spending time foolishly. Perhaps that’s why people see you as rigid or dull. But your practical nature should be helpful in a work and personal life settng, and you’re loyal to those you care about. So every dark cloud within yourself has that for a silver lining.</p>","5":"<p>Communication is key for a number 5. Good thing you’re great at it. And communicating with people, old and new, in different ways should help you have variety which you desperately crave. Your communication skills also come in handy when making new friends. You might need to do this a lot, as you outgrow most people. This may be caused by your restlessness, which drives you towards new experiences, travel and exploring new places and cultures.</p><p>You thrive on this newness, this change, because you have a low attention span and get bored easily. But your need for the new makes you enthusiastic, progressive and adventurous.</p><p>Be careful, though. You may use new ventures as escapism and tend to be critical.</p>","6":"<p>As a number 6, you’re a blessing to the weak and ailing. Your mission is to help them, because you’re a nurturer. Helping them doesn’t take away from helping yourself. You’re a perfectionist and you want the best in life. Your expectations are high with others and yourself. Other people might find this hard to deal with. But you meet these high expectations as you tend to do well in your own ventures. You channel the nurturing into work, and you’re responsible and loyal. You’d be a great boss thanks to your empathetic, considerate side. But you’re also fearful and insecure, so you need to trust your employees. Be careful they don’t fall prey to one of your angry outbursts.</p>","7":"<p>People with destiny number 7 are logical, expressive, original and wise. This makes you a natural educator, but be careful. You tend to be arrogant and intolerant, so try not to let it show as you share your wisdom. As well as educating, you love to study. You thrive on facts. However, this may clash with your mysterious side enjoying occult and similar things that others don’t always see as fact. You’re also suspicious in nature, which doesn’t help.</p><p>But despite this contradiction, you do well in life. You’d make an incredible partner and a helper of humanity. You make a positive impact everywhere you go.</p>","8":"<p>As a number 8, your leadership ability and hard-working nature grant you success in business. You’re responsible and need to be in charge. You need people to recognize your talents, and you tend to be competitive about it.</p><p>But you put in the work to gain what you want, and you’re ahead of others. You’re organized and successful, but you’re also distrus~ul and intolerant, so perhaps work on that.</p><p>You also have trouble balancing ambition in work and responsibility in family. But you’re determined, so surely you’ll find a way to balance everything.</p>","9":"<p>Destiny number 9 people are philanthropists. You’re charitable, beautiful and a great appreciator of art. Everything you do is about beautifying the world, and you have the power to show others the beauty inside them too.</p><p>Although, you’re impatient. You want what you want now, and you want a lot. You’re arrogant; you refuse to wait for those you see as dull. People need to be worthy of your 6me.</p><p>Your destiny is to improve as a person. You need to learn to forgive, to tolerate those you view as lesser, and to become as beautiful as the world you wish to create.</p>","11":"<p>Elevens know how to put on a show. You’re a performer, on TV, in movies or in print. Being in the public eye fulfils you. You adore being on camera or having your work read by the masses. You’re incredible at communication, including in writing. This comes in handy as you have the knowledge and skills to share. You can spread it among powerful, influential people who you easily make friends with. They help you progress in your successful life. You never seem to fail and you’re a leader.</p><p>Those who follow you respect you, as you refuse to waiver from your beliefs. But you can be selfish, so be mindful.</p>","22":"<p>If you’re a number 22, you’re a charismatic, magnetic person. Your charm makes you the center of attention. You’re smart, so you use the positive attention to further yourself.</p><p>You’re practical and idealistic. So you’re interesting, have potential and if you set your mind on something, you’ll achieve it.</p><p>You’re talented and know how to reach goals fast, but you may take things for granted. You also need to keep your lust for power in check.</p>","33":"<p>As a number 33 you’re generous, maternal and caring. You’re also intuitive and perceptive. You’d do well in a carer role. But you need a creative outlet, too, for your own well-being.</p><p>You need a purpose to thrive. If you work for a paycheck over enjoyment, you’ll suffer. But you need to be careful with your purpose as you’re very controlling, and take all the pressure of life. Perhaps if you let others help you, you’d feel less strain.</p>"},"soul":{"1":"<p>Soul urge number one signifies independence and self-sufficiency. It is the sign of a great leader. Someone who’s confident in their abilities, unafraid to make difficult decisions. If you have a heart’s desire number 1, then your soul urge is to be a leader. But soul number 1 is not without its challenges. A strong leader requires a loyal following. Your enthusiasm is infectious and your commitment inspires others to action. However, you may come into conflict with people who don’t like being led. If your soul number is one, you may also have a competitive streak, which may need to be tamed at times.</p>","2":"<p>Do sad movies make you cry? Do you often switch off the news? If you’ve done the calculations with your name and vowels, and ended up with a soul number 2, you are a sensitive and emotional soul. Your greatest desire is to feel secure and comfortable.</p><p>While you may sometimes despise your sensitivity, behind it hides a wonderful asset. Your powerful intuition. You need to learn to trust it, and stand up for what you believe is right because your judgments are often spot on!</p>","3":"<p>Are you drawn to art forms that involve words? Are you an actor, writer, singer or poet? Then your name and vowels within it probably spelled out soul number 3. You’re a born entertainer and people love you for it.</p><p>But you need to learn to express your deeper thoughts and feelings. You can do so through art. Thanks to your talents and charisma, you have all the makings of a truly successful life. However, you need to anchor yourself with hard work and discipline if you want to succeed.</p>","4":"<p>Do you prefer order to chaos? Do you crave stability and dislike sudden change? Do you feel great satisfaction when working towards a goal? Then your name and the vowels within it produced a soul number 4. You set a brilliant example of discipline and hard work for others. You approach any situation from a logical, measured and practical viewpoint. This makes you a rock for any enterprise. But be careful not to make your partner or children feel inhibited by your desire for structure.</p>","5":"<p>If you got soul number 5 after adding up each vowel, then your soul urge is to learn and explore as much as possible.</p><p>You have a charismatic personality, and your enthusiasm is infectious. You might be interested in travelling and exploring new career paths.</p><p>The main challenge of soul urge 5 is to face your fears. Though you have many friends and admirers, you may be experiencing more fear in your life than they would.</p><p>Your need to explore can also manifest in negative ways, such as drugs, drink, shopping, and sex. Whether in relationships or work, routine and commitment tend to scare you. You have all the makings of success. But developing discipline is crucial to manifest your success.</p>","6":"<p>Soul number 6 encompasses harmony, balance, and diplomacy. If you came up with soul urge 6 after adding up each vowel, then you likely have a close and loyal friend circle. Caring for the wellbeing of your friends and family is a driving force for you. When tempestuous feelings arise you prefer to hide them under a sweet smile.</p><p>You are very giving and generous towards your loved ones, and this gives you meaning. But sometimes you may lose sight of your own needs and wants to fulfil those of others. You do have a need to be appreciated. You are full of good advice and may reach your full potential in healing professions or the arts.</p>","7":"<p>If you got soul number 7 after adding up each vowel, then you are most likely a very independent person. You detest beliefs that are based on ‘thin air’. You need tangible evidence before you believe anything. Your analytical mind allows you to delve deeper into issues than other people might. You are on a constant path of self-development. You may even be looking to attain enlightenment.</p><p>You seek the truth, always. You ask deep, meaningful questions that may take a lifetime to answer. You may struggle to express your feelings (since these are not ‘tangible’). You need a partner who will give you space and independence you crave. Neediness does not go down well with you.</p>","8":"<p>Those with soul number 8 in their name place primary focus on material assets. This can be anything from money to legal matters, to power and wealth. You may experience more hunger for attaining success than other people. Your soul urge is to gain mastery over the physical world.</p><p>However, in the pursuit of attaining material wealth, you may lose sight of the bigger picture. Though your drive and ambition can help you succeed, it can also push you to take extreme action. Even though you are good at making money, you may also be prone to losing it just as quickly. You must find a balance between your ambition and the bigger picture to attain happiness.</p>","9":"<p>If the vowels in your name contain soul number 9, then you’re deeply concerned with global consciousness.</p><p>You might be driven by serving others to the detriment of your own needs. You have incredible mental clarity. This allows you to see things from a much broader perspective than others might.</p><p>The vibrational energy of number 9 is very strong. Sometimes, it may overpower your more selfish drives. As a result, you may be more idealistic, generous and unselfish than others.</p><p>Important aspects of your destiny are associated with going on an inner journey. This involves self- analysis and attaining important inner realisations. If you harness the full potential of your heart’s desire number, you will leave this world a better place.</p>","11":"<p>Soul number 11 is known as a master number. If your heart’s desire number is 11 then you are on a unique spiritual journey in this lifetime. (More so than all the other soul urge numbers.)</p><p>You have a well-developed sense of morality. Your strong intuition helps you understand the fleeting nature of the physical world. You intuitively know that we are all part of a bigger picture.</p><p>11 is a number with incredible power and strength. But acquiring that strength and growing into it can be difficult. Most people with heart’s desire number 11 start off in difficult circumstances. Your childhood may not have been a happy one, but wrought with trials. Your journey may not have been an easy one. However, through your suffering you have become wiser.</p><p>Now that you’re an adult you can solve problems effectively. You make solid judgments because you’ve been through so much.</p>","22":"<p>If your soul urge number is 22 then your inner urge is to leave a mark on this world in some way. In which area, it is up to you.</p><p>It may be the financial world, it may spirituality, it may even be political.</p><p>Soul number 22 possesses the power and intuitive understanding of the heart’s desire number 11. But not only that. It also has the practical aptitude of number 4. Together, these qualities make a potent mix.</p><p>Anyone with 22 in their name is set for making a positive and remarkable impact on the planet. However, your path may not always be an easy one. With huge potential comes huge responsibility. And people will hold you up to scrutiny, out of admiration and envy. But don’t let that hold you back. You know why you’re here, on this planet. Have the courage to follow what your heart’s desire number is telling you.</p>","33":"<p>The rarest of all master numbers, 33 is the ‘master teacher’. The most spiritually evolved of all numbers, it exemplifies the nurturing and loving qualities of soul urge number 6. If you have this number as your soul urge, then you’re very loyal and understanding. An attentive listener, you always try to see the best in people and forgive easily.</p><p>You tend to put everyone else’s needs above your own (sometimes to your detriment). You seek out beauty and harmony in all things. You are drawn to the arts, since artistic expression brings you immense satisfaction. But, despite all the talents that you possess, the life path of soul urge 33 is not always easy. Your abilities may not fully manifest until you reach the age of 35. Life is calling you to step into a leadership position that will enable you to serve the world.</p>"},"attitude":{"1":"<p>Those who are born with the sun number 1 give the impression of someone who’s carefree and independent. You’re not someone who relies on other people for support or guidance.</p><p>You are considered to be fairly driven in your respective field and tend to approach any task in life with a certain level of aggression. You can also be easily misconstrued as being stand-offish, but this is not always the case, as you’re often simply focused on your work.</p><p>You tend to enjoy taking care of business on your own terms. You’re well suited in a role of leadership. Number 1 people are often the influencers of the world, and they tend to have a remarkable impact on the lives of those around them. If you’re in this category, you are probably driven by an attitude that wants to overcome any situation and come out on top as a clear winner. You enjoy proving your point and whatever the cost, and find that you draw praise from others without having to try especially hard.</p><p>Some individuals belonging to this attitude number, however, may lack confidence. You need constant praise in order to fully kick-start your true characteristics.</p>","2":"<p>Individuals belonging to the second attitude number have a benevolent aura. You are quite sensitive at your core and are most often seen as the nice guy in the room. You can also be quite agreeable and are not difficult to persuade or dissuade from a given situation.</p><p>Those with number 2 are also naturally instinctive, and you are often drawn to the metaphysical or supernatural side of life. Your sensitivity opens you up to experiences that are beyond most people, and you get to see a vastly different dimension of existence. You are mystical and can be easily drawn into this world.</p><p>Your sensitivity also translates into your own inner world. You’re perceptive of situations developing around you, and you can be open to unusual experiences without qualms.</p><p>Some twos also claim to have magical abilities and can also possess clairvoyance abilities. Surprisingly though, you also use your keen eye in order to acutely analyze a given situation. This offers you deeper insights than your peers.</p><p>It isn’t unusual for you to experience deja vu and even manifest your destiny fairly competently. Instinctual and mystical, it is easy to pick out attitude number 2 people during life’s bizarre ordeals as they quickly emerge on top of such situations.</p>","3":"<p>Most of the social butterflies in the world tend to belong to the number 3, but this isn’t your only major trait. You have a magnetic personality, and people are drawn to you like a moth to a flame.</p><p>As a 3, you have a dynamic personality that allows you to accomplish multiple feats during the course of your lifetime. Being intelligent and savvy is also one of your strongest suits, and when you put these qualities together, you often have a dynamic force at hand.</p><p>If you’re looking at the life of the party, you’re probably looking at a person with the third attitude number in their hearts. As a 3, you may suffer from Peter Pan syndrome, where you never want to grow up. There are pros and cons to this, depending on how you look at it.</p><p>You tend to possess a very powerful quality, which is that you can have a profoundly positive or negative effect on the people around you. This is entirely down to your mood.</p><p>On happier days, you spread sunshine and butterflies. But beware of a number 3 in a bad mood, as even this is highly contagious. The lows, however, tend to be quite short-lived, as people with this attitude are able to quickly bounce back from the adversities in their life. You’re a great “showman” for your peers when you want to be, in that you can fake your mental state in order to please those around you.</p><p>Those with number 3 are great conversationalists, and you can learn a lot from them over a cup of coffee.</p>","4":"<p>Although the second attitude number is also associated with sensitivity, those with number 4 people are a different breed of sensitive altogether. You are the most dedicated and most dependable among us—the bedrock of society itself.</p><p>You are as reliable as clockwork. It’s unlikely you’ll take any illegal decisions in your life, and you can be the most faithful companion. Your grounded nature in life prevents you from being the biggest risk- taker around, but this is often misconstrued as being a boring person.</p><p>Make no mistake about it; you enjoy your good times just as much as the others around you. It’s just that you don’t need much to make yourself happy, and you can draw pleasure from the simple things in life. You may worry a lot about those you love, but this can also be misunderstood as being controlling or overbearing. If you recognize a number 4 in your life, make sure you cut them a break and appreciate them for being a solid part of your life.</p><p>Peaceful and somber, people can’t really read your mind. You take your time analyzing situations from all angles, and you often end up with the correct response in the end.</p>","5":"<p>Bright, bold and full of ideas, attitude number 5 belongs to the salient artist. You are the brave souls who enjoy taking risks and aren’t afraid of change in your life.</p><p>Much like the number 3, you also love being at the heart of the conversation. You’re often remembered as the most fun person at the party, and you love to flirt.</p><p>You’re constantly seeking new experiences and adventure. This is thanks to your brave and ever-vigilant attitude. You thoroughly enjoy being out on the road and making those epic journeys.</p><p>This highly open-minded attitude, however, also means you can excessively indulge in sex, drugs and alcohol. You’re a typical rock star!</p>","6":"<p>In the eyes of the number 6, nothing is more important than creating close social bonds. You have come to this conclusion after carefully analyzing the meaning of life. You’ve realized that nothing matters more than friends, family and lovers.</p><p>You love to take care of people. You also tend to extend this level of appreciation for interpersonal relations with your co-workers, making you an excellent colleague.</p><p>With your deeply analytical mind, you can always be counted on to get to the root of the problem. You always strive for perfection when it comes to any task given to you.</p><p>You are also the healers of the world, and you can use your understanding and love for people to help better their lives. You have strong attractive properties as well, and you tend to pull the best individuals towards you.</p>","7":"<p>The number 7 people of the world are scientifically-minded individuals who love education or knowledge. You are the scholars of the world and you strive to increase our collective understanding of anything and everything.</p><p>Although you can be seen as an introvert, you love the mystery of life and are often focused on things that other people deem unworthy. This gives you a great edge in life and allows you to find breakthroughs that others miss with their intelligence and astuteness.</p><p>People with number 7 as their sun number are one of the most difficult to read in general. You don’t really make the effort to change this impression unless you’re given a good reason to. You’re too busy focusing all your attention on the big questions of life.</p>","8":"<p>Natural born leaders, number 8 people have a stone-cold personality that’s built to be extremely dedicated to their cause. You have the will and skill to execute and complete any task they set their mind to, and you take on the leadership role when it is most required.</p><p>Eights are the greatest politicians, businessmen, and entrepreneurs of the world. You are agents of change and you use your leadership skills to transform society in the image you see fit.</p><p>Finances are another strong suit of this number, and you tend to rule the monetary world because you want to give your closest ones the very best in life. You are bright and open with your opinions, nobody will ever need to ask you to speak your mind.</p>","9":"<p>Prudency is a trait that is reserved for the nines of the world. You are a gentle giant and the most socially aware of all the numbers. All the saints and martyrs of the world belong to the number 9, and you can give up everything for the right cause.</p><p>At your core, you are purely concerned about the bigger picture and the well-being of the greater world. As a humanitarian, you can use your social skills in order to truly make a difference in the most noble manner possible. You are the binding forces that bring us closer to one another with your actions.</p><p>A number 9 is also a beast of burden, and you can take any punishment necessary in order to serve the cause you deem worthy.</p><p>Your Personality Number You know who you are. You know your mind, your thoughts, your opinions. You have a sense of your personality. Yet other people don’t see you the way you see you.</p><p>But don’t worry. Your personality has a number associated with it. That number will help you figure out what people think of you.</p><p>How to Calculate Your Personality Number 1. Write Down Your Full Name Let’s get this free numerology Udbit started and get you filling your personality number in on your numerology chart. Write down your full name. First name, middle name and last name you have on your birth date, please. You need the consonants from all of them. Let’s use the fictional JAMIE RAE WILKINSON. The consonants are J, M, R, W, L, K, N, S and N again.</p><p>2. Convert the Letters Each letter translates to a number:</p><ul><li>1 — J, S.</li><li>2 — B, K, T.</li><li>3 — C, L.</li><li>4 — D, M, V.</li><li>5 — N, W.</li><li>6 — F, X.</li><li>7 — G, P, Y.</li><li>8 — H, Q, Z.</li><li>9 — R</li></ul><p>JAMIE RAE WILKINSON’s consonants become 1, 4, 9, 5, 3, 2, 5, 1 and 5. 3. Add the Numbers Together In Jamie’s case we get 1 + 4 + 9 + 5 + 3 + 2 + 5 + 1 + 5 = 35.</p><p>4. Reduce to One Digit Personality numbers, and most numbers in numerology, are single-digit numbers with the exception of Master Numbers 11, 22 and 33. But the sum of 3 and 5 is 8, so in this case, Jamie’s personality number is 8.</p><p>What Are Master Numbers?</p><p>You’re very lucky if you end up with 11, 22 or 33 on your numerology chart. Master Numbers are rare, they’re supercharged, and they hold traits of their sum and the matching digits that make up the number. A person with personality number 11 on their numerology chart will have some powerful traits of personality numbers 1, 2 and, of course, 11, for example.</p>"},"personality":{"1":"<p>Some of their key traits are:</p><ul><li>Confidence.</li><li>Loyalty.</li><li>Leadership skills.</li><li>Creativity.</li></ul><p>Ones need to work on:</p><ul><li>Their ego.</li><li>Their lack of compassion.</li><li>Being overconfident.</li><li>Stubbornness.</li></ul><p>Ones are born leaders. Is that surprising at all? Probably not because they have an ego, and they’re stubborn about it. They’re risk-taking, self-driven pioneers who fear nothing and nobody. They’re also very creative, and a creative leader is a great one, right?</p><p>People might not be so sure about that. Ones are so full of confidence; they scare people off. They need to calm down, approach things with less vigor and keep their ego in check. Let people who lack the confidence get close to them, as people are afraid to as ones are now. Work compassionately, lead gently and people will flock to ones.</p>","2":"<p>Some of their key traits are:</p><ul><li>Being trustworthy.</li><li>Honesty.</li><li>Reliability.</li><li>Friendly.</li></ul><p>Twos need to work on:</p><ul><li>Moodiness.</li><li>Shyness.</li></ul><p>Personality number 2s are the best kind of friends. They’re trustworthy so you can confide in them, and they’re honest. If you tell them something they don’t like they’ll let you know, but in a warm way that keeps the peace.</p><p>Twos are natural peacemakers, but they’ll fight if they have to. They’re fiery despite their shy nature. Perhaps keeping the fight inside is what makes them so moody.</p><p>Despite the moodiness, twos are talented with great ideas and are very philosophical. You may admire them for these traits, and their soft natured warmth.</p>","3":"<p>Some of their key traits are:</p><ul><li>Opportunistic nature.</li><li>Intuition.</li><li>Communication skills.</li><li>Creativity.</li></ul><p>Threes need to work on:</p><ul><li>Manipulative streak.</li></ul><p>Threes are talkative and talented at it. They can attract people easily with excellent communication skills, and keep them with their creativity.</p><p>It’s easy for threes to make friends, maybe because of their chatty side, maybe because of their lucky streak. Or maybe it’s because threes are intelligent and opportunistic, so they know when to pounce on a person. They’re fast at making wise decisions, which makes them successful in all aspects of life. However, threes sometimes come across as being manipulative. Even if it’s unintentional, that’s something threes need to work on.</p>","4":"<p>Some of their key traits are:</p><ul><li>Family-oriented.</li><li>Well-dressed.</li><li>Stability.</li><li>Maturity.</li><li>Nurturing nature.</li><li>Pragmatic.</li></ul><p>Fours need to work on:</p><ul><li>Being too serious.</li><li>Dull attitude.</li></ul><p>Fours make for the perfect gentlefolk. They’re organized, well dressed, and are very close to their family. They’re the types of well put together people that others turn to in a crisis.</p><p>Personality number 4s are very mature, even from a young age. They’re pragmatic in their outlook, consistent in their actions and they dominate any scenario. But they won’t put you down if you don’t match their stable, unshakeable ways. They’re very nurturing towards others and make for excellent managers, helpers and guides.</p><p>However, their pragmatic, systematic outlook in life makes them come across as boring. They’re too serious and need to learn to loosen up a little.</p>","5":"<p>Some of their key traits are:</p><ul><li>High spirited.</li><li>Travel enthusiast.</li><li>Adaptable.</li></ul><p>Fives need to work on:</p><ul><li>Over-burdening.</li></ul><p>Fives are a joy to know. Their spirits are so high it’s breathtaking, and they love to travel. What else would a risk-taker who loves life do, right?</p><p>Personality number 5 people can handle almost any challenge, and they’ll fight zestily if anything goes awry. They’re very good at handling change and challenges, positive and negative. The positive changes they like are trends and pop culture, but the negatives could be anything.</p><p>Fives only falter when they work too hard when something goes wrong. They tend to overburden themselves, whether it’s at work or being everyone’s shoulder to cry on.</p>","6":"<p>Some of their key traits are:</p><ul><li>Warmth.</li><li>Well-balanced.</li><li>Responsible.</li><li>Caring.</li></ul><p>Sixes need to work on:</p><ul><li>Over-worrying.</li><li>Financial frivolity.</li><li>Vulnerability.</li></ul><p>Sixes are generous beings who like caring for others. They’re friendly, so they’ll be warm and loving towards anyone right away. They’re so beautiful on the inside and care more about a person’s inside than outside. However, sixes are very vulnerable when criticized and would do well to toughen up. They also tend to worry a lot, especially over money. They’re not particularly logical when it comes to their spending habits.</p>","7":"<p>Some of their key traits are:</p><ul><li>Intelligence.</li><li>Rationality.</li><li>Dignified.</li></ul><p>Sevens need to work on:</p><ul><li>Reserved attitude.</li><li>Unemotional nature.</li></ul><p>Sevens are intelligent, dignified people. Some might go as far as to call them scholars. No matter what the situation, they react with dignity and rationality.</p><p>Personality number 7 people make wonderful poets, aided by their intelligence and the air of mystery about them. Their work may be quirky, as are they, and they don’t care if you find it strange.</p><p>Although this confidence they have in themselves can sometimes be a downer. Sevens are used to people mocking their mysterious ways, their odd dress sense and their poetry. So they’ve adopted a reserved and “don’t-care” attitude about all aspects of life. Some people find this unappealing.</p>","8":"<p>Some of their key traits are:</p><ul><li>Amazing judgment.</li><li>Successful.</li><li>Intuitive.</li><li>Controlled.</li></ul><p>Eights need to work on:</p><ul><li>Show-offiness.</li><li>Dominating people.</li></ul><p>Eights are great judges of character. Their intuition is powerful, so they know the types of people they should be around. Because of this and their strong, self-controlled nature, they’re very successful in life. However, their strong and controlled attitude may come across as too dominating to others, so they may shy away. They may also be disliked for showing off expensive things, like designer clothes. Eights can be very materialistic at times.</p><p>Though eights are persuasive when they want their way, they are not easily swayed by others.</p>","9":"<p>Some of their key traits are:</p><ul><li>Influential.</li><li>Magnetic.</li><li>Charming.</li><li>Confidence.</li><li>Philanthropic.</li></ul><p>Nines need to work on:</p><ul><li>Being aloof.</li><li>Entitlement.</li></ul><p>Nines are adored by many. They’re elegant, charismatic and graceful by nature. They have a raw magnetism that draws people in. They keep people close with ease because they’re so well-versed, and their confidence is catching. But nines need to be careful because confidence can turn to cockiness in seconds.</p><p>Some nines even get aloof and start acting arrogant and self-entitled, with the more positive attention they get. It’s not ideal for an influential and charming person to come across in this manner.</p>","11":"<p>Some of their key traits are:</p><ul><li>Sensitivity.</li><li>Gentle nature.</li><li>Passionate.</li><li>Patience.</li></ul><p>Elevens need to work on:</p><ul><li>Vulnerability.</li></ul><p>Elevens are gentle, loving people who have no time for arguments. They just want to be at peace and be surrounded by good, loving friends. It’s easy for an eleven to make these friends, even when being cautious, thanks to their patient, understanding nature and listening skills.</p><p>Personality number 11 people tend to be overly vulnerable, though. Negativity is draining, and people often see them as a victim or a target to lash out at. But they’re much stronger than most people realize, including themselves. They can learn to handle the pressure.</p>","22":"<p>Some of their key traits are:</p><ul><li>Reliability.</li><li>Consistency.</li><li>Powerful.</li></ul><p>Twenty-twos need to work on:</p><ul><li>Self-doubt.</li></ul><p>Twenty-twos are driven individuals who you can rely on. They’re consistent and powerful, and you can rely on them to do excellent work with efficiency, expertise and excellency.</p><p>But personality number 22s doubt themselves a lot. They often feel insecure and inferior to those around them. Because of their lack of confidence, they lose their drive and finding their ambition becomes harder. This is something to work on for sure.</p>","33":"<p>Some of their key traits are:</p><ul><li>Confidence.</li><li>Inspiring.</li><li>Parental nature.</li><li>Artistic.</li></ul><p>Thirty-threes need to work on:</p><ul><li>Bad judge of character.</li><li>Vulnerable.</li><li>Worrying.</li></ul><p>Thirty-threes are confident and inspiring individuals who often treat loved ones with a maternal or paternal vibe. People look up to them and are inspired by them as they would be by a parent. They make for wonderful nurturers but are also incredible artists. Be it music, drawing, writing, gardening—there’s art to be made.</p><p>Sadly, these nurturing and artistic beings are highly vulnerable to criticism and worry a lot. They’re not the best at judging people either, so may end up surrounded by people who aren’t healthy for them. This vulnerability is similar to what sixes experience. After all, 33s and sixes tend to share some traits as 3 + 3 = 6.</p>"},"birthday":{"1":"<p>You are innovative in creating opportunities, unafraid to start something new that has never been done before, a self-starter. You’re determined and enduring, and these will get you through struggles and eventually lead to your achievement.</p><p>Birthday number 1 is positive, inventive and strong in every sense of the word. You’re determined with your approach to those around you, and you become stubborn in the process.</p>","2":"<p>Those born on the second day of the month are intuitive and have an uncompromising numerology that makes them find solutions faster than others. You analyze all sides of a situation, pointing out the best with beneficial outcomes.</p><p>You’re both romantic and gentle in equal measure. You’re a creative individual, have a rich imagination and your strength lies in your mind.</p>","3":"<p>You have a natural way of conveying your thoughts in conversations. You’re upbeat and charismatic, and this makes others agree with your ideas.</p><p>Birthday number 3’s two main features are courage and ambition. You often don’t have the time for romantic engagements. The mystery and intrigue that comes with relationships drives you crazy.</p>","4":"<p>A Birthday number 4 is hardworking and resilient. You’re an anchor and you create stability and rationality in situations.</p><p>With the right initiative and training, you have the potential to achieve a lot in the material world. Your numerology gives you the ability to work on your creative ideas with the help of your broad vision.</p>","5":"<p>You adapt to life situations no matter how challenging they seem. You get to grab unseen opportunities. You’re flexible, and that’s your strength.</p><p>You have a longing to get out of town, visit new places and have fun, memorable adventures. Gettng out of your comfort zone helps you satisfy your longing for change and excitement. People with this Birthday number are progressive, adaptable and do well with variety.</p>","6":"<p>You often find number 6s with careers in the arts or healing. You have a knack for seeing the positive in those around you and encouraging them to embrace it.</p><p>You flawlessly take charge of any situation and make things fall into place for the good of everyone. Your positive energy makes you close to children and animals.</p>","7":"<p>You have an inquisitive numerology that drives you to unearth certain mysteries. You’re able to acquire knowledge in different spheres and this makes you more informed than others. You have a particularly analytical and developed mind.</p><p>You’re gifted with research, detached data analysis and always looking for answers to the bigger questions in life. When you specialize in one field, you quickly develop immense expertise.</p>","8":"<p>You are a born achiever. You reach your set goals in unusual ways and your life is full of success stories. To feel satisfied in this life, you feel the need to have material abundance.</p><p>Money is your main focus, but it won’t necessarily come smoothly or easily to you. The same goes for achieving status in life. Gaining respect from the world is important to this Birthday number.</p>","9":"<p>If your birthday is on the 9th, you use your numerology and unique vision to incite transformation and change on both international and local levels. You have the ability to make anything and everything happen.</p><p>For all your achievements, you’ll learn to accept a limited amount of rewards. You will still continue to work for the greater good, since your numerology dictates that you always help others.</p>","10":"<p>Anyone with this Birthday number is a leader. You lead others with a different numerology in carrying out things that you’ve come up with straight from your mind. Also, you have a knack for taking the initiative and providing solutions to difficult problems.</p><p>At all times, work towards seeing the matter to the end. Retreat only when you’ve exhausted all possible solutions to the problem.</p>","11":"<p>You’re intuitive, and this makes you see through situations of others and analyze them. If you were born on the 11th, you have a unique ability to solve the most difficult issues. Your unbiased nature and intuition allow you to pay attention to all sides of any situation.</p>","12":"<p>Individuals with this unique Birthday number are all about creativity, and this makes them express their feelings and insights with a uniqueness that benefits others.</p><p>This number is synonymous with originality, artistic talent and excessive vitality. These are prevalent if you have this Life Path number. You inspire those around you and have a special place in the community.</p>","13":"<p>You’re an optimist and have a knack for birthing creative ideas that transform into reality. Your numerology dictates that you remain practical and you work steadily to achieve your goals.</p><p>You have an insatiable appetite for success if your birthday falls on the 13th. You’re not really good at working as a team. You can be a good initiator, risk-taker, entrepreneur and innovator.</p>","14":"<p>Being open-minded is what you are, but you take caution before making decisions and jumping into matters. This allows you to focus on priorities.</p><p>Since you’re somewhat of a rolling stone, you’re destined to experience the physical world in all its glory. You’re naturally social, vivacious and curious. You have the ability to bring in people from various walks of life.</p>","15":"<p>Your nature is curious and social. This makes you meet different people. You have great love for others. You’re kind and generous, helping people is embedded deep in your numerology.</p><p>You have a good heart that makes you selfless and protective of those you love. You are known to be a nurturing, responsible and family-oriented individual.</p>","16":"<p>B irthday number 16’s mind is inquisitive and uncovers truths that matter. You can see through people’s motives. You have a very high intuition and should spend a good chunk of your time nurturing this aspect on your own. This will help to level out your mostly mental approach to dealing with life’s problems.</p>","17":"<p>Everyone with Birth day number 17 is productive, independent and ambitious. Your performance is efficient, focused and skilled.</p><p>You’re an excellent leader, and you’re a pro at organization and management. You know everyone and you often connect one person to the next.</p>","18":"<p>You’re open-minded both in the mind and heart. Everyone with this unique numerology or Birth day number is born with a purpose to leave the world better than they found it.</p><p>Compassion is a vital part of your numerology. You find satisfaction in being of service to humanity. You’re dedicated to the greater good and are naturally compassionate, philanthropic and creative.</p>","19":"<p>Everyone whose birthday falls on the 19th is very ambitious and successful. You’re full of extreme potential in life and work. You dare to take big risks that can help you achieve your desires. You’re a natural leader, so you’ll likely find yourself in a position of authority at some point in your life. Some of the traits associated with this birthday number include independence, individualism and resilience.</p>","20":"<p>You connect with others of the same day number in the most mysterious of ways. You give yourself into building relationships and you’re capable of addressing the needs of others through your sensitive intuition.</p><p>You’re in a perfect position to advise others toward the most fair and beneficial outcome. You also have the gift of understanding people’s unspoken feelings, fears and thoughts. Your numerology makes you an excellent supporter and guide to anyone who looks to you for counsel.</p>","21":"<p>Anyone with the 21st numerology excels in social settngs. You connect with people through your charm and creativity, which is exciting to those around you.</p><p>If you were born on day 21, you have exceptional potential. Because of your kindness and tolerance, you try as much as you can to understand others.</p>","22":"<p>You create great things. You’re a team leader with determination and hard work. Anyone born under this number is courageous, imaginative, loving, practical, emotional and family- oriented. You also have a good sense of intuition and incredible organization skills.</p>","23":"<p>You embrace life with all its possibilities, which comes from your zeal and zest for life. Your optimism is an inspiration to others.</p><p>You’re creative, sharp and knowledgeable. Those born on this date are ambitious and spiritual individuals. You love to create and use your imagination.</p>","24":"<p>Your loyalty to your loved one is what makes you. Anyone born on day number 24 maintains a balance and stability in relationships.</p><p>Some of your strengths include being artistic, loyal, keeping the balance in your relationships and being family-oriented. This birthday number is often too sensitive, and you can sacrifice abundantly more than you should.</p>","25":"<p>You’re good at processing information both consciously and subconsciously. Your Birth day number gives you an endless curiosity that can bring a world of awareness through various subjects. Individuals born on this day are kind, sensitive, unpretentious and modest. They have artistic tendencies, are entertaining and very creative.</p>","26":"<p>You have an intuition of what people want. This gives you the power to come up with innovative solutions that can serve their needs.</p><p>You are self-confident, diplomatic, practical and organized. Your need for status makes you want to show off with a fancy house or car. At times, you may overdo this and appear too showy or stuck up to those around you.</p>","27":"<p>Tolerance and compassion are your nature; you have an open mind that makes you able to acquire immense insights and knowledge and apply it for the greater good.</p><p>You possess business skills and you could achieve huge results in important areas. Your unique numerology brings about endurance and determination that will push you towards achieving success.</p>","28":"<p>You are a team builder and acknowledge the importance of working with others. Your ability to bring people together and gear a team towards achievement makes you a compassionate leader. People with their birthday on the 28th are known for their competitive nature, popularity and intelligence. You can’t help but be true to yourself and not go with the crowds.</p>","29":"<p>You connect things through your numerology and incredible ability of bringing things together— which comes from the powerful insights that make you see clearly.</p><p>Everyone with birthday number 29 has a natural balance of inconsistency and inconstancy. Within you is also a perfect blend of liveliness, softness and rebelliousness.</p>","30":"<p>Originality, innovative thinking, and excellent communication are your strongholds. These make you convey ideas to others in the most convenient ways.</p><p>You’re often considered innocent and childlike. You’re also very talented, but you’ll need some guidance as you grow. You can be superficial and silly. Also, you’re very intelligent, funny and charming, not to mention quite attractive.</p>","31":"<p>You approach life with practical skills and a touch of imagination. You’re always thinking of creative ideas and you have the organizational skills to put them into the physical plane.</p><p>Individuals with this birthday number are disciplined and hardworking yet stubborn. Because of your creative nature, you’ll develop a close attraction to the arts.</p>"},"debt":{"13":"<p>If you have a connection with path 13, it means that the biggest problem from your previous life was your lazy attitude. Laziness is the most dominant lesson associated with this path; this sign is telling you that you spent a majority of your previous life or lives in a wasteful state.</p><p>Those of you who have 13 as their karmic debt number need to focus all their talent and energy towards a productive cause because there is a lot of latent build-up from previous lives that need to be exercised.</p><p>If you’re seeing this number, then you probably have a propensity to take one too many shortcuts in life, and you need to stop doing this immediately. There is no substitute for hard work, and this is the vital lesson that you need to take away from your associated number.</p>","14":"<p>The karmic debt number 14 is directly related to the notion of control. Either you lack control or you seek far too much control than what’s good for you. It is Ued into notions of power and your personality being drawn towards this attitude no matter what the cost.</p><p>It is quite likely that you spent your past lives wrestling control away from other people. If you feel like you lack control in your current life, it is probably the result of these actions bearing consequence now.</p><p>You can begin to take control and erase your karmic debt by focusing on principles of modesty and attempting to maintain emotional awareness at all times. You have to be aware of the result of your actions on others and try and contribute meaningfully to the lives of people around you.</p>","16":"<p>Individuals who have a karmic debt 16 path will find that their ego connects their previous and current lives. It is quite likely that you had an inflated sense of ego, and this caused great harm or distress to those around you. Ego can be a powerful thing! It can help build the world up or even tear it down entirely. Your ego was clearly used for non-constructive purposes in your previous lives, which is why your debt is seeking you to deflate your ego and become more in touch with your inner self.</p><p>There are many benefits to the concept of ego contemplation, but it is not an easy journey and is perhaps the toughest lesson to be learned from all debt numbers. You need to simply take your time with this process, not allow yourself to get frustrated with the results, and merely focus on building humility and modesty over time.</p>","19":"<p>Those who are Ued to this path were possibly quite selfish in their previous lives, and the debt being carried over is related to the damage caused by their selfish attitude.</p><p>If you’re finding yourself being drawn to this number by either your life path or personality number, it is important that you remember that the lesson for you here is to focus less on yourself and more on the world around you.</p><p>The message is clear that you need to broaden your inner world and let the greater world in. This helps reduce your superficial tendencies and allows you to build more meaningful relationships with the people around you.</p>"},"py":{"1":"<p><b>Positives:</b> Initiating new projects, independence, leadership.</p><p><b>Challenges:</b> Resistance to change, impatience.</p>","2":"<p><b>Positives:</b> Cooperation, relationships, harmony.</p><p><b>Challenges:</b> Sensitivity, indecisiveness.</p>","3":"<p><b>Positives:</b> Creativity, communication, social activities.</p><p><b>Challenges:</b> Scattered energy, lack of focus.</p>","4":"<p><b>Positives:</b> Practicality, building foundations, hard work.</p><p><b>Challenges:</b> Feeling restricted, impatience.</p>","5":"<p><b>Positives:</b> Adventure, freedom, adaptability.</p><p><b>Challenges:</b> Restlessness, scattered energy.</p>","6":"<p><b>Positives:</b> Family, home, service, responsibility.</p><p><b>Challenges:</b> Overbearing, sacrificing too much.</p>","7":"<p><b>Positives:</b> Introspection, spiritual growth, analysis.</p><p><b>Challenges:</b> Isolation, overthinking.</p>","8":"<p><b>Positives:</b> Material success, recognition, leadership.</p><p><b>Challenges:</b> Workaholism, materialism.</p>","9":"<p><b>Positives:</b> Culmination, humanitarianism, letting go.</p><p><b>Challenges:</b> Emotional intensity, endings.</p>"}}
+
+const CATS=[
+ ["Destiny / Expression","destiny","Sum the reduced totals of each name part"],
+ ["Soul Urge / Heart’s Desire","soul","Sum the vowel values, including Y where it sounds as a vowel"],
+ ["Personality","personality","Sum the consonant values"],
+ ["Life Path","life","Reduce the birth day, month and year separately, then add"],
+ ["Attitude","attitude","Add the reduced birth day to the calendar month"],
+ ["Birthday","birthday","The calendar day of birth as entered"],
+ ["Personal Year","py","Add the birth day and month to the chosen calendar year"]
+];
+const DEBT={"13":"13/4","14":"14/5","16":"16/7","19":"19/1"};
+const LESSON={1:"Standing on your own two feet",2:"Patience with others and receiving support",3:"Expression, play and being seen",4:"Order, discipline and follow-through",5:"Flexibility and embracing change",6:"Responsibility and accepting love",7:"Trust in inner knowing and study",8:"Money, authority and personal power",9:"Compassion, letting go and forgiveness"};
+function lv(ch){const c=ch.toUpperCase();if(c<"A"||c>"Z")return 0;return (c.charCodeAt(0)-65)%9+1;}
+function dsum(n){return String(n).split("").reduce((a,d)=>a+Number(d),0);}
+function isMaster(v){return v===11||v===22||v===33;}
+function reduce(n,keepMaster){let seq=[n];if(keepMaster&&isMaster(n))return {value:n,steps:seq};while(n>9){n=dsum(n);seq.push(n);if(keepMaster&&isMaster(n))break;}return {value:n,steps:seq};}
+function debtKey(obj){const hit=(obj.steps||[]).find(s=>typeof s==="number"&&DEBT[s]);return hit?DEBT[hit]:"";}
+function getDob(){
+  const d=document.getElementById("dday").value.trim(),m=document.getElementById("dmon").value.trim(),y=document.getElementById("dyr").value.trim();
+  if(y.length!==4)return "";
+  const dn=Number(d),mn=Number(m),yn=Number(y);
+  if(!dn||!mn||dn>31||mn>12)return "";
+  return y+"-"+String(mn).padStart(2,"0")+"-"+String(dn).padStart(2,"0");
+}
+function analyse(){
+  const name=document.getElementById("name").value||"";
+  const dob=getDob();
+  const pyRaw=document.getElementById("py").value;
+  const ySel=[...document.querySelectorAll(".ymap select")];
+  const letters=[...name].filter(c=>/[A-Za-z]/.test(c));
+  let yIdx=0;const marks={};
+  letters.forEach((c,i)=>{if(c.toUpperCase()==="Y"){const s=ySel[yIdx++];marks[i]=s?s.value:"V";}});
+  const parts=name.split(/[\s\-]+/).filter(Boolean);
+  let destinyRaw=0,soulRaw=0,persRaw=0;const partRows=[];let li=0;const lt=[];const present=new Set();
+  parts.forEach(p=>{
+    const chars=[...p].filter(c=>/[A-Za-z]/.test(c));
+    let pt=0,v=0,k=0;
+    chars.forEach(ch=>{
+      const val=lv(ch),isY=ch.toUpperCase()==="Y";
+      const role=isY?(marks[li]==="C"?"consonant":"vowel"):("AEIOU".includes(ch.toUpperCase())?"vowel":"consonant");
+      if(val){present.add(val);}
+      if(role==="vowel")v+=val;else k+=val;
+      pt+=val;lt.push({ch:ch.toUpperCase(),val,role});li++;
+    });
+    const pd=reduce(pt,false);
+    partRows.push({part:p,total:pt,digit:pd.value,debt:debtKey(pd),steps:pd.steps});
+    destinyRaw+=pd.value;soulRaw+=v;persRaw+=k;
+  });
+  const D=reduce(destinyRaw,true),S=reduce(soulRaw,true),P=reduce(persRaw,true);
+  let L=null,A=null,B=null,Y=null;
+  if(dob){
+    const d=new Date(dob+"T00:00:00");const day=d.getDate(),mon=d.getMonth()+1,yr=d.getFullYear();
+    const rd=reduce(day,true).value,rm=reduce(mon,true).value,ry=reduce(yr,true).value;
+    L=reduce(rd+rm+ry,true);A=reduce(rd+mon,false);
+    B={value:day,day,steps:[day]};
+    const py=pyRaw?Number(pyRaw):new Date().getFullYear();
+    Y=reduce(rd+rm+reduce(py,false).value,false);Y.year=py;
+  }
+  const missing=[];for(let i=1;i<=9;i++)if(!present.has(i)&&letters.length)missing.push(i);
+  return {D,S,P,L,A,B,Y,partRows,lt,destinyRaw,soulRaw,persRaw,missing,letters};
+}
+function pick(r,key){
+  if(key==="destiny")return r.D;if(key==="soul")return r.S;if(key==="personality")return r.P;
+  if(key==="life")return r.L;if(key==="attitude")return r.A;if(key==="birthday")return r.B;return r.Y;
+}
+let selected="life";
+function lookup(cat,num){
+  const t=INTERP[cat]&&INTERP[cat][String(num)];
+  if(t)return {theme:t[0],text:t[1],cat};
+  const g=INTERP.general&&INTERP.general[String(num)];
+  if(g)return {theme:g[0],text:g[1],cat:"general"};
+  return null;
+}
+function catName(key){const c=CATS.find(c=>c[1]===key);return c?c[0]:"Number";}
+function debtFor(key,r){
+  if(!DEBT_CATS.includes(key))return "";
+  if(key==="destiny"){
+    const o=r.D;
+    const chain=o?debtKey(o):"";
+    if(chain)return chain;
+    const part=r.partRows.find(p=>p.debt);
+    return part?part.debt:"";
+  }
+  if(key==="birthday"){
+    const b=r.B;
+    return b && DEBT[String(b.day)] ? DEBT[String(b.day)] : "";
+  }
+  const o=pick(r,key);return o?debtKey(o):"";
+}
+let unlocked=false;
+function extendedHtml(key,num,debt){
+  const full=FULL[key]&&FULL[key][String(num)];
+  const dk=debt?String(parseInt(debt,10)):"";
+  const df=dk&&FULL.debt?FULL.debt[dk]:"";
+  if(!full&&!df)return "";
+  const body=`${full||""}${df?`<div class="debtnote">${df}</div>`:""}`;
+  if(unlocked)return `<div class="fulltext">${body}</div>`;
+  return `<div class="lock" id="lock">
+    <div class="lockhead"><span class="lk">🔒</span><div><b>Full notes</b><div class="hint">Everything written about this number. Password required.</div></div></div>
+    <div class="lockform"><input id="pw" type="password" inputmode="numeric" maxlength="8" placeholder="Password" autocomplete="off" aria-label="Password"><button class="act" id="unlock">Unlock</button><span class="err" id="pwerr"></span></div>
+  </div>`;
+}
+function wireLock(){
+  if(unlocked)return;
+  const btn=document.getElementById("unlock");if(!btn)return;
+  const pw=document.getElementById("pw"),err=document.getElementById("pwerr");
+  const go=()=>{
+    if(pw.value.trim()==="369"){unlocked=true;render();}
+    else{if(err)err.textContent="Wrong password";pw.value="";pw.focus();}
+  };
+  btn.addEventListener("click",go);
+  pw.addEventListener("keydown",e=>{if(e.key==="Enter")go();});
+}
+function render(){
+  const r=analyse();
+  const name=document.getElementById("name").value.trim();
+  const dobVal=getDob();
+  const cardsEl=document.getElementById("cards"),detailEl=document.getElementById("detail");
+  if(!name&&!dobVal){
+    cardsEl.innerHTML='<div class="card"><div class="k">Awaiting input</div><div class="v">—</div><div class="m">Enter a name and date of birth</div></div>';
+    detailEl.innerHTML='<h3>No result selected</h3><p class="src">Enter a name and date of birth, then tap any card to read what the number means in that category.</p>';
+    document.getElementById("karmasec").style.display="";
+    document.getElementById("karma").innerHTML='<p class="hint">Karmic lessons appear once a birth name is entered.</p>';
+    document.getElementById("basis").innerHTML=CATS.map(([l,k,b])=>`<tr><td><b>${l}</b></td><td class="num">—</td><td>${b}</td></tr>`).join("");
+    document.getElementById("workings").innerHTML='<p class="hint">Enter a name to see each letter and each name-part subtotal.</p>';
+    document.getElementById("birth").innerHTML='<p class="hint">Enter a date of birth to see the components and digit sums.</p>';
+    return;
+  }
+  cardsEl.innerHTML=CATS.map(([label,key,basis])=>{
+    const o=pick(r,key);
+    if(!o)return `<div class="card"><div class="k">${label}</div><div class="v">—</div><div class="m">${basis}</div></div>`;
+    const master=o.value===11||o.value===22||o.value===33;
+    const debt=debtFor(key,r);
+    return `<button class="card ${selected===key?"sel":""} ${master?"master":""} ${debt?"debtcard":""}" data-cat="${key}">
+      <div class="k">${label}</div>
+      <div class="v">${o.value}${master?'<span class="pill gold">master</span>':''}${debt?`<span class="pill">${debt}</span>`:""}</div>
+      <div class="m">${o.year?"year "+o.year:label==="Birthday"?("day "+o.day):""}</div></button>`;
+  }).join("");
+  cardsEl.querySelectorAll(".card[data-cat]").forEach(b=>b.addEventListener("click",()=>{selected=b.getAttribute("data-cat");render();}));
+  // detail
+  const key=selected,o=pick(r,key);
+  if(o){
+    const info=lookup(key,o.value)||lookup("general",o.value);
+    const debt=debtFor(key,r);
+    const dinfo=debt?INTERP.debt[debt]:null;
+    detailEl.innerHTML=`
+      <h3>${catName(key)} — ${o.value}</h3>
+      ${info?`<div class="theme">${info.theme}</div><p>${info.text}</p>`:`<p class="src">No interpretation stored for this value.</p>`}
+      ${dinfo?`<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+        <div class="theme">Karmic debt ${debt} — ${dinfo[0]}</div><p>${dinfo[1]}</p></div>`:""}
+      ${extendedHtml(key,o.value,debt)}`;
+    wireLock();
+  } else {
+    detailEl.innerHTML='<h3>Not calculated</h3><p class="src">This category needs the date of birth.</p>';
+  }
+  // karma — only shown when there is something to show
+  const debtRows=CATS.filter(([l,k])=>debtFor(k,r)).map(([l,k])=>{const d=debtFor(k,r);return `<div class="chip"><b>${l}</b> — karmic debt ${d} · ${INTERP.debt[d]?INTERP.debt[d][0]:""}</div>`;});
+  const lessonRows=r.missing.map(n=>`<div class="chip"><b>${n}</b> — ${LESSON[n]}</div>`);
+  const karmaEl=document.getElementById("karma"),karmaSec=document.getElementById("karmasec");
+  if(!debtRows.length&&!lessonRows.length){karmaSec.style.display="none";karmaEl.innerHTML="";}
+  else{
+    karmaSec.style.display="";
+    karmaEl.innerHTML=`
+      ${lessonRows.length?`<h2 style="margin-top:0">Karmic lessons — numbers missing from the name</h2><div class="chips">${lessonRows.join("")}</div>`:""}
+      ${debtRows.length?`<h2 style="margin-top:${lessonRows.length?18:0}px">Karmic debt</h2><div class="chips">${debtRows.join("")}</div>`:""}`;
+  }
+  // basis
+  document.getElementById("basis").innerHTML=CATS.map(([label,key,basis])=>{
+    const o=pick(r,key);
+    if(!o)return `<tr><td><b>${label}</b></td><td class="num">—</td><td>${basis}</td></tr>`;
+    const chain=(o.steps||[]).filter(s=>typeof s==="number").join(" → ");
+    const debt=debtFor(key,r);
+    return `<tr><td><b>${label}</b>${debt?` <span class="pill">${debt}</span>`:""}</td><td class="num">${o.value}</td><td>${basis}<br><span class="hint">${chain}</span></td></tr>`;
+  }).join("");
+  // number profile — uniform with the five-element assessment: ranked bars
+  const profEl=document.getElementById("profile");
+  if(profEl){
+    if(!name){profEl.innerHTML='<p class="hint">Enter a name to see how its letters distribute across the numbers.</p>';}
+    else{
+      const tally={};let total=0;
+      r.lt.forEach(x=>{if(!x||!x.val)return;tally[x.val]=(tally[x.val]||0)+1;total++;});
+      const nums=Object.keys(tally).map(Number).sort((a,b)=>tally[b]-tally[a]||a-b);
+      const hue=n=>n===11||n===22||n===33?"var(--gold)":["#5c8a5c","#c1573f","#b3894b","#6f7d8b","#456d9c"][(n-1)%5];
+      profEl.innerHTML=total?nums.map(n=>{
+        const c=tally[n],pct=Math.round(c/total*100);
+        return `<div><div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px">
+          <strong style="font-family:var(--serif);font-size:15px">${n}</strong>
+          <span class="tiny mut">${c} letter${c===1?"":"s"}</span>
+          <span class="tiny mono mut" style="margin-left:auto">${c} / ${total} · ${pct}%</span></div>
+          <div class="meter"><i style="width:${Math.max(2,pct)}%;background:${hue(n)}"></i></div></div>`;
+      }).join("")+`<p class="hint">Strongest letter current: <b>${nums[0]}</b> (${tally[nums[0]]} letters). Expression, Soul Urge and Personality are all read from this distribution; the cards above show the reduced result.</p>`
+      :'<p class="hint">This name has no scored letters.</p>';
+    }
+  }
+  // workings
+  if(!name){document.getElementById("workings").innerHTML='<p class="hint">Enter a name to see each letter and each name-part subtotal.</p>';}
+  else{
+    const tot=r.lt.reduce((a,x)=>a+x.val,0);
+    const letters=r.lt.map(x=>`<div class="lt ${x.role==="vowel"?"v":""}" title="${x.role}">${x.ch}<span>${x.val}</span></div>`).join("");
+    const prows=r.partRows.map(p=>`<tr><td>${p.part}</td><td class="num">${p.total}</td><td class="num">${p.digit}</td><td>${p.debt||"—"}</td></tr>`).join("");
+    document.getElementById("workings").innerHTML=`
+      <div class="letters">${letters}</div>
+      <p class="hint">Shaded = vowel. Letter total ${tot} · vowels ${r.soulRaw} (Soul Urge) · consonants ${r.persRaw} (Personality).</p>
+      <table style="margin-top:12px"><thead><tr><th>Name part</th><th>Sum</th><th>Reduced</th><th>Debt</th></tr></thead><tbody>${prows}
+      <tr><td><b>Destiny input</b></td><td class="num">${r.destinyRaw}</td><td class="num">${r.D.value}</td><td>${debtFor("destiny",r)||"—"}</td></tr></tbody></table>`;
+  }
+  // birth
+  if(!r.L){document.getElementById("birth").innerHTML='<p class="hint">Enter a date of birth to see the components and digit sums.</p>';}
+  else{
+    const dob=new Date(dobVal+"T00:00:00");const day=dob.getDate(),mon=dob.getMonth()+1,yr=dob.getFullYear();
+    document.getElementById("birth").innerHTML=`
+      <table><thead><tr><th>Component</th><th>Raw</th><th>Reduced</th></tr></thead><tbody>
+      <tr><td>Birth day</td><td class="num">${day}</td><td class="num">${reduce(day,true).value}</td></tr>
+      <tr><td>Birth month</td><td class="num">${mon}</td><td class="num">${reduce(mon,true).value}</td></tr>
+      <tr><td>Birth year</td><td class="num">${yr}</td><td class="num">${reduce(yr,true).value}</td></tr>
+      <tr><td><b>Life Path</b></td><td class="num">${reduce(day,true).value+reduce(mon,true).value+reduce(yr,true).value}</td><td class="num">${r.L.value}</td></tr>
+      <tr><td>Attitude</td><td class="num">${reduce(day,true).value+mon}</td><td class="num">${r.A.value}</td></tr>
+      <tr><td>Personal Year (${r.Y.year})</td><td class="num">${reduce(day,true).value+reduce(mon,true).value+reduce(r.Y.year,false).value}</td><td class="num">${r.Y.value}</td></tr>
+      </tbody></table>`;
+  }
+}
+function buildY(){
+  const name=document.getElementById("name").value||"";
+  const ys=[...name].map((c,i)=>({c,i})).filter(o=>o.c.toUpperCase()==="Y");
+  const box=document.getElementById("ybox");
+  if(!ys.length){box.innerHTML="";return;}
+  box.innerHTML=`<label style="margin-top:16px">Y classification — ${ys.length} found</label><p class="hint">A Y is a vowel when it carries the vowel sound (Mary, Lynn). Set each one, in order.</p><div class="ymap">${
+    ys.map((o,n)=>{
+      const before=[...name].slice(0,o.i).filter(c=>/[A-Za-z]/.test(c)).pop()||"";
+      const after=[...name].slice(o.i+1).filter(c=>/[A-Za-z]/.test(c))[0]||"";
+      return `<div class="ytok"><b>${before.toUpperCase()}Y${after.toUpperCase()}</b><select data-y="${n}"><option value="V">vowel</option><option value="C">consonant</option></select></div>`;
+    }).join("")}</div>`;
+  box.querySelectorAll("select").forEach(s=>s.addEventListener("change",render));
+}
+document.getElementById("name").addEventListener("input",()=>{buildY();render();});
+document.getElementById("dday").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,2);if(e.target.value.length===2)document.getElementById("dmon").focus();render();});
+document.getElementById("dmon").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,2);if(e.target.value.length===2)document.getElementById("dyr").focus();render();});
+document.getElementById("dyr").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,4);if(e.target.value.length===4)document.getElementById("py").focus();render();});
+document.getElementById("dday").addEventListener("keydown",e=>{if(e.key==="Backspace"&&!e.target.value)document.getElementById("name").focus();});
+document.getElementById("dmon").addEventListener("keydown",e=>{if(e.key==="Backspace"&&!e.target.value)document.getElementById("dday").focus();});
+document.getElementById("dyr").addEventListener("keydown",e=>{if(e.key==="Backspace"&&!e.target.value)document.getElementById("dmon").focus();});
+document.getElementById("py").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,4);render();});
+document.getElementById("score").addEventListener("click",render);
+document.getElementById("print").addEventListener("click",()=>window.print());
+document.getElementById("clear").addEventListener("click",()=>{document.getElementById("name").value="";document.getElementById("dday").value="";document.getElementById("dmon").value="";document.getElementById("dyr").value="";document.getElementById("py").value="";buildY();render();});
+buildY();render();
+</script></body></html>
