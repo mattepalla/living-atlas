@@ -75,18 +75,10 @@ body{
    transitions can move the content over it while it barely shifts. */
 #paper{
   position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background-color:#fbf8f1;
-  background-image:
-    radial-gradient(1100px 760px at 8% -12%,  rgba(150,192,150,.42), transparent 62%),
-    radial-gradient(940px 720px at 96% -4%,   rgba(238,178,152,.40), transparent 58%),
-    radial-gradient(1000px 860px at 78% 44%,  rgba(178,203,228,.34), transparent 62%),
-    radial-gradient(900px 780px at 12% 78%,   rgba(232,206,150,.32), transparent 60%),
-    radial-gradient(1200px 900px at 50% 112%, rgba(150,175,205,.30), transparent 64%),
-    linear-gradient(178deg,#fdfbf5 0%,#f8f4ea 46%,#f5f0e4 100%);
+  background-color:var(--paper);
+  background-image:var(--paper-bg);
   background-repeat:no-repeat;
   background-attachment:fixed;
-  transform:scale(1.14);          /* oversize, so the drift never shows an edge */
-  transform-origin:50% 50%;
 }
 
 /* paper grain */
@@ -98,7 +90,8 @@ body{
 }
 
 /* floating pigment washes */
-#paper .wash{position:absolute;border-radius:50%;filter:blur(64px);opacity:.34;pointer-events:none;z-index:0;mix-blend-mode:multiply}
+#paper .wash{position:absolute}   /* only the geometry: the theme decides blur, opacity, blend */
+#paper .wash{transition:transform .62s cubic-bezier(.32,0,.2,1),opacity .62s ease}
 .wash.w1{width:520px;height:520px;left:-140px;top:-120px;background:#b9d6b0}
 .wash.w2{width:460px;height:460px;right:-120px;top:80px;background:#f2bba8}
 .wash.w3{width:560px;height:560px;left:38%;bottom:-260px;background:#bcd0e8}
@@ -714,35 +707,35 @@ tbody tr:hover{background:rgba(231,200,106,.06) !important}
 .masthead h1,.wrap>h1,h1{font-size:clamp(34px,5.2vw,58px)}
 h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 
-/* ── the pages of the atlas slide, and the sheet underneath barely moves ──
-   every page is one <div id="page"> that travels; #paper is the ground it
-   travels over, oversized and nearly still, so the whole atlas reads as one
-   canvas rather than a stack of separate sheets.
+/* ── the pages of the atlas slide, and the ground drifts under them ──────
+   the content is one <div id="page"> that travels; #paper is the sheet it
+   travels over, and the washes inside it are the parts that move, so the
+   ground can shift without ever showing an edge.
 
    forward: tab to the right → the page leaves left, the next comes from right.
    back:    tab to the left  → the page leaves right, the next comes from left. */
 
 #page { will-change: transform }
-#paper { transition: transform .62s cubic-bezier(.32,0,.2,1) }
 
 @media (prefers-reduced-motion: no-preference) {
   #page { animation: page-in .52s cubic-bezier(.32,0,.2,1) both }
-  #paper { animation: sheet-in .62s cubic-bezier(.32,0,.2,1) both }
+  #page .wash { animation: ground-in .62s cubic-bezier(.32,0,.2,1) both }
 
   html.back #page { animation-name: page-in-back }
-  html.back #paper { animation-name: sheet-in-back }
+  html.back #paper .wash { animation-name: ground-in-back }
 
   html.leaving #page { animation: page-out .38s cubic-bezier(.4,0,.8,.4) both }
   html.leaving.back #page { animation-name: page-out-back }
-  html.leaving #paper { transform: translate3d(-6%,0,0) scale(1.14) }
-  html.leaving.back #paper { transform: translate3d(6%,0,0) scale(1.14) }
+
+  html.leaving #paper .wash { transform: translate3d(-42px,14px,0) }
+  html.leaving.back #paper .wash { transform: translate3d(42px,14px,0) }
 
   @keyframes page-in      { from { transform: translate3d(100%,0,0) } to { transform: none } }
   @keyframes page-in-back { from { transform: translate3d(-100%,0,0) } to { transform: none } }
   @keyframes page-out      { from { transform: none; opacity: 1 } to { transform: translate3d(-34%,0,0); opacity: .45 } }
   @keyframes page-out-back { from { transform: none; opacity: 1 } to { transform: translate3d(34%,0,0); opacity: .45 } }
-  @keyframes sheet-in      { from { transform: translate3d(6%,0,0) scale(1.14) } to { transform: scale(1.14) } }
-  @keyframes sheet-in-back { from { transform: translate3d(-6%,0,0) scale(1.14) } to { transform: scale(1.14) } }
+  @keyframes ground-in      { from { transform: translate3d(42px,-14px,0) } to { transform: none } }
+  @keyframes ground-in-back { from { transform: translate3d(-42px,-14px,0) } to { transform: none } }
 }
 </style>
 <style>
