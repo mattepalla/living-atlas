@@ -198,8 +198,9 @@ body #booking{display:none !important}
 .sheet-done.in{opacity:.72}
 
 #touchNote{width:100%;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.28);
-  color:#fff;font-family:"Burgundia",Georgia,serif;font-size:clamp(11.4px,1.52vw,13.7px);
-  text-align:center;padding:10px 0;margin-top:14px;min-height:64px;resize:none;outline:none;line-height:1.5;
-  -webkit-user-select:text;user-select:text}
+  color:#fff;font-family:"Burgundia",Georgia,serif;font-size:clamp(15px,2vw,18px);
+  text-align:center;padding:8px 0 12px;margin-top:4px;min-height:2.6em;max-height:40vh;
+  resize:none;outline:none;line-height:1.35;overflow:hidden;
+  -webkit-user-select:text;user-select:text;transition:height .18s ease}
 #touchNote::placeholder{color:rgba(255,255,255,.28)}
 #touchNote:focus{border-bottom-color:rgba(255,255,255,.8)}
