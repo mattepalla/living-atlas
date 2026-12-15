@@ -757,15 +757,17 @@ html { overflow-x: hidden }          /* the travel must not open a scrollbar */
   flex:0 0 100vw; height:100vh; overflow-y:auto; overflow-x:hidden;
   -webkit-overflow-scrolling:touch;
 }
+#decknav {
+  position:fixed; top:0; left:0; right:0; z-index:8;
+  backdrop-filter:saturate(140%) blur(14px);
+}
 #deck > .slide:not(.live) { content-visibility:hidden }
 @media (prefers-reduced-motion: reduce) { #deck { transition:none } }
 </style>
 </head>
 <body>
 <div id="paper" aria-hidden="true"><div class="ground"><div class="wash w1"></div><div class="wash w2"></div><div class="wash w3"></div><div class="wash w4"></div><div class="wash w5"></div></div>
-<div id="deck">
-<section class="slide" data-slug="home" data-file="Living_Atlas.html">
-<header class="topnav"><div class="wrap"><div class="row">
+<div id="decknav"><header class="topnav"><div class="wrap"><div class="row">
   <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
   <a class="navlink here" href="Living_Atlas.html">Home</a>
   <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
@@ -777,7 +779,10 @@ html { overflow-x: hidden }          /* the travel must not open a scrollbar */
   <a class="navlink" href="NSD_Tool_Flows.html">Tool flows</a>
   <a class="navlink" href="Living_Atlas_Workbench.html">Workbench</a>
   <a class="navlink" href="Huna_TCM_Hermetic.html">Models</a>
-</div></div></header>
+</div></div></header></div>
+<div id="deck">
+<section class="slide" data-slug="home" data-file="Living_Atlas.html">
+
 
 <main>
   <section class="hero"><div class="wrap">
@@ -1265,19 +1270,7 @@ window.LIVING_ATLAS = (function () {
 </script>
 </section>
 <section class="slide" data-slug="life" data-file="Wheel_Of_Life_Assessment.html">
-<header class="topnav"><div class="wrap"><div class="row">
-  <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
-  <a class="navlink" href="Living_Atlas.html">Home</a>
-  <a class="navlink here" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
-  <a class="navlink" href="VAKAd_Representational_Test.html">Rep. System Test</a>
-  <a class="navlink" href="Five_Element_Wheel.html">Element Wheel</a>
-  <a class="navlink" href="Sidereal_Birth_Chart.html">Birth Chart</a>
-  <a class="navlink" href="NSD_Numerology_Tool.html">Numerology</a>
-  <a class="navlink" href="Tarot_Major_Arcana.html">Tarot</a>
-  <a class="navlink" href="NSD_Tool_Flows.html">Tool flows</a>
-  <a class="navlink" href="Living_Atlas_Workbench.html">Workbench</a>
-  <a class="navlink" href="Huna_TCM_Hermetic.html">Models</a>
-</div></div></header>
+
 
 <main class="wrap">
   <section class="masthead">
@@ -1717,19 +1710,7 @@ window.LA_WHEEL = [
 </script>
 </section>
 <section class="slide" data-slug="systems" data-file="VAKAd_Representational_Test.html">
-<header class="topnav"><div class="wrap"><div class="row">
-  <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
-  <a class="navlink" href="Living_Atlas.html">Home</a>
-  <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
-  <a class="navlink here" href="VAKAd_Representational_Test.html">Rep. System Test</a>
-  <a class="navlink" href="Five_Element_Wheel.html">Element Wheel</a>
-  <a class="navlink" href="Sidereal_Birth_Chart.html">Birth Chart</a>
-  <a class="navlink" href="NSD_Numerology_Tool.html">Numerology</a>
-  <a class="navlink" href="Tarot_Major_Arcana.html">Tarot</a>
-  <a class="navlink" href="NSD_Tool_Flows.html">Tool flows</a>
-  <a class="navlink" href="Living_Atlas_Workbench.html">Workbench</a>
-  <a class="navlink" href="Huna_TCM_Hermetic.html">Models</a>
-</div></div></header>
+
 
 <main class="wrap">
   <section class="masthead">
@@ -2056,19 +2037,7 @@ autoscore();
 </script>
 </section>
 <section class="slide" data-slug="elements" data-file="Five_Element_Wheel.html">
-<header class="topnav"><div class="wrap"><div class="row">
-  <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
-  <a class="navlink" href="Living_Atlas.html">Home</a>
-  <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
-  <a class="navlink" href="VAKAd_Representational_Test.html">Rep. System Test</a>
-  <a class="navlink here" href="Five_Element_Wheel.html">Element Wheel</a>
-  <a class="navlink" href="Sidereal_Birth_Chart.html">Birth Chart</a>
-  <a class="navlink" href="NSD_Numerology_Tool.html">Numerology</a>
-  <a class="navlink" href="Tarot_Major_Arcana.html">Tarot</a>
-  <a class="navlink" href="NSD_Tool_Flows.html">Tool flows</a>
-  <a class="navlink" href="Living_Atlas_Workbench.html">Workbench</a>
-  <a class="navlink" href="Huna_TCM_Hermetic.html">Models</a>
-</div></div></header>
+
 
 <main class="wrap">
   <section class="masthead">
@@ -3927,19 +3896,7 @@ window.LIVING_ATLAS = (function () {
 </script>
 </section>
 <section class="slide" data-slug="chart" data-file="Sidereal_Birth_Chart.html">
-<header class="topnav"><div class="wrap"><div class="row">
-  <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
-  <a class="navlink" href="Living_Atlas.html">Home</a>
-  <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
-  <a class="navlink" href="VAKAd_Representational_Test.html">Rep. System Test</a>
-  <a class="navlink" href="Five_Element_Wheel.html">Element Wheel</a>
-  <a class="navlink here" href="Sidereal_Birth_Chart.html">Birth Chart</a>
-  <a class="navlink" href="NSD_Numerology_Tool.html">Numerology</a>
-  <a class="navlink" href="Tarot_Major_Arcana.html">Tarot</a>
-  <a class="navlink" href="NSD_Tool_Flows.html">Tool flows</a>
-  <a class="navlink" href="Living_Atlas_Workbench.html">Workbench</a>
-  <a class="navlink" href="Huna_TCM_Hermetic.html">Models</a>
-</div></div></header>
+
 
 <main class="wrap">
   <section class="masthead">
@@ -6336,19 +6293,7 @@ window.LA_STARS = {"Aquarius":[[[-48.08,-9.5],[-46.84,-8.98],[-37.11,-5.57],[-28
 </script>
 </section>
 <section class="slide" data-slug="numbers" data-file="NSD_Numerology_Tool.html">
-<header class="topnav"><div class="wrap"><div class="row">
-  <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
-  <a class="navlink" href="Living_Atlas.html">Home</a>
-  <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
-  <a class="navlink" href="VAKAd_Representational_Test.html">Rep. System Test</a>
-  <a class="navlink" href="Five_Element_Wheel.html">Element Wheel</a>
-  <a class="navlink" href="Sidereal_Birth_Chart.html">Birth Chart</a>
-  <a class="navlink here" href="NSD_Numerology_Tool.html">Numerology</a>
-  <a class="navlink" href="Tarot_Major_Arcana.html">Tarot</a>
-  <a class="navlink" href="NSD_Tool_Flows.html">Tool flows</a>
-  <a class="navlink" href="Living_Atlas_Workbench.html">Workbench</a>
-  <a class="navlink" href="Huna_TCM_Hermetic.html">Models</a>
-</div></div></header>
+
 
 <div class="wrap"><div class="masthead">
   <div class="kicker">Pythagorean Numerology · Name, date and karmic lessons</div>
@@ -6668,19 +6613,7 @@ buildY();render();
 </script>
 </section>
 <section class="slide" data-slug="tarot" data-file="Tarot_Major_Arcana.html">
-<header class="topnav"><div class="wrap"><div class="row">
-  <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
-  <a class="navlink" href="Living_Atlas.html">Home</a>
-  <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
-  <a class="navlink" href="VAKAd_Representational_Test.html">Rep. System Test</a>
-  <a class="navlink" href="Five_Element_Wheel.html">Element Wheel</a>
-  <a class="navlink" href="Sidereal_Birth_Chart.html">Birth Chart</a>
-  <a class="navlink" href="NSD_Numerology_Tool.html">Numerology</a>
-  <a class="navlink here" href="Tarot_Major_Arcana.html">Tarot</a>
-  <a class="navlink" href="NSD_Tool_Flows.html">Tool flows</a>
-  <a class="navlink" href="Living_Atlas_Workbench.html">Workbench</a>
-  <a class="navlink" href="Huna_TCM_Hermetic.html">Models</a>
-</div></div></header>
+
 
 <main class="wrap">
   <section class="masthead">
@@ -7344,19 +7277,7 @@ library(); picker(); resetDeal();
 </script>
 </section>
 <section class="slide" data-slug="flows" data-file="NSD_Tool_Flows.html">
-<header class="topnav"><div class="wrap"><div class="row">
-  <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
-  <a class="navlink" href="Living_Atlas.html">Home</a>
-  <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
-  <a class="navlink" href="VAKAd_Representational_Test.html">Rep. System Test</a>
-  <a class="navlink" href="Five_Element_Wheel.html">Element Wheel</a>
-  <a class="navlink" href="Sidereal_Birth_Chart.html">Birth Chart</a>
-  <a class="navlink" href="NSD_Numerology_Tool.html">Numerology</a>
-  <a class="navlink" href="Tarot_Major_Arcana.html">Tarot</a>
-  <a class="navlink here" href="NSD_Tool_Flows.html">Tool flows</a>
-  <a class="navlink" href="Living_Atlas_Workbench.html">Workbench</a>
-  <a class="navlink" href="Huna_TCM_Hermetic.html">Models</a>
-</div></div></header>
+
 
 <main class="wrap">
   <section class="masthead">
@@ -8856,19 +8777,7 @@ window.LA_FLOWS = (function () {
 </script>
 </section>
 <section class="slide" data-slug="workbench" data-file="Living_Atlas_Workbench.html">
-<header class="topnav"><div class="wrap"><div class="row">
-  <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
-  <a class="navlink" href="Living_Atlas.html">Home</a>
-  <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
-  <a class="navlink" href="VAKAd_Representational_Test.html">Rep. System Test</a>
-  <a class="navlink" href="Five_Element_Wheel.html">Element Wheel</a>
-  <a class="navlink" href="Sidereal_Birth_Chart.html">Birth Chart</a>
-  <a class="navlink" href="NSD_Numerology_Tool.html">Numerology</a>
-  <a class="navlink" href="Tarot_Major_Arcana.html">Tarot</a>
-  <a class="navlink" href="NSD_Tool_Flows.html">Tool flows</a>
-  <a class="navlink here" href="Living_Atlas_Workbench.html">Workbench</a>
-  <a class="navlink" href="Huna_TCM_Hermetic.html">Models</a>
-</div></div></header>
+
 
 <main class="wrap">
   <section class="masthead">
@@ -10568,19 +10477,7 @@ window.LA_FILL = {
 </script>
 </section>
 <section class="slide" data-slug="models" data-file="Huna_TCM_Hermetic.html">
-<header class="topnav"><div class="wrap"><div class="row">
-  <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
-  <a class="navlink" href="Living_Atlas.html">Home</a>
-  <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
-  <a class="navlink" href="VAKAd_Representational_Test.html">Rep. System Test</a>
-  <a class="navlink" href="Five_Element_Wheel.html">Element Wheel</a>
-  <a class="navlink" href="Sidereal_Birth_Chart.html">Birth Chart</a>
-  <a class="navlink" href="NSD_Numerology_Tool.html">Numerology</a>
-  <a class="navlink" href="Tarot_Major_Arcana.html">Tarot</a>
-  <a class="navlink" href="NSD_Tool_Flows.html">Tool flows</a>
-  <a class="navlink" href="Living_Atlas_Workbench.html">Workbench</a>
-  <a class="navlink here" href="Huna_TCM_Hermetic.html">Models</a>
-</div></div></header>
+
 
 <main class="wrap">
   <section class="masthead">
@@ -11143,12 +11040,31 @@ var ORDER_LEN = 10;
     sy = -Math.max(-80, Math.min(80, y * 0.11));
   }
 
+  var decknav = document.getElementById('decknav');
+  var navlinks = decknav ? [].slice.call(decknav.querySelectorAll('.navlink')) : [];
+
+  /* the tab row is shared and fixed: it marks where you are, and the pages
+     start below it so nothing hides underneath. */
+  function markHere() {
+    var file = slides[at].getAttribute('data-file');
+    for (var j = 0; j < navlinks.length; j++) {
+      var n = (navlinks[j].getAttribute('href') || '').split('/').pop();
+      navlinks[j].classList.toggle('here', n === file);
+    }
+  }
+  function lift() {
+    if (!decknav) return;
+    var h = decknav.offsetHeight;
+    for (var j = 0; j < slides.length; j++) slides[j].style.paddingTop = h + 'px';
+  }
+  addEventListener('resize', lift);
+
   function settle(i) {
     at = Math.max(0, Math.min(slides.length - 1, i));
     for (var j = 0; j < slides.length; j++)
       slides[j].classList.toggle('live', j === at);
     try { history.replaceState(null, '', '?at=' + slugs[at]); } catch (e) {}
-    readScroll(); paint();
+    markHere(); readScroll(); paint();
   }
 
   function go(i, instant) {
@@ -11205,6 +11121,8 @@ var ORDER_LEN = 10;
   for (var i = 0; i < slides.length; i++)
     slides[i].addEventListener('scroll', function () { readScroll(); paint(); }, { passive: true });
 
+  lift();
+  lift();
   go(fromURL(), true);
 })();
 </script>
