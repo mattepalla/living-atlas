@@ -87,7 +87,7 @@ function beat(n) {
       const body = txt.length >= 3 ? txt.slice(0, 2) + '<span class="gap">r</span>' + txt.slice(3) : txt;
       // the full stop is Burgundia's dot — the font of the line underneath
       const withDot = body.endsWith('.')
-        ? body.slice(0, -1) + '<span style="font-family:Burgundia,Georgia,serif">.</span>'
+        ? body.slice(0, -1) + '<span style="font-family:Burgundia,Georgia,serif;font-size:.8em">.</span>'
         : body;
       typed.innerHTML = withDot + '<span class="caret" id="caret"></span>';
     };
