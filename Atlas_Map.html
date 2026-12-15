@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Living Atlas — the three planes (V6.201)</title>
+<title>Living Atlas — the three planes (V6.202)</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -1422,6 +1422,15 @@ input.addEventListener('input', () => {
      (m.hit ? `<div style="color:#6f8090;font-size:10.5px;line-height:1.45;margin-top:4px">${
         esc(m.hit.length > 96 ? '…' + m.hit.slice(Math.max(0, m.hit.toLowerCase().indexOf(q) - 30), m.hit.toLowerCase().indexOf(q) + 62) + '…' : m.hit)}</div>` : '') +
      `</div>`).join('') + docRows(docHits);
+});
+// results disappear when you click away from the box
+document.addEventListener('pointerdown', e => {
+  if (results.hidden) return;
+  if (results.contains(e.target) || e.target === input) return;
+  results.hidden = true;
+}, true);
+input.addEventListener('blur', () => {
+  setTimeout(() => { if (document.activeElement !== input) results.hidden = true; }, 120);
 });
 input.addEventListener('keydown', e => {
   if (e.key === 'Escape') { input.blur(); results.hidden = true; }
