@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sHow Me Around First — Nido de Dragón</title>
 <link rel="icon" href="../nido-dot.ico"><link rel="shortcut icon" href="../nido-dot.ico"><link rel="icon" type="image/png" sizes="32x32" href="../nido-dot-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../nido-dot-192.png"><link rel="apple-touch-icon" href="../nido-dot-touch.png">
-<link rel="stylesheet" href="../door.css?v=46">
+<link rel="stylesheet" href="../door.css?v=47">
 </head>
 <body>
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b51</span>
+    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b52</span>
   </div>
 
   <div id="root"></div>
@@ -27,6 +27,7 @@
   <div class="sheet-in">
     <p class="sub sheet-line">please do get in touch<br>or I will</p>
     <input id="touchField" type="text" inputmode="email" autocomplete="off" spellcheck="false" placeholder="your name, and a number or email">
+    <textarea id="touchNote" rows="3" spellcheck="false" placeholder="and whatever you want to say"></textarea>
     <button id="sendBtn" type="button">send</button>
     <p class="sheet-done" id="sheetDone">thank you &mdash; i will write back</p>
   </div>
@@ -368,9 +369,11 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
   let busy = false;
   const FORM_KEY = "";   // web3forms access key — free, one email, no card
 
+  const note = document.getElementById("touchNote");
   const send = async () => {
     const v = field.value.trim();
-    if (!v) { field.focus(); return; }
+    const m = note ? note.value.trim() : "";
+    if (!v && !m) { field.focus(); return; }
     if (busy) return;
     busy = true;
 
@@ -389,7 +392,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
           access_key: FORM_KEY,
           subject: "nido — a line from the site",
           from_name: "nido",
-          details: v
+          contact: v,
+          message: m
         })
       });
       if (!r.ok) ok = false;
@@ -397,7 +401,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
 
     if (!ok) {
       // if the wire fails, it still reaches him: their own mail app
-      setTimeout(() => { location.href = "mailto:mattepalla@gmail.com?subject=" + encodeURIComponent("nido") + "&body=" + encodeURIComponent(v); }, 1300);
+      const body = (m ? m + "\n\n" : "") + (v ? "reach me at: " + v : "");
+      setTimeout(() => { location.href = "mailto:mattepalla@gmail.com?subject=" + encodeURIComponent("nido") + "&body=" + encodeURIComponent(body); }, 1300);
     }
     setTimeout(() => {
       if (done) done.classList.add("in");
