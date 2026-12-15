@@ -135,3 +135,14 @@ input:focus,textarea:focus{outline:none;border-bottom-color:#fff}
   font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.4;
 }
 
+
+/* a small note that leans in when you hover a an option */
+.chip[data-note]{position:relative}
+.chip[data-note]::after{
+  content:attr(data-note);
+  position:absolute;left:100%;top:50%;transform:translateY(-50%);
+  margin-left:14px;white-space:nowrap;pointer-events:none;
+  font-family:"Burgundia",Georgia,serif;font-size:12px;letter-spacing:.1em;
+  color:inherit;opacity:0;transition:opacity .25s ease;
+}
+.chip[data-note]:hover::after,.chip[data-note]:focus-visible::after{opacity:.85}
