@@ -648,7 +648,7 @@ window.addEventListener('DOMContentLoaded', () => {
       var w = window.innerWidth, h = window.innerHeight;
       var cv = document.createElement('canvas');
       cv.width = w; cv.height = h;
-      cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483647;pointer-events:none;';
+      cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483646;pointer-events:none;';
       var vw = src.videoWidth || 16, vh = src.videoHeight || 9;
       var sc = Math.max(w / vw, h / vh);
       var dw = vw * sc, dh = vh * sc;
@@ -681,8 +681,9 @@ window.addEventListener('DOMContentLoaded', () => {
     var go = function () { location.href = a.href; };
     if (!reduced) {
       try {
-        // find the dark mass (the head) in the frozen frame
-        var cw = 64, ch = Math.max(8, Math.round(64 * still.height / still.width));
+        // map the alpha of the frozen frame: the dark silhouette becomes a mask, so the
+        // head can be found on its own (rows), and the light field is dropped for black
+        var cw = 96, ch = Math.max(8, Math.round(96 * still.height / still.width));
         var pv = document.createElement('canvas'); pv.width = cw; pv.height = ch;
         var px = pv.getContext('2d'); px.drawImage(still, 0, 0, cw, ch);
         var d8 = px.getImageData(0, 0, cw, ch).data, n = cw * ch;
@@ -691,37 +692,52 @@ window.addEventListener('DOMContentLoaded', () => {
           var l = 0.2126 * d8[i * 4] + 0.7152 * d8[i * 4 + 1] + 0.0722 * d8[i * 4 + 2];
           Ls[i] = l; if (l < lo) lo = l; if (l > hi) hi = l;
         }
-        var thr = lo + 0.12 * (hi - lo), c = 0, y0 = ch, y1 = -1;
-        for (var y = 0; y < ch; y++) for (var x = 0; x < cw; x++) {
-          if (Ls[y * cw + x] < thr) { c++; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        var thr = lo + 0.30 * (hi - lo), Y0 = ch, Y1 = -1;
+        var widths = new Array(ch).fill(0);
+        for (var y = 0; y < ch; y++) {
+          var sxp = 0, cnt = 0;
+          for (var x = 0; x < cw; x++) if (Ls[y * cw + x] < thr) { sxp += x; cnt++; }
+          widths[y] = cnt;
+          if (cnt) { if (y < Y0) Y0 = y; if (y > Y1) Y1 = y; }
         }
-        // the head is the top of the dark mass, not its middle: aim a third of the way down it
-        var aimY = y0 + 0.30 * Math.max(1, y1 - y0), band = Math.max(2, (y1 - y0) * 0.45);
-        var sx = 0, sy = 0, cc = 0;
-        for (var yy = 0; yy < ch; yy++) {
-          if (yy < y0 || yy > y0 + band) continue;
-          for (var xx = 0; xx < cw; xx++) {
-            if (Ls[yy * cw + xx] < thr) { sx += xx; sy += yy; cc++; }
+        if (Y1 - Y0 > 2) {
+          // the head is the narrow band from the crown down to where the shoulders flare
+          var wMax = 0;
+          for (var yy = Y0; yy <= Y1; yy++) if (widths[yy] > wMax) wMax = widths[yy];
+          var headEnd = Y0;
+          for (var yy2 = Y0; yy2 <= Y1; yy2++) {
+            headEnd = yy2;
+            if (widths[yy2] >= wMax * 0.62) break;
           }
-        }
-        if (c > 8 && cc > 4) {
-          aimY = sy / cc;
-          still.style.transformOrigin = (sx / cc / cw * 100) + '% ' + (aimY / ch * 100) + '%';
-          still.style.willChange = 'transform';
-          var K = Math.log(30 / 1.12), t0 = 0;
-          var step = function (now) {
-            if (!t0) t0 = now;
-            var t = now - t0, s;
-            if (t < SLOW) {
-              var u = t / SLOW; s = 1 + 0.12 * u * u * u;          // barely moves, then leans in
-            } else {
-              var v = Math.min(1, (t - SLOW) / FAST); s = 1.12 * Math.exp(K * v * v);  // and then it goes
-            }
-            still.style.transform = 'scale(' + s.toFixed(3) + ')';
-            if (t < SLOW + FAST) requestAnimationFrame(step);
-          };
-          requestAnimationFrame(step);
-          setTimeout(go, GO_AT);
+          var aimY = Y0 + 0.15 * (headEnd - Y0);          // the top of her head
+          var aimRow = Math.round(aimY), sx = 0, cc = 0;
+          for (var r = Math.max(Y0, aimRow - 1); r <= Math.min(Y1, aimRow + 1); r++) {
+            for (var xx = 0; xx < cw; xx++) if (Ls[r * cw + xx] < thr) { sx += xx; cc++; }
+          }
+          if (cc > 4) {
+            still.style.transformOrigin = (sx / cc / cw * 100).toFixed(2) + '% ' + (aimY / ch * 100).toFixed(2) + '%';
+            still.style.willChange = 'transform';
+            // the veil: black comes over the frame as the push goes, so the arrival is
+            // the same black the next page opens on
+            var veil = document.createElement('div');
+            veil.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;z-index:2147483647;pointer-events:none;';
+            document.body.appendChild(veil);
+            var K = Math.log(30 / 1.12), t0 = 0;
+            var step = function (now) {
+              if (!t0) t0 = now;
+              var t = now - t0, sc;
+              if (t < SLOW) {
+                var u = t / SLOW; sc = 1 + 0.12 * u * u * u;
+              } else {
+                var v = Math.min(1, (t - SLOW) / FAST); sc = 1.12 * Math.exp(K * v * v);
+                veil.style.opacity = Math.max(0, Math.min(1, (v - 0.35) / 0.5)).toFixed(3);
+              }
+              still.style.transform = 'scale(' + sc.toFixed(3) + ')';
+              if (t < SLOW + FAST) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+            setTimeout(go, GO_AT);
+          } else { go(); }
         } else { go(); }
       } catch (err) { go(); }
     } else { go(); }
