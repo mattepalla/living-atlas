@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sHow Me Around First — Nido de Dragón</title>
 <link rel="icon" href="../nido-dot.ico"><link rel="shortcut icon" href="../nido-dot.ico"><link rel="icon" type="image/png" sizes="32x32" href="../nido-dot-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../nido-dot-192.png"><link rel="apple-touch-icon" href="../nido-dot-touch.png">
-<link rel="stylesheet" href="../door.css?v=54">
+<link rel="stylesheet" href="../door.css?v=55">
 </head>
 <body>
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b59</span>
+    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b60</span>
   </div>
 
   <div id="root"></div>
@@ -382,12 +382,9 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
     // the box collapses, and a spark catches for a second
     sheet.classList.add("sending");
     if (pip) {
-      setTimeout(() => {
-        try { pip.currentTime = 0; } catch (e) {}
-        pip.classList.add("open");
-        pip.play().catch(() => {});
-      }, 140);
-      setTimeout(() => { pip.classList.remove("open"); }, 1180);
+      pip.classList.remove("open");
+      setTimeout(() => { pip.classList.add("open"); }, 140);
+      setTimeout(() => { pip.classList.remove("open"); }, 1250);
     }
 
     let ok = true;
