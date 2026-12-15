@@ -732,6 +732,7 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
     <button class="tab" role="tab" aria-selected="false" data-tab="draw">Draw</button>
   </div>
 
+  <p class="tiny mut" id="deckNote" style="margin:-6px 0 12px">The Marseille deck is 78 files in <code>tarot-marseille/</code>, beside this page. <a href="tarot-marseille.zip" download>Download the deck as a zip ↗</a></p>
   <div class="deckbar" id="deckBar" role="group" aria-label="Deck">
     <button class="deckchip on" data-deck="rw" type="button">Rider–Waite <span>1909</span></button>
     <button class="deckchip" data-deck="marseille" type="button">Tarot de Marseille <span>1760</span></button>
@@ -1048,7 +1049,7 @@ function library() {
         <span class="arrow">▾</span></div>
       <div class="suitgrid">${cards.map(([f, n, r]) => `
         <div class="carditem" data-file="${key === 'major' ? f : key + '-' + f}">
-          <img src="${F(key === 'major' ? f : key + '-' + f)}" alt="${esc(n)}" loading="lazy" onerror="this.onerror=null;this.src='tarot/${key === 'major' ? f : key + '-' + f}.jpg'">
+          <img src="${F(key === 'major' ? f : key + '-' + f)}" alt="${esc(n)}" loading="lazy" onerror="this.onerror=null;this.src='tarot/${key === 'major' ? f : key + '-' + f}.jpg';this.dataset.fb='1'">
           <span>${esc(n)}</span>
         </div>`).join('')}</div>`;
     block.querySelector('.suithead').onclick = () => block.classList.toggle('open');
