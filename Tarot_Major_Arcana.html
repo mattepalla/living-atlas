@@ -817,13 +817,8 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
   border-radius:7px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.55)}
 .flip .front{transform:rotateY(180deg);background:#0a0f14}
 .flip .front img{width:100%;height:100%;object-fit:cover;display:block}
-.flip .back{display:grid;place-items:center;border:1px solid rgba(240,216,144,.45);
-  background:
-    repeating-linear-gradient(45deg, rgba(231,200,106,.10) 0 2px, transparent 2px 9px),
-    repeating-linear-gradient(-45deg, rgba(231,200,106,.10) 0 2px, transparent 2px 9px),
-    radial-gradient(circle at 50% 42%, rgba(231,200,106,.22), transparent 62%),
-    linear-gradient(160deg,#2a1416,#14090b 60%,#1d0f11)}
-.flip .back .sigil{font-size:clamp(14px,2.4vw,22px);color:rgba(240,216,144,.85);text-shadow:0 0 12px rgba(231,200,106,.35)}
+.flip .back{border:1px solid rgba(240,216,144,.4);
+  background:linear-gradient(155deg,#321a1c 0%,#1b0d10 46%,#12080a 100%)}
 #table .slot .nm{opacity:0;transform:translateY(2px);transition:opacity .3s .35s,transform .3s .35s}
 #table .slot.up .nm{opacity:1;transform:none}
 #table .slot .nm.note{color:var(--mut)}
@@ -1022,17 +1017,25 @@ function suitLabel(k) {
 
 /* ── draw ───────────────────────────────────────────────────────────── */
 function spreadIcon(s) {
-  /* a miniature of the table, drawn from the same slots */
-  const W = 62, H = 46, pad = 4;
-  const cw = (W - pad * 2) / s.cols, ch = (H - pad * 2) / s.rows;
-  const w = Math.max(5, Math.min(cw - 2, 11)), h = Math.max(7, Math.min(ch - 2, 15));
-  const cards = s.slots.map(([, , cx, cy, rot]) => {
-    const x = pad + (cx - 0.5) * cw - w / 2, y = pad + (cy - 0.5) * ch - h / 2;
+  /* a miniature drawn to real card proportions (3:5), framed tight around the spread */
+  const cw = 10, ch = cw * 5 / 3, gap = 2.4, pad = 3;
+  const xs = s.slots.map(v => v[2]), ys = s.slots.map(v => v[3]);
+  const minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
+  const minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+  const cols = maxX - minX + 1, rows = maxY - minY + 1;
+  const W = +(cols * (cw + gap) - gap + pad * 2).toFixed(1);
+  const H = +(rows * (ch + gap) - gap + pad * 2).toFixed(1);
+  const cards = s.slots.map(slot => {
+    const cx = slot[2], cy = slot[3], rot = slot[4];
+    const x = pad + (cx - minX) * (cw + gap), y = pad + (cy - minY) * (ch + gap);
+    const r = `rx="1.5" ry="1.5"`;
     return rot
-      ? `<rect x="${(x + w / 2 - h / 2).toFixed(1)}" y="${(y + h / 2 - w / 2).toFixed(1)}" width="${h}" height="${w}" rx="1.6" transform="rotate(90 ${(x + w / 2).toFixed(1)} ${(y + h / 2).toFixed(1)})"/>`
-      : `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="1.6"/>`;
+      ? `<g transform="rotate(90 ${(x + cw / 2).toFixed(1)} ${(y + ch / 2).toFixed(1)})"><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cw}" height="${ch.toFixed(1)}" ${r}/></g>`
+      : `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cw}" height="${ch.toFixed(1)}" ${r}/>`;
   }).join('');
-  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" class="spread-svg">${cards}</svg>`;
+  const k = Math.min(56 / H, 64 / W);
+  return `<svg viewBox="0 0 ${W} ${H}" width="${(W * k).toFixed(1)}" height="${(H * k).toFixed(1)}"
+    class="spread-svg" aria-hidden="true">${cards}</svg>`;
 }
 
 function picker() {
@@ -1070,7 +1073,7 @@ function draw() {
     return `<div class="slot${rot ? ' crossed' : ''}" style="grid-column:${cx};grid-row:${cy}">
       <span class="pos">${esc(label)}</span>
       <div class="cardbox"><button class="flip" type="button" data-i="${i}" aria-label="Turn the card for ${esc(label)}">
-        <span class="face back"><span class="sigil">✦</span></span>
+        <span class="face back"></span>
         <span class="face front"><img src="${F(c.file)}" alt="${esc(c.name)}"></span>
       </button></div>
       <div class="nm">${esc(c.name)}</div>${note ? `<div class="nm note">${esc(note)}</div>` : ''}</div>`;
