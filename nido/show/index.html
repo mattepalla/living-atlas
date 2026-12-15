@@ -11,7 +11,7 @@
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b27</span>
+    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b28</span>
   </div>
 
   <div id="root"></div>
@@ -282,7 +282,7 @@ beat(1);
     if (saved) pin(saved.left, saved.top);
     if (!editing) return;
     if (!saved) { const p = now(); pin(p.left, p.top); }
-    el.classList.add("editing");
+    
     el.style.opacity = ".9";
     el.style.cursor = "move";
 
