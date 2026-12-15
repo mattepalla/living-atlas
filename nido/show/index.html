@@ -11,7 +11,7 @@
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b24</span>
+    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b25</span>
   </div>
 
   <div id="root"></div>
@@ -79,14 +79,30 @@ function beat(n) {
     const bringChips = () => {
       chips.forEach((el, i) => setTimeout(() => el.classList.add("in"), 130 * i));
       // the place name is the last thing to arrive
-      setTimeout(() => {
+      const fitPlace = () => {
         const f = document.getElementById("placeFoot");
         if (!f) return;
         // sit under the four boxes, not under the column: match their widest row
         const w = chips.reduce((m, el) => Math.max(m, el.getBoundingClientRect().width), 0);
         if (w) f.style.width = w + "px";
+      };
+      const place = () => {
+        const f = document.getElementById("placeFoot");
+        if (!f) return;
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPlace);
+        fitPlace();
+        setTimeout(fitPlace, 600);
+        addEventListener("resize", fitPlace);
+        const saved = localStorage.getItem("nidoPlace");
+        if (saved && !new URLSearchParams(location.search).has("edit")) {
+          try {
+            const s = JSON.parse(saved);
+            f.style.transform = `translate(${s.px}px,${s.py}px) scale(${s.sc}) rotate(${s.rot}deg)`;
+          } catch (e) {}
+        }
         f.style.opacity = ".35";
-      }, 130 * (chips.length - 1) + 900);
+      };
+      setTimeout(place, 130 * (chips.length - 1) + 900);
     };
 
     // the arrival, in three waits he set: dot 1300, welcome 900, the line 900.
@@ -266,6 +282,7 @@ beat(1);
     lastUrl = location.origin + location.pathname
       + `?edit=1&px=${Math.round(px)}&py=${Math.round(py)}&sc=${sc.toFixed(2)}&rot=${Math.round(rot)}`;
     history.replaceState(null, "", lastUrl);
+    try { localStorage.setItem("nidoPlace", JSON.stringify({px, py, sc, rot})); } catch (e) {}
     hud.innerHTML = `x ${Math.round(px)}   y ${Math.round(py)}   scale ${sc.toFixed(2)}   turn ${Math.round(rot)}&deg;<br>`
       + `<span style="opacity:.6">drag · wheel scales · shift+wheel turns · arrows nudge</span><br>`
       + `<span style="color:#9fd">${lastUrl}</span><br>`

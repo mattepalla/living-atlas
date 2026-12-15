@@ -122,7 +122,7 @@ input:focus,textarea:focus{outline:none;border-bottom-color:#fff}
 
 /* the place, under the options, on its side */
 .place{position:relative;display:flex;justify-content:center;align-items:flex-start;
-  margin-top:clamp(4px,1.4vh,14px);width:100%;transform:translate(-36px,-38px)}
+  margin-top:clamp(4px,1.4vh,14px);width:100%}
 .place .vname{
   position:absolute;left:calc(50% + 14px);top:0;
   writing-mode:vertical-rl;transform:none;
