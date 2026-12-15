@@ -185,7 +185,7 @@ body.booking .sheet-foot{opacity:.55}
 body #booking{display:none !important}
 
 
-#touchNote{width:100%;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.28);
+#touchNote{display:block;width:100%;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.28);
   color:#fff;font-family:"Burgundia",Georgia,serif;font-size:clamp(15px,2vw,18px);
   text-align:center;padding:8px 0 12px;margin-top:4px;min-height:2.6em;max-height:40vh;
   resize:none;outline:none;line-height:1.35;overflow:hidden;
