@@ -3027,7 +3027,7 @@ function docRows(list) {
   len.addEventListener('pointerdown', e => e.stopPropagation());
 
   /* ---- retractable, and behind 777 --------------------------------------- */
-  const CODE = '777';
+  const CODE = '48217';        // five digits, change it here
   const memory = LS;   // survives a new tab; the switch still locks
   /* the motion switch: everyone sees it, so it does not live in the dev bar */
   const motionBtn = document.createElement('button');
@@ -3078,8 +3078,8 @@ function docRows(list) {
     'padding:7px 9px;border-radius:10px;border:1px solid rgba(240,216,144,.3);background:rgba(8,14,20,.97);' +
     'font:10.5px ui-monospace,Menlo,monospace;color:#c9b98a';
   codeBox.innerHTML = '<span style="letter-spacing:.1em;text-transform:uppercase">code</span>' +
-    '<input id="arrangeCodeInput" type="password" inputmode="numeric" maxlength="4" ' +
-    'style="width:52px;padding:3px 6px;border-radius:6px;border:1px solid #2a3a4a;background:#0a1017;color:#e7c86a;' +
+    '<input id="arrangeCodeInput" type="password" inputmode="numeric" maxlength="5" ' +
+    'style="width:66px;padding:3px 6px;border-radius:6px;border:1px solid #2a3a4a;background:#0a1017;color:#e7c86a;' +
     'font:inherit;letter-spacing:.3em;text-align:center;outline:none">' +
     '<button id="arrangeCodeGo" style="display:none">ok</button>';
   document.body.appendChild(codeBox);
