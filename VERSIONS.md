@@ -1,0 +1,38 @@
+# Living Atlas / Nido — versions, all tied, all current
+
+**State: good and latest.** 15 December 2026. Every page points at the newest
+build of everything else; nothing points at a retired copy.
+
+| what | where | version | notes |
+|---|---|---|---|
+| **the map / Living Atlas** | `Atlas_Map.html` | **6.300** | newest. `window.__v`, `<title>`, corner badge `atlas 6.300 · the kit`. Kit, one door `reindex()`, per-rule undo, zoom speed, breath 0.10. Reads `?at=<title>` and `#<node id>` |
+| the map's note | `INSTRUMENTS.md` | for 6.300 | what the kit does, what is derived, the frame rules |
+| **instrument pages** | `Living_Atlas.html` (also `Living_Atlas_Deck.html`, `Living_Atlas_Home.html`) | deck **v1** | ten pages in one sliding deck, commit `e23c8b8`. Built from `living-atlas/pages/*.html` + `assets/living-atlas.css` by `perl build.pl && python3 deck.py`. Note: `DECK.md` |
+| **the landing** | `nido/index.html` | current | both doors at the end of the scroll: `#know-text` (*i Know What i'M lookiNg foR* → `./know/`) and `#show-text` (*sHow Me ArouNd FiRsT* → `./show/`). Both must exist or the film's script early-returns |
+| **the i-know door** | `nido/know/index.html` | **b65** (`9a77bf5`) | *Perfect.* types → *Welcome traveller.* → line hinges over → four chips (Living Atlas, Nido de Dragón, Instruments, Contact) → vertical place mark + contact sheet. Page count and `b65` marker removed. `WALK_ON = false`: page 1 stands alone, pages 2–6 stay in the file. Living Atlas → 6.300 map, Instruments → the deck |
+| **the show door** | `nido/show/index.html` | **f1587f6** | six panels, one vertical deck. `WALK_ON = false`: panel 1 stands alone, panels 2–6 stay in the file. Chips → 6.300 map, the deck, starter pages |
+| **the old atlas address** | `nido/atlas/index.html` | forwarder | six lines: `location.replace("../../Atlas_Map.html" + search + hash)`, so `?at=` and `#` survive. The 5.828 copy is retired |
+| stylesheet | `nido/door.css` | `?v=62` | doors, hinge keyframes `.flip.go`, chips, place marks, contact sheet |
+| handoff note | `nido/HANDOFF.md` | current | which version is where, the two doors, rebuild order, cache rules |
+
+## The one-line map of the links
+
+```
+nido/ (landing)
+  ├─ i Know What i'M lookiNg foR ─▶ nido/know/  ──┬─▶ Atlas_Map.html          (6.300, ?at= deep links)
+  │                                              ├─▶ Living_Atlas.html       (deck v1, ten pages)
+  │                                              ├─▶ ../show/                (the tour)
+  │                                              └─▶ contact sheet (web3forms)
+  └─ sHow Me ArouNd FiRsT ────────▶ nido/show/   ──┬─▶ Atlas_Map.html          (6.300)
+                                                  ├─▶ Living_Atlas.html       (deck v1)
+                                                  └─▶ starter instrument pages
+nido/atlas/ ──▶ forwards to Atlas_Map.html (search + hash kept)
+```
+
+## Rules that keep it good
+
+- never edit `Living_Atlas.html` by hand: `perl build.pl && python3 deck.py`, then copy into `site/`
+- never edit the map's generated pages by hand: the map is one file, 6.300 is its number, bump the
+  `<title>`, `window.__v` and the badge together
+- the landing needs `#know-text` and `#show-text` in the markup
+- verify live with `?q=$RANDOM`, then ⌘⇧R (Pages caches HTML ~10 min)
