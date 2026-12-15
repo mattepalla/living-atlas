@@ -237,7 +237,7 @@ label.fl{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-t
 .topnav .brand:hover{border-bottom:0;color:var(--accent)}
 @media (min-width:1240px){.topnav .row{flex-wrap:nowrap}}
 .topnav .brand span{color:var(--accent)}
-.topnav .brand span.beta{color:#86d3c6;font-family:ui-monospace,Menlo,monospace;font-size:8.6px;letter-spacing:.2em;text-transform:uppercase;padding:2.5px 6px 2px;margin-left:7px;border:1px solid rgba(134,211,198,.42);border-radius:99px;background:rgba(134,211,198,.11);vertical-align:3px;line-height:1}
+.topnav .brand span.beta{color:#86d3c6;font-family:var(--serif,Georgia,serif);font-size:10.5px;letter-spacing:0;padding:3px 6.5px 2px;margin-left:7px;border:1px solid rgba(134,211,198,.42);border-radius:99px;background:rgba(134,211,198,.11);vertical-align:2px;line-height:1;font-weight:400}
 .navlink{
   font-size:12.4px;padding:7px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap;
   color:var(--ink-soft);border-bottom:1px solid transparent
@@ -704,7 +704,7 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 <div class="wash w1"></div><div class="wash w2"></div><div class="wash w3"></div><div class="wash w4"></div><div class="wash w5"></div>
 
 <header class="topnav"><div class="wrap"><div class="row">
-  <a class="brand" href="Living_Atlas.html" title="The atlas home">Living <span>Atlas</span><span class="beta">beta</span></a>
+  <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
   <a class="navlink" href="Living_Atlas.html">Home</a>
   <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
   <a class="navlink" href="VAKAd_Representational_Test.html">Rep. System Test</a>
@@ -726,16 +726,6 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
       <span class="tag" id="wbCount">—</span>
       <span class="tag" id="wbSteps">—</span>
       <span class="tag synth">TCM · Huna · Hermetic · Hypnosis</span>
-    </div>
-  </section>
-
-  <section class="card" id="bandaidCard">
-    <div class="sec-head"><h2 style="margin:0">The Band Aid</h2><span class="note">the whole session in one pass</span></div>
-    <p class="small" style="margin:0 0 14px">Talk, measure, make the body testable, balance the element, clear with four instruments, install, close — and a SUE and VOC reading between every step so you can see which layer the charge was living in. Two variants: opened with tarot and a pendulum chart, or with trance inside it.</p>
-    <div class="ba-tabs" id="baTabs" role="tablist"></div>
-    <ol class="ba-flow" id="baFlow"></ol>
-    <div class="ba-open">
-      <button class="btn sm" id="baEntry" type="button">Open the full entry</button>
       <button class="btn sm ghost" id="pcOpen" type="button">The twelve pendulum charts</button>
     </div>
   </section>
@@ -787,24 +777,6 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 #wbSearch:focus{outline:none;border-color:rgba(240,216,144,.42);box-shadow:0 0 0 3px rgba(231,200,106,.12)}
 .wb-only{display:flex;align-items:center;gap:7px;font-size:11.4px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);cursor:pointer;user-select:none}
 .wb-only input{accent-color:#8fb6d8}
-
-/* ---------- the band aid ---------- */
-.ba-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.ba-tab{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mut);font:inherit;font-size:11.6px;letter-spacing:.06em;padding:8px 13px;border-radius:9px;cursor:pointer;transition:.2s}
-.ba-tab:hover{border-color:rgba(240,216,144,.3);color:var(--ink)}
-.ba-tab.on{background:linear-gradient(160deg,rgba(231,200,106,.2),rgba(231,200,106,.07));border-color:rgba(240,216,144,.45);color:#f7e9bd}
-.ba-flow{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:0}
-.ba-step{display:grid;grid-template-columns:26px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid rgba(240,216,144,.08)}
-.ba-step:last-child{border-bottom:0}
-.ba-num{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;background:rgba(43,98,95,.16);color:#a8d2c4;margin-top:2px}
-.ba-txt{font-size:13.2px;line-height:1.55}
-.ba-txt b{color:var(--accent);font-weight:600}
-.ba-measure{display:flex;align-items:center;gap:10px;padding:5px 0 5px 38px;font-size:10.4px;letter-spacing:.16em;text-transform:uppercase;color:rgba(143,182,216,.85)}
-.ba-measure:before,.ba-measure:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,rgba(143,182,216,.32),transparent)}
-.ba-measure:before{flex:0 0 14px;background:rgba(143,182,216,.32)}
-.ba-note{font-size:12.4px;line-height:1.6;color:var(--mut);border-left:2px solid rgba(240,216,144,.28);padding:2px 0 2px 12px;margin:0 0 14px}
-.ba-note b{color:var(--ink);font-weight:600}
-.ba-open{display:flex;gap:10px;flex-wrap:wrap}
 
 /* ---------- catalogue ---------- */
 .wb-sec{margin:22px 0 6px}
@@ -1829,7 +1801,8 @@ window.LA_FILL = {
   }
 
   /* ------------------------------------------------------------ catalogue */
-  function card(e, i) {
+  function card(e) {
+    const i = ALL.indexOf(e);
     const s = steps(e).length;
     const f = countFields(e);
     const what = FOUND(e, 'what');
@@ -1906,39 +1879,6 @@ window.LA_FILL = {
     const ch = $('#wbCharts');
     if (ch) ch.addEventListener('click', () => openCharts(0));
     p.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  /* -------------------------------------------------------------- band aid */
-  const BA = ['band-aid', 'band-aid-divination', 'band-aid-hypnosis'];
-  const BA_LABEL = { 'band-aid': 'Standard', 'band-aid-divination': 'Tarot + pendulum', 'band-aid-hypnosis': 'With hypnosis' };
-  let baAt = 0;
-
-  const MEASURE = /^measure\.\s*$/i;
-
-  function renderBandAid() {
-    const tabs = $('#baTabs'), flow = $('#baFlow');
-    if (!tabs || !flow) return;
-    tabs.innerHTML = BA.map((id, i) => {
-      const e = ALL.filter(x => x.id === id)[0];
-      return '<button class="ba-tab' + (i === baAt ? ' on' : '') + '" data-ba="' + i + '" role="tab" type="button">' +
-        esc(BA_LABEL[id] || (e && e.name) || id) + '</button>';
-    }).join('');
-    tabs.querySelectorAll('[data-ba]').forEach(b => b.addEventListener('click', () => {
-      baAt = Number(b.dataset.ba); renderBandAid();
-    }));
-
-    const e = ALL.filter(x => x.id === BA[baAt])[0];
-    if (!e) { flow.innerHTML = ''; return; }
-    let n = 0, html = '';
-    steps(e).forEach(s => {
-      if (MEASURE.test(s)) {
-        html += '<li class="ba-measure" style="grid-template-columns:1fr"><span>SUE · VOC, −10 to +10</span></li>';
-        return;
-      }
-      n++;
-      html += '<li class="ba-step"><span class="ba-num">' + n + '</span><span class="ba-txt">' + esc(s) + '</span></li>';
-    });
-    flow.innerHTML = html;
   }
 
   /* -------------------------------------------------------- pendulum charts */
@@ -2068,16 +2008,10 @@ window.LA_FILL = {
     const only = $('#wbOnlySteps');
     if (only) only.addEventListener('change', () => { onlySteps = only.checked; render(); });
 
-    renderBandAid();
     render();
     renderOrder();
     wireCharts();
 
-    const be = $('#baEntry');
-    if (be) be.addEventListener('click', () => {
-      const e = ALL.filter(x => x.id === BA[baAt])[0];
-      if (e) open(e);
-    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
