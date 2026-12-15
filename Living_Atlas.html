@@ -96,9 +96,13 @@ body{
   transform:scale(1.24);            /* slack, so the drift never shows an edge */
   transform-origin:50% 50%;
   will-change:transform;
-  transition:transform .62s cubic-bezier(.22,.61,.36,1);
+  transition:transform .5s cubic-bezier(.22,.61,.36,1);
 }
-#paper .wash{position:absolute}   /* only the geometry: the theme decides blur, opacity, blend */
+#paper .wash{
+  position:absolute;                       /* the theme decides blur, opacity, blend */
+  transition:transform .34s cubic-bezier(.22,.61,.36,1);
+  will-change:transform;
+}
 #paper .wash{transition:transform .62s cubic-bezier(.32,0,.2,1),opacity .62s ease}
 .wash.w1{width:520px;height:520px;left:-140px;top:-120px;background:#b9d6b0}
 .wash.w2{width:460px;height:460px;right:-120px;top:80px;background:#f2bba8}
@@ -728,14 +732,14 @@ html { overflow-x: hidden }          /* the travel must not open a scrollbar */
 #page { will-change: transform; backface-visibility: hidden }
 
 @media (prefers-reduced-motion: no-preference) {
-  #page { animation: page-in .5s cubic-bezier(.22,.61,.36,1) both }
+  #page { animation: page-in .34s cubic-bezier(.22,.61,.36,1) both }
 
   html.back #page { animation-name: page-in-back }
-  html.leaving #page { animation: page-out .24s cubic-bezier(.4,0,1,1) both }
+  html.leaving #page { animation: page-out .2s cubic-bezier(.4,0,1,1) both }
   html.leaving.back #page { animation-name: page-out-back }
 
-  @keyframes page-in      { from { transform: translate3d(100vw,0,0) } to { transform: none } }
-  @keyframes page-in-back { from { transform: translate3d(-100vw,0,0) } to { transform: none } }
+  @keyframes page-in      { from { transform: translate3d(32vw,0,0) } to { transform: none } }
+  @keyframes page-in-back { from { transform: translate3d(-32vw,0,0) } to { transform: none } }
   @keyframes page-out      { from { transform: none } to { transform: translate3d(-100vw,0,0) } }
   @keyframes page-out-back { from { transform: none } to { transform: translate3d(100vw,0,0) } }
 }
@@ -1285,11 +1289,16 @@ window.LIVING_ATLAS = (function () {
   /* the ground: washes drift sideways when a page changes, and up and down as
      you scroll. one transform channel, so the two never fight. */
   var ground = document.querySelector('#paper .ground');
+  var washes = [].slice.call(document.querySelectorAll('#paper .wash'));
   var sx = 0, sy = 0, SCALE = 1.24;
+  /* the sheet moves up and down with the scroll; the colour blobs also move
+     sideways, against the page — that sideways drift is what you can see,
+     because a layer that only keeps pace with the page looks nailed down. */
   function paint() {
-    if (!ground) return;
-    ground.style.transform =
-      'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0) scale(' + SCALE + ')';
+    if (ground)
+      ground.style.transform = 'translate3d(0,' + sy.toFixed(1) + 'px,0) scale(' + SCALE + ')';
+    for (var i = 0; i < washes.length; i++)
+      washes[i].style.transform = 'translate3d(' + sx.toFixed(1) + 'px,0,0)';
   }
   function scrollY() { return window.pageYOffset || document.documentElement.scrollTop || 0; }
   function readScroll() {
@@ -1297,7 +1306,7 @@ window.LIVING_ATLAS = (function () {
   }
   if (ground) {
     var dir0 = cameBack ? -1 : 1;                 /* the ground comes in with the page */
-    sx = dir0 * 96; readScroll(); sy -= 26;
+    sx = dir0 * 150; readScroll(); sy -= 26;
     paint();
     requestAnimationFrame(function () { sx = 0; readScroll(); paint(); });
     addEventListener('scroll', function () {
@@ -1334,9 +1343,9 @@ window.LIVING_ATLAS = (function () {
     try { sessionStorage.setItem('atlasDir', dir < 0 ? 'back' : 'fwd'); } catch (err) {}
     root.classList.toggle('back', dir < 0);
     root.classList.add('leaving');
-    sx = dir > 0 ? -96 : 96;                      /* the ground gives way first */
+    sx = dir > 0 ? -150 : 150;                      /* the ground gives way first */
     paint();
-    setTimeout(function () { location.href = url.href; }, 200);
+    setTimeout(function () { location.href = url.href; }, 170);
   });
 })();
 </script>
