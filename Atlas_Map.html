@@ -3402,7 +3402,7 @@ function docRows(list) {
     bar.style.display = on ? 'flex' : 'none';
     fitDev();
     pill.style.display = 'none';
-    codeBox.style.display = 'flex';                  // the code field stays, open or shut
+    codeBox.style.display = on ? 'none' : 'flex';    // the code field steps aside while the tools are open
     if (remember !== false) memory.setItem('cma-arrange', on ? 'open' : 'closed');
     if (typeof refreshLockUI === 'function') refreshLockUI();
     requestAnimationFrame(fitDev);
