@@ -6,9 +6,9 @@ if ('scrollRestoration' in history) {
   history.scrollRestoration = 'manual';
 }
 
-window.onbeforeunload = () => {
-  window.scrollTo(0, 0);
-};
+/* the page is not scrolled back to the top on the way out any more: that reset made the
+   film snap to its first frame while the next page was still loading. scrollRestoration
+   is manual, so a reload or a back still starts at the top. */
 
 const isMobile = window.innerWidth < 768;
 const isTablet = window.innerWidth >= 768 && window.innerWidth < 1024;
