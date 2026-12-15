@@ -168,7 +168,7 @@ function beat(n) {
     setTimeout(start, reduced ? 180 : 760);
 
     const walk = document.getElementById("walk");
-    if (walk) walk.onclick = (e) => { e.preventDefault(); if (WALK_ON) beat(2); };
+    if (walk) walk.onclick = (e) => { e.preventDefault(); beat(2); };
   }
 
   if (n === 2) {
@@ -274,10 +274,6 @@ function beat(n) {
 
 beat(1);
 
-/* ---- the arrival stands alone: pages 2-6 are kept in the code but nothing on beat 1
-   leads to them any more. Flip this to true to bring the walk back. ---- */
-const WALK_ON = false;
-
 /* ---- scroll is a way back: up one beat, and off the first beat to the void ---- */
 let scrollLock = 0, acc = 0, lastWheel = 0;
 addEventListener("wheel", e => {
@@ -294,7 +290,7 @@ addEventListener("wheel", e => {
   if (dir < 0) {
     if (step > 1) beat(step - 1);
     else location.href = "../";
-  } else if (WALK_ON && step < 6) beat(step + 1);
+  } else if (step < 6) beat(step + 1);
 }, { passive: true });
 
 /* ---- the placement tool: drag it, save it, it stays. HUD in the far corner. ---- */
