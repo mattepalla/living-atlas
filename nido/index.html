@@ -639,32 +639,22 @@ window.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('resize', handleOrientation);
 });
 </script>   <script src="./scripts/spark-mobile.js" defer type="module"></script>  <script>
-/* the doors: the last frame of the film is held on screen, pushed into her head, and
-   carried into the black the next page opens on. the still is a plain bitmap (an img
-   made from the canvas) and the video boxes are taken out of the layout outright —
-   in Chromium a <video> is torn down on navigation and paints its first frame. */
+/* the doors: hold the last frame of the film on screen while the next page loads,
+   so the landing never flashes its own middle on the way out */
 (function () {
-  var still = null, stillCv = null, veil = null;
-  function clearStill() {
-    if (still) { still.remove(); still = null; }
-    if (veil) { veil.remove(); veil = null; }
-    stillCv = null;
-  }
+  var still = null;
   function freeze(src) {
     try {
       var w = window.innerWidth, h = window.innerHeight;
       var cv = document.createElement('canvas');
       cv.width = w; cv.height = h;
+      cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483646;pointer-events:none;';
       var vw = src.videoWidth || 16, vh = src.videoHeight || 9;
       var sc = Math.max(w / vw, h / vh);
       var dw = vw * sc, dh = vh * sc;
       cv.getContext('2d').drawImage(src, (w - dw) / 2, (h - dh) / 2, dw, dh);
-      stillCv = cv;
-      var img = document.createElement('img');
-      img.src = cv.toDataURL('image/png');
-      img.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;z-index:2147483646;pointer-events:none;';
-      document.body.appendChild(img);
-      still = img;
+      document.body.appendChild(cv);
+      still = cv;
     } catch (e) {}
   }
   document.addEventListener('click', function (e) {
@@ -676,13 +666,16 @@ window.addEventListener('DOMContentLoaded', () => {
     if (v) freeze(v);
     if (!still) return;                 // no still: let the link go straight through
     e.preventDefault();
-    // the films leave the page entirely, not just behind the still
+    // Chromium tears the video surface down as soon as the page starts to leave and
+    // paints the first frame into its box — so the boxes are hidden behind the still,
+    // and the jump waits for two frames, which is the point where the still is on
+    // screen for certain (Brave, Chrome).
     ['spark-video', 'white-video', 'white-fill'].forEach(function (id) {
       var el = document.getElementById(id);
-      if (el) { el.style.display = 'none'; try { el.pause(); } catch (err) {} }
+      if (el) el.style.visibility = 'hidden';
     });
-    // zoom into the top of her head: a slow ease in, then one dynamic push, and the
-    // frame goes to black
+    // zoom into the middle of the dark head: a slow ease in, then one dynamic push
+    // until the frame is the black the next page opens on
     var SLOW = 210, FAST = 310, GO_AT = 490;
     var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     var go = function () { location.href = a.href; };
@@ -690,9 +683,9 @@ window.addEventListener('DOMContentLoaded', () => {
       try {
         // map the alpha of the frozen frame: the dark silhouette becomes a mask, so the
         // head can be found on its own (rows), and the light field is dropped for black
-        var cw = 96, ch = Math.max(8, Math.round(96 * stillCv.height / stillCv.width));
+        var cw = 96, ch = Math.max(8, Math.round(96 * still.height / still.width));
         var pv = document.createElement('canvas'); pv.width = cw; pv.height = ch;
-        var px = pv.getContext('2d'); px.drawImage(stillCv, 0, 0, cw, ch);
+        var px = pv.getContext('2d'); px.drawImage(still, 0, 0, cw, ch);
         var d8 = px.getImageData(0, 0, cw, ch).data, n = cw * ch;
         var Ls = new Float32Array(n), lo = 999, hi = -1;
         for (var i = 0; i < n; i++) {
@@ -702,12 +695,13 @@ window.addEventListener('DOMContentLoaded', () => {
         var thr = lo + 0.30 * (hi - lo), Y0 = ch, Y1 = -1;
         var widths = new Array(ch).fill(0);
         for (var y = 0; y < ch; y++) {
-          var cnt = 0;
-          for (var x = 0; x < cw; x++) if (Ls[y * cw + x] < thr) cnt++;
+          var sxp = 0, cnt = 0;
+          for (var x = 0; x < cw; x++) if (Ls[y * cw + x] < thr) { sxp += x; cnt++; }
           widths[y] = cnt;
           if (cnt) { if (y < Y0) Y0 = y; if (y > Y1) Y1 = y; }
         }
         if (Y1 - Y0 > 2) {
+          // the head is the narrow band from the crown down to where the shoulders flare
           var wMax = 0;
           for (var yy = Y0; yy <= Y1; yy++) if (widths[yy] > wMax) wMax = widths[yy];
           var headEnd = Y0;
@@ -723,7 +717,9 @@ window.addEventListener('DOMContentLoaded', () => {
           if (cc > 4) {
             still.style.transformOrigin = (sx / cc / cw * 100).toFixed(2) + '% ' + (aimY / ch * 100).toFixed(2) + '%';
             still.style.willChange = 'transform';
-            veil = document.createElement('div');
+            // the veil: black comes over the frame as the push goes, so the arrival is
+            // the same black the next page opens on
+            var veil = document.createElement('div');
             veil.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;z-index:2147483647;pointer-events:none;';
             document.body.appendChild(veil);
             var K = Math.log(30 / 1.12), t0 = 0;
@@ -733,8 +729,8 @@ window.addEventListener('DOMContentLoaded', () => {
               if (t < SLOW) {
                 var u = t / SLOW; sc = 1 + 0.12 * u * u * u;
               } else {
-                var u2 = Math.min(1, (t - SLOW) / FAST); sc = 1.12 * Math.exp(K * u2 * u2);
-                veil.style.opacity = Math.max(0, Math.min(1, (u2 - 0.35) / 0.5)).toFixed(3);
+                var v = Math.min(1, (t - SLOW) / FAST); sc = 1.12 * Math.exp(K * v * v);
+                veil.style.opacity = Math.max(0, Math.min(1, (v - 0.35) / 0.5)).toFixed(3);
               }
               still.style.transform = 'scale(' + sc.toFixed(3) + ')';
               if (t < SLOW + FAST) requestAnimationFrame(step);
@@ -746,6 +742,6 @@ window.addEventListener('DOMContentLoaded', () => {
       } catch (err) { go(); }
     } else { go(); }
   }, true);
-  window.addEventListener('pageshow', clearStill);
+  window.addEventListener('pageshow', function () { if (still) { still.remove(); still = null; } });
 })();
 </script></body></html>
