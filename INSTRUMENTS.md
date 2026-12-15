@@ -50,6 +50,31 @@ The heaviest node (NLP, w 50) takes the largest circle there is room for; NSD
 has been moved. Initials arrive on screen at 8.5 px radius, so the wide view
 stays quiet and the lettering comes in with the zoom. `EXP`, `RMAX` and
 `MAXZ = ZFIT * 8` are the three numbers that tune it.
+## One door: every edit is translated
+
+`reindex()` is the only place derived state is built, and `persist()` calls it —
+and every edit already calls `persist()`. So there is nothing manual about
+keeping the map consistent: change `G` and the rest follows.
+
+| input | what follows by itself |
+|---|---|
+| add a node | `byId`, `kids`, its default position, its text record, `pageKey`, its radius, and its derived ties |
+| remove a node | edges to it are swept, multi-selection cleared, focus cleared, every radius recomputed |
+| rename | the title everywhere, plus the node's own written page (it is keyed by `pageKey`, not by the name) |
+| connect / cut | weights, radii, the tree, the panel's "it serves / pointing here", the ripple |
+| move a subtree | positions, `ORIG`, the reset |
+
+Cutting a tie that `autoLink()` derives sticks, because `reindex()` hands
+`autoLink()` the `dirty.__edges.minus` list when it re-derives.
+
+The two id maps are kept in step deliberately: `byIdGlobal` is the Map the
+panels read, and the arrange block keeps a plain copy — both are rebuilt in
+`reindex()`. Sizing is `sizeNodes()`, callable on its own.
+
+Verified in the browser: adding a modality wired three ties and gave it r 6.27;
+one more tie took it to 7.20; a child made the parent grow; removing it all left
+237 edges, no dangling ties, and the radii back where they started.
+
 
 ## The tab, in order
 
