@@ -1200,7 +1200,6 @@ window.LIVING_ATLAS = (function () {
   const base = (document.getElementById('wheelHref') || {}).href || 'Five_Element_Wheel.html';
   box.innerHTML = D.E.map(e =>
     '<a class="fivechip el-' + e.key + '" href="' + base + '#' + e.key + '" style="--e:' + e.pigment + ';--ew:' + e.wash + '">' +
-      '<span class="fg" style="color:' + e.ink + '">' + esc(e.glyph) + '</span>' +
       '<span class="fn">' + esc(e.name) + '</span>' +
       '<span class="fo">' + esc(e.yin) + ' / ' + esc(e.yang) + '</span>' +
       '<span class="fe">' + esc(e.emotion) + ' · ' + esc(e.season) + '</span>' +
