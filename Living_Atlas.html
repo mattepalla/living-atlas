@@ -129,6 +129,7 @@ a:hover{border-bottom-color:var(--accent)}
 }
 .card.tight{padding:16px 18px}
 .card + .card{margin-top:16px}
+.grid > .card + .card{margin-top:0}
 .card h2 + .note{margin-top:2px}
 
 .panel{
@@ -227,11 +228,12 @@ label.fl{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-t
 
 /* nav */
 .topnav{position:relative;z-index:2;padding:14px 0 0}
-.topnav .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.topnav .brand{font-family:var(--serif);font-size:18px;margin-right:auto;color:var(--ink)}
+.topnav .row{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.topnav .brand{font-family:var(--serif);font-size:18px;margin-right:12px;color:var(--ink);white-space:nowrap}
+@media (min-width:1240px){.topnav .row{flex-wrap:nowrap}}
 .topnav .brand span{color:var(--accent)}
 .navlink{
-  font-size:13px;padding:7px 13px;border-radius:999px;border:1px solid transparent;
+  font-size:12.4px;padding:7px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap;
   color:var(--ink-soft);border-bottom:1px solid transparent
 }
 .navlink:hover{background:rgba(255,255,255,.7);border-color:var(--line)}
@@ -711,9 +713,11 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 
 <main>
   <section class="hero"><div class="wrap">
+    <div class="masthead">
     <div class="kicker">Five Elements · Pythagorean Numerology · NSD</div>
     <h1>Read the body as a map<br><em>of the life.</em></h1>
     <p class="lede">One page of working tools a working set for sessions: rate yourself against the five elements, read your name in numbers, and move from the reading into the work. No accounts, no server, nothing leaves your browser.</p>
+    </div>
     <div class="actions hero-actions">
       <a class="btn" href="Five_Element_Wheel.html#test">Take the element test</a>
       <a class="btn soft" href="Five_Element_Wheel.html">Open the element wheel</a>
@@ -853,7 +857,6 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 
 <style>
 .hero{padding:64px 0 40px;position:relative;overflow:hidden}
-.hero:before{content:"木火土金水";position:absolute;right:-40px;top:10px;font-family:var(--serif,Georgia,serif);font-size:150px;letter-spacing:.1em;color:rgba(90,80,60,.05);pointer-events:none}
 .hero h1{margin:0 0 18px;font-size:clamp(34px,5.2vw,58px)}
 .hero .lede{max-width:62ch}
 .hero-actions{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}

@@ -129,6 +129,7 @@ a:hover{border-bottom-color:var(--accent)}
 }
 .card.tight{padding:16px 18px}
 .card + .card{margin-top:16px}
+.grid > .card + .card{margin-top:0}
 .card h2 + .note{margin-top:2px}
 
 .panel{
@@ -227,11 +228,12 @@ label.fl{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-t
 
 /* nav */
 .topnav{position:relative;z-index:2;padding:14px 0 0}
-.topnav .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.topnav .brand{font-family:var(--serif);font-size:18px;margin-right:auto;color:var(--ink)}
+.topnav .row{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.topnav .brand{font-family:var(--serif);font-size:18px;margin-right:12px;color:var(--ink);white-space:nowrap}
+@media (min-width:1240px){.topnav .row{flex-wrap:nowrap}}
 .topnav .brand span{color:var(--accent)}
 .navlink{
-  font-size:13px;padding:7px 13px;border-radius:999px;border:1px solid transparent;
+  font-size:12.4px;padding:7px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap;
   color:var(--ink-soft);border-bottom:1px solid transparent
 }
 .navlink:hover{background:rgba(255,255,255,.7);border-color:var(--line)}
