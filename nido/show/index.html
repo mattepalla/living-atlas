@@ -12,16 +12,26 @@
 @keyframes ripple-out2{0%{transform:scale(.12);opacity:0}18%{opacity:1}62%{opacity:.75}100%{transform:scale(2);opacity:0}}
 #ripple.on span{animation:ripple-out2 1.9s cubic-bezier(.16,.62,.3,1) forwards}
 #ripple.on span:nth-child(2){animation-delay:.28s}
+/* the vertical deck: all six pages in one column, moved as one plane */
+body{padding:0;overflow:hidden}
+#deck{width:100%;display:flex;flex-direction:column;will-change:transform;transition:transform .62s cubic-bezier(.22,.61,.36,1)}
+#deck > .page{flex:0 0 100vh;height:100vh;padding:calc(clamp(20px,5vw,64px) + clamp(24px,5vh,56px)) clamp(20px,5vw,64px) clamp(20px,5vw,64px);display:flex;flex-direction:column;align-items:center}
+#deck > .page > .wrap{width:100%;max-width:760px}
+@media (prefers-reduced-motion:reduce){#deck{transition:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top" style="opacity:0;transition:opacity .9s ease">
-    <span id="stepNo" style="position:absolute;left:50%;transform:translateX(-50%)">01 / 06</span>
-  </div>
+<div class="top" style="opacity:0;transition:opacity .9s ease;position:fixed;top:0;left:0;right:0;z-index:6;padding:clamp(20px,5vw,64px) clamp(20px,5vw,64px) 0">
+  <span id="stepNo" style="position:absolute;left:50%;transform:translateX(-50%)">01 / 06</span>
+</div>
 
-  <div id="root"></div>
-
+<div id="deck">
+  <section class="page" data-n="1"><div class="wrap"><div class="root"></div></div></section>
+  <section class="page" data-n="2"><div class="wrap"><div class="root"></div></div></section>
+  <section class="page" data-n="3"><div class="wrap"><div class="root"></div></div></section>
+  <section class="page" data-n="4"><div class="wrap"><div class="root"></div></div></section>
+  <section class="page" data-n="5"><div class="wrap"><div class="root"></div></div></section>
+  <section class="page" data-n="6"><div class="wrap"><div class="root"></div></div></section>
 </div>
 
 <div id="sparkPip" aria-hidden="true"></div>
@@ -51,9 +61,10 @@ const get = (k, d) => { try { return localStorage.getItem(LSK + k) || d; } catch
 /* deep links: the atlas reads ?at=<title> and opens that page */
 const at = t => ATLAS + "?at=" + encodeURIComponent(t);
 
-const root = document.getElementById("root");
+const track = document.getElementById("deck");
+const pages = [...track.querySelectorAll(".page")];
 const stepNo = document.getElementById("stepNo");
-let step = 1, gen = 0;
+let root = null, step = 1;
 
 const starters = [
   { t: "Where it started", d: "A feeling that keeps returning was created once, at a first event. Go there instead of to the latest instance, and it stops repeating.", tag: "time line therapy", node: "Time Line Therapy — negative emotions" },
@@ -61,12 +72,20 @@ const starters = [
   { t: "What you already do well", d: "You are already good at something. The work is to name it and use more of it, not to repair what is wrong with you.", tag: "positive psychology", node: "VIA Character Strengths" }
 ];
 
+/* the movement: one plane, every page already on it */
 function beat(n) {
-  gen++; const mine = gen;
-  const topbar = document.querySelector(".top"); if (topbar && n !== 1) topbar.style.opacity = ".55";
-  step = n; stepNo.textContent = String(n).padStart(2, "0") + " / 06";
+  n = Math.max(1, Math.min(6, n));
+  step = n;
+  stepNo.textContent = String(n).padStart(2, "0") + " / 06";
+  track.style.transform = "translate3d(0,-" + ((n - 1) * 100) + "vh,0)";
+  const topbar = document.querySelector(".top");
+  if (topbar && n !== 1) topbar.style.opacity = ".55";
+  try { history.replaceState(null, "", "?p=" + n); } catch (e) {}
+}
+
+function render(n) {
+  root = pages[n - 1].querySelector(".root");
   root.innerHTML = "";
-  root.scrollIntoView({ behavior: "smooth", block: "start" });
 
   if (n === 1) {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -187,7 +206,7 @@ function beat(n) {
     setTimeout(() => { if (top) top.style.opacity = ".55"; }, 180);
     setTimeout(start, reduced ? 180 : 760);
 
-    const walk = document.getElementById("walk");
+    const walk = root.querySelector("#walk");
     if (walk) walk.onclick = (e) => { e.preventDefault(); if (WALK_ON) beat(2); };
   }
 
@@ -199,8 +218,8 @@ function beat(n) {
       <p class="sub" style="opacity:.55">Some shelves are still being written. Where a page says <b>to come</b>, it means the manual isn't in the library yet — we would rather say that than make it up.</p>
       <div class="row"><button class="btn" id="next">show me</button><button class="btn ghost" id="toMap">just the map</button></div>
     </div>`;
-    document.getElementById("next").onclick = () => beat(3);
-    document.getElementById("toMap").onclick = () => { location.href = MAP; };
+    root.querySelector("#next").onclick = () => beat(3);
+    root.querySelector("#toMap").onclick = () => { location.href = MAP; };
   }
 
   if (n === 3) {
@@ -214,12 +233,12 @@ function beat(n) {
       <div class="row"><button class="btn" id="next">done</button><button class="btn ghost" id="skipBreath">skip the breath</button></div>
     </div>`;
 
-    const ring = document.getElementById("ring");
+    const ring = root.querySelector("#ring");
     const words = { in: "breathe in", hold: "hold", out: "breathe out", rest: "hold" };
     let round = 0, phase = 0;
     const phases = ["in", "hold", "out", "rest"];
     const tick = () => {
-      if (mine !== gen) return;
+      if (step !== 3) { setTimeout(tick, 800); return; }   // wait until page 3 is on screen
       if (phase === 0 && round >= 3) { ring.textContent = "done"; ring.className = "breath"; return; }
       const p = phases[phase];
       ring.textContent = words[p];
@@ -229,9 +248,9 @@ function beat(n) {
       setTimeout(tick, 4000);
     };
     setTimeout(tick, 400);
-    document.getElementById("skipBreath").onclick = () => { ring.textContent = "skipped"; ring.className = "breath"; };
-    document.getElementById("next").onclick = () => {
-      const v = document.getElementById("carry").value.trim();
+    root.querySelector("#skipBreath").onclick = () => { ring.textContent = "skipped"; ring.className = "breath"; };
+    root.querySelector("#next").onclick = () => {
+      const v = root.querySelector("#carry").value.trim();
       if (v) set("carry", v);
       beat(4);
     };
@@ -266,7 +285,7 @@ function beat(n) {
     root.querySelectorAll("[data-tap]").forEach(el => {
       el.onclick = () => { set("who", el.getAttribute("data-tap")); beat(6); };
     });
-    document.getElementById("again").onclick = () => beat(4);
+    root.querySelector("#again").onclick = () => beat(4);
   }
 
   if (n === 6) {
@@ -292,6 +311,7 @@ function beat(n) {
   }
 }
 
+for (let n = 1; n <= 6; n++) render(n);
 beat(1);
 
 /* ---- pages 2-6 are connected again on this branch ---- */
@@ -314,6 +334,13 @@ addEventListener("wheel", e => {
     if (step > 1) beat(step - 1);
   } else if (WALK_ON && step < 6) beat(step + 1);
 }, { passive: true });
+
+addEventListener("keydown", e => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || "")) return;
+  if (document.body.classList.contains("booking")) return;
+  if (e.key === "ArrowDown") { e.preventDefault(); beat(step + 1); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); beat(step - 1); }
+});
 
 /* ---- the placement tool: drag it, save it, it stays. HUD in the far corner. ---- */
 (function(){
