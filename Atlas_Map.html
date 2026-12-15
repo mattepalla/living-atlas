@@ -340,6 +340,19 @@ function vis(n) {
    just a neighbour: Esoteric Sciences lights its three instruments even though
    the shelf only touches their tools. The home page is never expanded, or it
    would light the whole map at once. */
+/* images, once each, and how far down the tree a node sits */
+const IMGCACHE = new Map();
+function imgOf(url) {
+  let im = IMGCACHE.get(url);
+  if (!im) { im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => draw(); im.src = url; IMGCACHE.set(url, im); }
+  return im;
+}
+function depthOf(n) {
+  let d = 0, cur = n;
+  while (cur && cur.parent && d < 40) { cur = byId.get(cur.parent); d++; }
+  return d;
+}
+
 /* A node's own look — colour, light — lives beside the data, never inside it,
    and is drawn through here so one override reaches the ring, the label and
    the initials at once. Luminosity is a single multiplier: 1 is the colour as
@@ -654,6 +667,8 @@ function draw() {
     if (n.kind === 'step' && cam.z < 0.55) continue;
     const p = toScreen(n), r = vis(n);
     if (p.x < -160 || p.x > W + 160 || p.y < -80 || p.y > H + 80) continue;
+    if (window.__depthLimit && focused && n.kind !== 'container' &&
+        depthOf(n) - depthOf(focused) > window.__depthLimit) continue;
     const colour = colourOf(n);
     const a = dim(n);
     if (n.kind === 'doc') {
@@ -678,6 +693,15 @@ function draw() {
     const offc = !!n.off_course;                       // a practice the course never teaches
     ctx.fillStyle = isFocus ? 'rgba(231,236,242,0.18)' : (n.kind === 'modality' ? 'rgba(143,182,216,0.10)' : 'rgba(255,255,255,0.03)');
     ctx.fill();
+    if (n.img) {                                        // a picture sits inside the ring
+      const im = imgOf(n.img);
+      if (im && im.complete && im.naturalWidth) {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1, r - 1.1), 0, 6.3); ctx.clip();
+        ctx.globalAlpha = a * 0.92; ctx.drawImage(im, p.x - r, p.y - r, r * 2, r * 2);
+        ctx.restore();
+      }
+    }
     ctx.lineWidth = isFocus ? 2 : (inChain ? 1.8 : 1.1);
     // an off-course practice looks like every other circle until it is the one you picked:
     // then its own ring greys instead of drawing white, so the grey says "this one, and it is not taught"
@@ -1561,7 +1585,7 @@ input.addEventListener('input', () => {
     .map(n => {
       const quotes = (G.corpus && G.corpus[n.id] || []).map(r => r[0]);
       const title = n.title.toLowerCase();
-      const hay = (n.title + ' ' + (n.text || '') + ' ' + quotes.join(' ')).toLowerCase();
+      const hay = (n.title + ' ' + (n.text || '') + ' ' + (n.alias || '') + ' ' + quotes.join(' ')).toLowerCase();
       if (!hay.includes(q)) return null;
       let score = 0;
       if (title === q) score += 120;
@@ -1890,6 +1914,10 @@ function docRows(list) {
     if (dirty.__kit) out.__kit = dirty.__kit;
     if (dirty.__tabs) out.__tabs = dirty.__tabs;
     if (dirty.__links) out.__links = dirty.__links;
+    if (dirty.__alias) out.__alias = dirty.__alias;
+    if (dirty.__imgs) out.__imgs = dirty.__imgs;
+    if (dirty.__lock) out.__lock = dirty.__lock;
+    if (dirty.__depth) out.__depth = dirty.__depth;
     return out;
   }
   function saver() {
@@ -2115,6 +2143,7 @@ function docRows(list) {
 
     const w = toWorld(e.clientX, e.clientY);
     // hold ⌥ (alt) and drag: this circle alone, no matter what hangs under it
+    if (t.type === 'node' && window.__locked && window.__locked.has(t.obj.id)) { say('pinned · unpin it in the kit'); return; }
     const solo = !!(e.altKey && t.type === 'node');
     grab = { type: t.type, id: t.obj.id, members: [], solo };
     for (const m of (solo ? [t.obj] : membersFor(t))) grab.members.push({ ref: m, dx: m.x - w.x, dy: m.y - w.y });
@@ -2177,6 +2206,10 @@ function docRows(list) {
     if (saved.__kit) { dirty.__kit = saved.__kit; window.__kitState = saved.__kit; }
     if (saved.__tabs) { dirty.__tabs = saved.__tabs; window.__extraTabs = saved.__tabs; }
     if (saved.__links) dirty.__links = saved.__links;
+    if (saved.__alias) dirty.__alias = saved.__alias;
+    if (saved.__imgs) dirty.__imgs = saved.__imgs;
+    if (saved.__lock) { dirty.__lock = saved.__lock; }
+    if (saved.__depth) { dirty.__depth = saved.__depth; window.__depthLimit = saved.__depth.limit || 0; }
     if (saved.__dups) {
       dirty.__dups = saved.__dups;
       for (const rec of saved.__dups) {
@@ -2476,13 +2509,22 @@ function docRows(list) {
         '<div style="display:flex;gap:5px"><input id="kHref" type="text" placeholder="a page or a url" value="' + esc(n.href || '') + '"' +
           ' style="flex:1;min-width:0;padding:3px 5px;border-radius:5px;border:1px solid #2a3a4a;background:#0a1017;color:#cfd6de;font:inherit">' +
           '<button data-do="hrefSet">attach</button><button data-do="hrefCut">✕</button></div>' +
+        '<div style="color:#6f8090;margin:8px 0 4px">picture</div>' +
+        '<div style="display:flex;gap:5px"><input id="kImg" type="text" placeholder="an image url" value="' + esc(n.img || '') + '"' +
+          ' style="flex:1;min-width:0;padding:3px 5px;border-radius:5px;border:1px solid #2a3a4a;background:#0a1017;color:#cfd6de;font:inherit">' +
+          '<button data-do="imgSet">attach</button><button data-do="imgCut">✕</button></div>' +
         '<div style="color:#6f8090;margin:8px 0 4px">tabs of the written page</div>' +
         (NI ? '<div style="line-height:1.7">' + (tabsOf.map(k =>
             '<span style="color:#a9bac8">' + esc(k) + '</span><button data-tabx="' + k + '" style="margin:0 8px 0 3px;border:0;background:none;color:#7c4a52;cursor:pointer">×</button>'
           ).join('') || '<span style="color:#6f8090">none</span>') + '</div>' +
           '<div style="display:flex;gap:5px;margin-top:5px"><input id="kTab" type="text" placeholder="new tab"' +
             ' style="flex:1;min-width:0;padding:3px 5px;border-radius:5px;border:1px solid #2a3a4a;background:#0a1017;color:#cfd6de;font:inherit">' +
-            '<button data-do="tabAdd">add</button></div>'
+            '<button data-do="tabAdd">add</button></div>' +
+          '<select id="kTabSel" style="width:100%;margin-top:6px;padding:2px;border-radius:5px;border:1px solid #2a3a4a;background:#0a1017;color:#cfd6de;font:inherit">' +
+            tabsOf.map(k => '<option value="' + attr(k) + '">' + esc(k) + '</option>').join('') + '</select>' +
+          '<textarea id="kTabBody" rows="3" placeholder="what this tab says"' +
+            ' style="width:100%;box-sizing:border-box;margin-top:5px;padding:4px 6px;border-radius:5px;border:1px solid #2a3a4a;background:#0a1017;color:#cfd6de;font:inherit"></textarea>' +
+          '<div style="margin-top:5px"><button data-do="tabBody">write it</button></div>'
           : '<div style="color:#6f8090">this node has no written page</div>')
       : '<div style="color:#6f8090">select a node</div>';
 
@@ -2490,8 +2532,54 @@ function docRows(list) {
       (MOTION ? 'on' : 'off — the motion switch is off') + '</div>' +
       '<button data-do="ring" style="margin-top:6px">ring the selection</button>';
 
+    const pin = !!(window.__locked && window.__locked.has(n && n.id));
+    const slots = (() => { try { return JSON.parse(LS.getItem('atlas.slots') || '{}'); } catch (e) { return {}; } })();
+
+    secs.place = n
+      ? '<div style="display:flex;gap:5px;align-items:center">x <input id="kX" type="number" step="1" value="' + Math.round(n.x) + '">' +
+        ' y <input id="kY" type="number" step="1" value="' + Math.round(n.y) + '">' +
+        '<button data-do="place">place</button></div>' +
+        (pin ? '<div style="color:#e7c86a;margin-top:5px">pinned · cannot be dragged</div>' : '') +
+        '<div style="margin-top:6px"><button data-do="pin">' + (pin ? 'unpin' : 'pin') + '</button>' +
+        (multi && multi.size > 1 ? ' <span style="color:#6f8090">' + multi.size + ' selected</span>' : '') + '</div>'
+      : '<div style="color:#6f8090">select a node</div>';
+
+    secs.make =
+      '<div style="display:flex;gap:5px"><input id="kNew" type="text" placeholder="name"' +
+        ' style="flex:1;min-width:0;padding:3px 5px;border-radius:5px;border:1px solid #2a3a4a;background:#0a1017;color:#cfd6de;font:inherit">' +
+        '<select id="kNewKind" style="padding:2px;border-radius:5px;border:1px solid #2a3a4a;background:#0a1017;color:#cfd6de;font:inherit">' +
+        '<option value="tool">tool</option><option value="modality">modality</option><option value="page">page</option></select></div>' +
+      '<div style="margin-top:6px"><button data-do="make">make a node</button>' +
+      '<span style="color:#6f8090;margin-left:6px">inside the selection, if there is one</span></div>';
+
+    secs.alias = n
+      ? '<input id="kAlias" type="text" placeholder="other words that should find it" value="' + esc(n.alias || '') + '"' +
+        ' style="width:100%;box-sizing:border-box;padding:3px 5px;border-radius:5px;border:1px solid #2a3a4a;background:#0a1017;color:#cfd6de;font:inherit">' +
+        '<div style="margin-top:6px"><button data-do="alias">set</button>' +
+        '<span style="color:#6f8090;margin-left:6px">the search reads these too</span></div>'
+      : '<div style="color:#6f8090">select a node</div>';
+
+    const lim = window.__depthLimit || 0;
+    secs.depth =
+      '<div style="display:flex;gap:5px;align-items:center">show <input id="kDepth" type="number" min="0" max="8" step="1" value="' + lim + '">' +
+        'levels below the selection <button data-do="depth">set</button></div>' +
+      '<div style="color:#6f8090;margin-top:5px">0 shows everything again</div>';
+
+    secs.slots =
+      '<div style="display:flex;gap:5px"><input id="kSlot" type="text" placeholder="name this arrangement"' +
+        ' style="flex:1;min-width:0;padding:3px 5px;border-radius:5px;border:1px solid #2a3a4a;background:#0a1017;color:#cfd6de;font:inherit">' +
+        '<button data-do="slotSave">save</button></div>' +
+      '<div style="margin-top:6px;line-height:1.8">' + (Object.keys(slots).map(k =>
+        '<span style="color:#a9bac8">' + esc(k) + '</span>' +
+        '<button data-slot="' + attr(k) + '" style="margin:0 3px 0 4px">load</button>' +
+        '<button data-slotdel="' + attr(k) + '" style="margin-right:8px">×</button>').join('') ||
+        '<span style="color:#6f8090">no named arrangements yet</span>') + '</div>' +
+      '<div style="margin-top:8px"><button data-do="diff">export the diff ↓</button>' +
+      '<span style="color:#6f8090;margin-left:6px">only what changed</span></div>';
+
     const titles = { size: 'size rule', ties: 'ties', hierarchy: 'hierarchy', colour: 'colour & light',
-                     fields: 'fields, links, tabs', anim: 'animation' };
+                     fields: 'fields, links, tabs', place: 'place & pin', make: 'make a node',
+                     alias: 'other names', depth: 'depth', slots: 'arrangements', anim: 'animation' };
     const order = KIT.fav.concat(Object.keys(titles).filter(k => KIT.fav.indexOf(k) < 0));
     kitBox.innerHTML =
       '<div style="display:flex;align-items:center;gap:8px;padding-bottom:6px">' +
@@ -2515,6 +2603,32 @@ function docRows(list) {
       kitSave(); kitRender();
     });
     kitBox.querySelectorAll('[data-do]').forEach(b => b.onclick = () => kitDo(b.getAttribute('data-do')));
+    kitBox.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => {
+      try {
+        const all = JSON.parse(LS.getItem('atlas.slots') || '{}');
+        const slot = all[b.getAttribute('data-slot')];
+        if (!slot) return;
+        snapshot(); applySaved(slot); persist(); kitRender();
+        say('loaded · ' + b.getAttribute('data-slot'));
+      } catch (err) { say('that slot will not read back'); }
+    });
+    kitBox.querySelectorAll('[data-slotdel]').forEach(b => b.onclick = () => {
+      try {
+        const all = JSON.parse(LS.getItem('atlas.slots') || '{}');
+        delete all[b.getAttribute('data-slotdel')];
+        LS.setItem('atlas.slots', JSON.stringify(all));
+        kitRender();
+      } catch (err) {}
+    });
+    const tsel = kitBox.querySelector('#kTabSel'), tbody = kitBox.querySelector('#kTabBody');
+    if (tsel && tbody) {
+      const NI2 = NODE_PAGE[n.pageKey || n.title];
+      const fill = () => {
+        const items = (NI2 && NI2.tabs && NI2.tabs[tsel.value]) || [];
+        tbody.value = items.map(i => (i && i.text) || '').join('\n\n');
+      };
+      tsel.onchange = fill; fill();
+    }
     kitBox.querySelectorAll('[data-tabx]').forEach(b => b.onclick = () => {
       const key = b.getAttribute('data-tabx');
       if (!NI || !NI.tabs) return;
@@ -2561,8 +2675,9 @@ function docRows(list) {
         persist(); ring(n);
         say('order · ' + n.title + ' ' + (what === 'sibUp' ? 'before' : 'after') + ' ' + other.title);
       } else if (what === 'colThis') {
-        lookSet([n.id], { colour: col.value, lum: +lum.value });
-        say('colour · ' + n.title);
+        const ids = (multi && multi.size > 1) ? [...multi].filter(id => byId[id]) : [n.id];
+        lookSet(ids, { colour: col.value, lum: +lum.value });
+        say('colour · ' + ids.length + (ids.length > 1 ? ' nodes' : ' · ' + n.title));
       } else if (what === 'colKind') {
         const ids = G.nodes.filter(x => x.kind === n.kind).map(x => x.id);
         lookSet(ids, { colour: col.value, lum: +lum.value });
@@ -2590,6 +2705,74 @@ function docRows(list) {
         dirty.__tabs = window.__extraTabs;
         persist(); ring(n); kitRender();
         say('tab added · ' + label);
+      } else if (what === 'place') {
+        const x = +kitBox.querySelector('#kX').value, y = +kitBox.querySelector('#kY').value;
+        if (!isFinite(x) || !isFinite(y)) { say('two numbers needed'); return; }
+        snapshot(); n.x = x; n.y = y; persist(); ring(n);
+        say('placed · ' + n.title + ' at ' + Math.round(x) + ', ' + Math.round(y));
+      } else if (what === 'pin') {
+        if (!dirty.__lock) dirty.__lock = {};
+        if (window.__locked && window.__locked.has(n.id)) delete dirty.__lock[n.id];
+        else dirty.__lock[n.id] = 1;
+        reindex(); persist(); kitRender();
+        say((dirty.__lock[n.id] ? 'pinned · ' : 'unpinned · ') + n.title);
+      } else if (what === 'make') {
+        const title = (kitBox.querySelector('#kNew').value || '').trim();
+        if (!title) { say('a node needs a name'); return; }
+        const kind = kitBox.querySelector('#kNewKind').value;
+        snapshot();
+        const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
+        let id = (kind === 'page' ? 'page.' : kind === 'modality' ? 'mod.' : (n ? n.id + '.' : 'tool.')) + slug;
+        let k = 1; while (byId[id]) id = id.replace(/(\.\d+)?$/, '.' + (++k));
+        const rec = { id, title, kind, abbr: title.split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase() };
+        if (n && kind !== 'page' && kind !== 'modality') rec.parent = n.id;
+        rec.x = n ? n.x + 46 : 0; rec.y = n ? n.y + 46 : 0;
+        rec.r = 6;
+        G.nodes.push(rec);
+        reindex(); persist(); ring(rec, kind === 'page');
+        say('made · ' + title + (rec.parent ? ' inside ' + n.title : ''));
+        kitRender();
+      } else if (what === 'alias') {
+        if (!dirty.__alias) dirty.__alias = {};
+        const v = kitBox.querySelector('#kAlias').value.trim();
+        if (v) dirty.__alias[n.id] = v; else delete dirty.__alias[n.id];
+        reindex(); persist(); say(v ? 'search words · ' + v : 'search words cleared');
+      } else if (what === 'depth') {
+        const d = Math.max(0, Math.min(8, +kitBox.querySelector('#kDepth').value || 0));
+        dirty.__depth = { limit: d }; window.__depthLimit = d;
+        persist(); say(d ? 'showing ' + d + ' levels below the selection' : 'showing everything again');
+      } else if (what === 'slotSave') {
+        const name = (kitBox.querySelector('#kSlot').value || '').trim();
+        if (!name) { say('name it first'); return; }
+        let all = {}; try { all = JSON.parse(LS.getItem('atlas.slots') || '{}'); } catch (err) {}
+        all[name] = fullState();
+        LS.setItem('atlas.slots', JSON.stringify(all));
+        say('saved arrangement · ' + name); kitRender();
+      } else if (what === 'diff') {
+        const out = {};
+        for (const nid in dirty) {
+          if (nid === '__edges' || nid === '__dups') { out[nid] = dirty[nid]; continue; }
+          if (nid.startsWith('__')) { out[nid] = dirty[nid]; continue; }
+          out[nid] = dirty[nid];
+        }
+        const blob = new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = 'atlas-diff.json'; a.click();
+        say('the diff · ' + Object.keys(out).length + ' pieces');
+      } else if (what === 'imgSet' || what === 'imgCut') {
+        const v = what === 'imgCut' ? '' : kitBox.querySelector('#kImg').value.trim();
+        if (!dirty.__imgs) dirty.__imgs = {};
+        dirty.__imgs[n.id] = v;
+        reindex(); persist(); ring(n); kitRender();
+        say(v ? 'picture attached · ' + n.title : 'picture detached · ' + n.title);
+      } else if (what === 'tabBody') {
+        const NI = NODE_PAGE[n.pageKey || n.title];
+        const key = kitBox.querySelector('#kTabSel').value;
+        const text = kitBox.querySelector('#kTabBody').value;
+        if (!NI || !NI.tabs) { say('this node has no written page'); return; }
+        NI.tabs[key] = text.split(/\n\s*\n/).map(t => t.trim()).filter(Boolean).map(t => ({ text: t }));
+        persist(); ring(n);
+        say('written · ' + key + ' · ' + NI.tabs[key].length + ' paragraph(s)');
       } else if (what === 'ring') {
         ring(n, n.kind === 'page');
         say('rung · ' + n.title);
@@ -2896,6 +3079,14 @@ function docRows(list) {
       if (!n.desc) n.desc = pair[1];
       if (!n.sub) n.sub = String(pair[1]).split(/[.;]/)[0].slice(0, 46);
     }
+    for (const id in (dirty.__alias || {})) {       // search words that are not in the name
+      const n = byIdGlobal.get(id); if (n) n.alias = dirty.__alias[id];
+    }
+    for (const id in (dirty.__imgs || {})) {
+      const n = byIdGlobal.get(id); if (n) { if (dirty.__imgs[id]) n.img = dirty.__imgs[id]; else delete n.img; }
+    }
+    window.__locked = new Set(Object.keys(dirty.__lock || {}).filter(k => dirty.__lock[k]));
+    if (dirty.__depth) window.__depthLimit = dirty.__depth.limit || 0;
     for (const id in (dirty.__links || {})) {       // a link attached in the kit
       const n = byIdGlobal.get(id); if (!n) continue;
       if (dirty.__links[id]) n.href = dirty.__links[id]; else delete n.href;

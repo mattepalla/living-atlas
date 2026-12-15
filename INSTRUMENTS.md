@@ -142,39 +142,33 @@ workbench) are never lit, because they answer everything and would say nothing.
 
 ## The toolkit — `⚒ kit`
 
-One foldable panel in the dev bar. Every section collapses, and any section can
-be starred (`★`) to sit at the top; both states are saved with the layout.
+One foldable panel in the dev bar. Every section collapses, any section can be
+starred (`★`) to sit at the top, and both states are saved with the layout.
 
 | section | what it does |
 |---|---|
-| size rule | `r = rm · (w / wmax)^e` — one number for the whole map, live |
-| ties | the cut and pair lists, each removable, plus two pickers |
-| hierarchy | up a level, take the one before it as a child, earlier / later among siblings |
-| colour & light | colour and luminosity for one node, or for every node of its kind |
-| fields, links, tabs | attach or detach a link, add or empty a tab of the written page |
+| size rule | `r = rm · (w / wmax)^e` — one number, the whole map |
+| ties | the cut and pair lists, removable, two pickers |
+| hierarchy | up a level · take the one before as a child · earlier / later among siblings |
+| colour & light | colour and luminosity for one node, a multi-selection, or every node of its kind |
+| fields, links, tabs | attach/detach a link, attach/detach a picture, add a tab, write a tab's text |
+| place & pin | exact x / y, and a pin so dragging cannot move a node |
+| make a node | name, kind, made inside the selection |
+| other names | extra search words that are not in the name |
+| depth | show N levels below the selection, 0 for all |
+| arrangements | save the whole layout under a name, load it, delete it; export only the diff |
 | animation | every change rings the node it touched |
 
-Everything the panel changes is derived state, so it goes through the same door
-as a hand edit — `persist()` → `reindex()` → `draw()` — and the node it touched
-rings, so the change is seen as it lands. Colour and light are drawn through
-`colourOf(n)`, so one override reaches the ring, the label and the initials at
-once; luminosity is a single multiplier, 1 as it is, below darkens, above lifts
-toward white. All of it is saved: `__look`, `__links`, `__tabs`, `__size`,
-`__ties`, `__kit`.
+Everything is derived and saved: `__look` `__links` `__imgs` `__alias` `__lock`
+`__depth` `__size` `__ties` `__tabs` `__kit` `__dups` `__edges`.
 
-## What the toolkit still cannot do
+Still missing, honestly:
 
-Honest list, in the order I would add it:
+- pictures are a URL — there is no upload
+- undo is one step for the whole layout, not one rule
+- multi-selection is made by ⌘-clicking in pair mode, and applies to ties and colour
 
-- **drag on the map is still the only way to place a node** — no numeric x/y
-- **no node creation from scratch**, only duplicate (⌘D) and reparent
-- **tab bodies are read-only** — a new tab opens empty; filling it needs the
-  rename/paste flow
-- **no picture field** anywhere in the data, so nothing to attach
-- **multi-select works for ties only** — colour and hierarchy act on one node
-  (or one kind) at a time
-- **no undo per rule** — undo is one step back for the whole layout
-
+## The bridge
 ## The bridge
 ## The bridge
 
