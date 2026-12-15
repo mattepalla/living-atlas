@@ -165,8 +165,7 @@ body.booking .sheet-in{transform:translateX(0);opacity:1}
 body.booking .wrap{transform:translateX(-110vw);opacity:0}
 .sheet-line{font-family:"Aesthetic-Moment","Burgundia",Georgia,serif;font-size:clamp(11.4px,1.52vw,13.7px);opacity:.72;margin:0 0 28px}
 #touchField{width:100%;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.28);
-  font-family:"Aesthetic-Moment","Burgundia",Georgia,serif;
-  color:#fff;font-family:inherit;font-size:clamp(11.4px,1.52vw,13.7px);text-align:center;padding:10px 0;
+  color:#fff;font-family:"Aesthetic-Moment","Burgundia",Georgia,serif;font-size:clamp(11.4px,1.52vw,13.7px);text-align:center;padding:10px 0;
   outline:none;border-radius:0;-webkit-user-select:text;user-select:text}
 #touchField::placeholder{color:rgba(255,255,255,.28)}
 #touchField:focus{border-bottom-color:rgba(255,255,255,.8)}
