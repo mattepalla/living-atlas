@@ -6,8 +6,33 @@
 <title>i Know What i'M lookiNg foR — Nido de Dragón</title>
 <link rel="icon" href="../nido-dot.ico"><link rel="shortcut icon" href="../nido-dot.ico"><link rel="icon" type="image/png" sizes="32x32" href="../nido-dot-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../nido-dot-192.png"><link rel="apple-touch-icon" href="../nido-dot-touch.png">
 <link rel="stylesheet" href="../door.css?v=74">
+<style>
+/* the atlas ground, hidden: it dissolves in when you point at the doors that lead there */
+#atlasbg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;isolation:isolate;
+  background-color:#080c11;opacity:0;transition:opacity .65s ease}
+#atlasbg.on{opacity:1}
+#atlasbg::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.055;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+#atlasbg .lp-g{position:absolute;inset:0;transform:scale(1.24);transform-origin:50% 50%;
+  background-color:#080c11;background-repeat:no-repeat;
+  background-image:
+    radial-gradient(1100px 780px at 6% -10%, rgba(0,24,48,.85), transparent 60%),
+    radial-gradient(900px 700px at 96% 0%,   rgba(240,200,120,.10), transparent 58%),
+    radial-gradient(1000px 820px at 74% 52%, rgba(0,24,24,.75), transparent 62%),
+    radial-gradient(880px 760px at 8% 82%, rgba(240,192,120,.07), transparent 60%),
+    linear-gradient(180deg, #080c11 0%, #0f1620 46%, #080c11 100%);
+}
+#atlasbg .lp-w{position:absolute;mix-blend-mode:screen;opacity:.16;filter:blur(90px)}
+#atlasbg .w1{width:520px;height:520px;left:-140px;top:-120px;background:#0a2b34}
+#atlasbg .w2{width:460px;height:460px;right:-120px;top:80px;background:#e7c86a}
+#atlasbg .w3{width:560px;height:560px;left:38%;bottom:-260px;background:#0d3550}
+#atlasbg .w4{width:360px;height:360px;right:8%;bottom:6%;background:#c2a06a}
+#atlasbg .w5{width:300px;height:300px;left:6%;top:46%;background:#7fb3a3}
+@media (prefers-reduced-motion:reduce){#atlasbg{transition:none}}
+</style>
 </head>
 <body>
+<div id="atlasbg" aria-hidden="true"><div class="lp-g"><div class="lp-w w1"></div><div class="lp-w w2"></div><div class="lp-w w3"></div><div class="lp-w w4"></div><div class="lp-w w5"></div></div></div>
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
   </div>
@@ -447,6 +472,27 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
   btn.addEventListener("click", send);
   field.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); send(); } });
   document.addEventListener("keydown", e => { if (e.key === "Enter" && document.body.classList.contains("booking")) { e.preventDefault(); send(); } });
+})();
+
+/* the two doors into the library call the atlas ground out from under the void */
+(function () {
+  const bg = document.getElementById("atlasbg");
+  if (!bg) return;
+  const isAtlasDoor = el => {
+    const a = el && el.closest ? el.closest("a.chip") : null;
+    if (!a) return null;
+    const h = a.getAttribute("href") || "";
+    return /Atlas_Map\.html|Living_Atlas\.html/.test(h) ? a : null;
+  };
+  document.addEventListener("pointerover", e => {
+    if (isAtlasDoor(e.target)) bg.classList.add("on");
+  });
+  document.addEventListener("pointerout", e => {
+    const from = isAtlasDoor(e.target);
+    if (from && !from.contains(e.relatedTarget)) bg.classList.remove("on");
+  });
+  document.addEventListener("focusin", e => { if (isAtlasDoor(e.target)) bg.classList.add("on"); });
+  document.addEventListener("focusout", e => { if (isAtlasDoor(e.target)) bg.classList.remove("on"); });
 })();
 </script>
 </body>
