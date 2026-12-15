@@ -134,15 +134,16 @@ function beat(n) {
               const r = document.getElementById("ripple");
               if (!r || reduced) return;
               const all = [document.getElementById("root"), document.querySelector(".top")].filter(Boolean);
-              const drop = () => {
+              const fire = () => {
                 r.classList.remove("on"); void r.offsetWidth; r.classList.add("on");
-                setTimeout(() => {                        // the ripple goes, and everything goes with it
-                  r.classList.remove("on");
-                  all.forEach(el => { el.style.transition = "opacity .9s ease"; el.style.opacity = "0"; });
-                  setTimeout(drop, 3000);                 // and again, three seconds later
-                }, 2200);
+                setTimeout(() => r.classList.remove("on"), 2200);
               };
-              drop();
+              fire();
+              // the texts go with the ripple's own fade (it fades over its last 0.7s), and land at zero as it does
+              setTimeout(() => {
+                all.forEach(el => { el.style.transition = "opacity .9s ease"; el.style.opacity = "0"; });
+              }, 1300);
+              setTimeout(fire, 2200 + 3000);              // one more, three seconds after the first has gone
             }, 3850 + 2000);                              // hinge: .25s delay + 3.6s, then 2s
           }, AFTER_LINE);
         }, AFTER_WELCOME);
