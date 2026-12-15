@@ -293,7 +293,6 @@ addEventListener("wheel", e => {
   scrollLock = t + 800;
   if (dir < 0) {
     if (step > 1) beat(step - 1);
-    else location.href = "../";
   } else if (WALK_ON && step < 6) beat(step + 1);
 }, { passive: true });
 
