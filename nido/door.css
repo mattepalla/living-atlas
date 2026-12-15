@@ -113,7 +113,7 @@ input:focus,textarea:focus{outline:none;border-bottom-color:#fff}
 .chips.round .chip:hover{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.05)}
 /* the word needs air between r and f at display size */
 #perfect{letter-spacing:.022em}
-#perfect .gap{letter-spacing:3px}   /* air between r and f at display size */
+#perfect .gap{letter-spacing:calc(.068em + 3px)}   /* air between r and f at display size */
 
 /* smaller, single-label, hard-left options */
 .chips.round .chip{width:auto;justify-content:flex-start;padding:5px 13px;font-size:clamp(11px,1.5vw,12.5px)}
