@@ -82,15 +82,23 @@ function beat(n) {
       }, 130 * (chips.length - 1) + 900);
     };
 
+    // one beat, in one place. the arrival is: dot, beat, welcome, beat,
+    // the line, beat, the swing — and the options come up with the swing.
+    const BEAT = 700;
+
     const reveal = () => {
       const w = document.getElementById("welcome");
       const inv = document.getElementById("invite");
-      if (w) w.style.opacity = 1;
-      setTimeout(() => {
-        if (inv) { inv.style.opacity = 1; inv.classList.add("go"); }
-        // the options wait for the hinge to finish, then arrive one by one
-        setTimeout(bringChips, 900);  // the moment the line has fallen face-down
-      }, 420);
+      setTimeout(() => {                                  // a beat after the dot
+        if (w) w.style.opacity = 1;
+        setTimeout(() => {                                // a beat after welcome
+          if (inv) inv.style.opacity = 1;                 // still level, just read it
+          setTimeout(() => {                              // a beat of reading
+            if (inv) inv.classList.add("go");             // now it swings down
+            setTimeout(bringChips, 250);                  // the swing lifts the options
+          }, BEAT);
+        }, BEAT);
+      }, BEAT);
     };
 
     const start = () => {
@@ -107,7 +115,7 @@ function beat(n) {
             const finish = () => {
               if (k < word.length) { k++; write(word.slice(0, k)); setTimeout(finish, 108); return; }
               const c2 = document.getElementById("caret"); if (c2) c2.classList.add("off");
-              setTimeout(reveal, 240);
+              reveal();
             };
             setTimeout(finish, 260);
           };
