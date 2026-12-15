@@ -643,7 +643,7 @@ tbody tr:hover{background:rgba(240,216,144,.07) !important}
 .wb-ophase{background:rgba(240,216,144,.08) !important;color:var(--accent) !important}
 .act{background:rgba(255,255,255,.04) !important;border:1px solid rgba(240,216,144,.18) !important;color:var(--ink) !important}
 .act.on{background:linear-gradient(180deg,rgba(231,200,106,.26),rgba(231,200,106,.12)) !important;color:#f7e9bd !important}
-.detail{background:linear-gradient(180deg, rgba(240,216,144,.05), rgba(255,255,255,.015)) !important;
+.detail{padding:16px 18px;background:linear-gradient(180deg, rgba(240,216,144,.05), rgba(255,255,255,.015)) !important;
   border:1px solid rgba(240,216,144,.14) !important;color:var(--ink-soft) !important}
 section{background-color:transparent}
 
@@ -667,6 +667,21 @@ section{background-color:transparent}
   border:1px solid color-mix(in srgb,var(--e) 42%,transparent) !important}
 .fivechip:hover{box-shadow:0 12px 26px rgba(0,0,0,.55) !important;border-color:color-mix(in srgb,var(--e) 62%,transparent) !important}
 .fivechip .fg{color:var(--e)}
+
+/* ── hover, warm everywhere: no grey washes left ─────────────────────── */
+.navlink:hover{color:#f7e9bd !important;background:rgba(231,200,106,.10) !important;
+  border-color:rgba(240,216,144,.34) !important}
+.tab:hover{color:#f7e9bd !important;background:rgba(231,200,106,.10) !important;
+  border-color:rgba(240,216,144,.28) !important}
+.chip:hover{background:rgba(231,200,106,.13) !important;border-color:rgba(240,216,144,.4) !important;color:#f7e9bd !important}
+tbody tr:hover{background:rgba(231,200,106,.06) !important}
+.wbcard:hover,.tr-item:hover,.step:hover{background:rgba(240,216,144,.09) !important;border-color:rgba(240,216,144,.34) !important}
+.carditem:hover img{box-shadow:0 8px 22px rgba(0,0,0,.55), 0 0 0 1px rgba(240,216,144,.35)}
+
+/* nav sits right, as one block, however many lines it takes */
+.topnav .row{justify-content:flex-end}
+/* the active tab must not resize the row: same weight, active or not */
+.navlink,.navlink.here{font-weight:600}
 </style>
 </head>
 <body>
@@ -723,7 +738,7 @@ section{background-color:transparent}
         <button class="btn" id="drawBtn">Shuffle and lay out</button>
         <button class="btn ghost" id="clearBtn">Clear</button>
       </div>
-      <div id="table" class="table-area"></div>
+      <div class="table-scroll"><div id="table" class="table-area"></div></div>
       <div id="cardRead" class="hidden"></div>
     </section>
   </div>
@@ -769,6 +784,25 @@ section{background-color:transparent}
   #cardRead h3{color:var(--ink)}
   #cardRead .small{color:var(--ink-soft)}
   #cardRead .small[style]{color:var(--mut)!important}
+
+#spreadPicker{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.spread-chip{position:relative;display:grid;place-items:center;gap:0;padding:6px 8px 4px;border-radius:12px;
+  border:1px solid var(--line);background:rgba(255,255,255,.03);cursor:pointer;transition:border-color .18s, background .18s, transform .18s}
+.spread-chip:hover{border-color:rgba(240,216,144,.4);background:rgba(231,200,106,.10);transform:translateY(-1px)}
+.spread-chip.on{border-color:rgba(240,216,144,.6);background:rgba(231,200,106,.16)}
+.spread-chip .spread-svg{display:block}
+.spread-chip .spread-svg rect{fill:rgba(242,237,226,.34);stroke:rgba(242,237,226,.55);stroke-width:.8}
+.spread-chip.on .spread-svg rect{fill:rgba(231,200,106,.55);stroke:#f7e9bd}
+.spread-chip .spread-n{position:absolute;right:4px;top:2px;font:600 9px/1 var(--sans);color:var(--mut)}
+.spread-chip.on .spread-n{color:#f7e9bd}
+.table-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+#table.table-area{gap:8px;justify-items:center;align-items:start}
+@media (max-width:760px){#table.table-area{min-width:calc(var(--spread-cols,4) * 88px)}}
+#table .slot{width:100%;max-width:130px}
+#table .slot.crossed{position:relative;z-index:2}
+#table .slot.crossed img{transform:rotate(90deg) scale(.92);box-shadow:0 8px 24px rgba(0,0,0,.6)}
+#table .slot.crossed .nm,#table .slot.crossed .pos{opacity:.85}
+@media (max-width:760px){#table .slot{max-width:76px}#table img{width:100%}}
 </style>
 
 <script>
@@ -879,17 +913,38 @@ Object.entries(SUITS).forEach(([key, s]) => s.cards.forEach(([f, n, r]) => {
   ALL.push({ file: key + '-' + f, name: n, reading: r, suit: key });
 }));
 
-/* spreads: name, positions */
+/* spreads: name, and every card placed on its own cell — icon and table share the same shape */
 const SPREADS = [
-  { id: '1', name: 'Single', positions: [['The card', 'what the session is about']] },
-  { id: '2', name: 'Two — this / that', positions: [['This', 'what it is'], ['That', 'what it is not']] },
-  { id: '3', name: 'Past · present · future', positions: [['Past', 'what brought this here'], ['Present', 'what is live now'], ['Future', 'what is forming']] },
-  { id: '3b', name: 'Mind · body · spirit', positions: [['Mind', ''], ['Body', ''], ['Spirit', '']] },
-  { id: '4', name: 'Situation · action · outcome · advice', positions: [['Situation', ''], ['Action', ''], ['Outcome', ''], ['Advice', '']] },
-  { id: '5', name: 'Five — cross', positions: [['Present', ''], ['Challenge', ''], ['Foundation', ''], ['Recent past', ''], ['Possible outcome', '']] },
-  { id: '6', name: 'Six — two triangles', positions: [['Past', ''], ['Present', ''], ['Future', ''], ['Cause', ''], ['Effect', ''], ['Advice', '']] },
-  { id: '7', name: 'Horseshoe', positions: [['Past', ''], ['Present', ''], ['Hidden', ''], ['Obstacle', ''], ['Powers around', ''], ['Action', ''], ['Outcome', '']] },
-  { id: '10', name: 'Celtic Cross', positions: [['Significator', ''], ['Crossing', ''], ['Foundation', ''], ['Recent past', ''], ['Goal', ''], ['Near future', ''], ['Self', ''], ['Environment', ''], ['Hopes and fears', ''], ['Outcome', '']] },
+  { id: '1', name: 'Single card', cols: 3, rows: 3, slots: [
+      ['The card', 'what the session is about', 2, 2, 0] ] },
+  { id: '2', name: 'This / that', cols: 2, rows: 2, slots: [
+      ['This', 'what it is', 1, 1, 0], ['That', 'what it is not', 2, 1, 0] ] },
+  { id: '3', name: 'Past · present · future', cols: 3, rows: 2, slots: [
+      ['Past', 'what brought this here', 1, 1, 0], ['Present', 'what is live now', 2, 1, 0], ['Future', 'what is forming', 3, 1, 0] ] },
+  { id: '3b', name: 'Mind · body · spirit', cols: 3, rows: 2, slots: [
+      ['Mind', '', 1, 1, 0], ['Body', '', 2, 1, 0], ['Spirit', '', 3, 1, 0] ] },
+  { id: '4', name: 'Situation · action · outcome · advice', cols: 4, rows: 2, slots: [
+      ['Situation', '', 1, 1, 0], ['Action', '', 2, 1, 0], ['Outcome', '', 3, 1, 0], ['Advice', '', 4, 1, 0] ] },
+  { id: '5', name: 'Five card cross', cols: 3, rows: 3, slots: [
+      ['Present', '', 2, 2, 0], ['Challenge', 'what crosses it', 2, 1, 0], ['Foundation', 'what holds it', 2, 3, 0],
+      ['Recent past', '', 1, 2, 0], ['Possible outcome', '', 3, 2, 0] ] },
+  { id: '6', name: 'Two triangles', cols: 3, rows: 3, slots: [
+      ['Past', '', 1, 1, 0], ['Present', '', 2, 1, 0], ['Future', '', 3, 1, 0],
+      ['Cause', '', 1, 3, 0], ['Effect', '', 2, 3, 0], ['Advice', '', 3, 3, 0] ] },
+  { id: '7', name: 'Horseshoe', cols: 5, rows: 3, slots: [
+      ['Past', '', 1, 3, 0], ['Present', '', 2, 2, 0], ['Hidden', '', 3, 1, 0],
+      ['Obstacle', '', 4, 1, 0], ['Powers around', '', 5, 1, 0], ['Action', '', 5, 2, 0], ['Outcome', '', 5, 3, 0] ] },
+  { id: '10', name: 'Celtic Cross', cols: 6, rows: 5, slots: [
+      ['Significator', 'the heart of it', 2, 3, 0],
+      ['Crossing', 'what stands across', 2, 3, 90],
+      ['Foundation', 'the root', 2, 5, 0],
+      ['Recent past', '', 1, 3, 0],
+      ['Goal', 'what is aimed at', 2, 1, 0],
+      ['Near future', '', 3, 3, 0],
+      ['Self', 'how you stand', 5, 5, 0],
+      ['Environment', '', 5, 4, 0],
+      ['Hopes and fears', '', 5, 3, 0],
+      ['Outcome', '', 5, 2, 0] ] },
 ];
 
 const $ = (s) => document.querySelector(s);
@@ -940,13 +995,30 @@ function suitLabel(k) {
 }
 
 /* ── draw ───────────────────────────────────────────────────────────── */
+function spreadIcon(s) {
+  /* a miniature of the table, drawn from the same slots */
+  const W = 62, H = 46, pad = 4;
+  const cw = (W - pad * 2) / s.cols, ch = (H - pad * 2) / s.rows;
+  const w = Math.max(5, Math.min(cw - 2, 11)), h = Math.max(7, Math.min(ch - 2, 15));
+  const cards = s.slots.map(([, , cx, cy, rot]) => {
+    const x = pad + (cx - 0.5) * cw - w / 2, y = pad + (cy - 0.5) * ch - h / 2;
+    return rot
+      ? `<rect x="${(x + w / 2 - h / 2).toFixed(1)}" y="${(y + h / 2 - w / 2).toFixed(1)}" width="${h}" height="${w}" rx="1.6" transform="rotate(90 ${(x + w / 2).toFixed(1)} ${(y + h / 2).toFixed(1)})"/>`
+      : `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="1.6"/>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" class="spread-svg">${cards}</svg>`;
+}
+
 function picker() {
   const wrap = $('#spreadPicker');
   wrap.innerHTML = '';
   SPREADS.forEach(s => {
     const b = document.createElement('button');
-    b.className = 'chip' + (s.id === current.id ? ' on' : '');
-    b.textContent = s.name;
+    b.className = 'spread-chip' + (s.id === current.id ? ' on' : '');
+    b.type = 'button';
+    b.title = s.name + ' · ' + s.slots.length + (s.slots.length === 1 ? ' card' : ' cards');
+    b.setAttribute('aria-label', b.title);
+    b.innerHTML = spreadIcon(s) + `<span class="spread-n">${s.slots.length}</span>`;
     b.onclick = () => { current = s; picker(); };
     wrap.appendChild(b);
   });
@@ -963,13 +1035,14 @@ function shuffle(arr) {
 
 function draw() {
   const deck = shuffle(ALL);
-  const n = current.positions.length;
-  const cols = n <= 3 ? n : (n <= 6 ? 3 : (n === 7 ? 4 : 5));
   const table = $('#table');
-  table.style.gridTemplateColumns = `repeat(${cols}, minmax(0,1fr))`;
-  table.innerHTML = current.positions.map(([label, note], i) => {
+  table.style.gridTemplateColumns = `repeat(${current.cols}, minmax(0,1fr))`;
+  table.style.gridTemplateRows = `repeat(${current.rows}, auto)`;
+  table.style.setProperty('--spread-cols', current.cols);
+  table.innerHTML = current.slots.map(([label, note, cx, cy, rot], i) => {
     const c = deck[i];
-    return `<div class="slot"><span class="pos">${esc(label)}</span>
+    return `<div class="slot${rot ? ' crossed' : ''}" style="grid-column:${cx};grid-row:${cy}">
+      <span class="pos">${esc(label)}</span>
       <img src="${F(c.file)}" alt="${esc(c.name)}" data-i="${i}">
       <div class="nm">${esc(c.name)}</div>${note ? `<div class="nm" style="color:var(--mut)">${esc(note)}</div>` : ''}</div>`;
   }).join('');

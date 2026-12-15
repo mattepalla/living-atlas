@@ -675,12 +675,15 @@ function draw() {
   // the drop: two rings out from the circle you pressed
   if (MOTION && ripple.length) {
     const now = performance.now(), DUR = 1500;
-    ripple = ripple.filter(d => now - d.t0 < DUR);
+    ripple = ripple.filter(d => now - d.t0 < DUR && d.t0 - now < 4000);
     for (const d of ripple) {
+      if (now < d.t0) continue;                     // a red ripple may be queued a beat ahead
       const e = Math.min(1, (now - d.t0) / DUR), p = toScreen(d.n);
       const R = vis(d.n) + 260 * e;                 // it keeps moving the whole way out
       ctx.beginPath(); ctx.arc(p.x, p.y, R, 0, 6.3);
-      ctx.strokeStyle = 'rgba(231,236,242,' + (0.46 * (1 - e) * (1 - e)).toFixed(3) + ')';
+      ctx.strokeStyle = d.red
+        ? 'rgba(224,86,63,' + (0.72 * (1 - e) * (1 - e)).toFixed(3) + ')'
+        : 'rgba(231,236,242,' + (0.46 * (1 - e) * (1 - e)).toFixed(3) + ')';
       ctx.lineWidth = 0.3 + 1.5 * (1 - e);
       ctx.stroke();
     }
@@ -1210,6 +1213,16 @@ function select(n) {
       cur = par;
     }
     wave = { id: n.id, t0: performance.now(), chain };
+    /* every atlas page this topic answers to ripples red on the outer ring */
+    const nowT = performance.now();
+    let rd = 0;
+    for (const [a, b] of (G.edges || [])) {
+      if (a !== n.id && b !== n.id) continue;
+      const nb = byId.get(a === n.id ? b : a);
+      if (!nb || nb.kind !== 'page') continue;
+      ripple.push({ n: nb, t0: nowT + 120 + rd * 160, red: true });
+      rd++;
+    }
   } else if (!n) { wave = null; ripple = []; }
   focused = n;
   if (n && n.kind === 'tool') openTool = n; else if (!n || n.kind !== 'step') openTool = null;
