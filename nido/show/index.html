@@ -117,7 +117,7 @@ function beat(n) {
     // the arrival, in three waits he set: dot 1300, welcome 900, the line 900.
     const BEFORE_DOT = 900;      // "Perfect" hangs there, then the full stop lands
     const AFTER_DOT = 1300;      // the dot sits on its own before anything moves
-    const AFTER_WELCOME = 2100;  // welcome traveller holds the screen longer than anything else
+    const AFTER_WELCOME = 2600;  // welcome holds the screen longer than anything else (0.5s late)
     const AFTER_LINE = 1800;     // the line gets the longest read of the three
 
     const reveal = () => {
@@ -133,17 +133,22 @@ function beat(n) {
             setTimeout(() => {                            // two seconds after the swing has finished, a ripple
               const r = document.getElementById("ripple");
               if (!r || reduced) return;
-              const all = [document.getElementById("root"), document.querySelector(".top")].filter(Boolean);
-              const fire = () => {
+              const fire = (centre) => {
+                if (centre) { r.style.top = "50%"; }
+                r.style.left = "50%";
                 r.classList.remove("on"); void r.offsetWidth; r.classList.add("on");
                 setTimeout(() => r.classList.remove("on"), 2200);
               };
-              fire();
-              // the texts go with the ripple's own fade (it fades over its last 0.7s), and land at zero as it does
-              setTimeout(() => {
-                all.forEach(el => { el.style.transition = "opacity .9s ease"; el.style.opacity = "0"; });
-              }, 1300);
-              setTimeout(fire, 2200 + 3000);              // one more, three seconds after the first has gone
+              const fade = (el, t) => {
+                if (!el) return;
+                setTimeout(() => { el.style.transition = "opacity .7s ease"; el.style.opacity = "0"; }, t);
+              };
+              fire(false);
+              fade(document.getElementById("invite"), 1300);   // with the ripple's own fade
+              fade(document.getElementById("welcome"), 1600);  // 0.3s later
+              fade(document.getElementById("perfect"), 1900);  // 0.3s later
+              fade(document.querySelector(".top"), 2100);      // 0.2s later, the page number
+              setTimeout(() => fire(true), 2100 + 700);        // once it is gone, one more — dead centre
             }, 3850 + 2000);                              // hinge: .25s delay + 3.6s, then 2s
           }, AFTER_LINE);
         }, AFTER_WELCOME);
