@@ -691,12 +691,22 @@ window.addEventListener('DOMContentLoaded', () => {
           var l = 0.2126 * d8[i * 4] + 0.7152 * d8[i * 4 + 1] + 0.0722 * d8[i * 4 + 2];
           Ls[i] = l; if (l < lo) lo = l; if (l > hi) hi = l;
         }
-        var thr = lo + 0.12 * (hi - lo), sx = 0, sy = 0, c = 0;
+        var thr = lo + 0.12 * (hi - lo), c = 0, y0 = ch, y1 = -1;
         for (var y = 0; y < ch; y++) for (var x = 0; x < cw; x++) {
-          if (Ls[y * cw + x] < thr) { sx += x; sy += y; c++; }
+          if (Ls[y * cw + x] < thr) { c++; if (y < y0) y0 = y; if (y > y1) y1 = y; }
         }
-        if (c > 8) {
-          still.style.transformOrigin = (sx / c / cw * 100) + '% ' + (sy / c / ch * 100) + '%';
+        // the head is the top of the dark mass, not its middle: aim a third of the way down it
+        var aimY = y0 + 0.30 * Math.max(1, y1 - y0), band = Math.max(2, (y1 - y0) * 0.45);
+        var sx = 0, sy = 0, cc = 0;
+        for (var yy = 0; yy < ch; yy++) {
+          if (yy < y0 || yy > y0 + band) continue;
+          for (var xx = 0; xx < cw; xx++) {
+            if (Ls[yy * cw + xx] < thr) { sx += xx; sy += yy; cc++; }
+          }
+        }
+        if (c > 8 && cc > 4) {
+          aimY = sy / cc;
+          still.style.transformOrigin = (sx / cc / cw * 100) + '% ' + (aimY / ch * 100) + '%';
           still.style.willChange = 'transform';
           var K = Math.log(30 / 1.12), t0 = 0;
           var step = function (now) {
