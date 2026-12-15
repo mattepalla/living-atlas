@@ -98,6 +98,7 @@ section{margin:0 0 30px}
 .masthead{padding-top:128px}
 .masthead h1{margin:0 0 8px}
 .hero .masthead{padding-top:34px}
+.masthead .kicker{display:none}
 .masthead .kicker{
   font-size:11px;letter-spacing:.22em;text-transform:uppercase;
   color:var(--accent);font-weight:700
@@ -784,7 +785,7 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
   .table-area{background:rgba(0,0,0,.28);border:1px solid rgba(240,216,144,.10);
               border-radius:var(--r-md);padding:12px}
   #table:empty{display:none}
-  .slot{background:rgba(255,255,255,.03);border:1px dashed rgba(240,216,144,.20);
+  .slot{background:none;border:0;
         border-radius:12px;color:var(--ink-soft)}
   .slot img{box-shadow:0 6px 18px rgba(0,0,0,.55)}
   .slot .pos{color:var(--mut)}
@@ -810,10 +811,14 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 .table-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 #table.table-area{gap:8px;justify-items:center;align-items:start}
 @media (max-width:760px){#table.table-area{min-width:calc(var(--spread-cols,4) * 88px)}}
-#table .slot{width:100%;max-width:120px}
+#table .slot{width:100%;max-width:92px}
 #table .slot.crossed{position:relative;z-index:2}
-.cardbox{position:relative;width:100%}
-#table .slot.crossed .cardbox{transform:rotate(90deg) scale(.9);transform-origin:50% 50%}
+.cardbox{position:relative;width:100%;transform:translateY(0);transition:transform .28s cubic-bezier(.3,.9,.2,1),filter .28s;
+  filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+#table .slot:hover{z-index:6}
+#table .slot:hover .cardbox{transform:translateY(-7px) scale(1.07)}
+#table .slot.crossed:hover .cardbox{transform:rotate(90deg) scale(.97) translateY(-4px)}
+#table .slot.crossed .cardbox{transform:rotate(90deg) scale(.9) translate(7%, 7%);transform-origin:50% 50%}
 .flip{position:relative;display:block;width:100%;aspect-ratio:3/5;padding:0;border:0;background:none;
   cursor:pointer;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.9,.2,1)}
 .flip:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
@@ -824,11 +829,12 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 .flip .front img{width:100%;height:100%;object-fit:cover;display:block}
 .flip .back{border:1px solid rgba(240,216,144,.4);
   background:linear-gradient(150deg,#1e2933 0%,#0f1821 48%,#070b10 100%)}
-#table .slot .nm{opacity:0;transform:translateY(2px);transition:opacity .3s .35s,transform .3s .35s}
+#table .slot .nm{opacity:0;transform:translateY(2px);transition:opacity .3s .35s,transform .3s .35s;margin:0 0 5px;line-height:1.25}
 #table .slot.up .nm{opacity:1;transform:none}
 #table .slot .nm.note{color:var(--mut)}
 #table .slot.crossed .nm,#table .slot.crossed .pos{opacity:.85}
-@media (max-width:760px){#table .slot{max-width:76px}#table img{width:100%}}
+#table .slot .pos{margin:0 0 4px}
+@media (max-width:760px){#table .slot{max-width:66px}#table img{width:100%}}
 </style>
 
 <script>
@@ -1080,11 +1086,11 @@ function draw() {
     const c = deck[i];
     return `<div class="slot${rot ? ' crossed' : ''}" style="grid-column:${cx};grid-row:${cy}">
       <span class="pos">${esc(label)}</span>
+      <div class="nm">${esc(c.name)}</div>
       <div class="cardbox"><button class="flip" type="button" data-i="${i}" aria-label="Turn the card for ${esc(label)}">
         <span class="face back"></span>
         <span class="face front"><img src="${F(c.file)}" alt="${esc(c.name)}"></span>
-      </button></div>
-      <div class="nm">${esc(c.name)}</div>${note ? `<div class="nm note">${esc(note)}</div>` : ''}</div>`;
+      </button></div>${note ? `<div class="nm note">${esc(note)}</div>` : ''}</div>`;
   }).join('');
   table.querySelectorAll('.flip').forEach(btn => {
     btn.onclick = () => {
