@@ -42,7 +42,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const you    = document.getElementById('are-you');
   const scroll = document.getElementById('spark-scroll');
   const know   = document.getElementById('know-text');
-  const show   = document.getElementById('show-text');
+  const show   = document.getElementById('show-text') || document.createElement('div');  // the second door is gone from the markup; keep the film code alive
   const scrim  = document.getElementById('edgescrim');
 
 
