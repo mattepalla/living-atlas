@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sHow Me Around First — Nido de Dragón</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../door.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top" style="opacity:0;transition:opacity .9s ease">
+    <a href="../">← the void</a>
+    <span id="stepNo">01 / 05</span>
+  </div>
+
+  <div id="root"></div>
+
+  <div class="row"><span class="foot">Nido de Dragón <span style="font-size:.67em">· Cerro Brujo · Bocas del Toro · Panamá</span></span></div>
+</div>
+
+<script>
+/* same facts block as the door — keep the two in step */
+const NIDO = { book: "", place: "", contact: "" };
+const ATLAS = "../atlas/";
+const LSK = "nido.";
+const set = (k, v) => { try { localStorage.setItem(LSK + k, v); } catch (e) {} };
+const get = (k, d) => { try { return localStorage.getItem(LSK + k) || d; } catch (e) { return d; } };
+
+/* deep links: the atlas reads ?at=<title> and opens that page */
+const at = t => ATLAS + "?at=" + encodeURIComponent(t);
+
+const root = document.getElementById("root");
+const stepNo = document.getElementById("stepNo");
+let step = 1, gen = 0;
+
+const starters = [
+  { t: "Where it started", d: "A feeling that keeps returning was created once, at a first event. Go there instead of to the latest instance, and it stops repeating.", tag: "time line therapy", node: "Time Line Therapy — negative emotions" },
+  { t: "State before story", d: "No technique lands in a nervous system that doesn't feel safe. Breath first, story second — that order is the whole of it.", tag: "nervous system", node: "Breathwork" },
+  { t: "What you already do well", d: "You are already good at something. The work is to name it and use more of it, not to repair what is wrong with you.", tag: "positive psychology", node: "VIA Character Strengths" }
+];
+
+function beat(n) {
+  gen++; const mine = gen;
+  const topbar = document.querySelector(".top"); if (topbar && n !== 1) topbar.style.opacity = ".55";
+  step = n; stepNo.textContent = String(n).padStart(2, "0") + " / 06";
+  root.innerHTML = "";
+  root.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  if (n === 1) {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const top = document.querySelector(".top");
+    if (top) { top.style.opacity = 0; }
+
+    root.innerHTML = `<div style="display:flex;flex-direction:column;gap:clamp(16px,2.6vh,26px)">
+      <h1 id="perfect" style="font-size:clamp(64px,17vw,148px);line-height:.86;margin-left:-.055em"><span class="caret" id="caret"></span></h1>
+      <h1 id="welcome" style="font-size:clamp(28px,5.4vw,46px);line-height:1;opacity:0;transition:opacity .7s ease"><em>Welcome traveller.</em></h1>
+      <div class="flipwrap"><p class="sub flip" id="invite" style="opacity:0">Let me show you around then…</p></div>
+      <div class="chips round" id="doorChips">
+        <a class="chip" href="${NIDO.book || "../know/index.html"}"><span>Book a session</span><span class="k">${NIDO.book ? "the diary" : "opening shortly"}</span></a>
+        <a class="chip" href="../know/index.html"><span>Nido de Dragón — the room</span><span class="k">Cerro Brujo</span></a>
+        <a class="chip" href="${ATLAS}"><span>The Living Atlas</span><span class="k">the library</span></a>
+        <a class="chip" id="walk"><span>Walk me through it</span><span class="k">the tour</span></a>
+      </div>
+    </div>`;
+
+    const word = "Perfect.";
+    const typed = document.getElementById("perfect");
+    const write = (txt) => { typed.innerHTML = txt + '<span class="caret" id="caret"></span>'; };
+    const chips = [...document.querySelectorAll("#doorChips .chip")];
+
+    const bringChips = () => chips.forEach((el, i) =>
+      setTimeout(() => el.classList.add("in"), 130 * i));
+
+    const reveal = () => {
+      const w = document.getElementById("welcome");
+      const inv = document.getElementById("invite");
+      if (w) w.style.opacity = 1;
+      setTimeout(() => {
+        if (inv) { inv.style.opacity = 1; inv.classList.add("go"); }
+        // the options wait for the hinge to finish, then arrive one by one
+        if (inv) inv.addEventListener("animationend", bringChips, { once: true });
+        setTimeout(bringChips, 3100); // safety net if animationend never fires
+      }, 420);
+    };
+
+    const start = () => {
+      if (reduced) { typed.innerHTML = word; reveal(); return; }
+      const wrong = "Perfetc";
+      let i = 0;
+      const step = () => {
+        if (i < wrong.length) { i++; write(wrong.slice(0, i)); setTimeout(step, i === 1 ? 340 : 96); return; }
+        setTimeout(() => {
+          let j = wrong.length;
+          const rub = () => {
+            if (j > 5) { j--; write(wrong.slice(0, j)); setTimeout(rub, 108); return; }
+            let k = 5;
+            const finish = () => {
+              if (k < word.length) { k++; write(word.slice(0, k)); setTimeout(finish, 108); return; }
+              const c2 = document.getElementById("caret"); if (c2) c2.classList.add("off");
+              setTimeout(reveal, 240);
+            };
+            setTimeout(finish, 260);
+          };
+          rub();
+        }, 640);
+      };
+      step();
+    };
+
+    // the void and the counter come back first
+    setTimeout(() => { if (top) top.style.opacity = ".55"; }, 180);
+    setTimeout(start, reduced ? 180 : 760);
+
+    const walk = document.getElementById("walk");
+    if (walk) walk.onclick = (e) => { e.preventDefault(); beat(2); };
+  }
+
+  if (n === 2) {
+    root.innerHTML = `<div style="display:flex;flex-direction:column;gap:26px">
+      <h1 style="font-size:clamp(26px,4.6vw,42px)">The Living Atlas.<br><em>And a room in Panama.</em></h1>
+      <p class="sub">What follows is the Living Atlas — everything we teach, page by page, each one tied to the manual it came from. Wander it in any order, talk to no one, leave whenever you like.</p>
+      <p class="sub" style="opacity:.55">Nido de Dragón is the other half: the physical space, not built yet, in Cerro Brujo, Bocas del Toro, Panamá. When it exists, you will find it here.</p>
+      <p class="sub" style="opacity:.55">Some shelves are still being written. Where a page says <b>to come</b>, it means the manual isn't in the library yet — we would rather say that than make it up.</p>
+      <div class="row"><button class="btn" id="next">show me</button><button class="btn ghost" id="toMap">just the map</button></div>
+    </div>`;
+    document.getElementById("next").onclick = () => beat(3);
+    document.getElementById("toMap").onclick = () => { location.href = ATLAS; };
+  }
+
+  if (n === 3) {
+    root.innerHTML = `<div style="display:flex;flex-direction:column;gap:22px">
+      <span class="step">one minute, if you want it</span>
+      <h1 style="font-size:clamp(24px,4.4vw,40px)">Before the map,<br><em>your own state.</em></h1>
+      <p class="sub">Four in, hold four, out four, hold four. Three rounds. You can just read it and skip — but this is the method, not the trailer.</p>
+      <div class="breath" id="ring">ready</div>
+      <label class="sub" style="opacity:.6" for="carry">What's one thing you're carrying today?</label>
+      <input type="text" id="carry" placeholder="one line is enough — it stays on this device" autocomplete="off">
+      <div class="row"><button class="btn" id="next">done</button><button class="btn ghost" id="skipBreath">skip the breath</button></div>
+    </div>`;
+
+    const ring = document.getElementById("ring");
+    const words = { in: "breathe in", hold: "hold", out: "breathe out", rest: "hold" };
+    let round = 0, phase = 0;
+    const phases = ["in", "hold", "out", "rest"];
+    const tick = () => {
+      if (mine !== gen) return;
+      if (phase === 0 && round >= 3) { ring.textContent = "done"; ring.className = "breath"; return; }
+      const p = phases[phase];
+      ring.textContent = words[p];
+      ring.className = "breath " + (p === "rest" ? "hold" : p);
+      phase++;
+      if (phase === 4) { phase = 0; round++; }
+      setTimeout(tick, 4000);
+    };
+    setTimeout(tick, 400);
+    document.getElementById("skipBreath").onclick = () => { ring.textContent = "skipped"; ring.className = "breath"; };
+    document.getElementById("next").onclick = () => {
+      const v = document.getElementById("carry").value.trim();
+      if (v) set("carry", v);
+      beat(4);
+    };
+  }
+
+  if (n === 4) {
+    root.innerHTML = `<div style="display:flex;flex-direction:column;gap:24px">
+      <span class="step">three places people start</span>
+      <h1 style="font-size:clamp(24px,4.4vw,40px)">Pick a shelf.<br><em>Any shelf.</em></h1>
+      <div class="cards">
+        ${starters.map((s, i) => `<div class="card" data-i="${i}">
+            <i>${s.tag}</i><b>${s.t}</b><p>${s.d}</p></div>`).join("")}
+      </div>
+      <p class="sub" style="opacity:.5">Each one opens in the library, on the page that explains it. The back button brings you here.</p>
+    </div>`;
+    root.querySelectorAll("[data-i]").forEach(el => {
+      el.onclick = () => { location.href = at(starters[+el.getAttribute("data-i")].node); };
+    });
+  }
+
+  if (n === 5) {
+    root.innerHTML = `<div style="display:flex;flex-direction:column;gap:26px">
+      <span class="step">last thing — optional</span>
+      <h1 style="font-size:clamp(24px,4.4vw,40px)">Which sounds<br><em>most like you?</em></h1>
+      <div class="chips">
+        <div class="chip" data-tap="curious"><span>Just curious</span><span class="k">no reason needed</span></div>
+        <div class="chip" data-tap="stuck"><span>Something isn't moving</span><span class="k">a feeling, a decision</span></div>
+        <div class="chip" data-tap="training"><span>I want to learn this properly</span><span class="k">training</span></div>
+      </div>
+      <div class="row"><button class="btn ghost" id="again">back to the three shelves</button></div>
+    </div>`;
+    root.querySelectorAll("[data-tap]").forEach(el => {
+      el.onclick = () => { set("who", el.getAttribute("data-tap")); beat(6); };
+    });
+    document.getElementById("again").onclick = () => beat(4);
+  }
+
+  if (n === 6) {
+    const who = get("who", "curious");
+    const line = who === "stuck"
+      ? "Then start with the first event, not with the last time it happened."
+      : who === "training"
+        ? "Then the Living Atlas is yours — read it in any order, and check the sources at the bottom of every page."
+        : "Then wander. There is no order, and nothing here is behind a form.";
+    root.innerHTML = `<div style="display:flex;flex-direction:column;gap:26px">
+      <h1 style="font-size:clamp(24px,4.4vw,40px)">That's the tour.<br><em>${line}</em></h1>
+      <p class="sub">Four ways in, same as the front door. All of them work without a name.</p>
+      <div class="chips">
+        <a class="chip" href="${NIDO.book || "../know/"}"><span>Book a session</span><span class="k">${NIDO.book ? "the diary" : "opening shortly"}</span></a>
+        <a class="chip" href="${ATLAS}"><span>The atlas</span><span class="k">the library</span></a>
+        <a class="chip" href="../know/"><span>The tools</span><span class="k">what we use</span></a>
+        <a class="chip" href="../"><span>Back to the void</span><span class="k">leave</span></a>
+      </div>
+      ${get("carry", "") ? `<p class="sub" style="opacity:.5">You wrote down: <b>${get("carry", "")}</b>. It never left your device.</p>` : ""}
+    </div>`;
+  }
+}
+
+beat(1);
+</script>
+</body>
+</html>

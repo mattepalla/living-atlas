@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>i Know What i'M lookiNg foR — Nido de Dragón</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../door.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top" style="opacity:0;transition:opacity .9s ease">
+    <a href="../">← the void</a>
+    <span>Cerro Brujo · Bocas del Toro · Panamá</span>
+  </div>
+
+  <div id="root"></div>
+
+  <div class="foot">Nido de Dragón <span style="font-size:.67em">· Cerro Brujo · Bocas del Toro · Panamá</span></div>
+</div>
+
+<script>
+/* ── the only place with facts in it ───────────────────────────────
+   fill these when they exist; every empty one degrades to an honest line.
+   book    : full URL of the booking page (cal.com, calendly, …)
+   place   : URL of the room's page, when it has one
+   contact : email or phone shown when the diary is not open yet
+   ---------------------------------------------------------------- */
+const NIDO = { book: "", place: "", contact: "" };
+const ATLAS = "../atlas/";
+const LSK = "nido.";
+
+const get = (k, d) => { try { return localStorage.getItem(LSK + k) || d; } catch (e) { return d; } };
+
+const CHIPS = [
+  { id: "book",    label: "Book a session",            k: "the diary" },
+  { id: "room",    label: "Nido de Dragón — the room", k: "the place" },
+  { id: "tools",   label: "The tools",                 k: "what we use" },
+  { id: "atlas",   label: "The Living Atlas",          k: "the library" },
+  { id: "back",    label: "Continue where I left off", k: "your last page", when: () => !!get("last", "") },
+  { id: "none",    label: "None of these",             k: "start again" }
+];
+
+const PANELS = {
+  book: () => ({
+    title: "Book a session",
+    html: NIDO.book
+      ? `<p>One hour, one thing you want to change. In the room, or online if you are further away.</p>
+         <div class="row"><a class="btn" href="${NIDO.book}" target="_blank" rel="noopener">Open the diary ↗</a>
+         <a class="btn ghost" href="../show/">Show me around first</a></div>`
+      : `<p>Sessions are arranged personally, and the diary is still being wired. Until the room in Cerro Brujo exists, they happen online. Which is to say: there is nothing to book yet, and I would rather tell you than take your date.</p>
+         <p class="note">what a session is</p>
+         <p>You bring one thing — a feeling that keeps returning, a decision you cannot make, a pattern you are tired of. We find where it started and clear it there. No homework to prepare.</p>
+         <div class="row"><a class="btn ghost" href="../show/">Show me around instead</a></div>`
+  }),
+  room: () => ({
+    title: "Nido de Dragón — the room",
+    html: NIDO.place
+      ? `<p>The room is open. Address, hours and what happens inside are on its page.</p>
+         <div class="row"><a class="btn" href="${NIDO.place}">Come in ↗</a></div>`
+      : `<p>Nido de Dragón is the physical space, and it is not built yet. It lives in <b>Cerro Brujo, Bocas del Toro, Panamá</b> — land, a room to come, and a door you will eventually be able to walk through.</p>
+         <p class="note">coming</p>
+         <p>Until it exists, the practice happens online and the Living Atlas is open at any hour.</p>
+         <div class="row"><a class="btn ghost" href="${ATLAS}">Open the Living Atlas instead</a></div>`
+  }),
+  tools: () => ({
+    title: "The tools",
+    html: `<p>Everything taught here is a tool, not a belief. Time Line Therapy, submodalities, anchors, the energy work, the breath, the kinesiology. Each one does a job, and each one can be looked up before you ever use it.</p>
+           <p class="note">a good first three</p>
+           <p>Where it started · State before story · What you already do well.</p>
+           <div class="row"><a class="btn" href="${ATLAS}">Open the Living Atlas</a>
+           <a class="btn ghost" href="../show/">Not sure? show me around</a></div>`
+  }),
+  atlas: () => ({
+    title: "The Living Atlas",
+    html: `<p>The whole body of work: 129 techniques, 16 families, every page tied to the page of the manual it came from. It is not the building — it is what gets taught inside it. Wander it like a shelf; nothing has to be read in order.</p>
+           <p class="note">some shelves are still being written</p>
+           <p>A few pages say <b>to come</b> in plain words, because the manual is not in the library yet. We would rather say that than invent it.</p>
+           <div class="row"><a class="btn" href="${ATLAS}">Enter the atlas</a></div>`
+  }),
+  back: () => ({
+    title: "Continue",
+    html: `<p>Last time you were on <b>${get("last", "")}</b>.</p>
+           <div class="row"><a class="btn" href="${ATLAS}">Open the atlas again</a></div>`
+  }),
+  none: () => ({ title: "Then don't choose", html: `<p>That is a perfectly good answer. Let me show you the place instead.</p>
+           <div class="row"><a class="btn" href="../show/">Show me around</a></div>` })
+};
+
+function render() {
+  const root = document.getElementById("root");
+  const chips = CHIPS.filter(c => !c.when || c.when());
+  root.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:28px">
+      <h1>You know what<br><em>you're looking for.</em></h1>
+      <p class="sub">Then I won't take your time. Four ways in.</p>
+      <div class="chips">
+        ${chips.map(c => `<div class="chip" data-chip="${c.id}" role="button" tabindex="0">
+            <span>${c.label}</span><span class="k">${c.k}</span></div>`).join("")}
+      </div>
+      <div id="panelHost"></div>
+    </div>`;
+
+  root.querySelectorAll("[data-chip]").forEach(el => {
+    const go = () => open(el.getAttribute("data-chip"));
+    el.addEventListener("click", go);
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+}
+
+function open(id) {
+  const p = PANELS[id] && PANELS[id]();
+  const host = document.getElementById("panelHost");
+  if (!p) return;
+  host.innerHTML = `<div class="panel">
+      <h2>${p.title}</h2>
+      ${p.html}
+      <div class="row"><button class="btn ghost" id="closePanel">← back</button></div>
+    </div>`;
+  host.scrollIntoView({ behavior: "smooth", block: "center" });
+  document.getElementById("closePanel").addEventListener("click", () => { host.innerHTML = ""; });
+  if (id !== "none") { try { localStorage.setItem(LSK + "door", "know"); } catch (e) {} }
+}
+
+render();
+requestAnimationFrame(()=>{const el=document.querySelector(".top");if(el)el.style.opacity=".55";});
+</script>
+</body>
+</html>
