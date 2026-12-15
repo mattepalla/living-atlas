@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sHow Me Around First — Nido de Dragón</title>
 <link rel="icon" href="../nido-dot.ico"><link rel="shortcut icon" href="../nido-dot.ico"><link rel="icon" type="image/png" sizes="32x32" href="../nido-dot-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../nido-dot-192.png"><link rel="apple-touch-icon" href="../nido-dot-touch.png">
-<link rel="stylesheet" href="../door.css?v=45">
+<link rel="stylesheet" href="../door.css?v=46">
 </head>
 <body>
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b50</span>
+    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b51</span>
   </div>
 
   <div id="root"></div>
@@ -22,11 +22,13 @@
   </div>
 </div>
 
+<div id="hole" aria-hidden="true"></div>
 <div class="sheet" id="sheet">
   <div class="sheet-in">
     <p class="sub sheet-line">please do get in touch<br>or I will</p>
-    <input id="touchField" type="text" inputmode="email" autocomplete="off" spellcheck="false" placeholder="your email or number">
+    <input id="touchField" type="text" inputmode="email" autocomplete="off" spellcheck="false" placeholder="your name, and a number or email">
     <button id="sendBtn" type="button">send</button>
+    <p class="sheet-done" id="sheetDone">thank you &mdash; i will write back</p>
   </div>
   <div class="sheet-foot">
     <span class="who">Máté Pálla</span>
@@ -355,12 +357,58 @@ document.addEventListener("click", e => {
   if (e.target.id === "sheet") document.body.classList.remove("booking");
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") document.body.classList.remove("booking"); });
-const sendBtn = document.getElementById("sendBtn");
-if (sendBtn) sendBtn.addEventListener("click", () => {
-  const f = document.getElementById("touchField");
-  const v = f ? f.value.trim() : "";
-  location.href = "mailto:mattepalla@gmail.com?subject=" + encodeURIComponent("nido") + "&body=" + encodeURIComponent(v);
-});
+/* send: the sheet is swallowed by a hole, and the words go to a form endpoint */
+(function(){
+  const sheet = document.getElementById("sheet");
+  const field = document.getElementById("touchField");
+  const btn = document.getElementById("sendBtn");
+  const hole = document.getElementById("hole");
+  const done = document.getElementById("sheetDone");
+  if (!sheet || !field || !btn) return;
+  let busy = false;
+  const FORM_KEY = "";   // web3forms access key — free, one email, no card
+
+  const send = async () => {
+    const v = field.value.trim();
+    if (!v) { field.focus(); return; }
+    if (busy) return;
+    busy = true;
+
+    // it goes down the hole
+    sheet.classList.add("sending");
+    hole.classList.add("open");
+    setTimeout(() => { sheet.classList.add("swallowed"); }, 620);
+    setTimeout(() => { hole.classList.add("shut"); }, 1050);
+
+    let ok = true;
+    try {
+      const r = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          access_key: FORM_KEY,
+          subject: "nido — a line from the site",
+          from_name: "nido",
+          details: v
+        })
+      });
+      if (!r.ok) ok = false;
+    } catch (e) { ok = false; }
+
+    if (!ok) {
+      // if the wire fails, it still reaches him: their own mail app
+      setTimeout(() => { location.href = "mailto:mattepalla@gmail.com?subject=" + encodeURIComponent("nido") + "&body=" + encodeURIComponent(v); }, 1300);
+    }
+    setTimeout(() => {
+      if (done) done.classList.add("in");
+      if (hole) hole.classList.add("shut");
+    }, 1500);
+  };
+
+  btn.addEventListener("click", send);
+  field.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); send(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && document.body.classList.contains("booking")) { e.preventDefault(); send(); } });
+})();
 </script>
 </body>
 </html>
