@@ -195,11 +195,11 @@ body #booking{display:none !important}
 
 /* a spark catches where the message was */
 #sparkPip{position:fixed;left:50%;top:50%;width:260px;height:260px;margin:-130px 0 0 -130px;
-  background-image:url(../spark/spark6.png);background-repeat:no-repeat;background-size:600% 100%;
-  background-position:0 0;mix-blend-mode:screen;z-index:59;pointer-events:none;
-  opacity:0;transition:opacity .18s ease}
-#sparkPip.open{opacity:1;animation:sparkRun .62s steps(6) 1 both}
-@keyframes sparkRun{from{background-position:0 0}to{background-position:100% 0}}
+  background-image:url(../spark/spark6.png);background-repeat:no-repeat;
+  background-size:1560px 260px;background-position:0 0;mix-blend-mode:screen;
+  z-index:59;pointer-events:none;opacity:0;transition:opacity .2s ease}
+#sparkPip.open{opacity:1;animation:sparkRun .62s steps(5) 1 both}
+@keyframes sparkRun{from{background-position:0 0}to{background-position:-1300px 0}}
 .sheet-done{margin:0;font-family:"Burgundia",Georgia,serif;font-size:clamp(11.4px,1.52vw,13.7px);
   opacity:0;transition:opacity .9s ease;pointer-events:none;position:absolute;left:0;right:0;text-align:center}
 .sheet-done.in{opacity:.72}
