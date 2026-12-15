@@ -163,7 +163,7 @@ body.booking .sheet{pointer-events:auto}
 body.booking .sheet-in{transform:translateX(0);opacity:1}
 .wrap{transition:transform 1s cubic-bezier(.6,0,.3,1),opacity .8s ease}
 body.booking .wrap{transform:translateX(-110vw);opacity:0}
-.sheet-line{font-size:clamp(11.4px,1.52vw,13.7px);opacity:.72;margin:0 0 28px}
+.sheet-line{font-family:"Aesthetic-Moment","Burgundia",Georgia,serif;font-size:clamp(11.4px,1.52vw,13.7px);opacity:.72;margin:0 0 28px}
 #touchField{width:100%;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.28);
   font-family:"Aesthetic-Moment","Burgundia",Georgia,serif;
   color:#fff;font-family:inherit;font-size:clamp(11.4px,1.52vw,13.7px);text-align:center;padding:10px 0;
