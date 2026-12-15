@@ -11,7 +11,7 @@
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span id="stepNo">01 / 06</span>
+    <span id="stepNo" style="position:absolute;left:50%;transform:translateX(-50%)">01 / 06</span>
   </div>
 
   <div id="root"></div>
@@ -295,7 +295,6 @@ addEventListener("wheel", e => {
   scrollLock = t + 800;
   if (dir < 0) {
     if (step > 1) beat(step - 1);
-    else location.href = "../";
   } else if (WALK_ON && step < 6) beat(step + 1);
 }, { passive: true });
 
