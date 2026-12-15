@@ -11,119 +11,436 @@
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span>Cerro Brujo · Bocas del Toro · Panamá</span>
+    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b65</span>
   </div>
 
   <div id="root"></div>
 
-  <div class="foot">Nido de Dragón <span style="font-size:.67em">· Cerro Brujo · Bocas del Toro · Panamá</span></div>
+  <div class="place" id="placeFoot" style="opacity:0;transition:opacity .9s ease">
+    <span class="addr">Cerro Brujo · Bocas del Toro · Panamá</span>
+    <span class="vname">Nido de Dragón</span>
+  </div>
 </div>
 
+<div id="sparkPip" aria-hidden="true"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-in">
+    <textarea id="touchNote" rows="2" spellcheck="false" placeholder="what is on your mind"></textarea>
+    <button id="sendBtn" type="button">send</button>
+    <p class="sheet-done" id="sheetDone">thank you</p>
+  </div>
+  <div class="sheet-foot">
+    <span class="who">Máté Pálla</span>
+    <a href="mailto:mattepalla@gmail.com">mattepalla@gmail.com</a>
+    <a href="tel:+36307471136">+36307471136</a>
+  </div>
+</div>
 <script>
-/* ── the only place with facts in it ───────────────────────────────
-   fill these when they exist; every empty one degrades to an honest line.
-   book    : full URL of the booking page (cal.com, calendly, …)
-   place   : URL of the room's page, when it has one
-   contact : email or phone shown when the diary is not open yet
-   ---------------------------------------------------------------- */
+/* same facts block as the door — keep the two in step */
 const NIDO = { book: "", place: "", contact: "" };
 const ATLAS = "../atlas/";
 const LSK = "nido.";
-
+const set = (k, v) => { try { localStorage.setItem(LSK + k, v); } catch (e) {} };
 const get = (k, d) => { try { return localStorage.getItem(LSK + k) || d; } catch (e) { return d; } };
 
-const CHIPS = [
-  { id: "book",    label: "Book a session",            k: "the diary" },
-  { id: "room",    label: "Nido de Dragón — the room", k: "the place" },
-  { id: "tools",   label: "The tools",                 k: "what we use" },
-  { id: "atlas",   label: "The Living Atlas",          k: "the library" },
-  { id: "back",    label: "Continue where I left off", k: "your last page", when: () => !!get("last", "") },
-  { id: "none",    label: "None of these",             k: "start again" }
+/* deep links: the atlas reads ?at=<title> and opens that page */
+const at = t => ATLAS + "?at=" + encodeURIComponent(t);
+
+const root = document.getElementById("root");
+const stepNo = document.getElementById("stepNo");
+let step = 1, gen = 0;
+
+const starters = [
+  { t: "Where it started", d: "A feeling that keeps returning was created once, at a first event. Go there instead of to the latest instance, and it stops repeating.", tag: "time line therapy", node: "Time Line Therapy — negative emotions" },
+  { t: "State before story", d: "No technique lands in a nervous system that doesn't feel safe. Breath first, story second — that order is the whole of it.", tag: "nervous system", node: "Breathwork" },
+  { t: "What you already do well", d: "You are already good at something. The work is to name it and use more of it, not to repair what is wrong with you.", tag: "positive psychology", node: "VIA Character Strengths" }
 ];
 
-const PANELS = {
-  book: () => ({
-    title: "Book a session",
-    html: NIDO.book
-      ? `<p>One hour, one thing you want to change. In the room, or online if you are further away.</p>
-         <div class="row"><a class="btn" href="${NIDO.book}" target="_blank" rel="noopener">Open the diary ↗</a>
-         <a class="btn ghost" href="../show/">Show me around first</a></div>`
-      : `<p>Sessions are arranged personally, and the diary is still being wired. Until the room in Cerro Brujo exists, they happen online. Which is to say: there is nothing to book yet, and I would rather tell you than take your date.</p>
-         <p class="note">what a session is</p>
-         <p>You bring one thing — a feeling that keeps returning, a decision you cannot make, a pattern you are tired of. We find where it started and clear it there. No homework to prepare.</p>
-         <div class="row"><a class="btn ghost" href="../show/">Show me around instead</a></div>`
-  }),
-  room: () => ({
-    title: "Nido de Dragón — the room",
-    html: NIDO.place
-      ? `<p>The room is open. Address, hours and what happens inside are on its page.</p>
-         <div class="row"><a class="btn" href="${NIDO.place}">Come in ↗</a></div>`
-      : `<p>Nido de Dragón is the physical space, and it is not built yet. It lives in <b>Cerro Brujo, Bocas del Toro, Panamá</b> — land, a room to come, and a door you will eventually be able to walk through.</p>
-         <p class="note">coming</p>
-         <p>Until it exists, the practice happens online and the Living Atlas is open at any hour.</p>
-         <div class="row"><a class="btn ghost" href="${ATLAS}">Open the Living Atlas instead</a></div>`
-  }),
-  tools: () => ({
-    title: "The tools",
-    html: `<p>Everything taught here is a tool, not a belief. Time Line Therapy, submodalities, anchors, the energy work, the breath, the kinesiology. Each one does a job, and each one can be looked up before you ever use it.</p>
-           <p class="note">a good first three</p>
-           <p>Where it started · State before story · What you already do well.</p>
-           <div class="row"><a class="btn" href="${ATLAS}">Open the Living Atlas</a>
-           <a class="btn ghost" href="../show/">Not sure? show me around</a></div>`
-  }),
-  atlas: () => ({
-    title: "The Living Atlas",
-    html: `<p>The whole body of work: 129 techniques, 16 families, every page tied to the page of the manual it came from. It is not the building — it is what gets taught inside it. Wander it like a shelf; nothing has to be read in order.</p>
-           <p class="note">some shelves are still being written</p>
-           <p>A few pages say <b>to come</b> in plain words, because the manual is not in the library yet. We would rather say that than invent it.</p>
-           <div class="row"><a class="btn" href="${ATLAS}">Enter the atlas</a></div>`
-  }),
-  back: () => ({
-    title: "Continue",
-    html: `<p>Last time you were on <b>${get("last", "")}</b>.</p>
-           <div class="row"><a class="btn" href="${ATLAS}">Open the atlas again</a></div>`
-  }),
-  none: () => ({ title: "Then don't choose", html: `<p>That is a perfectly good answer. Let me show you the place instead.</p>
-           <div class="row"><a class="btn" href="../show/">Show me around</a></div>` })
-};
+function beat(n) {
+  gen++; const mine = gen;
+  const topbar = document.querySelector(".top"); if (topbar && n !== 1) topbar.style.opacity = ".55";
+  step = n; stepNo.textContent = String(n).padStart(2, "0") + " / 06";
+  root.innerHTML = "";
+  root.scrollIntoView({ behavior: "smooth", block: "start" });
 
-function render() {
-  const root = document.getElementById("root");
-  const chips = CHIPS.filter(c => !c.when || c.when());
-  root.innerHTML = `
-    <div style="display:flex;flex-direction:column;gap:28px">
-      <h1>You know what<br><em>you're looking for.</em></h1>
-      <p class="sub">Then I won't take your time. Four ways in.</p>
-      <div class="chips">
-        ${chips.map(c => `<div class="chip" data-chip="${c.id}" role="button" tabindex="0">
-            <span>${c.label}</span><span class="k">${c.k}</span></div>`).join("")}
+  if (n === 1) {
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const top = document.querySelector(".top");
+    if (top) { top.style.opacity = 0; }
+
+    root.innerHTML = `<div style="display:flex;flex-direction:column;gap:clamp(16px,2.6vh,26px)">
+      <h1 id="perfect" style="font-size:clamp(64px,17vw,148px);line-height:.86;margin-left:-.055em"><span class="caret" id="caret"></span></h1>
+      <h1 id="welcome" style="font-size:clamp(28px,5.4vw,46px);line-height:1;opacity:0;transition:opacity .7s ease"><em>Welcome traveller.</em></h1>
+      <div class="flipwrap"><p class="sub flip" id="invite" style="opacity:0">Here are your choices…</p></div>
+      <div class="chips round" id="doorChips">
+        <a class="chip" href="${ATLAS}"><span>The Living Atlas</span><span class="k">the library</span></a>
+        <div class="chip" data-note="not built yet"><span>Nido de Dragón</span><span class="k">Cerro Brujo</span></div>
+        <a class="chip" href="../../"><span>Instruments</span><span class="k">the pages</span></a>
+        <div class="chip" data-book="1" style="cursor:pointer"><span>Contact</span><span class="k">${NIDO.book ? "the diary" : "write to me"}</span></div>
       </div>
-      <div id="panelHost"></div>
     </div>`;
 
-  root.querySelectorAll("[data-chip]").forEach(el => {
-    const go = () => open(el.getAttribute("data-chip"));
-    el.addEventListener("click", go);
-    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
-  });
-}
+    const word = "Perfect.";
+    const typed = document.getElementById("perfect");
+    const write = (txt) => {
+      // the r/f air is there from the first keystroke, so nothing shifts when the word lands
+      const body = txt.length >= 3 ? txt.slice(0, 2) + '<span class="gap">r</span>' + txt.slice(3) : txt;
+      typed.innerHTML = body + '<span class="caret" id="caret"></span>';
+    };
+    const chips = [...document.querySelectorAll("#doorChips .chip")];
 
-function open(id) {
-  const p = PANELS[id] && PANELS[id]();
-  const host = document.getElementById("panelHost");
-  if (!p) return;
-  host.innerHTML = `<div class="panel">
-      <h2>${p.title}</h2>
-      ${p.html}
-      <div class="row"><button class="btn ghost" id="closePanel">← back</button></div>
+    const bringChips = () => {
+      chips.forEach((el, i) => setTimeout(() => el.classList.add("in"), 130 * i));
+      // the place name is the last thing to arrive
+      const fitPlace = () => {
+        const f = document.getElementById("placeFoot");
+        if (!f) return;
+        // sit under the four boxes, not under the column: match their widest row
+        const w = chips.reduce((m, el) => Math.max(m, el.getBoundingClientRect().width), 0);
+        if (w) f.style.width = w + "px";
+      };
+      const place = () => {
+        const f = document.getElementById("placeFoot");
+        if (!f) return;
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPlace);
+        fitPlace();
+        setTimeout(fitPlace, 600);
+        addEventListener("resize", fitPlace);
+        f.style.opacity = ".35";
+      };
+      setTimeout(place, 130 * (chips.length - 1) + 900);
+    };
+
+    // the arrival, in three waits he set: dot 1300, welcome 900, the line 900.
+    const BEFORE_DOT = 900;      // "Perfect" hangs there, then the full stop lands
+    const AFTER_DOT = 1300;      // the dot sits on its own before anything moves
+    const AFTER_WELCOME = 2100;  // welcome traveller holds the screen longer than anything else
+    const AFTER_LINE = 1800;     // the line gets the longest read of the three
+
+    const reveal = () => {
+      const w = document.getElementById("welcome");
+      const inv = document.getElementById("invite");
+      setTimeout(() => {                                  // 1300 after the dot
+        if (w) w.style.opacity = 1;
+        setTimeout(() => {                                // 900 after welcome
+          if (inv) inv.style.opacity = 1;                 // still level
+          setTimeout(() => {                              // 900 of reading it
+            if (inv) inv.classList.add("go");             // then it swings down
+            setTimeout(bringChips, 1220);                 // the first pass through 180°
+          }, AFTER_LINE);
+        }, AFTER_WELCOME);
+      }, AFTER_DOT);
+    };
+
+    const start = () => {
+      if (reduced) { write(word); reveal(); return; }
+      const wrong = "Perfetc";
+      let i = 0;
+      const step = () => {
+        if (i < wrong.length) { i++; write(wrong.slice(0, i)); setTimeout(step, i === 1 ? 340 : 96); return; }
+        setTimeout(() => {
+          let j = wrong.length;
+          const rub = () => {
+            if (j > 5) { j--; write(wrong.slice(0, j)); setTimeout(rub, 108); return; }
+            let k = 5;
+            const finish = () => {
+              // the word lands without its full stop; the dot is a beat of its own
+              if (k < word.length - 1) { k++; write(word.slice(0, k)); setTimeout(finish, 108); return; }
+              setTimeout(() => {
+                write(word);
+                const c2 = document.getElementById("caret"); if (c2) c2.classList.add("off");
+                reveal();
+              }, BEFORE_DOT);
+            };
+            setTimeout(finish, 260);
+          };
+          rub();
+        }, 640);
+      };
+      step();
+    };
+
+    // the void and the counter come back first
+    setTimeout(() => { if (top) top.style.opacity = ".55"; }, 180);
+    setTimeout(start, reduced ? 180 : 760);
+
+    const walk = document.getElementById("walk");
+    if (walk) walk.onclick = (e) => { e.preventDefault(); beat(2); };
+  }
+
+  if (n === 2) {
+    root.innerHTML = `<div style="display:flex;flex-direction:column;gap:26px">
+      <h1 style="font-size:clamp(26px,4.6vw,42px)">The Living Atlas.<br><em>And a room in Panama.</em></h1>
+      <p class="sub">What follows is the Living Atlas — everything we teach, page by page, each one tied to the manual it came from. Wander it in any order, talk to no one, leave whenever you like.</p>
+      <p class="sub" style="opacity:.55">Nido de Dragón is the other half: the physical space, not built yet, in Cerro Brujo, Bocas del Toro, Panamá. When it exists, you will find it here.</p>
+      <p class="sub" style="opacity:.55">Some shelves are still being written. Where a page says <b>to come</b>, it means the manual isn't in the library yet — we would rather say that than make it up.</p>
+      <div class="row"><button class="btn" id="next">show me</button><button class="btn ghost" id="toMap">just the map</button></div>
     </div>`;
-  host.scrollIntoView({ behavior: "smooth", block: "center" });
-  document.getElementById("closePanel").addEventListener("click", () => { host.innerHTML = ""; });
-  if (id !== "none") { try { localStorage.setItem(LSK + "door", "know"); } catch (e) {} }
+    document.getElementById("next").onclick = () => beat(3);
+    document.getElementById("toMap").onclick = () => { location.href = ATLAS; };
+  }
+
+  if (n === 3) {
+    root.innerHTML = `<div style="display:flex;flex-direction:column;gap:22px">
+      <span class="step">one minute, if you want it</span>
+      <h1 style="font-size:clamp(24px,4.4vw,40px)">Before the map,<br><em>your own state.</em></h1>
+      <p class="sub">Four in, hold four, out four, hold four. Three rounds. You can just read it and skip — but this is the method, not the trailer.</p>
+      <div class="breath" id="ring">ready</div>
+      <label class="sub" style="opacity:.6" for="carry">What's one thing you're carrying today?</label>
+      <input type="text" id="carry" placeholder="one line is enough — it stays on this device" autocomplete="off">
+      <div class="row"><button class="btn" id="next">done</button><button class="btn ghost" id="skipBreath">skip the breath</button></div>
+    </div>`;
+
+    const ring = document.getElementById("ring");
+    const words = { in: "breathe in", hold: "hold", out: "breathe out", rest: "hold" };
+    let round = 0, phase = 0;
+    const phases = ["in", "hold", "out", "rest"];
+    const tick = () => {
+      if (mine !== gen) return;
+      if (phase === 0 && round >= 3) { ring.textContent = "done"; ring.className = "breath"; return; }
+      const p = phases[phase];
+      ring.textContent = words[p];
+      ring.className = "breath " + (p === "rest" ? "hold" : p);
+      phase++;
+      if (phase === 4) { phase = 0; round++; }
+      setTimeout(tick, 4000);
+    };
+    setTimeout(tick, 400);
+    document.getElementById("skipBreath").onclick = () => { ring.textContent = "skipped"; ring.className = "breath"; };
+    document.getElementById("next").onclick = () => {
+      const v = document.getElementById("carry").value.trim();
+      if (v) set("carry", v);
+      beat(4);
+    };
+  }
+
+  if (n === 4) {
+    root.innerHTML = `<div style="display:flex;flex-direction:column;gap:24px">
+      <span class="step">three places people start</span>
+      <h1 style="font-size:clamp(24px,4.4vw,40px)">Pick a shelf.<br><em>Any shelf.</em></h1>
+      <div class="cards">
+        ${starters.map((s, i) => `<div class="card" data-i="${i}">
+            <i>${s.tag}</i><b>${s.t}</b><p>${s.d}</p></div>`).join("")}
+      </div>
+      <p class="sub" style="opacity:.5">Each one opens in the library, on the page that explains it. The back button brings you here.</p>
+    </div>`;
+    root.querySelectorAll("[data-i]").forEach(el => {
+      el.onclick = () => { location.href = at(starters[+el.getAttribute("data-i")].node); };
+    });
+  }
+
+  if (n === 5) {
+    root.innerHTML = `<div style="display:flex;flex-direction:column;gap:26px">
+      <span class="step">last thing — optional</span>
+      <h1 style="font-size:clamp(24px,4.4vw,40px)">Which sounds<br><em>most like you?</em></h1>
+      <div class="chips">
+        <div class="chip" data-tap="curious"><span>Just curious</span><span class="k">no reason needed</span></div>
+        <div class="chip" data-tap="stuck"><span>Something isn't moving</span><span class="k">a feeling, a decision</span></div>
+        <div class="chip" data-tap="training"><span>I want to learn this properly</span><span class="k">training</span></div>
+      </div>
+      <div class="row"><button class="btn ghost" id="again">back to the three shelves</button></div>
+    </div>`;
+    root.querySelectorAll("[data-tap]").forEach(el => {
+      el.onclick = () => { set("who", el.getAttribute("data-tap")); beat(6); };
+    });
+    document.getElementById("again").onclick = () => beat(4);
+  }
+
+  if (n === 6) {
+    const who = get("who", "curious");
+    const line = who === "stuck"
+      ? "Then start with the first event, not with the last time it happened."
+      : who === "training"
+        ? "Then the Living Atlas is yours — read it in any order, and check the sources at the bottom of every page."
+        : "Then wander. There is no order, and nothing here is behind a form.";
+    root.innerHTML = `<div style="display:flex;flex-direction:column;gap:26px">
+      <h1 style="font-size:clamp(24px,4.4vw,40px)">That's the tour.<br><em>${line}</em></h1>
+      <p class="sub">Four ways in, same as the front door. All of them work without a name.</p>
+      <div class="chips">
+        <a class="chip" href="${NIDO.book || "../show/"}"><span>Book a session</span><span class="k">${NIDO.book ? "the diary" : "opening shortly"}</span></a>
+        <a class="chip" href="${ATLAS}"><span>The atlas</span><span class="k">the library</span></a>
+        <a class="chip" href="../show/"><span>Show me around</span><span class="k">what we use</span></a>
+        <a class="chip" href="../"><span>Back to the void</span><span class="k">leave</span></a>
+      </div>
+      ${get("carry", "") ? `<p class="sub" style="opacity:.5">You wrote down: <b>${get("carry", "")}</b>. It never left your device.</p>` : ""}
+    </div>`;
+  }
 }
 
-render();
-requestAnimationFrame(()=>{const el=document.querySelector(".top");if(el)el.style.opacity=".55";});
+beat(1);
+
+/* ---- scroll is a way back: up one beat, and off the first beat to the void ---- */
+let scrollLock = 0, acc = 0, lastWheel = 0;
+addEventListener("wheel", e => {
+  if (document.body.classList.contains("booking")) return;
+  const t = Date.now();
+  if (t - lastWheel > 260) acc = 0;          // a trackpad sends many small steps: gather them
+  lastWheel = t;
+  acc += e.deltaY;
+  if (Math.abs(acc) < 40) return;
+  const dir = acc < 0 ? -1 : 1;
+  acc = 0;
+  if (t < scrollLock) return;
+  scrollLock = t + 800;
+  if (dir < 0) {
+    if (step > 1) beat(step - 1);
+    else location.href = "../";
+  } else if (step < 6) beat(step + 1);
+}, { passive: true });
+
+/* ---- the placement tool: drag it, save it, it stays. HUD in the far corner. ---- */
+(function(){
+  const el = document.getElementById("placeFoot");
+  const wrap = document.querySelector(".wrap");
+  if (!el || !wrap) return;
+  const q = new URLSearchParams(location.search);
+  const editing = q.has("edit");
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem("nidoPlaceAbs2") || "null"); } catch (e) {}
+  let L = saved ? saved.left : null, T = saved ? saved.top : null;
+
+  const pin = (left, top) => {
+    L = left; T = top;
+    el.style.position = "absolute";
+    el.style.left = left + "px";
+    el.style.top = top + "px";
+    el.style.margin = "0";
+  };
+  const now = () => {
+    const wr = wrap.getBoundingClientRect(), r = el.getBoundingClientRect();
+    return {left: r.left - wr.left, top: r.top - wr.top};
+  };
+
+  const boot = () => {
+    if (saved) pin(saved.left, saved.top);
+    else { const p = now(); L = p.left; T = p.top; }   // the css owns the spot until you touch it
+    if (!editing) return;
+    
+    el.style.opacity = ".9";
+    el.style.cursor = "move";
+
+    const hud = document.createElement("div");
+    hud.style.cssText = "position:fixed;top:12px;right:12px;z-index:9999;font:11px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.05em;background:rgba(0,0,0,.9);border:1px solid rgba(255,255,255,.3);padding:9px 11px;color:#fff;border-radius:6px;text-align:right";
+    document.body.appendChild(hud);
+    const saveIt = () => {
+      try { localStorage.setItem("nidoPlaceAbs2", JSON.stringify({left: L, top: T})); } catch (e) {}
+      const b = document.getElementById("sv");
+      if (b) { b.textContent = "saved " + Math.round(L) + "," + Math.round(T); setTimeout(() => { b.textContent = "save"; }, 1400); }
+    };
+    const redraw = () => {
+      hud.innerHTML = `<b>${Math.round(L)}, ${Math.round(T)}</b><br>`
+        + `<span style="opacity:.55">drag · arrows nudge</span><br>`
+        + `<span id="sv" style="display:inline-block;margin-top:6px;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:4px;cursor:pointer">save</span> `
+        + `<span id="rs" style="display:inline-block;background:rgba(255,255,255,.08);padding:3px 8px;border-radius:4px;cursor:pointer;opacity:.7">reset</span>`;
+      const sv = document.getElementById("sv");
+      sv.onclick = () => saveIt();
+      document.getElementById("rs").onclick = () => {
+        try { localStorage.removeItem("nidoPlaceAbs2"); } catch (e) {}
+        location.href = location.pathname;
+      };
+    };
+    redraw();
+
+    let drag = null;
+    el.addEventListener("pointerdown", e => {
+      if (L === null) { const p = now(); L = p.left; T = p.top; }
+      drag = {x: e.clientX, y: e.clientY, l: L, t: T};
+      el.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    el.addEventListener("pointermove", e => {
+      if (!drag) return;
+      pin(drag.l + (e.clientX - drag.x), drag.t + (e.clientY - drag.y));
+      redraw();
+    });
+    el.addEventListener("pointerup", () => { if (drag) saveIt(); drag = null; });
+    addEventListener("keydown", e => {
+      const big = e.shiftKey ? 10 : 1;
+      const k = e.key; let hit = true;
+      if (k === "ArrowLeft") pin(L - big, T);
+      else if (k === "ArrowRight") pin(L + big, T);
+      else if (k === "ArrowUp") pin(L, T - big);
+      else if (k === "ArrowDown") pin(L, T + big);
+      else hit = false;
+      if (hit) { e.preventDefault(); redraw(); saveIt(); }
+    });
+  };
+  setTimeout(boot, 2400);
+  addEventListener("load", () => setTimeout(boot, 300));
+})();
+
+/* the booking sheet: the page swipes left, the sheet comes in from the right */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-book]");
+  if (b) { e.preventDefault(); document.body.classList.add("booking"); const n = document.getElementById('touchNote'); if (n) setTimeout(() => n.focus(), 700); return; }
+  if (e.target.id === "sheet") document.body.classList.remove("booking");
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.body.classList.remove("booking"); });
+/* send: the sheet is swallowed by a hole, and the words go to a form endpoint */
+(function(){
+  const sheet = document.getElementById("sheet");
+  const field = document.getElementById("touchNote");
+  const btn = document.getElementById("sendBtn");
+  const pip = document.getElementById("sparkPip");
+  const done = document.getElementById("sheetDone");
+  if (!sheet || !field || !btn) return;
+  let busy = false;
+  const FORM_KEY = "20b4b66c-9fb5-4381-a0e8-40f1d3e2af0e";   // web3forms access key — free, one email, no card
+
+  const note = document.getElementById("touchNote");
+  if (note) {
+    const grow = () => { note.style.height = "auto"; note.style.height = Math.min(note.scrollHeight, innerHeight * 0.4) + "px"; };
+    note.addEventListener("input", grow);
+    setTimeout(grow, 900);
+  }
+  const send = async () => {
+    const m = note ? note.value.trim() : "";
+    if (!m) { if (note) note.focus(); return; }
+    if (busy) return;
+    busy = true;
+
+    // the box collapses, and a spark catches for a second
+    sheet.classList.add("sending");
+    if (pip) {
+      pip.classList.remove("open");
+      setTimeout(() => { pip.classList.add("open"); }, 90);
+      setTimeout(() => { pip.classList.remove("open"); }, 1350);
+    }
+
+    let ok = true;
+    try {
+      const r = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          access_key: FORM_KEY,
+          subject: "nido — a line from the site",
+          from_name: "nido",
+          message: m
+        })
+      });
+      if (!r.ok) ok = false;
+    } catch (e) { ok = false; }
+
+    if (!ok) {
+      // if the wire fails, it still reaches him: their own mail app
+      setTimeout(() => { location.href = "mailto:mattepalla@gmail.com?subject=" + encodeURIComponent("nido") + "&body=" + encodeURIComponent(m); }, 1300);
+    }
+    setTimeout(() => { if (done) done.classList.add("in"); busy = false; }, 1350);
+  };
+
+  const clear = () => {
+    sheet.classList.remove("sending");
+    if (done) done.classList.remove("in");
+    if (note) note.value = "";
+    busy = false;
+  };
+  document.addEventListener("click", e => { if (e.target.id === "sheet") clear(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") clear(); });
+  btn.addEventListener("click", send);
+  field.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); send(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Enter" && document.body.classList.contains("booking")) { e.preventDefault(); send(); } });
+})();
 </script>
 </body>
 </html>
