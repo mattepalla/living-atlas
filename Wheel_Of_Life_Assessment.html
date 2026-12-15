@@ -720,7 +720,6 @@ section{background-color:transparent}
     <div class="chips" id="wlFilter" style="margin-bottom:14px"></div>
     <div id="wlQuestions"></div>
     <div class="actions" style="margin-top:18px">
-      <button class="btn" id="wlRead" type="button">Read the wheel</button>
       <button class="btn ghost" id="wlReset" type="button">Start over</button>
       <button class="btn ghost" id="wlPrint" type="button">Print / save as PDF</button>
     </div>
@@ -733,11 +732,12 @@ section{background-color:transparent}
         <svg id="wlWheel" viewBox="0 0 640 640" role="img" aria-label="The Wheel chart"></svg>
       </div>
       <div class="wl-side">
-        <table class="wl-table">
-          <thead><tr><th>Area</th><th class="num">Score</th><th class="num">Notches</th></tr></thead>
-          <tbody id="wlScores"></tbody>
-        </table>
-        <div id="wlReading" class="wl-reading"></div>
+        <div class="wl-board">
+          <table class="wl-table">
+            <thead><tr><th>Area</th><th class="num">Score</th><th class="num">Notches</th></tr></thead>
+            <tbody id="wlScores"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </section>
@@ -772,12 +772,13 @@ section{background-color:transparent}
 .wl-shape{fill:rgba(92,138,92,.22);stroke:rgba(53,122,118,.85);stroke-width:2.2;stroke-linejoin:round}
 .wl-point{fill:#2b625f}
 .wl-label{font-family:var(--serif,Georgia,serif);font-size:12.5px;letter-spacing:.06em;fill:rgba(50,45,38,.72)}
+.wl-board{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);padding:4px 14px;overflow:hidden}
 .wl-table{width:100%;border-collapse:collapse;font-size:12.8px}
-.wl-table th{text-align:left;font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.55;font-weight:500;padding:6px 0;border-bottom:1px solid rgba(70,58,44,.14)}
-.wl-table td{padding:6px 0;border-bottom:1px solid rgba(70,58,44,.08)}
-.wl-table .num{text-align:right;font-variant-numeric:tabular-nums}
-.wl-reading{margin-top:16px}
-.wl-reading p{font-size:13.4px;line-height:1.55;margin:0 0 10px}
+.wl-table th:first-child,.wl-table td:first-child{padding-left:2px}
+.wl-table tr:last-child td{border-bottom:0}
+.wl-table th{text-align:left;font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.6;font-weight:500;padding:8px 6px 8px 0;border-bottom:1px solid var(--line)}
+.wl-table td{padding:7px 6px 7px 0;border-bottom:1px solid rgba(240,216,144,.08)}
+.wl-table .num{text-align:right;font-variant-numeric:tabular-nums;padding-right:0;color:var(--ink-soft)}
 @media (max-width:880px){.wl-wrap{grid-template-columns:1fr}}
 @media (max-width:640px){.wl-q{grid-template-columns:1fr;gap:8px}}
 
@@ -968,7 +969,6 @@ window.LA_WHEEL = [
       });
       updateProgress();
       drawWheel();
-      renderReading();
     }));
     updateProgress();
     drawWheel();
@@ -1041,39 +1041,6 @@ window.LA_WHEEL = [
     host.appendChild(svgEl('circle', { cx: CX, cy: CY, r: R, class: 'wl-ideal' }));
   }
 
-  // ---- reading ---------------------------------------------------------
-  function renderReading() {
-    const box = $('#wlReading');
-    if (!box) return;
-    const scores = allScores();
-    const done = totalAnswered() >= AREAS.length * 10;
-    const answered = scores.filter(s => s.answered > 0).sort((a, b) => b.total - a.total);
-    if (!answered.length) {
-      box.innerHTML = '<p class="small mut">Answer a few statements and the reading appears here.</p>';
-      return;
-    }
-    const best = answered[0];
-    const other = answered.slice().sort((a, b) => a.total - b.total);
-    const worst = other[0];
-    const flat = scores.filter(s => s.answered && s.notches <= 3);
-    const avg = scores.reduce((a, s) => a + s.total, 0) / scores.filter(s => s.answered).length;
-    const spread = best.total - worst.total;
-
-    box.innerHTML =
-      '<p><strong>' + esc(best.name) + '</strong> is your strongest spoke at ' + best.total + '/50 (' + best.notches +
-        ' of 10 notches)' + (worst.key !== best.key ? ', and <strong>' + esc(worst.name) + '</strong> the lowest at ' +
-        worst.total + '/50 (' + worst.notches + ').' : '.') + '</p>' +
-      '<p>The wheel ' + (spread >= 25 ? 'is far from round — a wheel that shape would thump rather than roll.'
-        : spread >= 12 ? 'has a visible flat spot; it will roll, but unevenly.' : 'is already close to round.') +
-        ' Average score ' + avg.toFixed(1) + '/50 across the areas you answered.</p>' +
-      (flat.length ? '<p><strong>Flat spots:</strong> ' + esc(flat.map(s => s.name).join(', ')) +
-        '. These are the areas the sheet calls the reason life does not roll smoothly.</p>' : '') +
-      '<p class="small mut">' + (done ? 'All seventy statements answered, so the wheel is complete.'
-        : 'Not every statement is answered yet — the shape will change as you finish.') + '</p>' +
-      '<p class="small mut">Tradition is explicit: there is no grade and no interpretation other than your own. ' +
-        'The numbers are only there to make the shape visible.</p>';
-  }
-
   // ---- form plumbing ---------------------------------------------------
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify(answers)); } catch (e) {}
@@ -1088,7 +1055,6 @@ window.LA_WHEEL = [
 
   function refresh() {
     renderQuestions();
-    renderReading();
   }
 
   function boot() {
@@ -1111,8 +1077,6 @@ window.LA_WHEEL = [
       save();
       refresh();
     });
-    const again = $('#wlRead');
-    if (again) again.addEventListener('click', () => { drawWheel(); renderReading(); });
     const print = $('#wlPrint');
     if (print) print.addEventListener('click', () => window.print());
   }
