@@ -148,7 +148,7 @@ function beat(n) {
               fade(document.getElementById("welcome"), 1600);  // 0.3s later
               fade(document.getElementById("perfect"), 1900);  // 0.3s later
               fade(document.querySelector(".top"), 2100);      // 0.2s later, the page number
-              setTimeout(() => fire(true), 2100 + 700);        // once it is gone, one more — dead centre
+              setTimeout(() => fire(true), 2100 + 700 + 3000); // three seconds after the page number is gone, one more — dead centre
             }, 3850 + 2000);                              // hinge: .25s delay + 3.6s, then 2s
           }, AFTER_LINE);
         }, AFTER_WELCOME);
