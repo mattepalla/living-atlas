@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sHow Me Around First — Nido de Dragón</title>
-<link rel="icon" href="../favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="../point-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../point-192.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../favicon.ico?v=20" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="../point-32.png?v=20"><link rel="icon" type="image/png" sizes="192x192" href="../point-192.png?v=20"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=20">
 <link rel="stylesheet" href="../door.css?v=17">
 </head>
 <body>
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b20</span>
+    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b21</span>
   </div>
 
   <div id="root"></div>
@@ -81,7 +81,11 @@ function beat(n) {
       // the place name is the last thing to arrive
       setTimeout(() => {
         const f = document.getElementById("placeFoot");
-        if (f) f.style.opacity = ".35";
+        if (!f) return;
+        // sit under the four boxes, not under the column: match their widest row
+        const w = chips.reduce((m, el) => Math.max(m, el.getBoundingClientRect().width), 0);
+        if (w) f.style.width = w + "px";
+        f.style.opacity = ".35";
       }, 130 * (chips.length - 1) + 900);
     };
 
