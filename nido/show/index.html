@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sHow Me Around First — Nido de Dragón</title>
 <link rel="icon" href="../nido-dot.ico"><link rel="shortcut icon" href="../nido-dot.ico"><link rel="icon" type="image/png" sizes="32x32" href="../nido-dot-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../nido-dot-192.png"><link rel="apple-touch-icon" href="../nido-dot-touch.png">
-<link rel="stylesheet" href="../door.css?v=48">
+<link rel="stylesheet" href="../door.css?v=49">
 </head>
 <body>
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b53</span>
+    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b54</span>
   </div>
 
   <div id="root"></div>
@@ -26,8 +26,7 @@
 <div class="sheet" id="sheet">
   <div class="sheet-in">
     <p class="sub sheet-line">please do get in touch<br>or I will</p>
-    <input id="touchField" type="text" inputmode="email" autocomplete="off" spellcheck="false" placeholder="your name, and a number or email">
-    <textarea id="touchNote" rows="3" spellcheck="false" placeholder="and whatever you want to say"></textarea>
+    <textarea id="touchNote" rows="4" spellcheck="false" placeholder="what is on your mind"></textarea>
     <button id="sendBtn" type="button">send</button>
     <p class="sheet-done" id="sheetDone">thank you &mdash; i will write back</p>
   </div>
@@ -354,14 +353,14 @@ beat(1);
 /* the booking sheet: the page swipes left, the sheet comes in from the right */
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-book]");
-  if (b) { e.preventDefault(); document.body.classList.add("booking"); const f = document.getElementById("touchField"); if (f) setTimeout(() => f.focus(), 500); return; }
+  if (b) { e.preventDefault(); document.body.classList.add("booking"); const n = document.getElementById('touchNote'); if (n) setTimeout(() => n.focus(), 700); return; }
   if (e.target.id === "sheet") document.body.classList.remove("booking");
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape") document.body.classList.remove("booking"); });
 /* send: the sheet is swallowed by a hole, and the words go to a form endpoint */
 (function(){
   const sheet = document.getElementById("sheet");
-  const field = document.getElementById("touchField");
+  const field = document.getElementById("touchNote");
   const btn = document.getElementById("sendBtn");
   const hole = document.getElementById("hole");
   const done = document.getElementById("sheetDone");
@@ -371,9 +370,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
 
   const note = document.getElementById("touchNote");
   const send = async () => {
-    const v = field.value.trim();
     const m = note ? note.value.trim() : "";
-    if (!v && !m) { field.focus(); return; }
+    if (!m) { if (note) note.focus(); return; }
     if (busy) return;
     busy = true;
 
@@ -392,7 +390,6 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
           access_key: FORM_KEY,
           subject: "nido — a line from the site",
           from_name: "nido",
-          contact: v,
           message: m
         })
       });
@@ -401,8 +398,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
 
     if (!ok) {
       // if the wire fails, it still reaches him: their own mail app
-      const body = (m ? m + "\n\n" : "") + (v ? "reach me at: " + v : "");
-      setTimeout(() => { location.href = "mailto:mattepalla@gmail.com?subject=" + encodeURIComponent("nido") + "&body=" + encodeURIComponent(body); }, 1300);
+      setTimeout(() => { location.href = "mailto:mattepalla@gmail.com?subject=" + encodeURIComponent("nido") + "&body=" + encodeURIComponent(m); }, 1300);
     }
     setTimeout(() => {
       if (done) done.classList.add("in");
