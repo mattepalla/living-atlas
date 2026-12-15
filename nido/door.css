@@ -156,7 +156,7 @@ body.booking .wrap{transform:translateX(-100vw);opacity:0;pointer-events:none}
 /* the booking sheet */
 .sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
   pointer-events:none;text-transform:lowercase}
-.sheet-in{width:min(52ch,calc(100vw - 2*clamp(20px,5vw,64px)));text-align:center;
+.sheet-in{width:min(470px,calc(100vw - 2*clamp(20px,5vw,64px)));max-width:calc(100vw - 2*clamp(20px,5vw,64px));text-align:center;
   transform:translateX(110%);opacity:0;
   transition:transform 1s cubic-bezier(.2,.7,.2,1),opacity .8s ease}
 body.booking .sheet{pointer-events:auto}
@@ -180,3 +180,6 @@ body.booking .sheet-foot{opacity:.55}
 .sheet-foot .who{text-transform:none;opacity:1;font-size:12.5px;letter-spacing:.06em;margin-top:2px}
 .sheet-foot a{opacity:.9}
 .sheet-foot a:hover{opacity:1}
+
+/* if an older copy of the page still carries the retired panel, it stays out of sight */
+body #booking{display:none !important}
