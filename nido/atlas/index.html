@@ -6,12 +6,31 @@
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #080c11; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  html, body {
+    background-color:#080c11;
+    background-image:
+      radial-gradient(1100px 780px at 6% -10%, rgba(0,24,48,.85), transparent 60%),
+      radial-gradient(900px 700px at 96% 0%,   rgba(240,200,120,.10), transparent 58%),
+      radial-gradient(1000px 820px at 74% 52%, rgba(0,24,24,.75), transparent 62%),
+      radial-gradient(880px 760px at 8% 82%,   rgba(240,192,120,.07), transparent 60%),
+      linear-gradient(180deg, #080c11 0%, #0f1620 46%, #080c11 100%);
+    background-attachment: fixed;
+  }
   body { font: 13px/1.55 ui-monospace, "SF Mono", Menlo, monospace; color: #e7ecf2; }
   canvas { display: block; cursor: grab; }
   canvas.drag { cursor: grabbing; }
 
-  #crumb { position: fixed; top: 16px; left: 18px; font-size: 12px; color: #8494a4; }
+  body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:3; opacity:.16;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.5'/></svg>");
+    mix-blend-mode:overlay; }
+  canvas { position: fixed; inset: 0; z-index: 0; }
+  #sitebrand { position: fixed; top: 12px; left: 18px; z-index: 120; font: 15px/1.2 Georgia,
+    'Iowan Old Style', serif; letter-spacing: .01em; }
+  #sitebrand a { color:#f2ede2; text-decoration:none; border-bottom:0; }
+  #sitebrand a:hover { color:#e7c86a; }
+  #sitebrand span { color:#e7c86a; }
+  #crumb { position: fixed; top: 40px; left: 18px; font-size: 12px; color: #8494a4; }
   #vbadge { position: fixed; left: 16px; bottom: 42px; z-index: 620; pointer-events: none;
     font: 10px/1.5 ui-monospace, Menlo, monospace; letter-spacing: .2em; text-transform: uppercase;
     color: #9fb4c6; background: rgba(8,14,20,.86); border: 1px solid #22323f; border-radius: 4px;
@@ -19,10 +38,10 @@
   #crumb b { color: #e7ecf2; font-weight: 500; }
   #crumb span.sep { opacity: .35; margin: 0 6px; }
 
-  #search { position: fixed; top: 38px; left: 16px; transform: none; z-index: 96;
+  #search { position: fixed; top: 58px; left: 16px; transform: none; z-index: 96;
             width: 300px; padding: 9px 12px; border-radius: 8px; border: 1px solid #22303f;
             background: #131b26; color: #e7ecf2; font: inherit; outline: none; }
-  #results { position: fixed; top: 80px; left: 16px; transform: none; width: 300px; z-index: 95;
+  #results { position: fixed; top: 100px; left: 16px; transform: none; width: 300px; z-index: 95;
              padding: 0; background: #101822; border: 1px solid #26333f; border-radius: 8px;
              box-shadow: 0 14px 34px rgba(0,0,0,.62), 0 2px 0 rgba(255,255,255,.03) inset;
              max-height: 62vh; overflow-y: auto; }
@@ -128,6 +147,7 @@
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="sitebrand"><a href="../../Living_Atlas.html" title="The atlas pages">Living <span>Atlas</span></a></div>
 <input id="search" placeholder="search techniques and modalities   (press /)" autocomplete="off">
 <div id="results" hidden></div>
 <label id="swWeightWrap"><input type="checkbox" id="swWeight"><span class="track"><span class="dot"></span></span><span class="swText">exam weight</span></label>
@@ -276,7 +296,7 @@ function vis(n) {
 
 function draw() {
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#080c11'; ctx.fillRect(0, 0, W, H);
+  
   // NSD is the enclosing figure, not a node inside it
   for (const n of G.nodes) {
     if (n.kind !== 'container') continue;
