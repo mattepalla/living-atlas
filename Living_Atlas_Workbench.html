@@ -74,11 +74,19 @@ body{
 /* one sheet under every page: oversized, fixed, and named so that page
    transitions can move the content over it while it barely shifts. */
 #paper{
-  position:fixed;left:-10%;top:-10%;width:120%;height:120%;z-index:-1;
-  pointer-events:none;
-  background-color:var(--paper);
-  background-image:var(--paper-bg);
+  position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-color:#fbf8f1;
+  background-image:
+    radial-gradient(1100px 760px at 8% -12%,  rgba(150,192,150,.42), transparent 62%),
+    radial-gradient(940px 720px at 96% -4%,   rgba(238,178,152,.40), transparent 58%),
+    radial-gradient(1000px 860px at 78% 44%,  rgba(178,203,228,.34), transparent 62%),
+    radial-gradient(900px 780px at 12% 78%,   rgba(232,206,150,.32), transparent 60%),
+    radial-gradient(1200px 900px at 50% 112%, rgba(150,175,205,.30), transparent 64%),
+    linear-gradient(178deg,#fdfbf5 0%,#f8f4ea 46%,#f5f0e4 100%);
   background-repeat:no-repeat;
+  background-attachment:fixed;
+  transform:scale(1.14);          /* oversize, so the drift never shows an edge */
+  transform-origin:50% 50%;
 }
 
 /* paper grain */
@@ -726,15 +734,15 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 
   html.leaving #page { animation: page-out .38s cubic-bezier(.4,0,.8,.4) both }
   html.leaving.back #page { animation-name: page-out-back }
-  html.leaving #paper { transform: translate3d(-3%,0,0) }
-  html.leaving.back #paper { transform: translate3d(3%,0,0) }
+  html.leaving #paper { transform: translate3d(-6%,0,0) scale(1.14) }
+  html.leaving.back #paper { transform: translate3d(6%,0,0) scale(1.14) }
 
   @keyframes page-in      { from { transform: translate3d(100%,0,0) } to { transform: none } }
   @keyframes page-in-back { from { transform: translate3d(-100%,0,0) } to { transform: none } }
   @keyframes page-out      { from { transform: none; opacity: 1 } to { transform: translate3d(-34%,0,0); opacity: .45 } }
   @keyframes page-out-back { from { transform: none; opacity: 1 } to { transform: translate3d(34%,0,0); opacity: .45 } }
-  @keyframes sheet-in      { from { transform: translate3d(3%,0,0) } to { transform: none } }
-  @keyframes sheet-in-back { from { transform: translate3d(-3%,0,0) } to { transform: none } }
+  @keyframes sheet-in      { from { transform: translate3d(6%,0,0) scale(1.14) } to { transform: scale(1.14) } }
+  @keyframes sheet-in-back { from { transform: translate3d(-6%,0,0) scale(1.14) } to { transform: scale(1.14) } }
 }
 </style>
 <script>try{if(sessionStorage.getItem("atlasDir")==="back")document.documentElement.className+=" back"}catch(e){}</script>
