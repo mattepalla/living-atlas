@@ -900,8 +900,13 @@ const DECK_NUM = {
   marseille: { '08-strength': 11, '11-justice': 8 }
 };
 const DECK_NAME = { marseille: { '08-strength': 'Force' }, rw: {} };
+const FR = [['Wands','Bâtons'],['Cups','Coupes'],['Swords','Épées'],['Pentacles','Deniers'],
+            ['Page of','Valet of'],['Knight of','Cavalier of'],['Queen of','Dame of'],['King of','Roi of']];
 function cardLabel(c) {
-  if (c.suit !== 'major') return c.name;
+  if (c.suit !== 'major') {
+    if (deck !== 'marseille') return c.name;
+    return FR.reduce((t, [a, b]) => t.replace(a, b), c.name);
+  }
   const n = (DECK_NUM[deck] || {})[c.file] != null ? DECK_NUM[deck][c.file] : c.num;
   const name = (DECK_NAME[deck] || {})[c.file] || c.name;
   return (n === 0 ? '0 · ' : ROMAN[n] + ' · ') + name;
@@ -935,33 +940,33 @@ const MAJOR = [
 const SUITS = {
   wands: { name: 'Wands', note: 'Bâtons · fire and action',
     cards: [
-      ['01-ace','Ace of Bâtons','The seed of fire held out. An offer of energy, a beginning that wants hands on it, the first spark before there is a plan.'],
-      ['02','Two of Bâtons','The world in one hand, a rod in the other. Standing at the edge with a plan not yet spent, deciding whether to leave the ground that is known.'],
-      ['03','Three of Bâtons','Ships already sent. Expansion that has begun and cannot be recalled, the wait for what was set in motion to come back changed.'],
-      ['04','Four of Bâtons','A roof over the fire. Homecoming, a foundation worth standing on, the pause that makes the next effort possible.'],
-      ['05','Five of Bâtons','Five rods in one room, nobody listening. Friction, competition, many wills pushing at once; the card asks which fight is worth having.'],
-      ['06','Six of Bâtons','The win that is seen. Recognition, the crown that is worn in public, the moment the effort is acknowledged by others.'],
-      ['07','Seven of Bâtons','Ground already held, defended from higher up. Courage that has become a habit, the cost of keeping what was won.'],
-      ['08','Eight of Bâtons','Eight rods in the air, all moving. Speed, news arriving, momentum that has stopped asking permission.'],
-      ['09','Nine of Bâtons','Weariness with the guard still up. One more push asked of a body that has already given a great deal.'],
-      ['10','Ten of Bâtons','The load carried past the point of sense. Everything picked up at once, and the question of what can be put down.'],
-      ['11-page','Valet of Bâtons','Fire learning to be fire: curiosity, the new venture tried badly and gladly, enthusiasm before skill.'],
-      ['12-knight','Cavalier of Bâtons','Fire on the move. Appetite, charge, action taken before the plan is finished; what it starts, it may not stay to finish.'],
+      ['01-ace','Ace of Wands','The seed of fire held out. An offer of energy, a beginning that wants hands on it, the first spark before there is a plan.'],
+      ['02','Two of Wands','The world in one hand, a rod in the other. Standing at the edge with a plan not yet spent, deciding whether to leave the ground that is known.'],
+      ['03','Three of Wands','Ships already sent. Expansion that has begun and cannot be recalled, the wait for what was set in motion to come back changed.'],
+      ['04','Four of Wands','A roof over the fire. Homecoming, a foundation worth standing on, the pause that makes the next effort possible.'],
+      ['05','Five of Wands','Five rods in one room, nobody listening. Friction, competition, many wills pushing at once; the card asks which fight is worth having.'],
+      ['06','Six of Wands','The win that is seen. Recognition, the crown that is worn in public, the moment the effort is acknowledged by others.'],
+      ['07','Seven of Wands','Ground already held, defended from higher up. Courage that has become a habit, the cost of keeping what was won.'],
+      ['08','Eight of Wands','Eight rods in the air, all moving. Speed, news arriving, momentum that has stopped asking permission.'],
+      ['09','Nine of Wands','Weariness with the guard still up. One more push asked of a body that has already given a great deal.'],
+      ['10','Ten of Wands','The load carried past the point of sense. Everything picked up at once, and the question of what can be put down.'],
+      ['11-page','Valet of Wands','Fire learning to be fire: curiosity, the new venture tried badly and gladly, enthusiasm before skill.'],
+      ['12-knight','Cavalier of Wands','Fire on the move. Appetite, charge, action taken before the plan is finished; what it starts, it may not stay to finish.'],
       ['13-queen','Dame de Bâtons','Warmth with a spine. Presence that leads without raising its voice, confidence that makes room for others.'],
       ['14-king','Roi de Bâtons','Vision held with authority. The will that sets a direction and expects the world to arrange itself around it.'],
     ]},
   cups: { name: 'Cups', note: 'Coupes · water and feeling',
     cards: [
-      ['01-ace','Ace of Coupes','The cup offered. Feeling available, the heart open before it knows to whom, love as a capacity rather than an object.'],
-      ['02','Two of Coupes','Two cups meeting. One-to-one, mutual regard, the exchange that only works when both hands are out.'],
-      ['03','Three of Coupes','Shared joy. Community, celebration, the friendship that holds a person up without being asked.'],
-      ['04','Four of Coupes','The cup refused. Withdrawal, the offer not seen, boredom that is really disappointment sitting still.'],
-      ['05','Five of Coupes','Loss held, and two cups still standing. Grief that occupies the whole field of vision; the card is honest about the cost.'],
-      ['06','Six of Coupes','Memory returning. The innocence that comes back as a picture, childhood, what was sweet and is now only remembered.'],
-      ['07','Seven of Coupes','Seven cups in the air, each a promise. Fantasy, choosing between pleasures that do not exist yet, the dream as a place to live instead of visit.'],
-      ['08','Eight of Coupes','Walking away from what is full. The cup left behind, the departure that is sad and correct, the search for something with more meaning.'],
-      ['09','Nine of Coupes','The wish granted. Satisfaction, the table set for one who is content, pleasure that does not need an audience.'],
-      ['10','Ten of Coupes','The whole household in one arc. Belonging, the family made and chosen, happiness that is shared or is not happiness.'],
+      ['01-ace','Ace of Cups','The cup offered. Feeling available, the heart open before it knows to whom, love as a capacity rather than an object.'],
+      ['02','Two of Cups','Two cups meeting. One-to-one, mutual regard, the exchange that only works when both hands are out.'],
+      ['03','Three of Cups','Shared joy. Community, celebration, the friendship that holds a person up without being asked.'],
+      ['04','Four of Cups','The cup refused. Withdrawal, the offer not seen, boredom that is really disappointment sitting still.'],
+      ['05','Five of Cups','Loss held, and two cups still standing. Grief that occupies the whole field of vision; the card is honest about the cost.'],
+      ['06','Six of Cups','Memory returning. The innocence that comes back as a picture, childhood, what was sweet and is now only remembered.'],
+      ['07','Seven of Cups','Seven cups in the air, each a promise. Fantasy, choosing between pleasures that do not exist yet, the dream as a place to live instead of visit.'],
+      ['08','Eight of Cups','Walking away from what is full. The cup left behind, the departure that is sad and correct, the search for something with more meaning.'],
+      ['09','Nine of Cups','The wish granted. Satisfaction, the table set for one who is content, pleasure that does not need an audience.'],
+      ['10','Ten of Cups','The whole household in one arc. Belonging, the family made and chosen, happiness that is shared or is not happiness.'],
       ['11-page','Valet de Coupes','Water learning to feel: tenderness, a message from the heart, the first poem written and hidden.'],
       ['12-knight','Cavalier de Coupes','Water in motion. Romance, the offer carried forward, feeling that acts rather than waits; charming and not always constant.'],
       ['13-queen','Dame de Coupes','The cup held steady. Compassion with boundaries, the one who feels everything and is not flooded by it.'],
@@ -969,33 +974,33 @@ const SUITS = {
     ]},
   swords: { name: 'Swords', note: 'Épées · air and thought',
     cards: [
-      ['01-ace','Ace of Épées','The blade of clear thought. A truth that cuts, a decision made sharp, the mind at its most honest and least comfortable.'],
-      ['02','Two of Épées','Two blades crossed, eyes bound. A choice refused, a truce that costs more than the fight, the moment before knowing.'],
-      ['03','Three of Épées','The blade through the heart. Pain that is real and named, grief with a clean edge, the truth that hurts and heals by being told.'],
-      ['04','Four of Épées','The sword laid down. Rest, retreat, recovery that is not laziness; the mind allowed to stop for long enough to work again.'],
-      ['05','Five of Épées','Winning that costs too much. The argument won and the room lost, pride at the price of company.'],
-      ['06','Six of Épées','The boat leaving troubled water. Passage, a journey away from what cannot be fixed, the mind carrying its own weather with it.'],
-      ['07','Seven of Épées','The stolen blade. Cunning, the shortcut, the thing done behind a back; also the intelligence that has not yet found an honest use.'],
-      ['08','Eight of Épées','Bound and blindfolded among the swords. A prison whose door is open, the story that says there is no way out.'],
-      ['09','Nine of Épées','The night of the blades. Insomnia, dread, the fear that is worse at three in the morning than it is at noon.'],
-      ['10','Ten of Épées','The end of the argument. A blade in every line, the collapse that leaves nothing to defend, and the ground that is finally clear.'],
-      ['11-page','Valet of Épées','Air learning to think: curiosity, the question asked too fast, the messenger who has not learned what to carry.'],
-      ['12-knight','Cavalier of Épées','Air in motion. The charge of an idea, words used as a weapon, speed that does not check what it cuts.'],
-      ['13-queen','Dame of Épées','The clear eye. A mind with no sentiment where sentiment would lie, honesty that protects by refusing to flatter.'],
-      ['14-king','Roi of Épées','Thought with authority. The judgement that is fair and cold, the law spoken by someone who has read the whole file.'],
+      ['01-ace','Ace of Swords','The blade of clear thought. A truth that cuts, a decision made sharp, the mind at its most honest and least comfortable.'],
+      ['02','Two of Swords','Two blades crossed, eyes bound. A choice refused, a truce that costs more than the fight, the moment before knowing.'],
+      ['03','Three of Swords','The blade through the heart. Pain that is real and named, grief with a clean edge, the truth that hurts and heals by being told.'],
+      ['04','Four of Swords','The sword laid down. Rest, retreat, recovery that is not laziness; the mind allowed to stop for long enough to work again.'],
+      ['05','Five of Swords','Winning that costs too much. The argument won and the room lost, pride at the price of company.'],
+      ['06','Six of Swords','The boat leaving troubled water. Passage, a journey away from what cannot be fixed, the mind carrying its own weather with it.'],
+      ['07','Seven of Swords','The stolen blade. Cunning, the shortcut, the thing done behind a back; also the intelligence that has not yet found an honest use.'],
+      ['08','Eight of Swords','Bound and blindfolded among the swords. A prison whose door is open, the story that says there is no way out.'],
+      ['09','Nine of Swords','The night of the blades. Insomnia, dread, the fear that is worse at three in the morning than it is at noon.'],
+      ['10','Ten of Swords','The end of the argument. A blade in every line, the collapse that leaves nothing to defend, and the ground that is finally clear.'],
+      ['11-page','Valet of Swords','Air learning to think: curiosity, the question asked too fast, the messenger who has not learned what to carry.'],
+      ['12-knight','Cavalier of Swords','Air in motion. The charge of an idea, words used as a weapon, speed that does not check what it cuts.'],
+      ['13-queen','Dame of Swords','The clear eye. A mind with no sentiment where sentiment would lie, honesty that protects by refusing to flatter.'],
+      ['14-king','Roi of Swords','Thought with authority. The judgement that is fair and cold, the law spoken by someone who has read the whole file.'],
     ]},
   pentacles: { name: 'Pentacles', note: 'Deniers · earth and matter',
     cards: [
-      ['01-ace','Ace of Deniers','The coin in the palm. A concrete beginning, the offer of something that can be held, value before it has a use.'],
-      ['02','Two of Deniers','Two coins and a juggling act. Balance between demands, the working life held in two hands, flexibility that is not yet peace.'],
-      ['03','Three of Deniers','The work shown to others. Craft recognised, the first building that will stand, collaboration with someone who knows more.'],
-      ['04','Four of Deniers','The coin held tight. Security, saving, the grip that protects and also prevents anything new from entering.'],
-      ['05','Five of Deniers','Out in the cold, the church window lit. Poverty, exclusion, the help that exists and is not asked for.'],
-      ['06','Six of Deniers','Giving and receiving weighed. Generosity with a measure in it, the balance of who owes whom and what it means.'],
-      ['07','Seven of Deniers','Waiting on what was planted. Patience, the long investment, the doubt that comes precisely halfway.'],
-      ['08','Eight of Deniers','The work repeated until it is good. Craft, apprenticeship, the hours that nobody sees and that make the thing.'],
-      ['09','Nine of Deniers',"The garden that is one's own. Independence earned, pleasure in what was built, the solitude that is not loneliness."],
-      ['10','Ten of Deniers','The house full. Inheritance, family wealth in the widest sense, what is passed on and what it costs to keep.'],
+      ['01-ace','Ace of Pentacles','The coin in the palm. A concrete beginning, the offer of something that can be held, value before it has a use.'],
+      ['02','Two of Pentacles','Two coins and a juggling act. Balance between demands, the working life held in two hands, flexibility that is not yet peace.'],
+      ['03','Three of Pentacles','The work shown to others. Craft recognised, the first building that will stand, collaboration with someone who knows more.'],
+      ['04','Four of Pentacles','The coin held tight. Security, saving, the grip that protects and also prevents anything new from entering.'],
+      ['05','Five of Pentacles','Out in the cold, the church window lit. Poverty, exclusion, the help that exists and is not asked for.'],
+      ['06','Six of Pentacles','Giving and receiving weighed. Generosity with a measure in it, the balance of who owes whom and what it means.'],
+      ['07','Seven of Pentacles','Waiting on what was planted. Patience, the long investment, the doubt that comes precisely halfway.'],
+      ['08','Eight of Pentacles','The work repeated until it is good. Craft, apprenticeship, the hours that nobody sees and that make the thing.'],
+      ['09','Nine of Pentacles',"The garden that is one's own. Independence earned, pleasure in what was built, the solitude that is not loneliness."],
+      ['10','Ten of Pentacles','The house full. Inheritance, family wealth in the widest sense, what is passed on and what it costs to keep.'],
       ['11-page','Valet de Deniers','Earth learning to make: study, the first coin saved, the apprentice who is careful because everything is new.'],
       ['12-knight','Cavalier de Deniers','Earth on the move. Slow reliable work, the long haul, progress that will arrive late and intact.'],
       ['13-queen','Dame de Deniers','The body of the household. Practical care, the one who feeds everyone, wealth that is measured in what is sustained.'],
@@ -1063,7 +1068,7 @@ function library() {
       <div class="suitgrid">${cards.map(([f, n, r]) => `
         <div class="carditem" data-file="${key === 'major' ? f : key + '-' + f}">
           <img src="${F(key === 'major' ? f : key + '-' + f)}" alt="${esc(n)}" loading="lazy" onerror="this.onerror=null;this.src='tarot/${key === 'major' ? f : key + '-' + f}.jpg';this.dataset.fb='1'">
-          <span>${esc(key === 'major' ? cardLabel({ suit: 'major', file: f, name: n, num: parseInt(f.slice(0,2), 10) }) : n)}</span>
+          <span>${esc(cardLabel({ suit: key, file: key === 'major' ? f : key + '-' + f, name: n, num: parseInt(f.slice(0,2), 10) }))}</span>
         </div>`).join('')}</div>`;
     block.querySelector('.suithead').onclick = () => block.classList.toggle('open');
     wrap.appendChild(block);
