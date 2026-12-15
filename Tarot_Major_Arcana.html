@@ -772,9 +772,18 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
         <h2 style="margin:0">The draw</h2>
       </div>
       <div id="spreadPicker" class="chips" style="margin-bottom:14px"></div>
+
+      <div class="decktable" id="deckTable">
+        <div class="deckrail" id="deckRail" role="group" aria-label="The deck — pick a card"></div>
+        <div class="deckmeta">
+          <span id="deckLeft">78 in the deck</span>
+          <span class="hint">pick a card and it comes out</span>
+        </div>
+      </div>
+
       <div class="actions">
-        <button class="btn" id="drawBtn">Shuffle and lay out</button>
-        <button class="btn ghost" id="clearBtn">Clear</button>
+        <button class="btn ghost" id="drawBtn">Deal the rest</button>
+        <button class="btn ghost" id="clearBtn">Gather the deck</button>
       </div>
       <div class="table-scroll"><div id="table" class="table-area"></div></div>
       <div id="cardRead" class="hidden"></div>
@@ -885,6 +894,26 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
   .pairstack b{font-family:var(--serif,Georgia,serif);font-weight:500;font-size:14px;color:var(--ink)}
   .pairstack span{font-size:13px;color:var(--ink-soft);line-height:1.5}
   @media (max-width:640px){.pairstack > div{grid-template-columns:1fr;gap:4px}}
+
+  .decktable{margin:0 0 16px;padding:14px 16px 12px;border-radius:16px;
+    border:1px solid rgba(240,216,144,.16);
+    background:radial-gradient(120% 120% at 50% -20%, rgba(231,200,106,.07), transparent 60%),
+               linear-gradient(180deg,rgba(255,255,255,.025),rgba(0,0,0,.18))}
+  .deckrail{position:relative;height:150px;display:flex;align-items:flex-start;justify-content:center}
+  .deckcard{position:absolute;top:4px;width:78px;aspect-ratio:var(--cardar,3/5);padding:0;border:0;cursor:pointer;
+    border-radius:6px;background:var(--cardback) center/cover no-repeat,#16202a;
+    box-shadow:0 8px 18px rgba(0,0,0,.55),0 0 0 1px rgba(240,216,144,.25);
+    transition:transform .22s cubic-bezier(.3,.9,.2,1),box-shadow .22s;transform-origin:50% 90%}
+  .deckcard:hover{transform:translateY(-14px) rotate(0deg) scale(1.04) !important;box-shadow:0 18px 30px rgba(0,0,0,.7),0 0 0 1px rgba(231,200,106,.55)}
+  .deckmeta{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-top:6px;
+    font:11px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .deckmeta .hint{color:rgba(240,216,144,.6)}
+  .flycard{position:fixed;z-index:200;border-radius:6px;pointer-events:none;
+    background:var(--cardback) center/cover no-repeat,#16202a;
+    box-shadow:0 24px 46px rgba(0,0,0,.7),0 0 0 1px rgba(240,216,144,.4)}
+  #table .slot.empty{opacity:0;pointer-events:none}
+  #table .slot.dealt{opacity:1;pointer-events:auto;transition:opacity .25s}
+  @media (max-width:760px){.deckrail{height:118px}.deckcard{width:62px}}
 </style>
 
 <script>
@@ -914,98 +943,98 @@ function cardLabel(c) {
 }
 
 const MAJOR = [
-  ['00-the-fool', 'The Fool', 'The card with no number. Total freedom, the step taken before there is a reason, trust in life as it comes. Where it falls, the reading is asking for a leap and not a plan.'],
-  ['01-the-magician', 'The Magician', 'Le Bateleur stands at his table with the four suits in front of him: will that has found hands, the first act, skill offered to the world. He says I want, and the wanting is enough to begin.'],
-  ['02-the-high-priestess', 'The High Priestess', 'La Papesse keeps the book closed on her lap. What is known without being taught, the inner voice, the memory that lives under the words. She does not explain; she remembers.'],
-  ['03-the-empress', 'The Empress', 'The body and its flowering. The mother, the word made flesh, abundance that arrives through the senses rather than through argument. What is alive here grows by being fed.'],
-  ['04-the-emperor', 'The Emperor', 'The law that gives shape. The father, structure, the power to say this is how it will be. Order that protects and also limits, and the reading asks which of the two is at work.'],
-  ['05-the-hierophant', 'The Hierophant', 'Le Pape is the bridge between the inner book and the outer world: teaching, tradition, the blessing that is passed from one hand to another. What is known becomes something that can be shared.'],
-  ['06-the-lovers', 'The Lovers', 'The heart choosing. Desire, the meeting of two, the moment a road is picked by love rather than by logic. The card is less about romance than about the choice that cannot be taken back.'],
-  ['07-the-chariot', 'The Chariot', 'The will in motion, held between two forces pulling apart. Victory that comes from keeping the reins rather than from speed. The card moves, and asks what is being driven.'],
-  ['08-strength', 'Strength', 'In Marseille this is Force, the eleventh card: not force but the hand that calms the lion. Courage made of patience, power that has no need to shout. What is wild is met, not defeated.'],
-  ['09-the-hermit', 'The Hermit', 'The lamp carried into solitude. The search that has left the crowd, wisdom found by walking alone, the guide who is ahead because he went first. Light enough for one step.'],
-  ['10-wheel-of-fortune', 'Wheel of Fortune', 'The wheel turns and carries the fortunes with it. Cycles, timing, chance, the reminder that nothing stays at the top and nothing stays at the bottom. What is happening is a phase, not a verdict.'],
-  ['11-justice', 'Justice', 'In Marseille this is Justice, the eighth card. The scales and the sword: truth weighed, consequence, what is owed and what must be cut. The card is exact, and it does not negotiate.'],
-  ['12-the-hanged-man', 'The Hanged Man', 'Suspended by one foot, the face calm. The sacrifice that changes the angle, the willing pause, the world seen from underneath. What looked like a delay is the work itself.'],
-  ['13-death', 'Death', 'The blade that ends a cycle. Grief and clearing, the ground turned before anything new can root. The card does not predict a death; it names what is already over.'],
-  ['14-temperance', 'Temperance', 'The water poured between two cups. Measure, healing, the right amount at the right heat. Nothing here is extreme, and that is the whole of the medicine.'],
-  ['15-the-devil', 'The Devil', 'Desire, appetite, the chain around the neck. The shadow that is only as strong as it is unlooked at. The card is honest about pleasure and about what it costs.'],
-  ['16-the-tower', 'The Tower', 'The lightning takes the tower. The false structure falls and what survives is what was true. Violent, brief, and afterwards there is sky where the roof used to be.'],
-  ['17-the-star', 'The Star', 'The naked figure pouring water under the sky. Hope after the fall, healing that comes quietly at night, the promise that is not yet a result. What was broken is being washed.'],
-  ['18-the-moon', 'The Moon', 'The path between dog and wolf. Dream, illusion, the light that shows just enough to keep walking and no more. What is feared here is mostly not yet real.'],
-  ['19-the-sun', 'The Sun', 'The child in full light. Clarity, joy without argument, what is simply true and warm. The card asks nothing and hides nothing.'],
-  ['20-judgement', 'Judgement', 'The trumpet opens the tombs. The call to rise, awakening, a life resumed on different terms. What was buried is asked to come out and be seen.'],
-  ['21-the-world', 'The World', 'The dance inside the wreath. Completion, the whole held in one figure, the end that is also a door. The card closes a cycle and does not pretend it can be repeated.'],
+  ['00-the-fool', 'The Fool', 'The card with no number. Total freedom, the step taken before there is a reason, trust in life as it comes. Where it falls, the reading is asking for a leap and not a plan. It asks for the step that comes with no guarantee, and warns against waiting for one.'],
+  ['01-the-magician', 'The Magician', 'Le Bateleur stands at his table with the four suits in front of him: will that has found hands, the first act, skill offered to the world. He says I want, and the wanting is enough to begin. The card is less about talent than about the decision to use it; nothing moves until the hand does.'],
+  ['02-the-high-priestess', 'The High Priestess', 'La Papesse keeps the book closed on her lap. What is known without being taught, the inner voice, the memory that lives under the words. She does not explain; she remembers. It asks you to listen before you speak, and to let what is already known surface in its own time.'],
+  ['03-the-empress', 'The Empress', 'The body and its flowering. The mother, the word made flesh, abundance that arrives through the senses rather than through argument. What is alive here grows by being fed. It asks what is being fed, and whether it is being fed well; neglect shows here as plainly as abundance.'],
+  ['04-the-emperor', 'The Emperor', 'The law that gives shape. The father, structure, the power to say this is how it will be. Order that protects and also limits, and the reading asks which of the two is at work. It asks who holds the structure, and whether the law in the room protects or merely controls.'],
+  ['05-the-hierophant', 'The Hierophant', 'Le Pape is the bridge between the inner book and the outer world: teaching, tradition, the blessing that is passed from one hand to another. What is known becomes something that can be shared. It asks what you inherited, what you actually believe, and which of the two you are passing on.'],
+  ['06-the-lovers', 'The Lovers', 'The heart choosing. Desire, the meeting of two, the moment a road is picked by love rather than by logic. The card is less about romance than about the choice that cannot be taken back. It asks what you want when nobody is watching, because that is the thing being chosen.'],
+  ['07-the-chariot', 'The Chariot', 'The will in motion, held between two forces pulling apart. Victory that comes from keeping the reins rather than from speed. The card moves, and asks what is being driven. It asks what the two forces are, and whether the driver is still the one deciding.'],
+  ['08-strength', 'Strength', 'In Marseille this is Force, the eleventh card: not force but the hand that calms the lion. Courage made of patience, power that has no need to shout. What is wild is met, not defeated. It asks for patience where force would be easier, and for the nerve to stay gentle under pressure.'],
+  ['09-the-hermit', 'The Hermit', 'The lamp carried into solitude. The search that has left the crowd, wisdom found by walking alone, the guide who is ahead because he went first. Light enough for one step. It asks what you would find if you stopped explaining yourself to the room.'],
+  ['10-wheel-of-fortune', 'Wheel of Fortune', 'The wheel turns and carries the fortunes with it. Cycles, timing, chance, the reminder that nothing stays at the top and nothing stays at the bottom. What is happening is a phase, not a verdict. It asks what you are calling luck and what you are calling fate, and which of them still moves.'],
+  ['11-justice', 'Justice', 'In Marseille this is Justice, the eighth card. The scales and the sword: truth weighed, consequence, what is owed and what must be cut. The card is exact, and it does not negotiate. It asks what is true once the story is stripped of its sympathy, and what the honest weight is.'],
+  ['12-the-hanged-man', 'The Hanged Man', 'Suspended by one foot, the face calm. The sacrifice that changes the angle, the willing pause, the world seen from underneath. What looked like a delay is the work itself. It asks what you would see if you stopped trying to fix this and simply looked at it.'],
+  ['13-death', 'Death', 'The blade that ends a cycle. Grief and clearing, the ground turned before anything new can root. The card does not predict a death; it names what is already over. It asks what is being kept alive past its time, and what it would cost to let it go.'],
+  ['14-temperance', 'Temperance', 'The water poured between two cups. Measure, healing, the right amount at the right heat. Nothing here is extreme, and that is the whole of the medicine. It asks for the smaller dose, the slower pour, the middle way that actually holds.'],
+  ['15-the-devil', 'The Devil', 'Desire, appetite, the chain around the neck. The shadow that is only as strong as it is unlooked at. The card is honest about pleasure and about what it costs. It asks what you call desire and what you call necessity, because only one of them is a chain.'],
+  ['16-the-tower', 'The Tower', 'The lightning takes the tower. The false structure falls and what survives is what was true. Violent, brief, and afterwards there is sky where the roof used to be. It asks what was built on nothing but wanting it to be true.'],
+  ['17-the-star', 'The Star', 'The naked figure pouring water under the sky. Hope after the fall, healing that comes quietly at night, the promise that is not yet a result. What was broken is being washed. It asks what you still hope for, honestly, in the quiet after the collapse.'],
+  ['18-the-moon', 'The Moon', 'The path between dog and wolf. Dream, illusion, the light that shows just enough to keep walking and no more. What is feared here is mostly not yet real. It asks which fear is information and which is only the dark making faces.'],
+  ['19-the-sun', 'The Sun', 'The child in full light. Clarity, joy without argument, what is simply true and warm. The card asks nothing and hides nothing. It asks you to say the plain thing, and to let it be as good as it is.'],
+  ['20-judgement', 'Judgement', 'The trumpet opens the tombs. The call to rise, awakening, a life resumed on different terms. What was buried is asked to come out and be seen. It asks what you are being called to, and whether you will answer or keep explaining.'],
+  ['21-the-world', 'The World', 'The dance inside the wreath. Completion, the whole held in one figure, the end that is also a door. The card closes a cycle and does not pretend it can be repeated. It asks what is finished, and what you are still carrying from the cycle that closed.'],
 ];
 
 const SUITS = {
   wands: { name: 'Wands', note: 'Bâtons · fire and action',
     cards: [
-      ['01-ace','Ace of Wands','The seed of fire held out. An offer of energy, a beginning that wants hands on it, the first spark before there is a plan.'],
-      ['02','Two of Wands','The world in one hand, a rod in the other. Standing at the edge with a plan not yet spent, deciding whether to leave the ground that is known.'],
-      ['03','Three of Wands','Ships already sent. Expansion that has begun and cannot be recalled, the wait for what was set in motion to come back changed.'],
-      ['04','Four of Wands','A roof over the fire. Homecoming, a foundation worth standing on, the pause that makes the next effort possible.'],
-      ['05','Five of Wands','Five rods in one room, nobody listening. Friction, competition, many wills pushing at once; the card asks which fight is worth having.'],
-      ['06','Six of Wands','The win that is seen. Recognition, the crown that is worn in public, the moment the effort is acknowledged by others.'],
-      ['07','Seven of Wands','Ground already held, defended from higher up. Courage that has become a habit, the cost of keeping what was won.'],
-      ['08','Eight of Wands','Eight rods in the air, all moving. Speed, news arriving, momentum that has stopped asking permission.'],
-      ['09','Nine of Wands','Weariness with the guard still up. One more push asked of a body that has already given a great deal.'],
-      ['10','Ten of Wands','The load carried past the point of sense. Everything picked up at once, and the question of what can be put down.'],
-      ['11-page','Valet of Wands','Fire learning to be fire: curiosity, the new venture tried badly and gladly, enthusiasm before skill.'],
-      ['12-knight','Cavalier of Wands','Fire on the move. Appetite, charge, action taken before the plan is finished; what it starts, it may not stay to finish.'],
-      ['13-queen','Dame de Bâtons','Warmth with a spine. Presence that leads without raising its voice, confidence that makes room for others.'],
-      ['14-king','Roi de Bâtons','Vision held with authority. The will that sets a direction and expects the world to arrange itself around it.'],
+      ['01-ace','Ace of Wands','The seed of fire held out. An offer of energy, a beginning that wants hands on it, the first spark before there is a plan. It asks whether you will pick it up while it is still warm.'],
+      ['02','Two of Wands','The world in one hand, a rod in the other. Standing at the edge with a plan not yet spent, deciding whether to leave the ground that is known. It asks what you are waiting for, and whether the waiting has become the plan.'],
+      ['03','Three of Wands','Ships already sent. Expansion that has begun and cannot be recalled, the wait for what was set in motion to come back changed. It asks you to trust what is already at sea and to stop checking the horizon.'],
+      ['04','Four of Wands','A roof over the fire. Homecoming, a foundation worth standing on, the pause that makes the next effort possible. It asks what you have built that deserves a table around it.'],
+      ['05','Five of Wands','Five rods in one room, nobody listening. Friction, competition, many wills pushing at once; the card asks which fight is worth having. It asks which of these fights is yours and which is only noise.'],
+      ['06','Six of Wands','The win that is seen. Recognition, the crown that is worn in public, the moment the effort is acknowledged by others. It asks whether the recognition is the point, or only the proof.'],
+      ['07','Seven of Wands','Ground already held, defended from higher up. Courage that has become a habit, the cost of keeping what was won. It asks what is worth holding and what you are holding out of habit.'],
+      ['08','Eight of Wands','Eight rods in the air, all moving. Speed, news arriving, momentum that has stopped asking permission. It asks you to move before the moment closes.'],
+      ['09','Nine of Wands','Weariness with the guard still up. One more push asked of a body that has already given a great deal. It asks what can be put down before the last stretch.'],
+      ['10','Ten of Wands','The load carried past the point of sense. Everything picked up at once, and the question of what can be put down. It asks which of these loads you never agreed to carry.'],
+      ['11-page','Page of Wands','Fire learning to be fire: curiosity, the new venture tried badly and gladly, enthusiasm before skill. It asks you to start badly rather than wait to start well.'],
+      ['12-knight','Knight of Wands','Fire on the move. Appetite, charge, action taken before the plan is finished; what it starts, it may not stay to finish. It asks where the fire is going, and whether anything is steering it.'],
+      ['13-queen','Dame de Bâtons','Warmth with a spine. Presence that leads without raising its voice, confidence that makes room for others. It asks you to take up the room you already occupy.'],
+      ['14-king','Roi de Bâtons','Vision held with authority. The will that sets a direction and expects the world to arrange itself around it. It asks what you would build if nobody could stop you.'],
     ]},
   cups: { name: 'Cups', note: 'Coupes · water and feeling',
     cards: [
-      ['01-ace','Ace of Cups','The cup offered. Feeling available, the heart open before it knows to whom, love as a capacity rather than an object.'],
-      ['02','Two of Cups','Two cups meeting. One-to-one, mutual regard, the exchange that only works when both hands are out.'],
-      ['03','Three of Cups','Shared joy. Community, celebration, the friendship that holds a person up without being asked.'],
-      ['04','Four of Cups','The cup refused. Withdrawal, the offer not seen, boredom that is really disappointment sitting still.'],
-      ['05','Five of Cups','Loss held, and two cups still standing. Grief that occupies the whole field of vision; the card is honest about the cost.'],
-      ['06','Six of Cups','Memory returning. The innocence that comes back as a picture, childhood, what was sweet and is now only remembered.'],
-      ['07','Seven of Cups','Seven cups in the air, each a promise. Fantasy, choosing between pleasures that do not exist yet, the dream as a place to live instead of visit.'],
-      ['08','Eight of Cups','Walking away from what is full. The cup left behind, the departure that is sad and correct, the search for something with more meaning.'],
-      ['09','Nine of Cups','The wish granted. Satisfaction, the table set for one who is content, pleasure that does not need an audience.'],
-      ['10','Ten of Cups','The whole household in one arc. Belonging, the family made and chosen, happiness that is shared or is not happiness.'],
-      ['11-page','Valet de Coupes','Water learning to feel: tenderness, a message from the heart, the first poem written and hidden.'],
-      ['12-knight','Cavalier de Coupes','Water in motion. Romance, the offer carried forward, feeling that acts rather than waits; charming and not always constant.'],
-      ['13-queen','Dame de Coupes','The cup held steady. Compassion with boundaries, the one who feels everything and is not flooded by it.'],
-      ['14-king','Roi de Coupes','Feeling held with authority. The calm surface over deep water, the one who can be moved and still keep the room safe.'],
+      ['01-ace','Ace of Cups','The cup offered. Feeling available, the heart open before it knows to whom, love as a capacity rather than an object. It asks whether you can receive what is already being offered.'],
+      ['02','Two of Cups','Two cups meeting. One-to-one, mutual regard, the exchange that only works when both hands are out. It asks whether the exchange is equal, or only looks it.'],
+      ['03','Three of Cups','Shared joy. Community, celebration, the friendship that holds a person up without being asked. It asks who you would call at midnight, and whether you have.'],
+      ['04','Four of Cups','The cup refused. Withdrawal, the offer not seen, boredom that is really disappointment sitting still. It asks what you are refusing, and why the refusal feels safer.'],
+      ['05','Five of Cups','Loss held, and two cups still standing. Grief that occupies the whole field of vision; the card is honest about the cost. It asks what survived, and whether you can turn towards it.'],
+      ['06','Six of Cups','Memory returning. The innocence that comes back as a picture, childhood, what was sweet and is now only remembered. It asks what you are remembering, and whether it is still true.'],
+      ['07','Seven of Cups','Seven cups in the air, each a promise. Fantasy, choosing between pleasures that do not exist yet, the dream as a place to live instead of visit. It asks which of these promising cups you would still want sober.'],
+      ['08','Eight of Cups','Walking away from what is full. The cup left behind, the departure that is sad and correct, the search for something with more meaning. It asks what you are leaving, and whether you have said goodbye properly.'],
+      ['09','Nine of Cups','The wish granted. Satisfaction, the table set for one who is content, pleasure that does not need an audience. It asks what would actually satisfy you, not what would impress.'],
+      ['10','Ten of Cups','The whole household in one arc. Belonging, the family made and chosen, happiness that is shared or is not happiness. It asks who counts as your people, and whether they know it.'],
+      ['11-page','Valet de Coupes','Water learning to feel: tenderness, a message from the heart, the first poem written and hidden. It asks you to say the tender thing before it hardens.'],
+      ['12-knight','Cavalier de Coupes','Water in motion. Romance, the offer carried forward, feeling that acts rather than waits; charming and not always constant. It asks whether the feeling is love or only momentum.'],
+      ['13-queen','Dame de Coupes','The cup held steady. Compassion with boundaries, the one who feels everything and is not flooded by it. It asks you to feel it without becoming it.'],
+      ['14-king','Roi de Coupes',"Feeling held with authority. The calm surface over deep water, the one who can be moved and still keep the room safe. It asks whether you can hold someone else's feeling without drowning in it."],
     ]},
   swords: { name: 'Swords', note: 'Épées · air and thought',
     cards: [
-      ['01-ace','Ace of Swords','The blade of clear thought. A truth that cuts, a decision made sharp, the mind at its most honest and least comfortable.'],
-      ['02','Two of Swords','Two blades crossed, eyes bound. A choice refused, a truce that costs more than the fight, the moment before knowing.'],
-      ['03','Three of Swords','The blade through the heart. Pain that is real and named, grief with a clean edge, the truth that hurts and heals by being told.'],
-      ['04','Four of Swords','The sword laid down. Rest, retreat, recovery that is not laziness; the mind allowed to stop for long enough to work again.'],
-      ['05','Five of Swords','Winning that costs too much. The argument won and the room lost, pride at the price of company.'],
-      ['06','Six of Swords','The boat leaving troubled water. Passage, a journey away from what cannot be fixed, the mind carrying its own weather with it.'],
-      ['07','Seven of Swords','The stolen blade. Cunning, the shortcut, the thing done behind a back; also the intelligence that has not yet found an honest use.'],
-      ['08','Eight of Swords','Bound and blindfolded among the swords. A prison whose door is open, the story that says there is no way out.'],
-      ['09','Nine of Swords','The night of the blades. Insomnia, dread, the fear that is worse at three in the morning than it is at noon.'],
-      ['10','Ten of Swords','The end of the argument. A blade in every line, the collapse that leaves nothing to defend, and the ground that is finally clear.'],
-      ['11-page','Valet of Swords','Air learning to think: curiosity, the question asked too fast, the messenger who has not learned what to carry.'],
-      ['12-knight','Cavalier of Swords','Air in motion. The charge of an idea, words used as a weapon, speed that does not check what it cuts.'],
-      ['13-queen','Dame of Swords','The clear eye. A mind with no sentiment where sentiment would lie, honesty that protects by refusing to flatter.'],
-      ['14-king','Roi of Swords','Thought with authority. The judgement that is fair and cold, the law spoken by someone who has read the whole file.'],
+      ['01-ace','Ace of Swords','The blade of clear thought. A truth that cuts, a decision made sharp, the mind at its most honest and least comfortable. It asks what you already know and have been rounding off.'],
+      ['02','Two of Swords','Two blades crossed, eyes bound. A choice refused, a truce that costs more than the fight, the moment before knowing. It asks which choice you are avoiding by calling it complicated.'],
+      ['03','Three of Swords','The blade through the heart. Pain that is real and named, grief with a clean edge, the truth that hurts and heals by being told. It asks you to name the wound plainly, once, without decorating it.'],
+      ['04','Four of Swords','The sword laid down. Rest, retreat, recovery that is not laziness; the mind allowed to stop for long enough to work again. It asks what rest you are refusing to call necessary.'],
+      ['05','Five of Swords','Winning that costs too much. The argument won and the room lost, pride at the price of company. It asks what the win cost, and whether you would pay it again.'],
+      ['06','Six of Swords','The boat leaving troubled water. Passage, a journey away from what cannot be fixed, the mind carrying its own weather with it. It asks what you are taking with you that no longer belongs on the boat.'],
+      ['07','Seven of Swords','The stolen blade. Cunning, the shortcut, the thing done behind a back; also the intelligence that has not yet found an honest use. It asks who you are protecting with the half-truth.'],
+      ['08','Eight of Swords','Bound and blindfolded among the swords. A prison whose door is open, the story that says there is no way out. It asks which wall is real and which one you built to be safe.'],
+      ['09','Nine of Swords','The night of the blades. Insomnia, dread, the fear that is worse at three in the morning than it is at noon. It asks what the fear looks like in daylight.'],
+      ['10','Ten of Swords','The end of the argument. A blade in every line, the collapse that leaves nothing to defend, and the ground that is finally clear. It asks whether the argument is over, or only exhausted.'],
+      ['11-page','Page of Swords','Air learning to think: curiosity, the question asked too fast, the messenger who has not learned what to carry. It asks you to check the facts before you carry them.'],
+      ['12-knight','Knight of Swords','Air in motion. The charge of an idea, words used as a weapon, speed that does not check what it cuts. It asks what the speed is costing, and who gets cut on the way.'],
+      ['13-queen','Queen of Swords','The clear eye. A mind with no sentiment where sentiment would lie, honesty that protects by refusing to flatter. It asks what honesty would sound like without the blade.'],
+      ['14-king','King of Swords','Thought with authority. The judgement that is fair and cold, the law spoken by someone who has read the whole file. It asks whether the judgement is fair or only final.'],
     ]},
   pentacles: { name: 'Pentacles', note: 'Deniers · earth and matter',
     cards: [
-      ['01-ace','Ace of Pentacles','The coin in the palm. A concrete beginning, the offer of something that can be held, value before it has a use.'],
-      ['02','Two of Pentacles','Two coins and a juggling act. Balance between demands, the working life held in two hands, flexibility that is not yet peace.'],
-      ['03','Three of Pentacles','The work shown to others. Craft recognised, the first building that will stand, collaboration with someone who knows more.'],
-      ['04','Four of Pentacles','The coin held tight. Security, saving, the grip that protects and also prevents anything new from entering.'],
-      ['05','Five of Pentacles','Out in the cold, the church window lit. Poverty, exclusion, the help that exists and is not asked for.'],
-      ['06','Six of Pentacles','Giving and receiving weighed. Generosity with a measure in it, the balance of who owes whom and what it means.'],
-      ['07','Seven of Pentacles','Waiting on what was planted. Patience, the long investment, the doubt that comes precisely halfway.'],
-      ['08','Eight of Pentacles','The work repeated until it is good. Craft, apprenticeship, the hours that nobody sees and that make the thing.'],
+      ['01-ace','Ace of Pentacles','The coin in the palm. A concrete beginning, the offer of something that can be held, value before it has a use. It asks what you would begin if you trusted it to grow.'],
+      ['02','Two of Pentacles','Two coins and a juggling act. Balance between demands, the working life held in two hands, flexibility that is not yet peace. It asks which juggling act is sustainable and which is only impressive.'],
+      ['03','Three of Pentacles','The work shown to others. Craft recognised, the first building that will stand, collaboration with someone who knows more. It asks whose eye you are working for, and whether they know the craft.'],
+      ['04','Four of Pentacles','The coin held tight. Security, saving, the grip that protects and also prevents anything new from entering. It asks what safety is costing you in openness.'],
+      ['05','Five of Pentacles','Out in the cold, the church window lit. Poverty, exclusion, the help that exists and is not asked for. It asks what help is available that you have not asked for.'],
+      ['06','Six of Pentacles','Giving and receiving weighed. Generosity with a measure in it, the balance of who owes whom and what it means. It asks whether the giving is generous or only controlled.'],
+      ['07','Seven of Pentacles','Waiting on what was planted. Patience, the long investment, the doubt that comes precisely halfway. It asks whether the doubt is a signal or only the midpoint.'],
+      ['08','Eight of Pentacles','The work repeated until it is good. Craft, apprenticeship, the hours that nobody sees and that make the thing. It asks what you are willing to be bad at long enough to become good.'],
       ['09','Nine of Pentacles',"The garden that is one's own. Independence earned, pleasure in what was built, the solitude that is not loneliness."],
-      ['10','Ten of Pentacles','The house full. Inheritance, family wealth in the widest sense, what is passed on and what it costs to keep.'],
-      ['11-page','Valet de Deniers','Earth learning to make: study, the first coin saved, the apprentice who is careful because everything is new.'],
-      ['12-knight','Cavalier de Deniers','Earth on the move. Slow reliable work, the long haul, progress that will arrive late and intact.'],
-      ['13-queen','Dame de Deniers','The body of the household. Practical care, the one who feeds everyone, wealth that is measured in what is sustained.'],
-      ['14-king','Roi de Deniers','Matter with authority. The owner, the builder, the one who can say this is mine and make it true.'],
+      ['10','Ten of Pentacles','The house full. Inheritance, family wealth in the widest sense, what is passed on and what it costs to keep. It asks what you are inheriting, and what you want to pass on instead.'],
+      ['11-page','Valet de Deniers','Earth learning to make: study, the first coin saved, the apprentice who is careful because everything is new. It asks you to learn the thing properly rather than quickly.'],
+      ['12-knight','Cavalier de Deniers','Earth on the move. Slow reliable work, the long haul, progress that will arrive late and intact. It asks whether slow is a strategy or an excuse.'],
+      ['13-queen','Dame de Deniers','The body of the household. Practical care, the one who feeds everyone, wealth that is measured in what is sustained. It asks what you are actually sustaining with your days.'],
+      ['14-king','Roi de Deniers','Matter with authority. The owner, the builder, the one who can say this is mine and make it true. It asks what you own and what owns you.'],
     ]},
 };
 
@@ -1131,7 +1160,7 @@ function picker() {
     b.setAttribute('aria-label', b.title);
     b.innerHTML = spreadIcon(s) + `<span class="spread-n">${s.slots.length}</span>`;
     b.onclick = () => {
-      current = s; picker(); draw();
+      current = s; picker(); resetDeal();
       document.querySelector('.table-scroll').scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
     wrap.appendChild(b);
@@ -1147,34 +1176,111 @@ function shuffle(arr) {
   return a;
 }
 
-function draw() {
-  const deck = shuffle(ALL);
+let drawDeck = [], dealt = 0;
+
+function deckLeft() {
+  const el = $('#deckLeft');
+  if (el) el.textContent = (drawDeck.length - dealt) + ' in the deck';
+}
+
+/* the slots exist before the cards do: the spread is the shape, the deck fills it */
+function resetDeal() {
   const table = $('#table');
+  drawDeck = shuffle(ALL); dealt = 0;
   table.style.gridTemplateColumns = `repeat(${current.cols}, minmax(0,1fr))`;
   table.style.gridTemplateRows = `repeat(${current.rows}, auto)`;
   table.style.setProperty('--spread-cols', current.cols);
-  table.innerHTML = current.slots.map(([label, note, cx, cy, rot], i) => {
-    const c = deck[i];
-    return `<div class="slot${rot ? ' crossed' : ''}" style="grid-column:${cx};grid-row:${cy}">
+  table.innerHTML = current.slots.map(([label, note, cx, cy, rot]) =>
+    `<div class="slot empty${rot ? ' crossed' : ''}" style="grid-column:${cx};grid-row:${cy}">
       <span class="pos">${esc(label)}</span>
-      <div class="nm">${esc(cardLabel(c))}</div>
-      <div class="cardbox"><button class="flip" type="button" data-i="${i}" aria-label="Turn the card for ${esc(label)}">
+      <div class="nm"></div>
+      <div class="cardbox"><button class="flip" type="button" aria-label="Turn the card for ${esc(label)}">
         <span class="face back"></span>
-        <span class="face front"><img src="${F(c.file)}" alt="${esc(c.name)}"></span>
-      </button></div>${note ? `<div class="nm note">${esc(note)}</div>` : ''}</div>`;
-  }).join('');
-  table.querySelectorAll('.flip').forEach(btn => {
-    btn.onclick = () => {
-      const slot = btn.closest('.slot');
-      const c = deck[+btn.dataset.i];
-      const up = slot.classList.toggle('up');
-      btn.setAttribute('aria-pressed', up ? 'true' : 'false');
-      if (up) {
-        showCard(c, c.file);
-        $('#cardRead').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-    };
+        <span class="face front"><img alt=""></span>
+      </button></div>${note ? `<div class="nm note">${esc(note)}</div>` : ''}</div>`).join('');
+  $('#cardRead').classList.add('hidden');
+  deckLeft();
+  rail();
+}
+
+/* the fan: eight backs, overlapping, each one a door into the deck */
+function rail() {
+  const railEl = $('#deckRail');
+  if (!railEl) return;
+  railEl.innerHTML = '';
+  const n = 8;
+  for (let i = 0; i < n; i++) {
+    const b = document.createElement('button');
+    b.className = 'deckcard';
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Draw a card');
+    const off = i - (n - 1) / 2;
+    b.style.transform = `translateX(${(off * 26).toFixed(1)}px) rotate(${(off * 2.2).toFixed(1)}deg)`;
+    b.style.zIndex = 10 + i;
+    b.onclick = () => dealFrom(b);
+    railEl.appendChild(b);
+  }
+}
+
+function dealFrom(origin) {
+  if (!drawDeck.length) resetDeal();
+  if (dealt >= current.slots.length) return;
+  const table = $('#table');
+  const slot = table.querySelectorAll('.slot')[dealt];
+  const c = drawDeck[dealt];
+  if (!slot) return;
+
+  const img = slot.querySelector('.front img');
+  img.src = F(c.file); img.alt = cardLabel(c);
+  slot.querySelector('.nm').textContent = cardLabel(c);
+  slot.dataset.file = c.file;
+
+  const from = (origin || $('#deckRail')).getBoundingClientRect();
+  const to = slot.querySelector('.cardbox').getBoundingClientRect();
+  const fly = document.createElement('div');
+  fly.className = 'flycard';
+  const w = 78, h = w * 1.8;
+  fly.style.cssText = `left:${from.left + from.width / 2 - w / 2}px;top:${from.top}px;width:${w}px;height:${h}px`;
+  document.body.appendChild(fly);
+
+  const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+  const dy = to.top - from.top;
+  const k = to.width / w;
+  requestAnimationFrame(() => {
+    fly.style.transition = 'transform .52s cubic-bezier(.22,.8,.2,1), opacity .18s .38s';
+    fly.style.transform = `translate(${dx}px,${dy}px) scale(${k}) rotate(${(Math.random() * 6 - 3).toFixed(1)}deg)`;
+    fly.style.opacity = '1';
   });
+
+  setTimeout(() => {
+    fly.style.opacity = '0';
+    slot.classList.remove('empty');
+    slot.classList.add('dealt');
+    deckLeft();
+    requestAnimationFrame(() => {
+      slot.classList.add('up');
+      slot.querySelector('.flip').setAttribute('aria-pressed', 'true');
+      showCard(c, c.file);
+    });
+    setTimeout(() => fly.remove(), 260);
+  }, 500);
+
+  dealt++;
+  wireSlot(slot, c);
+}
+
+function wireSlot(slot, c) {
+  const btn = slot.querySelector('.flip');
+  btn.onclick = () => {
+    const up = slot.classList.toggle('up');
+    btn.setAttribute('aria-pressed', up ? 'true' : 'false');
+    if (up) { showCard(c, c.file); $('#cardRead').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  };
+}
+
+function dealAll() {
+  const left = current.slots.length - dealt;
+  for (let i = 0; i < left; i++) setTimeout(() => dealFrom(document.querySelector('.deckcard')), i * 160);
 }
 
 /* ── tabs ───────────────────────────────────────────────────────────── */
@@ -1203,16 +1309,16 @@ document.querySelectorAll('.deckchip').forEach(b => {
     document.querySelectorAll('.deckchip').forEach(x => x.classList.toggle('on', x.dataset.deck === deck));
     deckSurface();
     library();
-    if ($('#table').children.length) draw();
+    resetDeal();
     const read = document.querySelector('#cardRead img');
     if (read) { const f = read.src.split('/').pop().replace(/\.jpg$/, ''); read.src = F(f); }
   };
 });
 
-$('#drawBtn').onclick = draw;
-$('#clearBtn').onclick = () => { $('#table').innerHTML = ''; $('#cardRead').classList.add('hidden'); };
+$('#drawBtn').onclick = dealAll;
+$('#clearBtn').onclick = () => { resetDeal(); $('#cardRead').classList.add('hidden'); };
 
-library(); picker();
+library(); picker(); resetDeal();
 </script>
 </body>
 </html>
