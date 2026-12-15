@@ -965,7 +965,7 @@ canvas.addEventListener('wheel', e => {
   const wx = (sx - W / 2) / cam.z + cam.x, wy = (sy - H / 2) / cam.z + cam.y;
   const MAXZ = ZFIT * 8;
   tween = null;                      // the hand takes over from the camera
-  const nz = Math.min(MAXZ, Math.max(0.16, cam.z * (1 - e.deltaY * 0.0022)));
+  const nz = Math.min(MAXZ, Math.max(0.16, cam.z * (1 - e.deltaY * (window.__zoomSpeed || 0.0022))));
   if (nz === cam.z) return;
   goal.z = nz;
   goal.x = wx - (sx - W / 2) / nz;     // whatever is under the cursor stays there
@@ -1912,6 +1912,7 @@ function docRows(list) {
     if (dirty.__imgs) out.__imgs = dirty.__imgs;
     if (dirty.__lock) out.__lock = dirty.__lock;
     if (dirty.__depth) out.__depth = dirty.__depth;
+    if (dirty.__zoom) out.__zoom = dirty.__zoom;
     return out;
   }
   function saver() {
@@ -2204,6 +2205,7 @@ function docRows(list) {
     if (saved.__imgs) dirty.__imgs = saved.__imgs;
     if (saved.__lock) { dirty.__lock = saved.__lock; }
     if (saved.__depth) { dirty.__depth = saved.__depth; window.__depthLimit = saved.__depth.limit || 0; }
+    if (saved.__zoom) { dirty.__zoom = saved.__zoom; window.__zoomSpeed = saved.__zoom.speed || 0.0022; }
     if (saved.__dups) {
       dirty.__dups = saved.__dups;
       for (const rec of saved.__dups) {
@@ -2447,7 +2449,7 @@ function docRows(list) {
   function ruleSnap() {
     return { d: JSON.stringify(dirty), nodes: JSON.stringify(G.nodes) };
   }
-  const RULE_KEYS = { size: ['__size'], colour: ['__look'], alias: ['__alias'], depth: ['__depth'],
+  const RULE_KEYS = { size: ['__size'], colour: ['__look'], alias: ['__alias'], depth: ['__depth'], zoom: ['__zoom'],
                       fields: ['__links', '__imgs', '__tabs'] };
   /* only the keys this rule owns are put back, so undoing a colour leaves a move
      where it is, and undoing a move leaves the colour alone */
@@ -2640,6 +2642,12 @@ function docRows(list) {
         '<span style="color:#6f8090;margin-left:6px">the search reads these too</span></div>'
       : '<div style="color:#6f8090">select a node</div>';
 
+    const zs = window.__zoomSpeed || 0.0022;
+    secs.zoom =
+      '<div style="display:flex;gap:5px;align-items:center">wheel <input id="kZoom" type="number" min="0.0004" max="0.02" step="0.0002" value="' + zs + '">' +
+        '<button data-do="zoom">apply</button></div>' +
+      '<div style="color:#6f8090;margin-top:5px">how hard one wheel notch bites · 0.0022 was the old feel</div>';
+
     const lim = window.__depthLimit || 0;
     secs.depth =
       '<div style="display:flex;gap:5px;align-items:center">show <input id="kDepth" type="number" min="0" max="8" step="1" value="' + lim + '">' +
@@ -2660,7 +2668,7 @@ function docRows(list) {
 
     const titles = { size: 'size rule', ties: 'ties', hierarchy: 'hierarchy', colour: 'colour & light',
                      fields: 'fields, links, tabs', place: 'place & pin', make: 'make a node',
-                     alias: 'other names', depth: 'depth', slots: 'arrangements', anim: 'animation' };
+                     alias: 'other names', depth: 'depth', zoom: 'zoom speed', slots: 'arrangements', anim: 'animation' };
     const order = KIT.fav.concat(Object.keys(titles).filter(k => KIT.fav.indexOf(k) < 0));
     kitBox.innerHTML =
       '<div style="display:flex;align-items:center;gap:8px;padding-bottom:6px">' +
@@ -2739,7 +2747,7 @@ function docRows(list) {
   const RULE_OF = { size: 'size', out: 'hierarchy', adopt: 'hierarchy', sibUp: 'hierarchy', sibDown: 'hierarchy',
     colThis: 'colour', colKind: 'colour', colClear: 'colour', hrefSet: 'fields', hrefCut: 'fields',
     imgSet: 'fields', imgCut: 'fields', tabAdd: 'fields', tabBody: 'fields', place: 'place', pin: 'place',
-    make: 'make', alias: 'alias', depth: 'depth' };
+    make: 'make', alias: 'alias', depth: 'depth', zoom: 'zoom' };
   function kitDo(what) {
     const n = sel(), look = n ? (lookOf(n) || {}) : {};
     const col = kitBox && kitBox.querySelector('#kCol'), lum = kitBox && kitBox.querySelector('#kLum');
@@ -2842,6 +2850,11 @@ function docRows(list) {
         const d = Math.max(0, Math.min(8, +kitBox.querySelector('#kDepth').value || 0));
         dirty.__depth = { limit: d }; window.__depthLimit = d;
         persist(); say(d ? 'showing ' + d + ' levels below the selection' : 'showing everything again');
+      } else if (what === 'zoom') {
+        const speed = Math.min(0.02, Math.max(0.0004, +kitBox.querySelector('#kZoom').value || 0.0022));
+        window.__zoomSpeed = speed;
+        dirty.__zoom = { speed };
+        persist(); say('zoom speed · ' + speed);
       } else if (what === 'slotSave') {
         const name = (kitBox.querySelector('#kSlot').value || '').trim();
         if (!name) { say('name it first'); return; }
@@ -3191,6 +3204,7 @@ function docRows(list) {
     }
     window.__locked = new Set(Object.keys(dirty.__lock || {}).filter(k => dirty.__lock[k]));
     if (dirty.__depth) window.__depthLimit = dirty.__depth.limit || 0;
+    window.__zoomSpeed = (dirty.__zoom && dirty.__zoom.speed) || 0.0022;
     for (const id in (dirty.__links || {})) {       // a link attached in the kit
       const n = byIdGlobal.get(id); if (!n) continue;
       if (dirty.__links[id]) n.href = dirty.__links[id]; else delete n.href;
