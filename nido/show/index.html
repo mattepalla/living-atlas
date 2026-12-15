@@ -173,9 +173,15 @@ const LINES = {
 const lineFor = () => LINES[get("who", "curious")] || LINES.curious;
 if (closingLine) closingLine.textContent = lineFor();
 
+/* the arrival stands alone: panels 2-6 are kept in the deck, but nothing on panel 1
+   leads to them any more — one gate here covers wheel, touch, keys and data-go.
+   Flip this to true to bring the tour back. */
+const WALK_ON = false;
+
 /* the deck only ever moves vertically, one panel at a time */
 function go(n){
   const t = Math.max(0, Math.min(panels.length - 1, n));
+  if (!WALK_ON && idx === 0 && t > 0) return;
   if (t === idx) return;
   idx = t;
   deck.style.setProperty("--i", idx);
