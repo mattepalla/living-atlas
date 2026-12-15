@@ -125,7 +125,7 @@ input:focus,textarea:focus{outline:none;border-bottom-color:#fff}
 .place{position:absolute;left:-41px;top:495px;margin:0;
   display:flex;justify-content:center;align-items:flex-start;width:100%}
 .place .vname{
-  position:absolute;left:calc(50% + 14px);top:0;
+  position:absolute;left:calc(50% + 14px);top:25px;
   writing-mode:vertical-rl;transform:none;
   font-family:"Burgundia",Georgia,serif;font-size:clamp(13px,1.7vw,16px);
   letter-spacing:.06em;opacity:.85;line-height:1;
