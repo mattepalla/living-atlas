@@ -16,6 +16,13 @@
 :root{
   /* paper + ink */
   --paper:#fbf8f1;
+  --paper-bg:
+    radial-gradient(1100px 760px at 8% -12%,  rgba(150,192,150,.42), transparent 62%),
+    radial-gradient(940px 720px at 96% -4%,   rgba(238,178,152,.40), transparent 58%),
+    radial-gradient(1000px 860px at 78% 44%,  rgba(178,203,228,.34), transparent 62%),
+    radial-gradient(900px 780px at 12% 78%,   rgba(232,206,150,.32), transparent 60%),
+    radial-gradient(1200px 900px at 50% 112%, rgba(150,175,205,.30), transparent 64%),
+    linear-gradient(178deg,#fdfbf5 0%,#f8f4ea 46%,#f5f0e4 100%);
   --paper-2:#f4efe4;
   --ink:#2b2822;
   --ink-soft:#4a453c;
@@ -70,15 +77,8 @@ body{
   position:fixed;left:-10%;top:-10%;width:120%;height:120%;z-index:-1;
   pointer-events:none;
   background-color:var(--paper);
-  background-image:
-    radial-gradient(1100px 760px at 8% -12%,  rgba(150,192,150,.42), transparent 62%),
-    radial-gradient(940px 720px at 96% -4%,   rgba(238,178,152,.40), transparent 58%),
-    radial-gradient(1000px 860px at 78% 44%,  rgba(178,203,228,.34), transparent 62%),
-    radial-gradient(900px 780px at 12% 78%,   rgba(232,206,150,.32), transparent 60%),
-    radial-gradient(1200px 900px at 50% 112%, rgba(150,175,205,.30), transparent 64%),
-    linear-gradient(178deg,#fdfbf5 0%,#f8f4ea 46%,#f5f0e4 100%);
+  background-image:var(--paper-bg);
   background-repeat:no-repeat;
-  view-transition-name: paper;
 }
 
 /* paper grain */
@@ -410,6 +410,12 @@ ul.plain li:before{content:"?";position:absolute;left:2px;opacity:.4;font-size:1
    with the mind-map slate (#0f1620) and its amber (#e7c86a) as the bridge. */
 :root{
   --paper:#080c11;
+  --paper-bg:
+    radial-gradient(1100px 780px at 6% -10%, rgba(0,24,48,.85), transparent 60%),
+    radial-gradient(900px 700px at 96% 0%,   rgba(240,200,120,.10), transparent 58%),
+    radial-gradient(1000px 820px at 74% 52%, rgba(0,24,24,.75), transparent 62%),
+    radial-gradient(880px 760px at 8% 82%,   rgba(240,192,120,.07), transparent 60%),
+    linear-gradient(180deg, #080c11 0%, #0f1620 46%, #080c11 100%);
   --paper-2:#0d141c;
   --ink:#f2ede2;
   --ink-soft:#cfc7b6;
@@ -432,13 +438,6 @@ ul.plain li:before{content:"?";position:absolute;left:2px;opacity:.4;font-size:1
 body{
   color:var(--ink);
   background-color:#080c11;
-  background-image:
-    radial-gradient(1100px 780px at 6% -10%, rgba(0,24,48,.85), transparent 60%),
-    radial-gradient(900px 700px at 96% 0%,   rgba(240,200,120,.10), transparent 58%),
-    radial-gradient(1000px 820px at 74% 52%, rgba(0,24,24,.75), transparent 62%),
-    radial-gradient(880px 760px at 8% 82%,   rgba(240,192,120,.07), transparent 60%),
-    linear-gradient(180deg, #080c11 0%, #0f1620 46%, #080c11 100%);
-  background-attachment:fixed;
 }
 
 /* the watercolour blobs become film light: warm, low and diffused */
@@ -707,63 +706,29 @@ tbody tr:hover{background:rgba(231,200,106,.06) !important}
 .masthead h1,.wrap>h1,h1{font-size:clamp(34px,5.2vw,58px)}
 h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 
-/* ── the pages of the atlas slide, and the paper underneath moves less ──────
-   cross-document view transitions: one page leaves to the left, the next
-   arrives from the right. the paper drifts a fraction of that distance, so
-   the whole thing feels like a bigger sheet we are moving across.          */
-@view-transition { navigation: auto; }
+/* ── the pages of the atlas slide, and the sheet underneath barely moves ──
+   every page is one <div id="page"> that travels; #paper is the ground it
+   travels over, oversized and nearly still, so the whole atlas reads as one
+   canvas rather than a stack of separate sheets.                            */
 
-::view-transition-old(root) {
-  animation: atlas-out .52s cubic-bezier(.32,0,.2,1) both;
-}
-::view-transition-new(root) {
-  animation: atlas-in .52s cubic-bezier(.32,0,.2,1) both;
-}
-@keyframes atlas-out {
-  from { transform: translate3d(0,0,0); opacity: 1 }
-  to   { transform: translate3d(-34%,0,0); opacity: .55 }
-}
-@keyframes atlas-in {
-  from { transform: translate3d(100%,0,0) }
-  to   { transform: translate3d(0,0,0) }
-}
+#page { will-change: transform }
+#paper { transition: transform .62s cubic-bezier(.32,0,.2,1) }
+html.leaving #paper { transform: translate3d(-3%,0,0) }
 
-/* the ground: it does not travel with the page. it steps back a hair, then cuts */
-::view-transition-old(paper) {
-  animation: paper-out .3s ease both;
-}
-::view-transition-new(paper) {
-  animation: paper-in .58s cubic-bezier(.32,0,.2,1) both;
-}
-@keyframes paper-out { from { opacity: 1 } to { opacity: 0 } }
-@keyframes paper-in  { from { transform: translate3d(4.5%,0,0) } to { transform: translate3d(0,0,0) } }
-
-@media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none }
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none }
-}
-
-/* the pigment washes drift against the scroll, slower than the page —
-   a canvas bigger than the window. browsers without scroll timelines
-   simply keep them still. */
-@supports (animation-timeline: scroll()) {
-  .wash {
-    animation: wash-drift linear both;
-    animation-timeline: scroll(root block);
-  }
-  @keyframes wash-drift {
-    from { translate: 0 0 }
-    to   { translate: 0 -64px }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wash { animation: none }
+@media (prefers-reduced-motion: no-preference) {
+  #page { animation: page-in .52s cubic-bezier(.32,0,.2,1) both }
+  html.leaving #page { animation: page-out .38s cubic-bezier(.4,0,.8,.4) both }
+  #paper { animation: sheet-in .62s cubic-bezier(.32,0,.2,1) both }
+  @keyframes page-in  { from { transform: translate3d(100%,0,0) } to { transform: none } }
+  @keyframes page-out { from { transform: none; opacity: 1 } to { transform: translate3d(-34%,0,0); opacity: .45 } }
+  @keyframes sheet-in { from { transform: translate3d(3%,0,0) } to { transform: none } }
 }
 </style>
 </head>
 <body>
 <div id="paper" aria-hidden="true"><div class="wash w1"></div><div class="wash w2"></div><div class="wash w3"></div><div class="wash w4"></div><div class="wash w5"></div></div>
 
+<div id="page">
 <header class="topnav"><div class="wrap"><div class="row">
   <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
   <a class="navlink" href="Living_Atlas.html">Home</a>
@@ -2472,6 +2437,35 @@ window.LA_FILL = {
   else boot();
 
   window.LA_WB = { open: open, render: render, charts: openCharts };
+})();
+</script>
+</div>
+
+<script>
+/* ── the atlas moves sideways ──────────────────────────────────────────────
+   A link to another atlas page does not cut: the page slides out to the
+   left while the sheet underneath drifts a fraction of the way, and the
+   next page arrives from the right. Progressive: without JS it is a plain
+   link to a plain page, exactly as before.                                   */
+(function () {
+  if (!window.matchMedia) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || a.target || a.hasAttribute('download')) return;
+
+    var url;
+    try { url = new URL(a.getAttribute('href'), location.href); } catch (err) { return; }
+    if (url.origin !== location.origin) return;
+    if (url.pathname === location.pathname && url.search === location.search) return;
+    if (!/\.html?$/i.test(url.pathname)) return;
+
+    e.preventDefault();
+    document.documentElement.classList.add('leaving');
+    setTimeout(function () { location.href = url.href; }, 340);
+  });
 })();
 </script>
 </body>
