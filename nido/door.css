@@ -5,7 +5,7 @@
 
 *{box-sizing:border-box;margin:0;padding:0}
 body::before{
-  content:"";position:fixed;inset:-20vmax;z-index:-1;pointer-events:none;
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
   background:
     radial-gradient(48% 42% at 50% 28%, rgba(150,175,200,.16), transparent 70%),
     radial-gradient(38% 34% at 68% 72%, rgba(120,150,170,.10), transparent 72%),
@@ -13,10 +13,11 @@ body::before{
   animation:pulse 16s ease-in-out infinite;
 }
 @keyframes pulse{
-  0%,100%{opacity:.55;transform:scale(1)}
-  50%{opacity:1;transform:scale(1.08)}
+  0%,100%{opacity:.55}
+  50%{opacity:1}
 }
 html,body{min-height:100%}
+.wrap{position:relative;z-index:1}
 body{
   background:#000;color:#fff;
   font-family:"Burgundia",Georgia,serif;
@@ -83,22 +84,20 @@ input:focus,textarea:focus{outline:none;border-bottom-color:#fff}
 .flipwrap{display:block}
 .flip{
   display:inline-block;transform-origin:bottom center;
-  transition:opacity .5s ease;backface-visibility:visible;transform-style:preserve-3d;
+  transition:opacity .5s ease;
+  backface-visibility:visible;-webkit-backface-visibility:visible;
 }
-/* it falls over the top, hangs upside down, swings back and forth, then rises */
-.flip.go{animation:hinge 3.6s cubic-bezier(.32,.06,.24,1) .25s 1 both}
+/* it falls over the top and stays upside down, rocking to rest */
+.flip.go{animation:hinge 3.6s linear .25s 1 both}
 @keyframes hinge{
-  0%{transform:rotateX(0deg)}
-  16%{transform:rotateX(112deg)}
-  26%{transform:rotateX(180deg)}      /* upside down, readable as a reflection */
-  36%{transform:rotateX(148deg)}
+  0%{transform:rotateX(0deg);animation-timing-function:cubic-bezier(.55,0,.9,.6)}
+  34%{transform:rotateX(186deg);animation-timing-function:ease-out}
   46%{transform:rotateX(176deg)}
-  56%{transform:rotateX(156deg)}
-  66%{transform:rotateX(174deg)}
-  76%{transform:rotateX(160deg)}
-  84%{transform:rotateX(170deg)}
-  90%{transform:rotateX(166deg)}
-  100%{transform:rotateX(0deg)}
+  58%{transform:rotateX(183deg)}
+  70%{transform:rotateX(178deg)}
+  82%{transform:rotateX(181deg)}
+  92%{transform:rotateX(179.4deg)}
+  100%{transform:rotateX(180deg)}
 }
 @media (prefers-reduced-motion: reduce){.flip.go{animation:none}}
 
