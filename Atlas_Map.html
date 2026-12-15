@@ -944,6 +944,59 @@ function branches(n) {
 }
 
 /* ── the node page: its own layer, built once, never touched by a map render ── */
+/* the tree and its connections, written once: the whole subtree down to
+   the leaves and every tie in both directions, nothing collapsed. */
+function treeConnections(n) {
+    const kidsOf = id => G.nodes.filter(x => x.parent === id && x.id !== id);
+    const out = G.edges.filter(([a]) => a === n.id).map(([, b]) => byId.get(b)).filter(Boolean)
+      .filter(x => !kidsOf(n.id).some(k => k.id === x.id));
+    const back = G.edges.filter(([, b]) => b === n.id).map(([a]) => byId.get(a)).filter(Boolean);
+
+    /* an indented tree, all of it: the whole subtree down to the leaves, and
+       every tie in both directions. Nothing collapsed, nothing counted off as
+       "and N more" — the tree is the point, so it is all there. */
+    const link = (x, colour) => '<a data-go="' + x.id + '" style="cursor:pointer;color:' + (colour || '#b9c7d4') +
+      ';text-decoration:none">' + esc(x.title || x.name || '') + '</a>';
+    const tree = (id, prefix, depth, seen) => {
+      if (depth > 5) return '';
+      const kids = kidsOf(id).filter(k => !seen.has(k.id));
+      return kids.map((k, i) => {
+        const last = i === kids.length - 1;
+        seen.add(k.id);
+        const branch = last ? '└─ ' : '├─ ';
+        const cont = last ? '   ' : '│  ';
+        return '<div style="display:flex;gap:0;align-items:baseline;line-height:1.75">' +
+            '<span style="color:#33475a;white-space:pre;font:11px ui-monospace,Menlo,monospace">' + prefix + branch + '</span>' +
+            link(k) +
+            '<span style="color:#41586b;font:9.5px ui-monospace,Menlo,monospace;margin-left:6px">' + esc(k.kind || '') + '</span>' +
+          '</div>' + tree(k.id, prefix + cont, depth + 1, seen);
+      }).join('');
+    };
+    const head = '<div style="font:9.5px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;' +
+      'color:#7f95a8;margin:22px 0 8px;border-top:1px solid #17222c;padding-top:10px">tree</div>';
+    const up = (n.parent && byId.get(n.parent)) ? byId.get(n.parent) : null;
+    const body = head +
+      '<div style="line-height:1.75">' +
+        (up ? '<div><span style="color:#33475a;white-space:pre;font:11px ui-monospace,Menlo,monospace">└─ </span>' +
+              link(up, '#8fa0b0') + '</div>' : '') +
+        tree(n.id, '   ', 0, new Set([n.id])) +
+      '</div>' +
+      '<div style="font:9.5px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;' +
+        'color:#7f95a8;margin:16px 0 6px">leads to</div>' +
+      '<div style="line-height:1.75">' +
+        (out.length ? out.map(x => '<div><span style="color:#33475a;white-space:pre;font:11px ui-monospace,Menlo,monospace">→ </span>' + link(x, '#c8b98a') + '</div>').join('')
+                    : '<div style="color:#5f7487">nothing yet</div>') +
+      '</div>' +
+      '<div style="font:9.5px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;' +
+        'color:#7f95a8;margin:16px 0 6px">fed by</div>' +
+      '<div style="line-height:1.75">' +
+        (back.length ? back.map(x => '<div><span style="color:#33475a;white-space:pre;font:11px ui-monospace,Menlo,monospace">← </span>' + link(x, '#9fb4c8') + '</div>').join('')
+                     : '<div style="color:#5f7487">nothing yet</div>') +
+      '</div>';
+    return '<div id="nptree">' + body + '</div>';
+
+}
+
 function openNodePage(n, host) {
  try {
   const NP = (typeof NODE_PAGE !== 'undefined' && NODE_PAGE) ? NODE_PAGE[n.title] : null;
@@ -999,29 +1052,7 @@ function openNodePage(n, host) {
         return '<a data-go="' + c.id + '" style="color:#8fa0b0;cursor:pointer">' + label + '</a>';
       }).join('<span style="color:#3b4c5b"> › </span>') + '</div>'
     : '';
-  const connBlock = (() => {
-    const kids = G.nodes.filter(x => x.parent === n.id && x.id !== n.id);
-    const out = G.edges.filter(([a]) => a === n.id).map(([, b]) => byId.get(b)).filter(Boolean)
-      .filter(x => !kids.some(k => k.id === x.id));
-    const back = G.edges.filter(([, b]) => b === n.id).map(([a]) => byId.get(a)).filter(Boolean);
-    const up = (n.parent && byId.get(n.parent)) ? [byId.get(n.parent)] : [];
-    const chip = x => '<a data-go="' + x.id + '" style="display:inline-block;margin:0 5px 5px 0;padding:2px 7px;' +
-      'border:1px solid #1e2b36;border-radius:3px;color:#a9bac8;cursor:pointer;text-decoration:none;' +
-      'font:10.5px ui-sans-serif,system-ui,sans-serif;line-height:1.5">' + esc(x.title) + '</a>';
-    const group = (label, list) => list.length
-      ? '<div style="margin:9px 0 0"><div style="font:9px ui-monospace,Menlo,monospace;letter-spacing:.14em;' +
-        'text-transform:uppercase;color:#5f7487">' + label + '</div><div style="margin:5px 0 0">' +
-        list.slice(0, 12).map(chip).join('') +
-        (list.length > 12 ? '<span style="color:#5f7487;font-size:10.5px">+' + (list.length - 12) + ' more</span>' : '') +
-        '</div></div>' : '';
-    const body = group('up', up) + group('inside it', kids) + group('leads to', out) + group('fed by', back);
-    return body
-      ? '<details id="nptc" open style="margin:22px 0 0;border-top:1px solid #17222c;padding-top:10px">' +
-        '<summary style="cursor:pointer;font:9.5px ui-monospace,Menlo,monospace;letter-spacing:.14em;' +
-        'text-transform:uppercase;color:#7f95a8">tree &amp; connections</summary>' +
-        '<div style="margin-top:4px">' + body + '</div></details>'
-      : '';
-  })();
+  const connBlock = treeConnections(n);
   box.innerHTML =
     '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">' +
       '<div style="font:9.5px ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:#6f8090">' +
@@ -1127,6 +1158,7 @@ function renderSide(n) {
         <div><b>${inn.length} pointing here</b>
           <ul style="margin-top:6px">${inn.map(m => `<li><a data-go="${attr(m.id)}">${esc(m.title)}</a></li>`).join('') || '<li style="color:#6f8090">nothing yet</li>'}</ul></div>
       </div>
+      ${treeConnections(n)}
       <div class="row" style="margin-top:16px"><b>the ten instruments</b>
         <div style="margin-top:6px;line-height:1.9">${others.map(o => `<a data-go="${attr(o.id)}">${esc(o.title)}</a>`).join(' · ')}</div></div>`
     return;
