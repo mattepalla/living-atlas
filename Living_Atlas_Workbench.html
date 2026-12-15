@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Workbench — Living Atlas</title>
-<meta name="description" content="Every tool and technique in the material in one place, with step-by-step guides: energy psychology, NSD, kinesiology, TCM, Huna, NLP, Time Line Therapy, hypnosis, tarot, pendulum, numerology and frequency work.">
+<meta name="description" content="Every tool and technique in the material in one place, with step-by-step guides: the band aid session sequence, energy psychology, NSD, kinesiology, TCM, Huna, NLP, Time Line Therapy, hypnosis, tarot, the twelve pendulum charts, numerology and frequency work.">
 <style>
 /* ============================================================
    Living Atlas — shared watercolour design system
@@ -237,6 +237,7 @@ label.fl{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-t
 .topnav .brand:hover{border-bottom:0;color:var(--accent)}
 @media (min-width:1240px){.topnav .row{flex-wrap:nowrap}}
 .topnav .brand span{color:var(--accent)}
+.topnav .brand span.beta{color:#86d3c6;font-family:ui-monospace,Menlo,monospace;font-size:8.6px;letter-spacing:.2em;text-transform:uppercase;padding:2.5px 6px 2px;margin-left:7px;border:1px solid rgba(134,211,198,.42);border-radius:99px;background:rgba(134,211,198,.11);vertical-align:3px;line-height:1}
 .navlink{
   font-size:12.4px;padding:7px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap;
   color:var(--ink-soft);border-bottom:1px solid transparent
@@ -703,7 +704,7 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 <div class="wash w1"></div><div class="wash w2"></div><div class="wash w3"></div><div class="wash w4"></div><div class="wash w5"></div>
 
 <header class="topnav"><div class="wrap"><div class="row">
-  <a class="brand" href="Living_Atlas.html" title="The atlas home">Living <span>Atlas</span></a>
+  <a class="brand" href="Living_Atlas.html" title="The atlas home">Living <span>Atlas</span><span class="beta">beta</span></a>
   <a class="navlink" href="Living_Atlas.html">Home</a>
   <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
   <a class="navlink" href="VAKAd_Representational_Test.html">Rep. System Test</a>
@@ -720,19 +721,31 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
   <section class="masthead">
     <div class="kicker">Workbench · every technique in the material, with steps</div>
     <h1>One bench, <em>every tool</em></h1>
-    <p class="lede">The technique library. Every technique the practice is built on, with its steps written out where they are numbered and described where they are not. Nothing paraphrased, nothing invented.</p>
+    <p class="lede">Everything the material names, in one place: the band aid session sequence, every clearing and installation instrument, the twelve pendulum charts, and the coach format — what, why, when, how, who, integration, outcome — filled wherever the manuals answer it.</p>
     <div class="actions" style="margin-top:14px">
       <span class="tag" id="wbCount">—</span>
-      <span class="tag">Course material only</span>
-      <span class="tag synth">TCM · Huna · Hermetic</span>
+      <span class="tag" id="wbSteps">—</span>
+      <span class="tag synth">TCM · Huna · Hermetic · Hypnosis</span>
+    </div>
+  </section>
+
+  <section class="card" id="bandaidCard">
+    <div class="sec-head"><h2 style="margin:0">The Band Aid</h2><span class="note">the whole session in one pass</span></div>
+    <p class="small" style="margin:0 0 14px">Talk, measure, make the body testable, balance the element, clear with four instruments, install, close — and a SUE and VOC reading between every step so you can see which layer the charge was living in. Two variants: opened with tarot and a pendulum chart, or with trance inside it.</p>
+    <div class="ba-tabs" id="baTabs" role="tablist"></div>
+    <ol class="ba-flow" id="baFlow"></ol>
+    <div class="ba-open">
+      <button class="btn sm" id="baEntry" type="button">Open the full entry</button>
+      <button class="btn sm ghost" id="pcOpen" type="button">The twelve pendulum charts</button>
     </div>
   </section>
 
   <section class="card">
     <div class="wb-bar">
       <input id="wbSearch" type="search" placeholder="Search a technique, a modality or a word from the steps…" autocomplete="off">
-      <div class="chips" id="wbMods"></div>
+      <label class="wb-only"><input type="checkbox" id="wbOnlySteps"> with steps</label>
     </div>
+    <div class="chips" id="wbMods"></div>
     <div id="wbGroups"></div>
   </section>
 
@@ -749,48 +762,117 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
   </footer>
 </main>
 
+<!-- the pendulum chart catalogue -->
+<div class="pcwrap" id="pcOverlay" hidden>
+  <div class="pcbar">
+    <div class="pchead"><span class="pckick">CMA Pendulum Charts</span><span class="pctitle" id="pcTitle">—</span></div>
+    <button class="pcx" id="pcClose" type="button" aria-label="Close">Close ✕</button>
+  </div>
+  <div class="pcstage" id="pcStage">
+    <img id="pcImg" alt="" draggable="false">
+    <div class="pchint" id="pcHint">swipe or use ← →</div>
+  </div>
+  <div class="pcfoot">
+    <button class="pcnav" id="pcPrev" type="button" aria-label="Previous chart">←</button>
+    <div class="pcdots" id="pcDots"></div>
+    <button class="pcnav" id="pcNext" type="button" aria-label="Next chart">→</button>
+  </div>
+  <div class="pccap" id="pcCap"></div>
+</div>
+
 <style>
-.wb-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+/* ---------- masthead tags ---------- */
+.wb-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 #wbSearch{flex:1 1 320px;min-width:0;padding:11px 14px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:inherit;font-size:14px}
 #wbSearch:focus{outline:none;border-color:rgba(240,216,144,.42);box-shadow:0 0 0 3px rgba(231,200,106,.12)}
-.wb-sec{margin:20px 0 6px}
-.wb-sec h3{font-family:var(--serif,Georgia,serif);font-size:19px}
-.wbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:10px}
-.wbcard{display:flex;flex-direction:column;gap:5px;text-align:left;padding:13px 15px;border-radius:12px;cursor:pointer;font:inherit;color:inherit;
+.wb-only{display:flex;align-items:center;gap:7px;font-size:11.4px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);cursor:pointer;user-select:none}
+.wb-only input{accent-color:#8fb6d8}
+
+/* ---------- the band aid ---------- */
+.ba-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.ba-tab{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mut);font:inherit;font-size:11.6px;letter-spacing:.06em;padding:8px 13px;border-radius:9px;cursor:pointer;transition:.2s}
+.ba-tab:hover{border-color:rgba(240,216,144,.3);color:var(--ink)}
+.ba-tab.on{background:linear-gradient(160deg,rgba(231,200,106,.2),rgba(231,200,106,.07));border-color:rgba(240,216,144,.45);color:#f7e9bd}
+.ba-flow{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:0}
+.ba-step{display:grid;grid-template-columns:26px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid rgba(240,216,144,.08)}
+.ba-step:last-child{border-bottom:0}
+.ba-num{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;background:rgba(43,98,95,.16);color:#a8d2c4;margin-top:2px}
+.ba-txt{font-size:13.2px;line-height:1.55}
+.ba-txt b{color:var(--accent);font-weight:600}
+.ba-measure{display:flex;align-items:center;gap:10px;padding:5px 0 5px 38px;font-size:10.4px;letter-spacing:.16em;text-transform:uppercase;color:rgba(143,182,216,.85)}
+.ba-measure:before,.ba-measure:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,rgba(143,182,216,.32),transparent)}
+.ba-measure:before{flex:0 0 14px;background:rgba(143,182,216,.32)}
+.ba-note{font-size:12.4px;line-height:1.6;color:var(--mut);border-left:2px solid rgba(240,216,144,.28);padding:2px 0 2px 12px;margin:0 0 14px}
+.ba-note b{color:var(--ink);font-weight:600}
+.ba-open{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---------- catalogue ---------- */
+.wb-sec{margin:22px 0 6px}
+.wb-sec:first-child{margin-top:4px}
+.wb-sub{font-size:11.2px;opacity:.55;margin:2px 0 0;line-height:1.4}
+.wbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:10px;margin-top:10px}
+.wbcard{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 14px;border-radius:12px;cursor:pointer;font:inherit;color:inherit;
   border:1px solid var(--line);background:linear-gradient(180deg,rgba(240,216,144,.05),rgba(255,255,255,.02));transition:transform .22s,box-shadow .22s,border-color .22s}
 .wbcard:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(80,60,30,.12);border-color:rgba(43,98,95,.35)}
-.wb-mod{font-size:9.4px;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
-.wb-name{font-family:var(--serif,Georgia,serif);font-size:15.4px;line-height:1.25}
-.wb-what{font-size:12.1px;line-height:1.4;opacity:.8}
-.wb-meta{font-size:10.4px;opacity:.5;margin-top:2px}
-.wbrows{display:flex;flex-direction:column;gap:2px;margin-top:8px;max-height:340px;overflow:auto;padding-right:4px}
-.wbrow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.7fr) minmax(0,.9fr);gap:10px;text-align:left;padding:7px 9px;border-radius:8px;border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;align-items:baseline}
-.wbrow:hover{background:rgba(43,98,95,.07)}
-.wb-rowname{font-size:12.8px}
-.wb-rowmod{font-size:10.2px;letter-spacing:.1em;text-transform:uppercase;opacity:.5}
-.wb-rowsrc{font-size:10.6px;opacity:.45;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-width:700px){.wbrow{grid-template-columns:1fr}.wb-rowsrc{text-align:left}}
-.wb-steps{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:8px}
-.wb-steps li{font-size:13.2px;line-height:1.55}
+.wbcard.steps{border-color:rgba(240,216,144,.28)}
+.wb-name{font-family:var(--serif,Georgia,serif);font-size:15px;line-height:1.28}
+.wb-what{font-size:12px;line-height:1.42;opacity:.78;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.wb-meta{font-size:10.2px;opacity:.45;margin-top:3px;letter-spacing:.04em}
+.wb-meta b{color:rgba(168,210,196,.9);font-weight:600}
+.wb-more{font-size:11.4px;color:var(--accent);opacity:.75;margin-top:6px}
+
+/* ---------- panel ---------- */
+.wb-fields{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 26px}
+@media (max-width:760px){.wb-fields{grid-template-columns:1fr}}
+.wb-field{min-width:0}
+.wb-field.wide{grid-column:1/-1}
+.wb-field dt{font-size:9.8px;letter-spacing:.15em;text-transform:uppercase;opacity:.5;margin-bottom:5px}
+.wb-field dd{margin:0;font-size:13px;line-height:1.55}
+.wb-steps{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px}
+.wb-steps li{font-size:12.8px;line-height:1.55}
+.wb-todo{color:rgba(200,190,175,.4);font-style:italic;font-size:12.4px;margin:0}
+.wb-src{font-size:11px;opacity:.42;margin-top:14px}
+.wb-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+
+/* ---------- order ---------- */
 .wb-order{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .wb-ophase{padding:14px 16px;border-radius:13px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
 .wb-oph{display:flex;gap:9px;align-items:center;margin-bottom:8px}
-.wb-onum{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:rgba(43,98,95,.12);color:#2b625f}
+.wb-onum{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:rgba(43,98,95,.12);color:#a8d2c4}
 .wb-oph h4{margin:0;font-family:var(--serif,Georgia,serif);font-size:15.5px}
-.wb-ophase ul li{font-size:12.4px;line-height:1.5;padding-left:14px}
-.wb-flowbox{margin:6px 0 16px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
-.wb-flow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.wb-step{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:9px;font-size:11.4px;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--mut)}
-.wb-step b{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:9.5px;background:rgba(231,200,106,.16);color:var(--accent)}
-.wb-step.on{background:linear-gradient(160deg,rgba(231,200,106,.26),rgba(231,200,106,.12));border-color:rgba(240,216,144,.35);color:#f7e9bd}
-.wb-step.on b{background:rgba(231,200,106,.3);color:#f7e9bd}
-.wb-fields{margin:0;display:flex;flex-direction:column;gap:14px}
-.wb-field dt{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.55;margin-bottom:5px}
-.wb-field dd{margin:0;font-size:13.2px;line-height:1.55}
-.wb-todo{color:rgba(60,50,40,.45);font-style:italic;font-size:12.6px;margin:0}
-.wb-prose p{margin:0 0 6px;font-size:13px;line-height:1.55}
-@media (max-width:820px){</style>
+.wb-ophase ul li{font-size:12.2px;line-height:1.5;padding-left:14px}
 
+/* ---------- pendulum charts ---------- */
+.pcwrap{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;padding:0 0 8px;
+  background:rgba(4,8,11,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.pcwrap[hidden]{display:none}
+.pcbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 20px 6px;flex:0 0 auto}
+.pchead{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pckick{font-size:9.4px;letter-spacing:.2em;text-transform:uppercase;color:rgba(143,182,216,.75)}
+.pctitle{font-family:var(--serif,Georgia,serif);font-size:17px;color:#f0e4c4;line-height:1.2}
+.pcx{appearance:none;border:1px solid rgba(240,216,144,.25);background:rgba(255,255,255,.04);color:#e9e0cd;font:inherit;font-size:11.6px;letter-spacing:.08em;padding:8px 12px;border-radius:9px;cursor:pointer;flex:0 0 auto}
+.pcx:hover{border-color:rgba(240,216,144,.5)}
+.pcstage{flex:1 1 auto;display:grid;place-items:center;min-height:0;padding:4px 14px;position:relative;touch-action:pan-y}
+#pcImg{max-width:100%;max-height:100%;width:auto;height:auto;border-radius:10px;background:#fff;
+  box-shadow:0 30px 70px -30px rgba(0,0,0,.9),0 0 0 1px rgba(240,216,144,.16);cursor:zoom-in}
+.pcstage.zoomed{overflow:auto;place-items:start center;align-items:start}
+.pcstage.zoomed #pcImg{max-width:none;max-height:none;width:auto;cursor:zoom-out}
+.pchint{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font-size:10.4px;letter-spacing:.14em;text-transform:uppercase;color:rgba(233,224,205,.3);pointer-events:none;transition:opacity .4s}
+.pcfoot{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:16px;padding:8px 16px 2px}
+.pcnav{appearance:none;width:38px;height:38px;border-radius:50%;border:1px solid rgba(240,216,144,.22);background:rgba(255,255,255,.03);color:#e9e0cd;font-size:17px;cursor:pointer}
+.pcnav:hover{border-color:rgba(240,216,144,.5);background:rgba(240,216,144,.08)}
+.pcdots{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;max-width:60vw}
+.pcdots button{width:8px;height:8px;padding:0;border-radius:50%;border:1px solid rgba(240,216,144,.32);background:transparent;cursor:pointer}
+.pcdots button.on{background:rgba(240,216,144,.85);border-color:rgba(240,216,144,.85)}
+.pccap{flex:0 0 auto;text-align:center;font-size:11.6px;color:rgba(233,224,205,.55);padding:2px 20px 6px;line-height:1.5}
+.pccap b{color:rgba(240,228,196,.85);font-weight:500}
+@media (max-width:700px){
+  .wbgrid{grid-template-columns:1fr}
+  .pcbar{padding:10px 14px 4px}
+  .pctitle{font-size:15px}
+  .pcdots{max-width:44vw}
+}
+</style>
 
 <script>
 /* Living Atlas — element data
@@ -1439,176 +1521,526 @@ window.LA_TOOLS = (window.LA_TOOLS || []).concat([
 ]);
 </script>
 <script>
-/* Living Atlas — technique library.
-   Every entry is one distinct technique, with the steps and description that belong to it.
-   Nothing paraphrased, nothing invented. */
-window.LA_LIBRARY = [{"name":"CMA Master Chart","area":"Assessment tools","from":"NSD_CMA Pendulum Charts.pdf","steps":[],"prose":["H","Y","P","N","O","S I S"]},{"name":"CHOICES","area":"Energy Psychology","from":"EP&SK_Choices Worksheet V2.pdf","steps":["COMPLETE ROUND OF EFT USING CHOICES TRIO","INTEGRATION","COMPLETE ROUND OF EFT USING CHOICES TRIO"],"prose":["AFTER PICTURE:","Subjective Unit of Experience - SUE Scale (Pain, flexibility, stress etc)","-10 0 +10","Validity of Cognition – VOC Scale (How believable is getting what you want?)","-10 0 +10","FUTURE PACE & ADDITIONAL NOTES:"]},{"name":"Classical EFT — the Basic Recipe","area":"Energy Psychology","from":"EP&SK_EFTBasicManual.pdf","steps":[],"prose":["Like Baking a Cake -- The Setup","The Sequence -- 9 Gamut Procedure -- The Sequence (again)","The Reminder Phrase -- Adjustments for Subsequent Rounds","Like Baking a Cake","Our end goal in this course is to equip you with","an easy to use recipe for expanding your emotional"]},{"name":"NAEM","area":"Energy Psychology","from":"EP&SK_TappingTheGiantWithinv2.pdf","steps":["You focus on the issue for which treatment is desired, such as a trauma,","Obtain a Subjective Units of Distress (SUD) rating, 1 to 10, with 1 representing an","You tap repeatedly with two fingers of either hand between the eyebrows","When the SUD level decreases by two or more points, you tap about 7","Next you tap about 7 times under the bottom lip, the UL point.","Next you tap 15-20 times at the CH point on the chest at a frequency of","After this phase of the treatment has been completed, another SUD rating is","If the SUD rating is significantly decreased, but not down to \"1,\" the procedure"],"prose":["phobia, feeling depressed, etc. A specific issue with the specific negative emotion","is the target of treatment.","absence of negative affect and 10 indicating the highest level feasible to the","individual.","at the TE point, continuing to monitor the level of distress. Intermittently the","therapist requests a SUD rating. (In some cases, especially with severe trauma, it"]},{"name":"Positive EFT","area":"Energy Psychology","from":"EP&SK_Positive EFT by Silvia Hartmann_compressed.pdf","steps":[],"prose":["POSITIVE EFT","Silvia Hartmann","First Edition 2013","Published By","DragonRising","Positive EFT by Silvia Hartmann"]},{"name":"TAPAS","area":"Energy Psychology","from":"EP&SK_TappingTheGiantWithinv2.pdf","steps":["Some Final Words of Inspiration 111","References 115","INTRODUCTION"],"prose":["There is nothing new about energy therapy, only our understanding and application of","it. The Human Being is a powerful, energetic being (mind, body, and spirit), that is","governed by a subtle energy system. It is true to say over time, a build up of negative","emotion can cause blocks, which redirect life giving energy away from portions of the","body – causing them to malfunction. Physical discomfort and disease is the body’s way","of telling you that an area or emotional issue needs attention – if serious issues are left"]},{"name":"Chaining Anchors","area":"NLP","from":"NLP&TT&TLT_2. NLP Manual.pdf","steps":["Get in rapport.","I tell you what I am about to do: “In just a moment I am going to do a","Identify the undesirable present state (E.G.: Procrastination), and decide on the","Design the chain: Decide on what intermediate states are needed to lead to the","Get into each state as you elicit and anchor each state separately, beginning with"],"prose":["Chaining is a technique that is used when the desired/resource state is significantly","different from the present state and the present state is a stuck state.","process called ‘Chaining Anchors’ (explain), and that will necessitate that I touch","you. Is that O.K.?”","positive/resource end state (E.G.: Motivation).","end state. (EG: “You’re procrastinating, what gets you off that state?”)"]},{"name":"Collapse Anchors","area":"NLP","from":"NLP&TT&TLT_2. NLP Manual.pdf","steps":["We get into rapport."],"prose":["I tell you what I am about to do: “In just a moment I am going to do a","process called ‘Collapse Anchors’ (explain), and that will necessitate that I touch","you. Is that O.K.?”","Decide on which Positive/Resource States are needed, and decide on the Negative","State to be collapsed. Make it clear which states specifically are involved.","As you elicit the Positive States get into each one before you elicit it in you."]},{"name":"Eye Patterns","area":"NLP","from":"NLP&TT&TLT_2. NLP Manual.pdf","steps":[],"prose":["AS YOU LOOK AT THE PERSON","Constructed Recalled","Vc Vr","Ac Ar","K Ad","Vc = Visual Constructed"]},{"name":"Parts Integration","area":"NLP","from":"NLP&TT&TLT_2. NLP Manual.pdf","steps":["Physiology","Tone of voice","Representational systems","Breathing","Key words","What do you do? What are you interested in?","“For what purpose...” do you want this?","Also discover your I/R of success","Find out your primary rep system and desired state","Discover your Motivation, Decision, Reassurance Strategies","Elicit Values"],"prose":["Old Model of","the World","New Model of","the World","NLP TRAINING MANUAL VERS. 1.4 … 07/2023","The NLP Practitioner Certification® Training Manual"]},{"name":"Resource Anchor (Ring of Power)","area":"NLP","from":"NLP&TT&TLT_2. NLP Manual.pdf","steps":["Anchor a number of positive powerful states to an imagined circle on the floor:","Now remember a time when you were totally motivated and when you are","When the state begins to subside then step out of the ring.","Discover: The first step is to discover the"],"prose":["“Imagine a Ring of Power in front of you as a circle about 2 feet in diameter.”","totally motivated, then step into the Ring.","Add additional desired states in the same way. (For other states see, Page 55.)","When done adding all states, step into the Ring of Power and test.","NLP TRAINING MANUAL VERS. 1.4 … 07/2023","The NLP Practitioner Certification® Training Manual"]},{"name":"Strategy Elicitation","area":"NLP","from":"NLP&TT&TLT_2. NLP Manual.pdf","steps":["How do you know someone else loves you?","Can you remember a time when you were totally loved?","In order to know you are totally loved, is it necessary for you:","Identify the conflict and the parts involved: Make sure you clearly identify the"],"prose":["DEEP LOVE","DEEP LOVE STRATEGY","A specific time?","a. To be taken places and bought things or to be looked at with that","special look?","b. OR that you hear that special tone of voice or those special words?"]},{"name":"Submodalities","area":"NLP","from":"NLP&TT&TLT_2. NLP Manual.pdf","steps":["Contrastive Analysis: Involves finding the Drivers (or critical SubModalities) by","Mapping Across: Involves discovering the Drivers (through Contrastive Analysis)","Swish Patterns: These involve replacing one Internal Representation or picture"],"prose":["To be able to easily make changes in your own internal representations using","Theory:","SubModalities are how we encode and give meaning to our Internal","Representations. Changing the SubModalities can change the meaning of an Internal","Representation.","Techniques Include:"]},{"name":"Swish Pattern","area":"NLP","from":"NLP&TT&TLT_2. NLP Manual.pdf","steps":["The Swish Pattern is for the purpose of creating momentum toward a","The Swish Pattern installs choices for a new way of life rather than to change or","a. b. c. d. e. DOING A SWISH PATTERN"],"prose":["KEYS TO A SUCCESSFUL SWISH PATTERN","compelling future.","remove old habits.","Get the picture that represents the habit or situation you would like to change.","(When you think of _____________, do you have a picture?”)","Get a picture of the type of person you would like to be. (“How would you like to"]},{"name":"The Meta Model","area":"NLP","from":"NLP&TT&TLT_2. NLP Manual.pdf","steps":["Model of World Logical Levels of Therapy Ecology"],"prose":["Language Patterns 4. Clean-Up","Meta Model Metaphors Parts Integration","Detailed Personal History Meta Model Alignment","Establish Rapport","Set Outcomes 3. Change Work 5. Future Pace","Meta Programs Anchoring New Behaviors"]},{"name":"The Milton Model","area":"NLP","from":"NLP&TT&TLT_2. NLP Manual.pdf","steps":["LACK OF REFERENTIAL INDEX: A phrase, which does not pick out a specific"],"prose":["portion of the listener’s experience.","“One can, you know...”","COMPARATIVE DELETION (Unspecified Comparison): Where the comparison is","made and it is not specified as to what or whom it was made.","“And it’s more or less the right thing.”","PACE CURRENT EXPERIENCE: Where your verifiable, external experience is"]},{"name":"Creating Your Future (CYF)","area":"Time Line Therapy","from":"NLP&TT&TLT_3. TLT Manual.pdf","steps":["We set the date for the next meeting"],"prose":["Elicit values and hierarchy, Metaprograms, Determine VL thinking, strategies, negative","anchors, and anything else related to what prevents you from achieving your outcomes.","As you do this, begin to develop a long range plan for you, say up to several months in","your mind. Once you have begun to develop the plan you can begin to hint at it and test out","several parts of it while you do steps 1-6.","Coach designs tasks relating to the work at hand."]},{"name":"Time Line Therapy — anxiety","area":"Time Line Therapy","from":"NLP&TT&TLT_3. TLT Manual.pdf","steps":["“Where are you?” (If you are feeling the emotions, you are in the memory","in position 4.)","Whatever you say, “Good, just get up above the Time Line so you are looking","(Pause) “Are you above the Time Line?” (If no, then go back to #2)","If yes, “Good now make sure you are in Position 3. (Pause) Now, where are the"],"prose":["NLP TRAINING MANUAL VERS. 1.5 … 07/2023","Time Line Therapy™ Training Manual","TIME LINE THERAPY® PRACTITIONER TRAINING","IF YOU ASSOCIATE INTO A TRAUMATIC MEMORY","Remember, it is not unusual for you to associate into a traumatic memory during a","Time Line Therapy™ Technique. There are other techniques that actually associate"]},{"name":"Time Line Therapy — limiting decision","area":"Time Line Therapy","from":"NLP&TT&TLT_3. TLT Manual.pdf","steps":["Anything you can’t feel: If the description you give me is something, which","Negations: As in the example above, anytime you hear a negation describing anything,","Comparatives: Whenever you hear a comparison, such as “I wish I could make more","All Beliefs: What is not obvious is that any time we have a Limiting Belief we must have"],"prose":["when you “try it on” is something you cannot feel without hallucinating substantially","then you are working with a Limiting Decision. “I just don’t feel happy,” for example,","is a Limiting Decision. Ask, “When did you decide that?”","which might be a Negative Emotion, you should be looking for a Limiting Decision.","Examples include, “I’m not capable,” “I don’t feel loved,” and “I can’t make the kind of","money I want.” Ask, “When did you decide that?”"]},{"name":"Time Line Therapy — negative emotions","area":"Time Line Therapy","from":"NLP&TT&TLT_3. TLT Manual.pdf","steps":["“I’d like to ask your unconscious mind to float up in the air, above your Time Line, into the","“Float back up above the Time Line and go to Position #3, well before the beginning of the","“Now where is the emotion? 1 Where did it go? That’s right, it disappeared.”","“Just float right down into the event and notice that the emotion has disappeared. Is the","“Now, come back to now, above your Time Line only as quickly as you can let go of all the"],"prose":["Procedure:","past and down into the event—right into Position #4, looking through your own eyes, and","(pause) when you’re there, notice the emotion that’s present.”","event, or any of the events that led to that event, and turn and look toward now. Ask your","Unconscious Mind what it needs to learn from the event, the learning of which will allow you","to let go of the emotions easily and effortlessly. Your Unconscious Mind can preserve the"]}];
+/* Living Atlas — the workbench catalogue.
+   Pulled from the atlas: every technique the material names, with its steps and the
+   coach fields where the material answers them. Generated, not typed: edit
+   workbench-extra.js and workbench-fills.js for anything hand-written. */
+window.LA_CATALOGUE = [{"name":"Customer Lifecycle Marketing","area":"Business","source":"business_CustomerLifecycleMarketing","steps":[],"prose":[]},{"name":"Gestures","area":"Business","source":"business_Gestures","steps":[],"prose":[]},{"name":"Marketing Mastery","area":"Business","source":"business_MarketingMasterySkillsManual-2023_compressed","steps":[],"prose":[]},{"name":"Selling Mastery","area":"Business","source":"business_SellingMasterySkillsManual-2023_compressed","steps":[],"prose":[]},{"name":"Tell Your Story","area":"Business","source":"business_TellYourStory","steps":[],"prose":[]},{"name":"Your Speaking Voice","area":"Business","source":"business_YourSpeakingVoice","steps":[],"prose":[]},{"name":"GROW Model","area":"Coaching","source":"NLP&TT&TLT_5._Coaching_Tools","steps":[],"prose":[]},{"name":"SMART Goals","area":"Coaching","source":"NLP&TT&TLT_5._Coaching_Tools","steps":[],"prose":[]},{"name":"SUCCESS Model","area":"Coaching","source":"NLP&TT&TLT_5._Coaching_Tools","steps":[],"prose":[]},{"name":"CHOICES","area":"Energy Psychology","source":"EP&SK_Choices Worksheet V2","steps":["COMPLETE ROUND OF EFT USING CHOICES TRIO","INTEGRATION","COMPLETE ROUND OF EFT USING CHOICES TRIO"],"prose":["AFTER PICTURE:","Subjective Unit of Experience - SUE Scale (Pain, flexibility, stress etc)","-10 0 +10","Validity of Cognition – VOC Scale (How believable is getting what you want?)"],"what":"A worksheet-led protocol: nine questions to find the priority problem and the priority want, then the Choices Trio — complete round of EFT using the trio, integration, and a further round.","why":"It unpacks core motivation in both directions — what the problem is, and what you would rather have — before any tapping begins.","when":"When the presenting complaint is vague or there are several: the sheet narrows it to a priority problem and a priority feeling to clear now.","integration":"It uses EFT rounds as its engine, and ends with future pacing written into the worksheet.","outcome":"SUE and VOC scales are taken as a before picture and an after picture, and the worksheet records both."},{"name":"Classical EFT — the Basic Recipe","area":"Energy Psychology","source":"EP&SK_EFTBasicManual","steps":[],"prose":["Like Baking a Cake -- The Setup","The Sequence -- 9 Gamut Procedure -- The Sequence (again)","The Reminder Phrase -- Adjustments for Subsequent Rounds","Like Baking a Cake"],"what":"The Basic Recipe: The Setup, The Sequence, the 9 Gamut Procedure, The Sequence again, then the Reminder Phrase, with adjustments for subsequent rounds. A round takes about a minute once memorised.","why":"EFT creates an effective end run around diagnosis: you do not have to know anything about diagnosis to have success with EFT.","when":"The Setup exists because psychological reversal blocks progress. Subsequent rounds take the adjusted reminder phrase — 'Even though I still have some of this fear of public speaking, I deeply and completely accept myself.'","who":"Diagnosis is not necessary for the majority of issues with the majority of people; therapists dealing with clinically disturbed you will want to go the extra step.","integration":"The Setup clears the way for the rest of the Basic Recipe to work, and rubbing the Sore Spot is preferred over the Karate Chop point.","outcome":"Effectiveness shows in what the reminder phrase can claim: 'Even though I still have some of this…' rather than all of it. Muscle testing is not required to know where to tap."},{"name":"NAEM","area":"Energy Psychology","source":"EP&SK_TappingTheGiantWithinv2","steps":["you focuses on issue for which treatment is desired, such as a trauma,","Obtain a Subjective Units of Distress (SUD) rating, 1 to 10, with 1 representing an","you taps repeatedly with two fingers of either hand between the eyebrows","When the SUD level decreases by two or more points, you taps about 7","Next you taps about 7 times under the bottom lip, the UL point.","Next you taps 15-20 times at the CH point on the chest at a frequency of","After this phase of the treatment has been completed, another SUD rating is","If the SUD rating is significantly decreased, but not down to \"1,\" the procedure"],"prose":["phobia, feeling depressed, etc. A specific issue with the specific negative emotion","is the target of treatment.","absence of negative affect and 10 indicating the highest level feasible to the","individual."],"what":"The Negative Affect Erasing Method, developed by psychologist Fred Gallo PhD: four treatment points (TE between the eyebrows, UN under the nose, UL under the bottom lip, CH on the chest) tapped while you holds the issue.","why":"It has been effective in the alleviation of an array of negative affects, and has been used to treat trauma, phobias, anxiety, depression and a number of other affect-based conditions.","when":"The target is a specific issue with a specific negative emotion. After the SUD drops to 1, have the subject think about the contexts where the problem occurs and repeat the treatment — and even with no elevated SUD on that context, a trial should be provided, because the affect may be repressed at the time of treatment.","who":"It appears deceptively simple, but expert utilisation requires practice and extensive clinical experience. Psychological reversals, criteria-related reversals and switching (neurologic disorganisation) can block progress, and must be treated first.","integration":"It shares the features common to TFT and EFT — reversals, collarbone breathing, the 9 Gamut treatment and the floor-to-ceiling eye roll are included when necessary. After the affect clears it is often useful to instil a positive belief, or rehearse an antithesis while tapping.","outcome":"SUD is rated 1–10 and re-rated after each pass; a fall of two or more points moves the sequence on to the next point. Performance in the person's everyday life is what counts, not the affect inside the session."},{"name":"Positive EFT","area":"Energy Psychology","source":"EP&SK_Positive EFT by Silvia Hartmann_compressed","steps":[],"prose":["POSITIVE EFT","Silvia Hartmann","First Edition 2013","Published By"],"what":"Tapping on positives rather than problems: both hands on the chest in the Heart Position, three deep breaths, say the name of the positive energy out loud, then lightly tap all of the special energy points.","why":"We have energy bodies that have been neglected; stressed energy bodies lead to negative emotion, thought and behaviour, and positive energy forms feed the system and make it stronger.","when":"When you want to build energy flow rather than clear a problem: choose a positive you really want in your life — confidence, excitement, truth, vitality, gratitude, connection are the manual's list.","who":"The more attractive the positive energy is to you, the easier it is to get good results — so the choice of positive is personal, not prescribed.","integration":"It uses the same tapping points as EFT but in the positive direction, and pairs with the SUE scale to measure energy flow.","outcome":"Measured on the SUE scale, -10 to +10: notice how stressed you were, and how much progress you have made towards the perfect 10, the best you can feel at this time."},{"name":"TAPAS","area":"Energy Psychology","source":"EP&SK_TappingTheGiantWithinv2","steps":["Some Final Words of Inspiration 111","References 115","INTRODUCTION"],"prose":["There is nothing new about energy therapy, only our understanding and application of","it. The Human Being is a powerful, energetic being (mind, body, and spirit), that is","governed by a subtle energy system. It is true to say over time, a build up of negative","emotion can cause blocks, which redirect life giving energy away from portions of the"],"what":"TAT — Tapas Acupressure Technique, developed by Tapas Fleming in 1993: a three-point pose on the face with the other hand cradling the occipital bone, held for each step.","why":"An elegant, process-oriented treatment that is simple and gentle to use while reaching deep.","when":"Hold each TAT step for no more than four minutes, simply being with the problem the step specifies.","integration":"It sits alongside EFT and the Choices Trio in the same energy-psychology family, chosen when a gentler, less worded route is wanted."},{"name":"Time of Day Wheel","area":"Energy Psychology","source":"EP&SK_EP&SKManual2024v3","steps":[],"prose":[]},{"name":"Hermetic Principles","area":"Esoteric Sciences","source":"EP&SK_EP&SKManual2024v3","steps":[],"prose":[],"what":"The seven universal laws of the Kybalion — Mentalism, Correspondence, Vibration, Polarity, Rhythm, Cause and Effect, Gender — each paired in the manual with its quantum counterpart.","why":"They give the work its laws: the manual treats them as the same truth in older clothing, not as decoration.","when":"When you needs a rule to hold onto rather than a technique to perform.","outcome":"A pattern understood as law rather than misfortune.","how":"Take the principle that fits the pattern — Rhythm for cycles, Polarity for extremes — and read the situation through it."},{"name":"Huna","area":"Esoteric Sciences","source":"EP&SK_EP&SKManual2024v3","steps":[],"prose":[],"what":"The Hawaiian map of the self: the unihipili (subconscious, the child), the uhane (conscious mind) and the aumakua (higher self) — and the seven principles of Huna, which the NSD manual calls the codes of conscious creation.","why":"It bridges the mystical and the scientific: focus, belief and intention are how possibility becomes form, which is the NSD quantum principle in its own words.","when":"When the work needs a language for the parts of a person — especially the child state that holds the memory.","outcome":"Internal agreement rather than internal argument.","how":"Name which self is speaking, work the unihipili directly, and set the agreement between the three."},{"name":"Meta-genetics","area":"Esoteric Sciences","source":"NSD_NSDManualPart1v2","steps":[],"prose":[],"what":"The programme's own third era of medicine, named on the cover of the NSD manual: not the gene but what sits above it — spirit, heart, non-local influence, the transpersonal, the superconscious mind, the power of positive feeling.","why":"It is the manual's claim that medicine has moved from the physical, through the psychological, to the holographic — and that this is where the work sits.","when":"As the frame when you's issue has an inherited or family pattern to it.","outcome":"A pattern given meaning instead of a diagnosis.","how":"Read the pattern back through classical Chinese medicine and the holographic model rather than through genetics alone."},{"name":"Numerology","area":"Esoteric Sciences","source":"NSD_Numerology Number Sheetv1","steps":[],"prose":[],"what":"Number read as pattern: the birth date and name reduced to their numbers, then interpreted. The Academy's own Number Sheet and Scoring Tool are the instruments.","why":"It is used in the Breakthrough session alongside astrology to connect you with source and align their values.","when":"In the goal-setting and alignment phase of a breakthrough programme.","outcome":"your own numbers placed beside their stated aim, so a mismatch can be seen.","how":"Score the sheet, reduce to single digits, read the numbers against your stated goal."},{"name":"Sidereal Astrology","area":"Esoteric Sciences","source":"NSD_astrology-sign-meanings","steps":[],"prose":[],"what":"The chart read in the sidereal zodiac: signs, planets, houses, aspects and rulers, each with its own reference sheet in the Academy's pack, drawn up as the Birth Chart tool.","why":"It supplies the timing and the temperament — where numerology gives the pattern, the chart gives the moment.","when":"Alongside numerology in the alignment stage, and whenever you asks about timing.","outcome":"A chart you can keep and return to.","how":"Cast the sidereal chart, then read planet by sign, house and aspect against the reference sheets."},{"name":"Tarot","area":"Esoteric Sciences","source":"","steps":[],"prose":[],"what":"Seventy-eight cards read as symbols — the major arcana and the suits — used as a mirror for your situation and for the direction of the work. On the Atlas as a full deck with spreads.","why":"It gives you a picture of what they cannot yet say in words.","when":"At the start of the work, or when a session has stalled in your own story."},{"name":"TCM","area":"Esoteric Sciences","source":"EP&SK_What element are you quiz","steps":[],"prose":[],"what":"Classical Chinese medicine read as a map of the person: the five elements — wood, fire, earth, metal, water — with their organs, emotions and seasons, and the element assessment that places you inside it.","why":"The body is treated as a microcosm of the macrocosm, so the organs reflect the environment; that symmetry is what the meta-genetics chapter leans on.","when":"When constitution matters more than symptom — chronic patterns, recurring emotions, seasonal shifts.","outcome":"A constitutional picture you can work with between sessions.","how":"Score the element quiz, read the excess and deficiency, then work the element in the meridian system."},{"name":"Five Elements","area":"Five Elements & Meridians","source":"EP&SK_What element are you quiz","steps":[],"prose":[],"what":"Wood, fire, earth, metal, water: five types, each with an organ pair, an emotion, a season, a colour, a sound and a taste. The quiz scores which one is out of balance now.","why":"The element gives the session its target: the organ pair to work, the emotion to name, the season the person is living out of.","when":"At intake, and again when the presenting issue does not fit the obvious pattern.","how":"Two cycles do the work: sheng, each element feeding the next, and ke, each element holding the next in check. Read where the chain is broken, treat there."},{"name":"Meridians","area":"Five Elements & Meridians","source":"EP&SK_Meridian Maintenance (Landscape)","steps":[],"prose":[],"what":"The fourteen channels the points sit on — bladder, gall bladder, stomach, governing, central, kidney, spleen, liver, lung, large intestine, circulation/sex, heart, small intestine, triple warmer — plus the thymus point.","why":"The channel, not the symptom, decides where the hands go: same point, different circuit, different wording.","how":"Walk the circuit point by point — chest, eyebrow, side of eye, under eye, under nose, chin, collarbone, under arm, under the ribs, thumb, index, middle, little finger, KC, gamut — three taps and a breath at each."},{"name":"Spiral Perspective Reframe","area":"Five Elements & Meridians","source":"EP&SK_NSD COACH RESOURCE MANUAL ","steps":[],"prose":[],"what":"When an old pattern shows up, two questions: 'how am I meeting this from a higher level?' and 'what is new about me this time?'","why":"It reduces shame and builds self-trust at the moment a pattern returns.","when":"When a pattern you thought was finished reappears — the moment that usually reads as failure."},{"name":"Four Bodies","area":"Huna","source":"EP&SK_NSD COACH RESOURCE MANUAL ","steps":[],"prose":[],"what":"Physical, emotional, mental and spiritual — the four the manual keeps in coherence.","why":"NSD measures its work by coherence across all four, not by symptom alone."},{"name":"Ha Breath","area":"Huna","source":"EP&SK_NSD COACH RESOURCE MANUAL ","steps":[],"prose":[],"what":"A release breath: the exhale is given a soft 'Haaaa' so the body lets go rather than holds.","how":"Awaken the breath of Ha, then release each out-breath on a whispered 'Haaaa' through the whole guided script."},{"name":"Ho'oponopono","area":"Huna","source":"EP&SK_NSD COACH RESOURCE MANUAL ","steps":[],"prose":[],"what":"The Hawaiian practice of reconciliation: four phrases — I am sorry, please forgive me, thank you, I love you — used to clear the memory that keeps repeating.","why":"The manual places it with Huna as the clearing tool: you cannot change what you have not taken responsibility for."},{"name":"Principles","area":"Huna","source":"","steps":[],"prose":[]},{"name":"The 7 Principles","area":"Huna","source":"EP&SK_NSD COACH RESOURCE MANUAL ","steps":[],"prose":[],"what":"IKE — the world is what you think it is · KALA — there are no limits · MAKIA — energy flows where attention goes · MANAWA — now is the moment of power · ALOHA — to love is to be happy with · MANA — all power comes from within · PONO — effectiveness is the measure of truth.","why":"The manual reads each principle as a law of consciousness mapping onto the NSD stages."},{"name":"Three Selves","area":"Huna","source":"EP&SK_NSD COACH RESOURCE MANUAL ","steps":[],"prose":[],"what":"Huna's map of the person: the unconscious self (unihipili), the conscious self (uhane) and the higher self (aumakua).","why":"The three are addressed differently in a session: the lower self by body and feeling, the middle self by language, the higher self by prayer.","integration":"Healing addresses the Unihipili — the emotional issues and negative patterns stored there — while integration harmonises all three."},{"name":"Abundance & Success Script","area":"Hypnosis","source":"Hypnosis_HypnosisScriptsV2023","steps":[],"prose":[],"what":"A suggestion script for abundance: successful in all things, attracting all that is needed in surplus, imagining yourself with abundance, success following you.","when":"As the change-work script in a session whose agreed outcome is abundance or money, delivered in trance after the induction and deepener.","how":"Speak the suggestions in trance as a stream of present-tense statements — successful in all things, attracting what is needed in surplus, imagining yourself with abundance — then emerge."},{"name":"Convincer Script","area":"Hypnosis","source":"Hypnosis_HypnosisFormatScripts","steps":[],"prose":[],"what":"After the suggestion the session segues into a convincer — and possibly an amnesia suggestion — before the trance is terminated and you is emerged.","when":"At the end of a therapy script, once the change work is done and before emergence.","outcome":"Personal convincers: ask 'how would you know it is gone?' and then create exactly that; also tell them what you notice — 'you look so much better now'."},{"name":"Emerging Script","area":"Hypnosis","source":"Hypnosis_HypnosisFormatScripts","steps":["In a moment I will emerge you; I'll count from 1 up to 5.","At the count of 5, and not before, let those eyes open.","Become fully alert, totally refreshed, feeling wonderful in every way.","Open only as quickly as you accept the power of each suggestion."],"prose":[],"what":"The emergence: count from one to five, eyes open at five and not before, fully alert, refreshed, feeling wonderful in every way.","when":"At the close of every hypnosis session, after the change work and any convincer.","outcome":"you returns alert and refreshed, not groggy; the emergence is the check that they are fully back.","how":"Count from one up to five. At five and not before, the eyes open, fully alert, totally refreshed, feeling wonderful in every way — and only as quickly as you accepts the power of each suggestion."},{"name":"Hypnotherapy","area":"Hypnosis","source":"Hypnosis_PastLifeRegressionManual2023","steps":[],"prose":[]},{"name":"Induction & Trance Depth","area":"Hypnosis","source":"Hypnosis_Hypnosis_-_Chapter_4_and_13_excerpt","steps":[],"prose":[]},{"name":"Past Life Regression","area":"Hypnosis","source":"Hypnosis_PastLifeRegressionManual2023","steps":[],"prose":[]},{"name":"Past Life Regression Script","area":"Hypnosis","source":"Hypnosis_PastLifeRegressionManual2023","steps":[],"prose":[],"what":"A full session script. The segments are: pre-talk, induction, deepener, depth test (individual only), safe place, past life transition, the regression itself, awakening.","why":"It releases fears and phobias by bringing the root cause into understanding: after reliving the past life and emerging with the cause, the blockages clear.","who":"A depth test belongs in an individual session and is not required in a group — the manual draws that line explicitly.","how":"Use non-directed questioning to recover the memory: questions that do not lead, do not presuppose an answer and do not guide; the first impression that comes is the right one."},{"name":"Past Life Transition Script","area":"Hypnosis","source":"Hypnosis_PastLifeRegressionManual2023","steps":[],"prose":[],"what":"Three transition scripts that carry you from the present into the regression: Path, Bridge & Spirit Guide; Sands of Time; A Spirit Guided Head Start.","when":"After the safe place and before the regression proper, once you is deeply relaxed.","integration":"It is the doorway step of the regression sequence, sitting between the deepener and the past life regression script."},{"name":"Performance Enhancement Process","area":"Hypnosis","source":"Hypnosis_HypnosisScriptsV2023","steps":["Gain rapport.","Visualise or imagine the event vividly — create a V, A, K image of the event.","Adjust the submodalities so it has the greatest kinaesthetic; create success and motivation anchors.","Create a successful image and associate into the picture.","Play it at speed, then anchor the successful state."],"prose":[],"what":"A four-part process: gain rapport, visualise the event vividly and adjust submodalities for the strongest kinaesthetic, create a successful image and play it, then anchor it.","when":"When your outcome is performance — sport, speaking, an audition — rather than clearing a negative emotion.","outcome":"Success and motivation anchors created from the adjusted image, usable in the moment of performance.","how":"Build a V, A, K image of the event, adjust submodalities so it has the greatest kinaesthetic, associate into the successful picture, and use it to create success and motivation anchors."},{"name":"Pre-Talk","area":"Hypnosis","source":"Hypnosis_PastLifeRegressionManual2023","steps":[],"prose":[],"what":"The opening conversation that explains hypnosis and reassures you about the power of her own mind, before any induction.","why":"Most people believe hypnosis is not real — they have seen stage shows. The pre-talk takes that fear out before the trance begins.","who":"Three misconceptions are answered explicitly: you will not feel hypnotised, you will hear everything, and you will be in total control."},{"name":"Presentation Script","area":"Hypnosis","source":"Hypnosis_HypnosisFormatScripts","steps":[],"prose":[],"what":"Three prepared talks — fifteen minutes, thirty minutes, and one for business and sales — for introducing hypnosis to a room.","why":"It takes the fear out of the room before the work begins — the same three misconceptions a pre-talk covers, delivered to a group.","when":"When the work is a demonstration or a talk rather than a private session.","who":"Prospects and groups rather than a private you; the business version is written for a sales audience.","how":"Open with the demonstration question, answer the three misconceptions, then run a short group induction so the room feels the state rather than being told about it."},{"name":"Processes","area":"Hypnosis","source":"","steps":[],"prose":[]},{"name":"Universal Pattern Script","area":"Hypnosis","source":"Hypnosis_HypnosisFormatScripts","steps":[],"prose":[],"what":"The Universal Pattern as applied to weight loss and emotional eating: you have come to a point where you are ready to stop eating in response to emotions.","why":"It names the loop you is already in — eating in response to emotion, and the emotion returning — so the suggestion lands on something they recognise.","when":"When the presenting issue is emotional eating and the eating has been the way emotions were managed.","how":"Deliver in trance as the Universal Pattern applied to the specific behaviour, then move into the new response."},{"name":"Silva's Active Meditation","area":"Meditation","source":"","steps":[],"prose":[]},{"name":"Sitting Practice","area":"Meditation","source":"EP&SK_EP&SKManual2024v3","steps":[],"prose":[],"what":"Sitting practice: attention steadied and then released, used for calm, for insight and as the ground the rest of the work stands on. The material names it repeatedly but does not set out a single protocol.","why":"Every reading tool works better on a quiet mind, and every intervention lands in a settled nervous system.","when":"Daily, and immediately before any session that begins with a reading.","outcome":"A steadier baseline you can feel."},{"name":"Transcendental Meditation","area":"Meditation","source":"","steps":[],"prose":[]},{"name":"Chi Kung","area":"Movement Arts","source":"EP&SK_TappingTheGiantWithinv2","steps":[],"prose":[]},{"name":"Five Tibetan Rites","area":"Movement Arts","source":"","steps":[],"prose":[]},{"name":"Tai Chi","area":"Movement Arts","source":"","steps":[],"prose":[]},{"name":"Chaining Anchors","area":"NLP","source":"NLP&TT&TLT_2. NLP Manual","steps":["Get in rapport.","Tell you what you are about to do: “In just a moment I am going to do a","Identify the undesirable present state (E.G.: Procrastination), and decide on the","Design the chain: Decide on what intermediate states are needed to lead to the","Get into each state as you elicit and anchor each state separately, beginning with"],"prose":["Chaining is a technique that is used when the desired/resource state is significantly","different from the present state and the present state is a stuck state.","process called ‘Chaining Anchors’ (explain), and that will necessitate that I touch","you. Is that O.K.?”"],"what":"A chain of anchors: identify the stuck present state, the resource end state, and the intermediate states that lead from one to the other, then anchor each and fire them in sequence.","why":"It is used when the desired resource state is significantly different from the present state, and the present state is a stuck state.","when":"Procrastination to motivation is the manual's own example: when one anchor will not bridge the gap, a chain of intermediate states will.","who":"Rapport and explicit consent come first — the process needs touch, and the manual says to explain it and ask.","integration":"It sits with collapse and stacking anchors; in chaining the states used at each step should be different, unlike a resource anchor where they are stacked at one point."},{"name":"Change Personal History","area":"NLP","source":"NLP&TT&TLT_2. NLP Manual","steps":[],"prose":[]},{"name":"Collapse Anchors","area":"NLP","source":"NLP&TT&TLT_2. NLP Manual","steps":["Get into rapport with you."],"prose":["Tell you what you are about to do: “In just a moment I am going to do a","process called ‘Collapse Anchors’ (explain), and that will necessitate that I touch","you. Is that O.K.?”","Decide on which Positive/Resource States are needed, and decide on the Negative"],"what":"Anchor the resource states in one place, anchor the negative state in another, then fire both together so the negative state collapses into the resource.","why":"It replaces a negative state with a stacked resource state rather than trying to argue with it.","when":"When there is a specific negative state to be collapsed and positive states that can be identified to outweigh it.","who":"you is told what will happen and asked whether touch is acceptable before anything begins.","integration":"It relies on anchoring and on stacking: the positive states are anchored in the same place, one knuckle or point, before the collapse."},{"name":"Compulsion Blowout","area":"NLP","source":"NLPmaster_3.MP-TLTManual2024","steps":[],"prose":[]},{"name":"Diamond Mining","area":"NLP","source":"NLPmaster_DiamondMining v2","steps":[],"prose":[]},{"name":"Eye Patterns","area":"NLP","source":"NLP&TT&TLT_2. NLP Manual","steps":[],"prose":["AS YOU LOOK AT THE PERSON","Constructed Recalled","Vc Vr","Ac Ar"],"what":"The eye pattern chart: visual constructed and remembered, auditory constructed and remembered, kinesthetic, and auditory digital — read from where the eyes go.","why":"It is a calibration aid: it tells you which representational system someone is accessing, so you can match it.","when":"When you need to know how someone is thinking rather than what they are saying — the manual's own probes are questions like what colour the room you grew up in was.","who":"Note in the manual: some people access V, A, Ad or K by defocusing, so the chart is not a fixed rule.","integration":"It underwrites rapport, calibration and sensory acuity, and feeds strategy elicitation."},{"name":"Fast Phobia Model","area":"NLP","source":"NLP&TT&TLT_2. NLP Manual","steps":[],"prose":[],"what":"A dissociative technique for phobias: view the memory from a dissociated position, which takes the charge off the negative emotion.","why":"Shifting viewpoint is how the charge is removed without reliving it.","when":"For a phobia or a single-event fear, where re-entering the event would re-traumatise."},{"name":"Hierarchy of Ideas","area":"NLP","source":"NLP&TT&TLT_2. NLP Manual","steps":[],"prose":[]},{"name":"Keys to Achievable Outcome","area":"NLP","source":"NLP&TT&TLT_Keys To Achievable Outcome(2).docx-2","steps":[],"prose":[]},{"name":"Meta Programs","area":"NLP","source":"NLP&TT&TLT_2. NLP Manual","steps":[],"prose":[]},{"name":"Metaphor Outline","area":"NLP","source":"NLP&TT&TLT_2. NLP Manual","steps":[],"prose":[]},{"name":"Parts Integration","area":"NLP","source":"NLP&TT&TLT_2. NLP Manual","steps":["Physiology","Tone of voice","Representational systems","Breathing","Key words","What do you do? What are you interested in?","“For what purpose...” do you want this?","Also discover your I/R of success","Find out your primary rep system and desired state","Discover your Motivation, Decision, Reassurance Strategies","Elicit Values"],"prose":["Old Model of","the World","New Model of","the World"],"what":"Bring the conflicting part out on one hand, the opposite number on the other, and integrate them — the manual's revised script, which replaced the Six-Step Reframe.","why":"The Six-Step Reframe is no longer used, having been replaced by Parts Integration.","when":"When there is a clear internal conflict and the parts involved can be identified and named.","integration":"It supersedes the Six-Step Reframe in the manual, and sits in the change-work stage of the model of therapy."},{"name":"Rapport & Sensory Acuity","area":"NLP","source":"NLP&TT&TLT_2. NLP Manual","steps":[],"prose":[]},{"name":"Reframing — Context & Meaning","area":"NLP","source":"NLP&TT&TLT_2. NLP Manual","steps":[],"prose":[]},{"name":"Resource Anchor (Ring of Power)","area":"NLP","source":"NLP&TT&TLT_2. NLP Manual","steps":["Anchor a number of positive powerful states to an imagined circle on the floor:","Now remember a time when you were totally motivated and when you are","When the state begins to subside then step out of the ring.","Discover: The first step is to discover the"],"prose":["“Imagine a Ring of Power in front of you as a circle about 2 feet in diameter.”","totally motivated, then step into the Ring.","Add additional desired states in the same way. (For other states see, Page 55.)","When done adding all states, step into the Ring of Power and test."],"what":"A stacked resource anchor: elicit several resource states and anchor them in the same place so they fire together.","why":"The manual ranks the states to use: naturally occurring states first, then past vivid highly-associated states, constructed states last.","when":"Before work that needs a resource state available — the manual lists it as one of the anchors where the stacked states should be different.","integration":"It is built from anchoring and stacking, and named alongside collapse and chaining anchors."},{"name":"Strategies & TOTE","area":"NLP","source":"NLP&TT&TLT_2. NLP Manual","steps":[],"prose":[]},{"name":"Strategy Elicitation","area":"NLP","source":"NLP&TT&TLT_2. NLP Manual","steps":["How do you know someone else loves you?","Can you remember a time when you were totally loved?","In order to know you are totally loved, is it necessary for you:","Identify the conflict and the parts involved: Make sure you clearly identify the"],"prose":["DEEP LOVE","DEEP LOVE STRATEGY","A specific time?","a. To be taken places and bought things or to be looked at with that"],"what":"Formal elicitation of the sequence of representations behind a behaviour: what was the very first thing that happened, was it something you saw, heard, felt.","why":"The basis of NLP is modelling, whose three elements are belief and values, physiology and strategies — anything you can do, I can elicit and also do.","when":"For buying strategies (motivation, decision, reassurance) or love strategies (attraction, recognising attraction, deep love) — the manual gives both.","integration":"It feeds the model of therapy: elicit the strategy first, then loosen and change the model."},{"name":"Submodalities","area":"NLP","source":"NLP&TT&TLT_2. NLP Manual","steps":["Contrastive Analysis: Involves finding the Drivers (or critical SubModalities) by","Mapping Across: Involves discovering the Drivers (through Contrastive Analysis)","Swish Patterns: These involve replacing one Internal Representation or picture"],"prose":["To be able to easily make changes in you's internal representations using","Theory:","SubModalities are how we encode and give meaning to our Internal","Representations. Changing the SubModalities can change the meaning of an Internal"],"what":"The qualities of an internal representation — colour, distance, brightness, size, associated or dissociated, and the auditory and kinesthetic equivalents. The checklist on p49 is the working tool.","why":"Submodalities are how we encode and give meaning to internal representations; changing them can change the meaning.","when":"Contrastive analysis finds the driver submodalities by comparing two representations, then mapping across changes one into the other — ice cream and yoghurt is the manual's example.","who":"The manual's own preface: ask the unconscious mind whether it is all right to make the change today.","integration":"It is the machinery under the Swish Pattern, and the checklist is used whenever submodality work is done."},{"name":"Swish Pattern","area":"NLP","source":"NLP&TT&TLT_2. NLP Manual","steps":["The Swish Pattern is for the purpose of creating momentum toward a","The Swish Pattern installs choices for a new way of life rather than to change or","a. b. c. d. e. DOING A SWISH PATTERN"],"prose":["KEYS TO A SUCCESSFUL SWISH PATTERN","compelling future.","remove old habits.","Get the picture that represents the habit or situation you would like to change."],"what":"Elicit the picture of the habit, elicit the picture of how you would rather be, adjust the desired state for the strongest positive feeling, then swish: the trigger picture away, the desired picture in.","why":"It creates momentum toward a compelling future and installs choices for a new way of life rather than changing or removing old habits.","when":"When you can produce a picture for the present behaviour and a picture for the desired state — both are elicited explicitly.","integration":"It is submodality work in sequence, with a break state between elicitations so the two pictures stay separate."},{"name":"The Meta Model","area":"NLP","source":"NLP&TT&TLT_2. NLP Manual","steps":["Model of World Logical Levels of Therapy Ecology"],"prose":["Language Patterns 4. Clean-Up","Meta Model Metaphors Parts Integration","Detailed Personal History Meta Model Alignment","Establish Rapport"],"what":"A set of language patterns with their challenges: mind reading, lost performative, cause and effect, complex equivalence, presuppositions and the rest, each with an example.","why":"It is the tool for loosening your model of the world before change work — step 2 of the model of therapy.","when":"When your language is distorting: 'You don't like me', 'It's bad to be inconsistent', 'You make me sad'.","integration":"It works opposite the Milton Model: Meta Model to loosen and specify, Milton to soften and go inside."},{"name":"The Milton Model","area":"NLP","source":"NLP&TT&TLT_2. NLP Manual","steps":["LACK OF REFERENTIAL INDEX: A phrase, which does not pick out a specific"],"prose":["portion of the listener’s experience.","“One can, you know...”","COMPARATIVE DELETION (Unspecified Comparison): Where the comparison is","made and it is not specified as to what or whom it was made."],"what":"Hypnotic language patterns: mind read, lost performative, cause and effect, and the rest — the inverse of the Meta Model.","why":"It is the language of trance and of chunking up: the manual places the Milton Model with big-picture, abstract, in-trance language.","when":"When you want you to go inside rather than specify — the soft mirror of the Meta Model's precision.","integration":"It pairs with the Meta Model in the model of therapy, and with hypnosis in the change-work stage."},{"name":"Values Elicitation","area":"NLP","source":"NLPmaster_2.MP-NLPManual2024","steps":[],"prose":[]},{"name":"4-7-8 Breathing","area":"Nervous System","source":"","steps":[],"prose":[]},{"name":"Box Breathing","area":"Nervous System","source":"EP&SK_NSD COACH RESOURCE MANUAL ","steps":[],"prose":[]},{"name":"Breathwork","area":"Nervous System","source":"NSD COACH RESOURCE MANUAL ","steps":["Phase 1, regulation and safety: coherence breathing, in for five counts through the nose, out for five, one hand on the heart and one on the belly, three to five minutes.","Phase 2, release: a full inhale, then an audible sigh out — \"Ahhh\" or \"Haaaa\" — six to eight times, letting yawns, tears or laughter come without correction.","Phase 3, recalibration: the 4-8 breath — in for four counts, a pause of one or two, out for eight, whispering the exhale.","Phase 4, expansion: connected circular breathing, the inhale and exhale joined without a hold."],"prose":[],"what":"A four-phase breath sequence that regulates, discharges, recalibrates and expands — the somatic route into nervous-system healing, unfolding across four progressive phases, each matching the nervous system's capacity for regulation.","why":"Because the exhale is where safety is learned. Phase one balances sympathetic and parasympathetic activity and synchronises heart-brain rhythms for calm alertness; phase three retrains the nervous system to associate exhalation with safety, replacing trauma-linked hyperarousal with a new pattern of calm empowerment.","when":"To create immediate physiological stability and emotional safety before any deeper somatic exploration begins — and again whenever intensity rises during the work.","who":"The trauma-healing you whose diaphragm, chest and throat hold what the exhale has never discharged — and any you who cannot settle enough to work cognitively.","integration":"Mirror the rhythm with your own breathing, keep verbal guidance minimal once the rhythm is established, and if intensity rises guide you back to coherence breathing.","outcome":"Heart-rate variability improves, cortisol lowers, oxytocin rises, and you reports feeling present, grounded or more here. Diaphragmatic mobility is restored and muscular armour softens.","how":"Phase 1, coherence breathing: inhale through the nose for five counts, exhale for five, wave-like, one hand on the heart and one on the belly, three to five minutes. Phase 2, somatic sighs: full inhale, audible sigh out, six to eight times. Phase 3, the 4-8 breath: in for four, pause one or two, out for eight. Phase 4, connected circular breathing."},{"name":"Coherent Breathing","area":"Nervous System","source":"","steps":[],"prose":[]},{"name":"Heart–Brain Coherence","area":"Nervous System","source":"NSD COACH RESOURCE MANUAL ","steps":[],"prose":[],"what":"The heart as a field generator: coherence between heart rhythm and brain rhythm is what the material means by regulation. Named outright as heart-brain coherence, one of the dimensions the nervous system is calibrated across.","why":"It synchronises heart-brain rhythms for calm alertness, and the coherence is not merely felt — it expands through the heart field and activates the heart-brain axis, which is why the breath work is measured by it.","when":"During the first phase of breathwork, before deeper somatic exploration, and whenever you needs a physiological floor under the emotional work.","who":"you who arrive anxious or restless, whose physiology will not hold a cognitive intervention until the rhythm has settled.","integration":"Breath and heart are one practice in this material: the coherence breathing of phase one is the heart practice, and every later phase returns to it when intensity rises.","outcome":"Heart-rate variability improves, cortisol lowers and oxytocin rises — the physiological signature of you who is present rather than braced.","how":"Place one hand on the heart and one on the belly to sense coherence while breathing the 5-5 rhythm for three to five minutes, keeping a soft focus on the body's internal sensations and letting the rhythm stay smooth and wave-like, never forced."},{"name":"Tummo Breathing","area":"Nervous System","source":"","steps":[],"prose":[]},{"name":"NSD Breathwork Pathway","area":"Neuro-Somatic Dynamics","source":"EP&SK_NSD COACH RESOURCE MANUAL ","steps":[],"prose":[]},{"name":"The 10 Principles","area":"Neuro-Somatic Dynamics","source":"EP&SK_NSD COACH RESOURCE MANUAL ","steps":[],"prose":[]},{"name":"The 7 Stages of the Trauma Cycle","area":"Neuro-Somatic Dynamics","source":"EP&SK_NSD COACH RESOURCE MANUAL ","steps":[],"prose":[]},{"name":"3 Blessings: What Went Well","area":"Positive Psychology","source":"NLP&TT&TLT_1. PP Manual","steps":["Every night for a week, take ten minutes before sleep.","Write down three things that went well today.","Beside each one, answer: why did this happen?","Keep a physical record — the notebook is part of the exercise."],"prose":[],"what":"Seligman's what-went-well exercise: every night for a week, ten minutes before sleep, write down three things that went well that day and why they went well.","why":"One of the most researched happiness interventions in the field; writing about why good events happened trains the attribution that keeps people happier six months later.","when":"As a one-week assignment, usually early in the work.","outcome":"A measurable lift in mood, and usually a habit you keeps.","how":"Three events, not necessarily big; beside each, the reason it happened; keep a physical record."},{"name":"Accomplishment","area":"Positive Psychology","source":"NLP&TT&TLT_1. PP Manual","steps":[],"prose":[],"what":"A sense of achievement: setting tangible goals, keeping them in sight, and being able to look back and say 'I did it, and I did it well'.","why":"Past success makes future attempts feel more possible; pride in what you have done is what makes people share their skills and inspire the people around them.","when":"When you has stopped setting goals, or only remembers the failures.","outcome":"Hope for the future built out of evidence from the past.","how":"Set goals that can be seen, then identify the strengths needed to reach them."},{"name":"Awareness of Strengths","area":"Positive Psychology","source":"NLP&TT&TLT_1. PP Manual","steps":["Invite you to identify two occasions when they were at their best — minutes or a year, it does not matter.","Have them talk about the experience, re-living it as vividly as they can.","Note down every example of a strength they display as they talk.","Read the strengths back to them and agree which ones ring true."],"prose":[],"what":"An exercise that finds strengths in what you has actually done: invite them to describe two occasions when they were at their best, and note every strength they display as they talk.","why":"All people possess strengths that can be identified and used to improve self-regulation and well-being, and a consistent emphasis on strengths raises you motivation.","when":"Before any goals work, and any time you can only describe what is wrong with them.","who":"Adults and young people alike — the occasions can last minutes or a year.","outcome":"A list of strengths you recognises as their own, in their own words.","how":"Two occasions at their best, re-lived vividly; you write down the strengths; they confirm which ring true."},{"name":"Engagement & Flow","area":"Positive Psychology","source":"NLP&TT&TLT_1. PP Manual","steps":[],"prose":[],"what":"Being completely absorbed in what you are doing — 'in the zone', with momentum, one action following the last without deliberation. Flow arrives when your highest strengths meet a challenge that stretches them.","why":"We fulfil our potential in activities that absorb and inspire us; engagement is the element most often missing from a life that looks successful from outside.","when":"When you is capable but flat, or describes work as something they get through rather than do.","outcome":"Work that pulls rather than drains — and you who loses track of time in it.","how":"Identify your strongest abilities, then design work and play that puts those strengths against a real challenge."},{"name":"Interconnectedness","area":"Positive Psychology","source":"NLP&TT&TLT_1. PP Manual","steps":[],"prose":[],"what":"Everything is connected: exercise changes us physically, mentally and emotionally; feeling good changes how we think and how healthy we are; what we think changes what we feel; spiritual well-being changes the body.","why":"Because the parts are linked, you can each start wherever it feels good — one honest change moves the whole system.","when":"When you is stuck on one problem in isolation, or believes change has to start in a particular place.","outcome":"A you who sees their life as one system rather than a list of separate faults.","how":"Map the links, then choose the entry point that is easiest to move."},{"name":"Loving-Kindness Meditation","area":"Positive Psychology","source":"NLP&TT&TLT_1. PP Manual","steps":["Sit comfortably, eyes closed, and bring to mind someone easy to love.","Silently offer: may you be happy, may you be well, may you be free from suffering.","Turn the same wishes on yourself, holding them until they land.","Extend outward: a neutral person, a difficult person, then all beings."],"prose":[],"what":"Metta meditation: a guided practice of offering well-wishing to yourself and others, used to deliberately develop positive emotion.","why":"It has been scientifically shown to help manage emotion — Barbara Fredrickson's research found benefits for both body and mood — and kindness is the antidote to anger and irritation.","when":"When you is easily irritated, harsh with themselves, or needs a daily practice between sessions.","integration":"Pairs with the gratitude work: one trains attention on what went well, the other trains the feeling tone underneath it.","outcome":"More contentment, more calm in difficulty, less anger.","how":"Settle, bring to mind someone easy to love, offer the wishes, then turn them on yourself and outward."},{"name":"Meaning","area":"Positive Psychology","source":"NLP&TT&TLT_1. PP Manual","steps":[],"prose":[],"what":"Dedicating time to something greater than yourself: faith, community work, family, a cause, a charity, a professional or creative goal.","why":"People who belong to a community and pursue shared goals are happier; work that matches your values produces a steady sense of well-being and confidence.","when":"When life looks fine on paper but feels pointless, or when you's work has drifted away from their values.","outcome":"A reason to get up that does not depend on mood.","how":"Find where you already gives beyond themselves, and check that their daily work is consistent with what they believe."},{"name":"PERMA Model","area":"Positive Psychology","source":"NLP&TT&TLT_1. PP Manual","steps":["Name the five elements: Positive emotions, Engagement, Relationships, Meaning, Accomplishment.","Rate your life on each one, 1 to 10.","Take the lowest element and design one action against it for the coming week."],"prose":[],"what":"Seligman's well-being theory: five building blocks that each contribute to well-being and none of which defines it — Positive emotions, Engagement, Relationships, Meaning, Accomplishment. The gold standard for well-being is flourishing.","why":"Positive psychology stopped chasing happiness as a single slippery thing and measured well-being instead; PERMA is the measurement frame the whole manual is built on.","when":"As the opening frame of a coaching engagement, and as the audit you return to every few sessions.","who":"Anyone — it works as well for you in distress as for a high performer who wants more.","integration":"Sits behind every other tool here: strengths work feeds Engagement, gratitude work feeds Positive emotions.","outcome":"A you who can say what is actually missing, instead of only that they are unhappy.","how":"Name the five, rate your life on each out of ten, and work the weakest element for a week."},{"name":"Positive Emotions","area":"Positive Psychology","source":"NLP&TT&TLT_1. PP Manual","steps":[],"prose":[],"what":"Feeling good does far more than put a smile on your face: it improves performance at work and study, boosts physical health, strengthens relationships and makes people more creative, more willing to take chances and more optimistic about the future.","why":"Positive emotion is contagious and it broadens what a person can do; dwelling on the lows is what turns into depression and anxiety.","when":"Early, and whenever your attention is stuck on regret about the past or worry about the future.","outcome":"More contentment, more creativity, steadier mood under pressure.","how":"Deliberately build and savour positive states, and let them be shared rather than kept private."},{"name":"Relationships","area":"Positive Psychology","source":"NLP&TT&TLT_1. PP Manual","steps":[],"prose":[],"what":"Authentic connection to other people, built on balance: some relationships damage because they are one-sided or co-dependent, others fade because people take each other for granted, make no time, or cannot communicate.","why":"It is not enough to be surrounded by friends — you have to listen, share and put effort into maintaining the connection. Seligman's test: is there someone you could phone at four in the morning?","when":"When you is isolated, over-giving in a one-sided relationship, or has let connections lapse.","outcome":"Fewer, stronger connections — the kind that measurably lengthen life.","how":"Audit the relationships for balance, name the ones worth the effort, and make an actual move toward them."},{"name":"The Happiness Pie","area":"Positive Psychology","source":"NLP&TT&TLT_1. PP Manual","steps":["Draw a large circle to represent your life and the energy you give it — family, health, exercise, goals, spiritual practice, work, play.","Make slices that show how much energy really goes to each area.","Compare the size of each slice with how important that area is to you.","List five ways to make time for the slices that are too small."],"prose":[],"what":"A quality-of-life therapy exercise (Frisch, 2006): draw a pie chart of your life and slice it by how much energy each area actually gets — family, health, exercise, goals, spiritual practice, work, play.","why":"It shows at a glance where energy and importance have come apart, which is exactly where well-being leaks away.","when":"When you says life is fine but feels thin, or when priorities are clearly out of order.","outcome":"A picture you can argue with — and a short list of changes.","how":"Draw the pie, slice by energy, compare each slice with its importance, then list five ways to make time for the under-fed areas."},{"name":"Using Strengths to Reach Goals","area":"Positive Psychology","source":"NLP&TT&TLT_1. PP Manual","steps":["Name the goal, outcome or obstacle that is live right now.","Which strengths are currently under-used, and what would using them more look like?","Which strengths are over-used, and what would using them less look like?","Which strengths move you closer to the goal, and which ones clear the obstacle?"],"prose":[],"what":"An audit of the top five signature strengths against a live goal or obstacle: which are under-used, which are over-used, which move you toward the goal and which clear the obstacle.","why":"Strengths used too little leave the goal unreachable; strengths used too often become the problem.","when":"After signature strengths are known, with a specific goal or issue on the table.","outcome":"A strengths-based plan you can actually run.","how":"Four questions, answered in order, then a concrete action for each strength named."},{"name":"VIA Character Strengths","area":"Positive Psychology","source":"NLP&TT&TLT_1. PP Manual","steps":[],"prose":[],"what":"Twenty-four character strengths grouped under six core virtues — wisdom and knowledge, courage, love and humanity, justice, temperance, spirituality and transcendence — arrived at across cultures and millennia, from Confucius and Aristotle to the Bushido code.","why":"Deploying your highest strengths produces more positive emotion, more meaning, more accomplishment and better relationships; strengths carry a moral quality that talents and abilities do not.","when":"Early, as the map for all strengths work.","who":"Any adult; the survey is free and has been taken by over a million people.","integration":"The strengths you find here are the raw material for flow, for goals and for obstacles.","outcome":"Five named strengths and a diary entry where they were used.","how":"Take the VIA Survey of Character Strengths, record the top five, and schedule them into the coming month."},{"name":"Astral Travel","area":"Psychic Development","source":"","steps":[],"prose":[]},{"name":"Aura Exercises","area":"Psychic Development","source":"","steps":[],"prose":[]},{"name":"Black Point Meditation","area":"Psychic Development","source":"","steps":[],"prose":[]},{"name":"Blindfold Vision","area":"Psychic Development","source":"","steps":[],"prose":[]},{"name":"Mirror Gazing","area":"Psychic Development","source":"","steps":[],"prose":[]},{"name":"Planetary Orbit Visualisation","area":"Psychic Development","source":"","steps":[],"prose":[]},{"name":"Remote Healing","area":"Psychic Development","source":"","steps":[],"prose":[]},{"name":"Remote Viewing","area":"Psychic Development","source":"","steps":[],"prose":[]},{"name":"Telekinesis","area":"Psychic Development","source":"","steps":[],"prose":[]},{"name":"Ancient Healing Systems","area":"Quantum Energetics","source":"EP&SK_EP&SKManual2024v3","steps":[],"prose":[],"what":"The older systems read through the same frame: Traditional Chinese Medicine and its five elements, Ayurveda and its three doshas, Reiki's transfer of universal energy, pranic healing's life force — and the seven Hermetic principles of the Kybalion.","why":"The manual uses the convergence as evidence: cultures that never met arrived at the same map of energy and balance.","when":"As the language you borrow when you's own tradition is one of these.","integration":"The seven Hermetic principles are mapped one to one onto quantum energetics in the manual: Mentalism to consciousness, Rhythm to cycles, Cause and Effect to entanglement, Gender to polarity.","outcome":"Work that lands in a vocabulary you already trusts.","how":"Match your system to the presenting issue — five elements for constitution, doshas for temperament, Hermetic law for the pattern of events."},{"name":"Chakras & Aura","area":"Quantum Energetics","source":"EP&SK_EP&SKManual2024v3","steps":[],"prose":[],"what":"The two energy systems read from the outside in: the aura as a series of layers of energy surrounding the body, and the chakra system as the centres within it. Together they are the 'energetic field' the manual introduces before any technique.","why":"The chart tests them as levels: which chakra is involved, and at what level of the aura. The reading decides where the work goes, and it is read again to check the change.","when":"Before the correction, when the presenting problem is vague, and again at the end as the measure of whether the field has settled.","how":"Test for the chakra involved, then test for the level of the aura involved; work the level that reads as disturbed, then re-test."},{"name":"Conscious Creation","area":"Quantum Energetics","source":"NSD COACH RESOURCE MANUAL ","steps":[],"prose":[],"what":"The claim that focus, belief and intention collapse possibility into form — named in the NSD manual as a quantum principle, and carried by Huna's seven principles, which it calls the codes of conscious creation.","why":"It is the mechanism the whole programme assumes: what you hold in mind, with feeling, is what the field is asked to deliver.","when":"Once the goal is clear and the nervous system can hold it without fear.","outcome":"you no longer waiting for permission from circumstance.","how":"Set the intention, hold the feeling of it as already done, and act on the next step that appears."},{"name":"Energy Medicine","area":"Quantum Energetics","source":"EP&SK_EP&SKManual2024v3","steps":[],"prose":[],"what":"The body is treated as an energetic body as well as a physical one: chakras, meridians and the human biofield are its energy systems, and the work is to bring them back to balance, harmony and vitality.","why":"The biofield is the surface every other tool in the programme works on, so this layer is what gives the rest of the work something to act on.","when":"Whenever the presenting problem is vague, chronic or has already resisted physical treatment.","who":"Anyone; it is the least invasive layer in the whole curriculum.","outcome":"Balance reported by you and read again by the practitioner.","how":"Assess the field — by hand, by pendulum, by muscle testing — then work the system that reads as disturbed."},{"name":"Mind-Body & Intention","area":"Quantum Energetics","source":"EP&SK_EP&SKManual2024v3","steps":[],"prose":[],"what":"The mind and body are one system, and consciousness and intention are treated as active in healing: addressing the mind-body connection is how the work reaches physical, mental and emotional health at once.","why":"It is the manual's claim that the body has an innate capacity to heal itself, and that intention is what unlocks it.","when":"When your belief about their own recovery is the thing in the way.","outcome":"your own healing capacity engaged rather than replaced.","how":"State the intention, hold it, and work the state in the body rather than arguing with your thinking."},{"name":"Quantum Physics as Metaphor","area":"Quantum Energetics","source":"EP&SK_EP&SKManual2024v3","steps":[],"prose":[],"what":"Quantum energetics borrows quantum physics as its picture of reality: everything is interconnected, observation is not neutral, and particles influence each other across distance. Those ideas are applied to health as a way of describing a field rather than a machine.","why":"It is what separates this from mechanical medicine — if the observer matters and nothing is in isolation, then consciousness belongs inside the treatment, not outside it.","when":"As the frame set at the start of a programme or a first session, so the work that follows has somewhere to sit.","integration":"Everything else in the programme is an application of this frame — it is the roof, not a room.","outcome":"A you who understands why the work is done on a field and not only on a symptom.","how":"Take interconnectedness, the observer, non-locality and entanglement, and read your problem through each."},{"name":"Quantum Release & Identity Recode","area":"Quantum Energetics","source":"EP&SK_NSD QUANTUM RELEASE PROTOCOL","steps":[],"prose":[]},{"name":"Balancing Procedure","area":"Specialised Kinesiology","source":"EP&SK_Meridian Maintenance (Landscape)","steps":[],"prose":[],"what":"An ear-point balancing procedure: firmly unfold the turned-over part of the ear, working around and down to the lobe, pulling away from the orifice, on the affected side.","when":"After muscle testing shows an unlocked indicator muscle — the manual's rule: unlocked means there is something to balance, locked means no problem in that circuit.","outcome":"Retest. The same procedure, done without glasses, can be repeated regularly to help eyesight, and testing covers eyes up and down, near and far, reading aloud and silent."},{"name":"Cross Crawl Integration","area":"Specialised Kinesiology","source":"EP&SK_SKIntroTechniquesv1","steps":[],"prose":[],"what":"Opposite arm and leg moving together — as in walking — performed as an exercise to integrate the left and right hemispheres.","why":"It helps integration of the hemispheres, improves concentration, enhances learning, moves lymph, helps dyslexic patterns, reduces stress.","when":"Before learning or reading work, and as part of the neurological organisation exercises."},{"name":"Meridian Maintenance","area":"Specialised Kinesiology","source":"EP&SK_Meridian Maintenance (Landscape)","steps":[],"prose":[],"what":"Holding or tapping a meridian point while repeating its affirmation, point by point around the body: chin, collarbone, under arm, under the ribs, thumb, index, middle, little finger and the rest.","why":"Repeating each affirmation while tapping its point keeps the meridians balanced between sessions, which is what holds the change in place.","when":"As a maintenance round — the wording of each point is the state being restored, so it doubles as a check on which circuit is out.","how":"Three times each point, a deep breath between. Before each affirmation: 'Right now, I deeply and completely accept myself, and…' — then tap chest, eyebrow, side of eye, under eye, under nose and the rest."},{"name":"Muscle Testing","area":"Specialised Kinesiology","source":"EP&SK_EP&SKManual2024v3","steps":[],"prose":[],"what":"The body used as the instrument: a muscle holds under light pressure for a congruent statement and gives way for an incongruent one, so the subconscious and the field can be asked directly.","why":"It is the fastest read of the body's own answer, and every correction in the programme is checked by it before and after.","when":"Before and after any intervention, and whenever a verbal answer and the body disagree.","integration":"It is the testing method underneath Energy Psychology and Specialised Kinesiology (§5, p.41); here it sits as the reader for the field.","outcome":"A before-and-after reading you can feel for themselves.","how":"Establish a baseline, make the statement, test, note the change, clear, retest."},{"name":"Neurological Reflex Technique","area":"Specialised Kinesiology","source":"EP&SK_SKIntroTechniquesv1","steps":[],"prose":[],"what":"Emotional Stress Release, described by Terrence J. Bennett DO in 1956 as the Neurological Reflex Technique, for handling stress.","why":"Under stress the body goes through biochemical changes, and one effect is the imprinting of negative factors that keep the stress in place.","when":"When the presenting stress is emotional or physical and the pattern has become fixed rather than passing."},{"name":"Surrogate Testing","area":"Specialised Kinesiology","source":"EP&SK_TappingTheGiantWithinv2","steps":[],"prose":[]},{"name":"Creating Your Future (CYF)","area":"Time Line Therapy","source":"NLP&TT&TLT_3. TLT Manual","steps":["Client and coach set date for next meeting"],"prose":["Elicit values and hierarchy, Metaprograms, Determine VL thinking, strategies, negative","anchors, and anything else related to what prevents you from achoieving his outcomes.","As you do this, begin to develop a long range plan for you, say up to several months in","your mind. Once you have begun to develop the plan you can begin to hint at it and test out"],"what":"Putting an event in your future in a way that creates it happening — one of the major Time Line Therapy techniques.","why":"It is the future-facing half of the model, and in an ongoing coaching relationship it is how barriers to your success are eliminated and doubts replaced with certainty.","when":"In the ongoing phase, once goals and tasks for the coming week exist: the coach runs CYF to remove the barriers to those goals.","integration":"It follows the clearing work: early sessions remove emotions and decisions, later ones are more goal setting and tasking, with CYF doing the clearing in front of the goal.","outcome":"Certainty rather than doubt: the coach eliminates doubts and brings you to certainty, then goals and tasks are restated and agreed."},{"name":"Dissociative Technique","area":"Time Line Therapy","source":"NLP&TT&TLT_3. TLT Manual","steps":[],"prose":[],"what":"Shifting viewpoint and viewing an internal representation from a dissociated position — observing rather than being inside it.","why":"It takes the charge off a negative emotion, which is why the phobia model is built on it.","when":"When the material is too charged to enter associatively, or when the aim is to reduce intensity rather than process the memory."},{"name":"The Breakthrough Process","area":"Time Line Therapy","source":"NLP&TT&TLT_TIME LINE THERAPY™ - THE BREAKTHROUGH PROCESS","steps":[],"prose":[]},{"name":"Time Line Therapy — anxiety","area":"Time Line Therapy","source":"NLP&TT&TLT_3. TLT Manual","steps":["“Where are you?” (If you is feeling the emotions, you is in the memory","in position 4.)","Whatever you says, “Good, just get up above the Time Line so you are looking","(Pause) “Are you above the Time Line?” (If no, then go back to #2)","If yes, “Good now make sure you are in Position 3. (Pause) Now, where are the"],"prose":["NLP TRAINING MANUAL VERS. 1.5 … 07/2023","Time Line Therapy™ Training Manual","TIME LINE THERAPY® PRACTITIONER TRAINING","IF A CLIENT ASSOCIATES INTO A TRAUMATIC MEMORY"],"what":"Float above the Time Line to fifteen minutes after the successful completion of the event you is anxious about, turn and look back toward now, and check where the anxiety is.","why":"Anxiety is treated as a projection into a future event, so it is dissolved in the future rather than in the past.","when":"Only on a specific event: 'What are you anxious about? What specifically?' If the anxiety has not gone, check whether you is actually imagining it completing successfully.","who":"Where anxiety persists the manual reframes rather than pushes: part of you may believe anxiety is what motivates them, and that part is acknowledged before continuing.","integration":"It uses the same Time Line positions as the emotion work, and can be run event by event if the aim is to clear all anxiety.","outcome":"Test by having you think about what used to make them anxious and notice that there is no anxiety."},{"name":"Time Line Therapy — limiting decision","area":"Time Line Therapy","source":"NLP&TT&TLT_3. TLT Manual","steps":["Anything you can’t feel: If the description you gives you is something, which","Negations: As in the example above, anytime you hear a negation describing anything,","Comparatives: Whenever you hear a comparison, such as “I wish I could make more","All Beliefs: What is not obvious is that any time we have a Limiting Belief we must have"],"prose":["when you “try it on” is something you cannot feel without hallucinating substantially","then you are working with a Limiting Decision. “I just don’t feel happy,” for example,","is a Limiting Decision. Ask, “When did you decide that?”","which might be a Negative Emotion, you should be looking for a Limiting Decision."],"what":"A decision rather than an emotion: float into the event, note the decision made there, preserve the learnings from before the event, then check both the emotion and the decision have gone.","why":"Every presenting problem is one of two things: a negative emotion or a limiting decision. Those are the two the manual works with.","when":"Work with a decision when the description is something you cannot feel without hallucinating ('I just don't feel happy'), a negation ('I'm not capable'), or a comparative ('I wish I could make more money'). Ask: when did you decide that?","who":"For decisions and everyday emotional work. Trauma and phobia have their own dedicated process, as they do for the negative emotion.","integration":"It follows the emotion work: the decision sits underneath the feeling, and the manual's determination page is how you tell which of the two you are dealing with.","outcome":"Checked twice inside the event — the emotion, and then the decision: 'did it disappear, too?'"},{"name":"Time Line Therapy — negative emotions","area":"Time Line Therapy","source":"NLP&TT&TLT_3. TLT Manual","steps":["“I’d like to ask your unconscious mind to float up in the air, above your Time Line, into the","“Float back up above the Time Line and go to Position #3, well before the beginning of the","“Now where is the emotion? 1 Where did it go? That’s right, it disappeared.”","“Just float right down into the event and notice that the emotion has disappeared. Is the","“Now, come back to now, above your Time Line only as quickly as you can let go of all the"],"prose":["Procedure:","past and down into the event—right into Position #4, looking through your own eyes, and","(pause) when you’re there, notice the emotion that’s present.”","event, or any of the events that led to that event, and turn and look toward now. Ask your"],"what":"Float above the Time Line to a position above and before the event, ask the unconscious mind for the learnings that let the emotion go, then float down inside the event and check whether the emotion is still there.","why":"Releasing a negative emotion is one of the major techniques, and the manual notes this is also the order in which to release them: anger, sadness, fear, hurt, guilt.","when":"When you presents a negative emotion attached to a specific past event. The manual's own note: this is not for trauma or phobia.","who":"For the five emotions the manual releases in order — anger, sadness, fear, hurt, guilt. Trauma and phobia have their own dedicated process, as the manual says at the top of the procedure.","integration":"It sits in the sequence of major techniques: elicit the Time Line, find the root cause, release the emotion, then remove the limiting decision it left behind.","outcome":"Success is checked inside the event itself: float back down to the event looking through your own eyes and check whether the emotion is still there."},{"name":"Charts","area":"Vibrational Medicine","source":"EP&SK_NSD_CMA Pendulum Charts","steps":[],"prose":[],"what":"The CMA Master Chart, worked with a calibrated pendulum: clarify the area of life, whether it is a current stress or a goal that is not congruent, test SUE and VOC, then test emotion (self, others, life circumstances), meridian, chakra and aura level, and the technique to clear it.","why":"It is how energetic blockages are found before work begins — a stuck you may be unconsciously sabotaging themselves, and the chart is what checks that safely.","when":"At the commitment step: four yes/no questions are checked with the chart before the coaching process proceeds, and again to choose the technique for a stress or outcome.","who":"The manual is explicit that permission is tested before clearing anything — 'check you have permission to clear this now'.","integration":"It sits in front of every other technique: the chart names the meridian, chakra and aura level, then picks the technique. Retest SUE and VOC afterwards.","outcome":"Retest the stress or goal with SUD and VOC after the technique, and bring the awareness back to you with a metaphor."},{"name":"Colour & Light","area":"Vibrational Medicine","source":"EP&SK_EP&SKManual2024v3","steps":[],"prose":[],"what":"Colour as the language of the aura: the field is described in layers, each associated with particular colours, and shifts in those colours are read as information about the person's state. Aura and chakra balancing work on the same reading.","why":"It gives the practitioner a second, visual vocabulary for what the pendulum and the hands report.","when":"When the reading is about the state of the field rather than a specific complaint.","integration":"Colour therapy and light therapy are not in the material — the honest content here is aura colour and chakra balancing.","outcome":"A reading you can be shown and re-checked later.","how":"Read the layers from the physical outward, note the colours, and balance the chakra the colour points to."},{"name":"Designing a Pendulum Chart","area":"Vibrational Medicine","source":"EP&SK_EP&SKManual2024v3","steps":[],"prose":[]},{"name":"Frequency & Sound","area":"Vibrational Medicine","source":"","steps":[],"prose":[],"what":"Sound as the delivery of frequency — tuning forks, chant and music used to change the note a body is holding. The manual states the premise and names the instruments but teaches no protocol yet.","why":"If a person vibrates at a certain frequency, sound is the most direct way to move it."},{"name":"Pendulum Work","area":"Vibrational Medicine","source":"EP&SK_EP&SKManual2024v3","steps":[],"prose":[],"what":"Vibrational healing with a pendulum: everything, including the body, has a frequency, and disruptions in it show as physical or emotional discomfort. The pendulum detects and corrects the imbalance — it is a receiver and transmitter of unseen influence, and the same instrument under another name is dowsing.","why":"It turns an unmeasurable field into yes/no answers you can act on: it clears a room, finds what is lost, and reads the body when nothing else will say.","when":"When a question can be answered by yes or no and the field is the only place the answer exists — including choosing between options with the CMA Master Chart.","who":"you who ask for it; it reads as odd to the purely physical-minded.","integration":"The manual pairs it directly with the CMA Master Chart: the pendulum answers, the chart tells you what the answer refers to.","outcome":"An answer you can re-ask, and a field cleared where the swing said it was heavy.","how":"Calibrate it, hold it still, ask a single closed question, and let the swing answer; then confirm by muscle testing before you act."}];
 </script>
 <script>
-/* Living Atlas — workbench: every technique outlined in each course,
-   with the step lines written out in order. No invented steps. */
-(function () {
-  const LIB = window.LA_LIBRARY || [];
-  const TOOLS = window.LA_TOOLS || [];
-  const $ = s => document.querySelector(s);
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const AREAS = [];
-  LIB.forEach(t => { if (AREAS.indexOf(t.area) === -1) AREAS.push(t.area); });
-  AREAS.sort();
-  const total = LIB.length;
+/* Living Atlas — workbench, hand-written entries.
+   The generated catalogue (workbench-catalogue.js) carries what the manuals say.
+   This file carries the session protocols that were never written down as one page:
+   the band aid, its two variants, and the measurement and safety notes around them. */
+window.LA_EXTRA = [
 
-  let course = 'all';
-  let query = '';
+  /* ---------------------------------------------------------------- band aid */
+  {
+    id: 'band-aid', area: 'Protocols', name: 'The Band Aid', featured: true,
+    source: 'Session order, written for the bench',
+    what: 'One pass through every clearing tool in the order that keeps the body ahead of the mind. It is the patch you put on a single issue when there is no time for a full programme: talk first, measure, make the body testable, balance the element, then clear with four different instruments, then install and close.',
+    why: 'Most sessions fail on order rather than on tool. Regulation comes before tapping, tapping before the choice, the choice before the installation. Measuring between every step means you can see which layer the charge was actually living in — and you stop tapping a target that has already gone.',
+    when: 'A single named issue, when the hour is short, or as the first pass before a deeper protocol. Also the right shape when the symptom has no story yet: the sequence works from the body out.',
+    steps: [
+      'NLP talk. Rapport, then the issue in your own words: what happens, where you feel it, what you want instead. No technique yet — the words you get here are the words you will tap on.',
+      'Measure. SUE and VOC, −10 to +10. Write both numbers down. Every measurement after this is against these two.',
+      'Pre-checks. Switching on (navel and lip line, then navel and K-27s), central meridian zip-ups, hydration. If you skip these, the rest of the sequence is measuring a scrambled circuit.',
+      'Neurolymphatic and neurovascular balance, by horary. Take the hour the symptom is worst, read it against the organ clock, and name the element. Clear the neurolymphatic (Chapman) points for that meridian, then hold the neurovascular points until the pulse settles.',
+      'Measure.',
+      'NAEM. Four points — eyebrow, under the nose, under the lip, chest — held while you hold the issue. One to three rounds.',
+      'Measure.',
+      'Classical EFT. The basic recipe on the same words from step one: set-up, sequence, 9 gamut, sequence.',
+      'Measure.',
+      'TAT. The Tapas Acupressure Technique, on the statement the issue produced — the same sentence, held at the points, until it stops being true.',
+      'Measure.',
+      'CHOICES. The choice statement, tapped: what you want instead, in your own words, believable or made believable with "open to the possibility".',
+      'Measure.',
+      'Positive EFT. Install the positive: tap the same points on the good state, not on the problem.',
+      'Measure.',
+      'Loving-kindness meditation. Five minutes, outward then back to yourself. It closes the sequence on warmth rather than on a cleared void.',
+      'Measure, and close. Compare with the opening numbers, name the one thing that moved and the one thing that did not, set one practice for the week.'
+    ],
+    who: 'Anyone who can name a target and hold it for ninety seconds. Not for acute crisis, not for a first session of trauma work, and not as a substitute for medical care — the sequence moves charge, it does not diagnose.',
+    integration: 'This is the trunk, not the whole tree. Swap instruments, keep the order: TLT instead of EFT when the charge is attached to a memory, hypnosis after the pre-checks when the target will not surface awake, tarot or a pendulum chart before step two when the target itself is the question. Every step is a tool in this bench — open it for the fields.',
+    outcome: 'SUE moves at least two points and VOC at least two, the movement survives re-naming the original complaint at the end, and the closing practice is one you would actually do. If a step moves nothing, say so — that is information about the layer, not a failure of the tool.'
+  },
+  {
+    id: 'band-aid-divination', area: 'Protocols', name: 'The Band Aid, opened with tarot and pendulum',
+    source: 'Session order, written for the bench',
+    what: 'The same sequence with two steps in front of it: a card to name the target, and a pendulum chart to check it. Both are mirrors for what the body has already said — they choose the wording and confirm the element, they do not decide anything.',
+    why: 'The hardest part of the band aid is the first line: what exactly are we working on. A card gives you an image in ninety seconds and a sentence you did not rehearse, and the pendulum chart settles the element when the horary hour is ambiguous.',
+    when: 'When the presenting complaint is vague, when you are circling the same three explanations, or when the person thinks in images rather than in symptoms. Not when the target is already sharp — then the cards only slow you down.',
+    steps: [
+      'Draw a card, face down, and turn it. Describe the image before you interpret it, then say what in it matches the body.',
+      'Name the target from the card in one sentence. That sentence replaces the complaint for the rest of the session.',
+      'Open the CMA pendulum charts. Calibrate first on a question you know the answer to, then ask one question per column: which element, then which layer.',
+      'Measure. SUE and VOC, −10 to +10.',
+      'Pre-checks: switching on, central meridian zip-ups, hydration.',
+      'Neurolymphatic and neurovascular balance for the element the chart confirmed, or the horary hour if it disagreed — record which one won.',
+      'Then the sequence unchanged: measure, NAEM, measure, classical EFT, measure, TAT, measure, CHOICES, measure, positive EFT, measure, loving-kindness, measure, close.',
+      'Close by turning the original card back over: read it against the numbers you opened with.'
+    ],
+    who: 'People who work well in symbol, and people who are stuck in explanation. Not for anyone who will treat the card as a verdict — the frame is stated before the first draw.',
+    integration: 'The card is the tarot page in this atlas, the charts are the pendulum catalogue on this bench. Both sit inside step one of the standard sequence: they change the wording of the target, not the order of the work.',
+    outcome: 'The same test as the standard band aid, plus one: the sentence the card produced should still be recognisable at the close. If it has dissolved, that is the finding.'
+  },
+  {
+    id: 'band-aid-hypnosis', area: 'Protocols', name: 'The Band Aid, with hypnosis inside it',
+    source: 'Session order, written for the bench',
+    what: 'The same sequence with trance used where it does the most and costs the least: after the pre-checks, instead of the middle of the clearing block — or at the very end, to install the choice under trance.',
+    why: 'Trance is a state, not a technique: it makes suggestion land and it makes a target surface. Put it too early and you are tapping in a state you have not measured; put it too late and you have already installed the choice awake, which is usually enough.',
+    when: 'Two honest uses. First, when the target will not come into words awake — go into light trance after step three, get the sentence, come out, then continue the sequence. Second, when the choice from step twelve will not hold — re-enter and give it as a post-hypnotic suggestion with a future-pace.',
+    steps: [
+      'Run the band aid to step three as written: talk, measure, pre-checks.',
+      'Decide the use: target-finding, or installation. Never both in one pass.',
+      'Consent and contract in the same breath: you will hear everything, you can stop at any point, and you will come out at the end.',
+      'Induction to light trance — progressive release or eye-fixation, whichever the suggestibility test pointed at.',
+      'Target-finding: ask for the sentence, take the first answer, emerge fully, then resume at step four. Installation: give the choice as a suggestion, future-pace it twice, then emerge and measure.',
+      'Continue the sequence from where you left it, with the same measurement between steps.',
+      'Emerge completely before the close: oriented to the room, name, date, and a glass of water. Never end a session in trance.'
+    ],
+    who: 'Adults who want it and understand it. Not for anyone presenting with psychosis, dissociative disorder, intoxication, or untreated epilepsy without clinical advice — and past-life regression is not a first-line tool in a single-issue session.',
+    integration: 'Hypnosis sits inside the band aid, not beside it: it changes how the target is found and how the choice is installed, and it leaves the measuring and the body work exactly where they were.',
+    outcome: 'For target-finding: a sentence you did not have before, and a measurable drop after the clearing that follows. For installation: the choice still fires a week later, when you are not in the room.'
+  },
 
-  const hit = (text) => !query || String(text).toLowerCase().indexOf(query) > -1;
+  /* ------------------------------------------------------- measurement + safety */
+  {
+    id: 'sue-voc', area: 'Assessment tools', name: 'SUE and VOC — measuring the charge',
+    source: 'EP&SK Manual 2024 v3, Choices and TOD worksheets',
+    what: 'Two numbers, both on a −10 to +10 scale. SUE is the Subjective Unit of Experience — how strong the pain, stress or restriction is. VOC is the Validity of Cognition — how believable it is that you will get what you want.',
+    why: 'Without a number, every session is a conversation about how it feels now. With two numbers you can see which instrument moved the charge, whether the movement held, and where to go next instead of guessing.',
+    when: 'Before the first technique and after every step of the sequence. Also at the close, and again a week later if you get the chance.',
+    steps: [
+      'Ask for the number, not for a description: "on a scale of minus ten to plus ten, where is it right now?"',
+      'Take the first answer. Do not negotiate it and do not explain the scale twice.',
+      'Record SUE and VOC separately — they move independently, and the gap between them is the finding.',
+      'Re-ask with the identical wording after each step. Changing the question changes the answer.',
+      'At the close, compare against the opening numbers and name the one that did not move.'
+    ],
+    who: 'Anyone who can use a number. For children, use a line on the floor or five faces instead of a scale.',
+    integration: 'The measurement layer under EFT, NAEM, TAT, CHOICES, positive EFT and every TLT pass. The band aid is built on it: no step without a number either side.',
+    outcome: 'A movement of two points or more is worth calling a change; under two is noise. A rise is also information — something the step touched is still loaded.'
+  },
+  {
+    id: 'neurolymph-neurovascular', area: 'Specialised Kinesiology',
+    name: 'Neurolymphatic and neurovascular balance, by horary',
+    source: 'EP&SK Manual 2024 v3, SK techniques',
+    what: 'Two point systems on the same meridian. The neurolymphatic (Chapman) reflexes are cleared by massage; the neurovascular (Bennett) points are held until the pulse settles. The horary clock tells you which meridian to work.',
+    why: 'It is the step that makes the rest of a session possible: a meridian that is congested will not hold a correction, and a person whose reflexes are not balanced will keep testing the same way no matter which tool you use.',
+    when: 'Before the clearing block of any session, when the horary hour points at one element, or when the same symptom keeps returning to the same organ clock window.',
+    steps: [
+      'Ask when the symptom is worst, by the hour.',
+      'Read the hour against the organ clock and name the meridian and its element.',
+      'Confirm with one more sign — emotion, taste, colour, or the muscle that tests weak.',
+      'Clear the neurolymphatic points for that meridian: firm massage, small circles, until the tenderness drops.',
+      'Hold the neurovascular points for the same meridian, lightly, until you feel the pulse change under your fingers.',
+      'Re-test the indicator muscle, then measure SUE and VOC before moving on.'
+    ],
+    who: 'Anyone, with consent to touch. Avoid deep pressure over inflamed or injured tissue, varicose veins, and on anyone on anticoagulants — light contact is enough for the vascular points.',
+    integration: 'The body layer under the band aid, and the physical half of the five-element map: the element from the wheel, the hour from the horary clock, the points from here.',
+    outcome: 'The indicator muscle holds, the point is no longer tender to the same pressure, and the SUE number has moved before any tapping has been done.'
+  },
+  {
+    id: 'hypnosis-frame', area: 'Hypnosis', name: 'The frame before trance — what gets left out',
+    source: 'Written for the bench',
+    what: 'The list of things that are usually skipped when hypnosis is taught quickly: consent, contraindications, the plan for an abreaction, the emergence, and what you are allowed to claim afterwards.',
+    why: 'Every one of these is the difference between a state change and an incident. Trance is easy; the frame is the craft.',
+    when: 'Before the first induction with any new person, and again whenever the work moves from relaxation into regression.',
+    steps: [
+      'Consent, in plain words: what trance is, what it is not, that you will hear everything, that you can stop at any moment, that you will be brought out.',
+      'Screen: psychosis, dissociative disorder, epilepsy, intoxication, pregnancy with medical complications, recent surgery, and any current psychiatric care — check with the clinician, not around them.',
+      'Agree the signal for stopping, and the signal for "slow down", before the eyes close.',
+      'Have an abreaction plan: what you will say, how you will ground, when you stop and orient instead of pushing on.',
+      'Say what you will not do: no suggestion that removes a symptom the medical work has not explained, no memory offered as fact, no past-life material presented as history.',
+      'Emerge fully at the end of every trance: count up, orient to the room, name, date, water. Never send anyone out still in trance.',
+      'Write the note: depth reached, suggestion given, emergence, and the numbers before and after.'
+    ],
+    who: 'The practitioner, before the person in the chair. This entry exists for the gap between the manual and the room.',
+    integration: 'Sits under every hypnosis entry on this bench — pre-talk, induction and trance depth, the scripts, past-life regression — and under the band aid variant that uses trance for target-finding or installation.',
+    outcome: 'Consent on record, screening done, an emergence that leaves the person oriented, and no claim made about the session beyond what changed and what was measured.'
+  },
 
-  function entryMatches(e) {
-    return hit(e.name) || hit((e.steps || []).join(' ')) || hit(e.from);
+  /* ------------------------------------------------------------- pendulum charts */
+  {
+    id: 'cma-pendulum-charts', area: 'Assessment tools', name: 'CMA Pendulum Charts',
+    source: 'NSD CMA Pendulum Charts — twelve charts', charts: true,
+    what: 'Twelve charts from the manual in one catalogue: the master chart, the energy psychology toolkit, kinesiology and ESR, the five elements, meridians, the aura, the tarot major arcana, astrology, the dial, numerology, the seven chakras and the time line.',
+    why: 'A chart turns a vague question into a column of named options, and it keeps the answer visible while you work. The master chart is the one to learn; the rest are faster for a single decision.',
+    when: 'After the question is clear and before the tool is chosen — particularly for the element, the layer, or which of two protocols to run.',
+    steps: [
+      'Set the contract first: what yes, no, not now and not this will look like for this person, today.',
+      'State one question, then pick the chart that holds the options for it.',
+      'Calibrate on a question whose answer you already know.',
+      'Ask one question per column. Never compound two decisions into one swing.',
+      'Write the answer down, then check it in the body before acting on it.',
+      'Swipe to the next chart only when the question changes.'
+    ],
+    who: 'Anyone who accepts the frame. Not as evidence, not as a diagnosis, and not as a substitute for the medical question.',
+    integration: 'The divination layer of the band aid variant: it names the element that the neurolymphatic step then works, and it can pick between two protocols that would both fit.',
+    outcome: 'A named answer that the body agrees with — the muscle holds, the person nods, the symptom fits the element. An answer nobody agrees with is a mis-asked question, not a verdict.'
   }
 
-  function areaBlock(area, ai) {
-    const list = LIB.filter(t => t.area === area && entryMatches(t));
-    if (!list.length) return '';
-    return '<section class="wb-course">' +
-      '<div class="sec-head"><h3 style="margin:0">' + esc(area) + '</h3>' +
-      '<span class="note">' + list.length + ' techniques</span></div>' +
-      '<div class="wbgrid">' + list.map(t =>
-        '<button class="wbcard" data-li="' + LIB.indexOf(t) + '">' +
-          '<span class="wb-mod">' + esc(t.area) + '</span>' +
-          '<span class="wb-name">' + esc(t.name) + '</span>' +
-          '<span class="wb-meta">' + ((t.steps || []).length ? (t.steps.length + ' quoted steps') : 'quoted description') + '</span>' +
-        '</button>').join('') + '</div></section>';
+];
+</script>
+<script>
+/* Living Atlas — workbench fills.
+   Fields the atlas left open on techniques that do carry steps. Written on the bench,
+   kept in coach format, never presented as the manual's own words. */
+window.LA_FILL = {
+
+  'Parts Integration': {
+    who: 'When two parts are genuinely in conflict and both can be named. Not for a person who cannot yet tell the parts apart — that is rapport work first.',
+    outcome: 'The two parts can be described in one sentence without argument, the behaviour that carried the conflict is no longer needed, and a future-pace holds without objection.'
+  },
+  'Resource Anchor (Ring of Power)': {
+    who: 'Anyone who has at least one good state to borrow. Not on a person in acute distress — anchor work needs a nervous system that can hold a positive for ten seconds.',
+    outcome: 'The anchor fires on its own, in a different place from where it was set, and the state arrives within one breath.'
+  },
+  'Strategy Elicitation': {
+    who: 'When a behaviour is repeatable and the person can describe it — a decision, a purchase, a habit. Not for a one-off event.',
+    outcome: 'You can run the sequence back to the person in their own words and they agree you have it, including the step that fails.'
+  },
+  'Swish Pattern': {
+    who: 'For a single triggered response with a clear cue. Not for grief, not for trauma, and not before the charge has been cleared.',
+    outcome: 'The cue now pulls the new image without effort, and the old one has dropped out of the front of the mind.'
+  },
+  'The Meta Model': {
+    who: 'In history-taking and whenever a sentence is doing too much work: always, never, everyone, must. Not as a debate tool mid-clearing.',
+    outcome: 'The person has said the thing in a smaller, more specific sentence, and the charge in the room has moved with the wording.'
+  },
+  'The Milton Model': {
+    who: 'In trance and in suggestion, after rapport. Not before you know the outcome you are suggesting.',
+    outcome: 'The suggestion lands without argument — the person reports the change as their own idea, which is the point.'
+  },
+  'Creating Your Future (CYF)': {
+    who: 'At the end of a programme, when the past charge has already been released. Not as an opener, and not while an old memory is still live.'
+  },
+  'Emerging Script': {
+    why: 'Every trance has an end, and the end is what the person carries into the room afterwards. A sloppy emergence undoes an hour of good work.',
+    who: 'Every session that used trance, without exception, including the short ones.',
+    integration: 'The last move of every hypnosis script on this bench: induction, work, future-pace, emerge, orient, ground.'
+  },
+  'Performance Enhancement Process': {
+    why: 'It is the hypnosis protocol that carries a rehearsal into the body before the event, rather than repairing it afterwards.',
+    who: 'Performers, athletes, speakers — anyone with a dated event ahead. Not for a person whose anxiety is about the event being unsafe.',
+    integration: 'Sits after clearing (EFT or TLT) and before the event, with the anchor work as its landing.'
+  },
+  'Awareness of Strengths': {
+    integration: 'The assessment half of the positive-psychology block: awareness, then use, then the goal work that puts them to work.'
+  },
+  'Using Strengths to Reach Goals': {
+    who: 'After the strengths have been named knowingly. Not as an opener with someone who cannot yet see one.',
+    integration: 'Follows awareness of strengths and hands on to SMART goals.'
+  },
+  'The Happiness Pie': {
+    who: 'Anyone who will accept that the number is a starting point, not a verdict.',
+    integration: 'A framing tool, used before the strengths work, to show how much of the pie is actually in the person\'s hands.'
+  },
+  '3 Blessings: What Went Well': {
+    who: 'A daily practice, not a session tool. Give it as homework and ask for it back next time.',
+    integration: 'The closing practice of the positive-psychology block, and a good landing after the band aid.'
+  },
+  'Loving-Kindness Meditation': {
+    who: 'Anyone who can sit for five minutes. Not for a person in acute grief on the first pass — start with someone easy, not with the difficult one.'
+  },
+  'CHOICES': {
+    who: 'After a negative round has moved the charge. Not as the first thing you do with an untouched problem — a choice offered to a full charge is a borrowed sentence.'
+  },
+  'TAPAS': {
+    who: 'When the standard round is not shifting the charge, or when the issue has no words yet.',
+    outcome: 'The statement held at the points stops being true in the body, and the SUE number has moved without any tapping.'
+  }
+};
+</script>
+<script>
+/* Living Atlas — workbench.
+   Three sources, one catalogue:
+     LA_CATALOGUE  the atlas, generated from the mind map: 129 techniques with whatever
+                   steps and coach fields the manuals actually answer
+     LA_TOOLS      the sixteen NSD tools in coach format (flow charts page)
+     LA_EXTRA      hand-written protocols: the band aid and its variants, measurement,
+                   the hypnosis frame, the pendulum chart catalogue
+     LA_FILL       coach fields written on the bench where the atlas left them open
+   Nothing is invented here: an unanswered field says so. */
+(function () {
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const CAT = window.LA_CATALOGUE || [];
+  const TOOLS = window.LA_TOOLS || [];
+  const EXTRA = window.LA_EXTRA || [];
+  const FILL = window.LA_FILL || {};
+
+  const NSD_AREA = 'NSD — coach format';
+  const ALL = [];
+
+  // 1. hand-written protocols first
+  EXTRA.forEach(e => ALL.push(Object.assign({}, e)));
+
+  // 2. the NSD tools, already in coach format
+  TOOLS.forEach(t => ALL.push({
+    id: t.id, area: NSD_AREA, name: t.name,
+    source: 'NSD Coach Resource Manual · flow charts',
+    what: t.what, why: t.why, when: t.when, who: t.who,
+    integration: t.integration, outcome: t.outcome,
+    steps: (t.how || []).slice(),
+    extra: [t.tcm, t.huna, t.hermetic].filter(Boolean)
+  }));
+
+  // 3. the atlas catalogue
+  CAT.forEach(c => {
+    const rec = Object.assign({}, c);
+    const fill = FILL[c.name];
+    if (fill) Object.keys(fill).forEach(k => { rec[k] = fill[k]; });
+    if (!rec.area) rec.area = 'Other';
+    ALL.push(rec);
+  });
+
+  const AREAS = [];
+  ALL.forEach(e => { if (AREAS.indexOf(e.area) === -1) AREAS.push(e.area); });
+  AREAS.sort((a, b) => (a === 'Protocols' ? -1 : b === 'Protocols' ? 1 : a.localeCompare(b)));
+
+  const FIELDS = [
+    ['what', 'What is it?', 0],
+    ['why', 'Why is it important?', 0],
+    ['when', 'When would I use it?', 0],
+    ['who', 'Who benefits, who is it wrong for?', 0],
+    ['integration', 'How does it integrate with the rest?', 0],
+    ['outcome', 'How do I know it worked?', 0]
+  ];
+
+  const steps = e => (e.steps || []).filter(Boolean);
+  const FOUND = (e, k) => String(e[k] || '').trim();
+  const countFields = e => FIELDS.filter(([k]) => FOUND(e, k)).length + (steps(e).length ? 1 : 0);
+  const withSteps = ALL.filter(e => steps(e).length).length;
+
+  let area = 'all';
+  let query = '';
+  let onlySteps = false;
+
+  const hit = t => !query || String(t || '').toLowerCase().indexOf(query) > -1;
+  function matches(e) {
+    if (onlySteps && !steps(e).length) return false;
+    if (!hit(e.name) && !hit(e.area) && !hit(e.what) && !hit(e.source)) {
+      const body = FIELDS.map(([k]) => FOUND(e, k)).join(' ') + ' ' + steps(e).join(' ');
+      if (!hit(body)) return false;
+    }
+    return true;
+  }
+
+  /* ------------------------------------------------------------ catalogue */
+  function card(e, i) {
+    const s = steps(e).length;
+    const f = countFields(e);
+    const what = FOUND(e, 'what');
+    return '<button class="wbcard' + (s ? ' steps' : '') + '" data-i="' + i + '">' +
+      '<span class="wb-name">' + esc(e.name) + '</span>' +
+      (what ? '<span class="wb-what">' + esc(what) + '</span>' : '') +
+      '<span class="wb-meta">' + (s ? '<b>' + s + ' steps</b> · ' : '') + (e.charts ? '<b>12 charts</b> · ' : '') + f + '/7 coach fields</span>' +
+      '</button>';
   }
 
   function render() {
     const root = $('#wbGroups');
     if (!root) return;
     let html = '';
-    AREAS.forEach(a => { if (course === 'all' || a === course) html += areaBlock(a); });
-    const tools = TOOLS.filter(t => hit(t.name) || hit(t.what));
-    if (course === 'all') {
-      html += '<section class="wb-course"><div class="sec-head"><h3 style="margin:0">NSD tools (coach format)</h3>' +
-        '<span class="note">' + tools.length + ' tools from the flow charts</span></div>' +
-        '<div class="wbrows">' + tools.map(t =>
-          '<button class="wbrow" data-tool="' + esc(t.id) + '">' +
-            '<span class="wb-rowname">' + esc(t.name) + '</span>' +
-            '<span class="wb-rowmod">' + esc(t.group) + ' · ' + esc(t.mind) + '</span>' +
-            '<span class="wb-rowsrc">' + t.mins + ' min</span></button>').join('') + '</div></section>';
-    }
+    AREAS.forEach(a => {
+      if (area !== 'all' && area !== a) return;
+      const list = ALL.filter(e => e.area === a && matches(e));
+      if (!list.length) return;
+      const withS = list.filter(e => steps(e).length).length;
+      html += '<section class="wb-sec"><div class="sec-head"><h3 style="margin:0">' + esc(a) + '</h3>' +
+        '<span class="note">' + list.length + (withS ? ' · ' + withS + ' with steps' : '') + '</span></div>' +
+        (a === 'Protocols' ? '<p class="wb-sub">One page each, written to be run in the room.</p>' : '') +
+        '<div class="wbgrid">' + list.map(card).join('') + '</div></section>';
+    });
     root.innerHTML = html || '<p class="small mut">Nothing matches that search.</p>';
+    root.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => open(ALL[Number(b.dataset.i)])));
 
-    root.querySelectorAll('[data-li]').forEach(b =>
-      b.addEventListener('click', () => openEntry(Number(b.dataset.li))));
-    root.querySelectorAll('[data-tool]').forEach(b =>
-      b.addEventListener('click', () => openTool(b.dataset.tool)));
-
-    const count = $('#wbCount');
-    if (count) count.textContent = total + ' techniques across ' + AREAS.length + ' areas';
+    const c = $('#wbCount');
+    if (c) c.textContent = ALL.length + ' techniques · ' + AREAS.length + ' areas';
+    const s = $('#wbSteps');
+    if (s) s.textContent = withSteps + ' with written steps';
   }
 
-  function panel(html) {
+  /* ---------------------------------------------------------------- panel */
+  function open(e) {
     const p = $('#wbPanel');
-    if (!p) return;
-    p.innerHTML = html + '<div class="actions" style="margin-top:16px">' +
+    if (!p || !e) return;
+    const rows = [];
+    rows.push(['what', 'What is it?', FOUND(e, 'what')]);
+    rows.push(['why', 'Why is it important?', FOUND(e, 'why')]);
+    rows.push(['when', 'When would I use it?', FOUND(e, 'when')]);
+
+    const st = steps(e);
+    let how = '';
+    if (st.length) how += '<ol class="wb-steps">' + st.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>';
+    if (FOUND(e, 'how')) how += (st.length ? '<p class="small" style="margin:12px 0 0">' : '<p style="margin:0">') + esc(FOUND(e, 'how')) + '</p>';
+    if (!how) how = '<p class="wb-todo">The material names it without numbering the steps. Set them from a session, or keep it as a reference.</p>';
+
+    rows.push(['who', 'Who benefits, who is it wrong for?', FOUND(e, 'who')]);
+    rows.push(['integration', 'How does it integrate with the rest?', FOUND(e, 'integration')]);
+    rows.push(['outcome', 'How do I know it worked?', FOUND(e, 'outcome')]);
+
+    let body = rows.map(([k, label, v]) =>
+      '<div class="wb-field' + (v ? '' : ' wide') + '"><dt>' + esc(label) + '</dt><dd>' +
+      (v ? esc(v) : '<span class="wb-todo">Not answered in the material.</span>') + '</dd></div>').join('');
+    body += '<div class="wb-field wide"><dt>How do I facilitate it?</dt><dd>' + how + '</dd></div>';
+    if ((e.extra || []).length) {
+      body += '<div class="wb-field wide"><dt>The three layers</dt><dd class="small">' +
+        e.extra.map(x => esc(x)).join(' <span style="opacity:.3">·</span> ') + '</dd></div>';
+    }
+
+    p.innerHTML = '<div class="sec-head"><h2 style="margin:0">' + esc(e.name) + '</h2>' +
+      '<span class="note">' + esc(e.area) + '</span></div>' +
+      '<p class="small mut" style="margin:0 0 14px">' + (FOUND(e, 'what') ? '' : '') +
+      (countFields(e) + '/7 coach fields answered' + (st.length ? ' · ' + st.length + ' steps' : '')) + '</p>' +
+      '<dl class="wb-fields">' + body + '</dl>' +
+      (e.source ? '<p class="wb-src">Source: ' + esc(e.source) + '</p>' : '') +
+      '<div class="wb-actions">' +
+      (e.charts ? '<button class="btn sm" id="wbCharts" type="button">Open the charts</button>' : '') +
       '<button class="btn sm ghost" id="wbClose" type="button">Close</button></div>';
     p.classList.remove('hidden');
     const c = $('#wbClose');
     if (c) c.addEventListener('click', () => p.classList.add('hidden'));
+    const ch = $('#wbCharts');
+    if (ch) ch.addEventListener('click', () => openCharts(0));
     p.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  const FIELDS = [
-    ['what', 'What is it?'],
-    ['why', 'Why is it important?'],
-    ['when', 'When would I use it?'],
-    ['how', 'How do I facilitate it?'],
-    ['who', 'Who might benefit, and when might it be inappropriate?'],
-    ['integration', 'How does it integrate with other models and modalities?'],
-    ['outcome', 'How do I establish whether it has been effective?']
-  ];
+  /* -------------------------------------------------------------- band aid */
+  const BA = ['band-aid', 'band-aid-divination', 'band-aid-hypnosis'];
+  const BA_LABEL = { 'band-aid': 'Standard', 'band-aid-divination': 'Tarot + pendulum', 'band-aid-hypnosis': 'With hypnosis' };
+  let baAt = 0;
 
-  const PHASES = [
-    ['assess', 'Assess'], ['clear', 'Clear'], ['recalibrate', 'Recalibrate'], ['integrate', 'Integrate']
-  ];
+  const MEASURE = /^measure\.\s*$/i;
 
-  function workflowStrip(place) {
-    const at = place ? place[0] : '';
-    return '<div class="wb-flow">' + PHASES.map(([id, label], i) =>
-      '<span class="wb-step' + (id === at ? ' on' : '') + '"><b>' + (i + 1) + '</b>' + esc(label) + '</span>').join('') +
-      '</div>' + (place ? '<p class="small mut" style="margin:8px 0 0">' + esc(place[1]) + '</p>' : '');
-  }
-
-  function openEntry(li) {
-    const e = LIB[li];
-    if (!e) return;
-    const steps = e.steps || [], prose = e.prose || [];
-    const place = PLACE[e.name];
-
-    // What we can state from the source; the rest is flagged, never invented.
-    const given = {
-      how: (steps.length ? '<div class="tiny mut" style="margin:0 0 6px">Steps, in order</div>' +
-        '<ol class="wb-steps">' + steps.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>' : '') +
-        (prose.length ? '<div class="tiny mut" style="margin:14px 0 6px">In its own words</div>' +
-          '<div class="wb-prose">' + prose.map(t => '<p class="small">' + esc(t) + '</p>').join('') + '</div>' : '')
-    };
-
-    const rows = FIELDS.map(([key, label]) => {
-      const body = given[key] || '<p class="wb-todo">To be added from your notes.</p>';
-      return '<div class="wb-field"><dt>' + esc(label) + '</dt><dd>' + body + '</dd></div>';
+  function renderBandAid() {
+    const tabs = $('#baTabs'), flow = $('#baFlow');
+    if (!tabs || !flow) return;
+    tabs.innerHTML = BA.map((id, i) => {
+      const e = ALL.filter(x => x.id === id)[0];
+      return '<button class="ba-tab' + (i === baAt ? ' on' : '') + '" data-ba="' + i + '" role="tab" type="button">' +
+        esc(BA_LABEL[id] || (e && e.name) || id) + '</button>';
     }).join('');
+    tabs.querySelectorAll('[data-ba]').forEach(b => b.addEventListener('click', () => {
+      baAt = Number(b.dataset.ba); renderBandAid();
+    }));
 
-    panel('<div class="sec-head"><h2 style="margin:0">' + esc(e.name) + '</h2>' +
-      '<span class="note">' + esc(e.area) + '</span></div>' +
-      '<div class="wb-flowbox"><div class="tiny mut">Where it sits in the workflow</div>' +
-        workflowStrip(place) + '</div>' +
-      '<dl class="wb-fields">' + rows + '</dl>' +
-      '<p class="small mut" style="margin:14px 0 0">Fields marked "to be added" are waiting for your notes.</p>');
+    const e = ALL.filter(x => x.id === BA[baAt])[0];
+    if (!e) { flow.innerHTML = ''; return; }
+    let n = 0, html = '';
+    steps(e).forEach(s => {
+      if (MEASURE.test(s)) {
+        html += '<li class="ba-measure" style="grid-template-columns:1fr"><span>SUE · VOC, −10 to +10</span></li>';
+        return;
+      }
+      n++;
+      html += '<li class="ba-step"><span class="ba-num">' + n + '</span><span class="ba-txt">' + esc(s) + '</span></li>';
+    });
+    flow.innerHTML = html;
   }
 
-  function openTool(id) {
-    const t = TOOLS.filter(x => x.id === id)[0];
-    if (!t) return;
-    panel('<div class="sec-head"><h2 style="margin:0">' + esc(t.name) + '</h2>' +
-      '<span class="note">NSD · ' + esc(t.group) + ' · ' + esc(t.mind) + ' · ' + t.mins + ' min</span></div>' +
-      '<p class="small" style="margin:0 0 8px"><strong>What:</strong> ' + esc(t.what) + '</p>' +
-      '<p class="small" style="margin:0 0 8px"><strong>When:</strong> ' + esc(t.when) + '</p>' +
-      '<ol class="wb-steps">' + (t.how || []).map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' +
-      '<p class="small mut" style="margin:12px 0 0"><strong>Outcome:</strong> ' + esc(t.outcome) + '</p>');
+  /* -------------------------------------------------------- pendulum charts */
+  const CHARTS = [
+    ['01-master-chart', 'CMA Master Chart', 'Everything on one dial: modality, element, chakra, layer, yes / maybe / no.'],
+    ['02-energy-psychology-toolkit', 'Energy Psychology Toolkit', 'The tapping family and which one to reach for.'],
+    ['03-kinesiology-esr', 'Kinesiology & ESR', 'Muscle, reflex and ESR techniques as named options.'],
+    ['04-five-elements', 'The Five Elements', 'Element, colour, sound, emotion and virtue, as a column to swing over.'],
+    ['05-meridians', 'Meridians', 'The twelve meridians and their pairs.'],
+    ['06-aura', 'The Aura', 'Layers of the field, and what each one carries.'],
+    ['07-tarot-major-arcana', 'Tarot — Major Arcana', 'Balanced, more of, less of: the trumps as a chart.'],
+    ['08-astrology', 'Astrology', 'Planets and points, for the question the chart already raised.'],
+    ['09-the-dial', 'The Dial', 'The bare dial: congruent, maybe, non-congruent, with witness.'],
+    ['10-numerology', 'Numerology', 'Destiny, soul urge, personality, birthday.'],
+    ['11-seven-chakras', 'The Seven Chakras', 'Balanced, more of, less of, for each centre.'],
+    ['12-time-line-therapy', 'Time Line Therapy', 'The line by year and trimester, for a date.'],
+  ];
+
+  let pcAt = 0, pcOpenFlag = false;
+  const pcImg = () => $('#pcImg');
+
+  function paintChart() {
+    const [file, title, cap] = CHARTS[pcAt];
+    const img = pcImg();
+    if (img) {
+      img.src = 'pendulum/' + file + '.jpg';
+      img.alt = title + ' — pendulum chart';
+    }
+    const t = $('#pcTitle'); if (t) t.textContent = title;
+    const c = $('#pcCap'); if (c) c.innerHTML = '<b>' + esc(title) + '</b> · ' + esc(cap);
+    const dots = $('#pcDots');
+    if (dots) {
+      dots.innerHTML = CHARTS.map((_, i) => '<button data-pc="' + i + '" class="' + (i === pcAt ? 'on' : '') + '" aria-label="Chart ' + (i + 1) + '"></button>').join('');
+      dots.querySelectorAll('[data-pc]').forEach(b => b.addEventListener('click', () => { pcAt = Number(b.dataset.pc); paintChart(); }));
+    }
+    // preload the neighbours so a swipe is instant
+    [pcAt + 1, pcAt - 1].forEach(i => {
+      if (i >= 0 && i < CHARTS.length) { const p = new Image(); p.src = 'pendulum/' + CHARTS[i][0] + '.jpg'; }
+    });
   }
 
+  function openCharts(at) {
+    pcAt = at || 0;
+    const o = $('#pcOverlay');
+    if (!o) return;
+    o.hidden = false;
+    pcOpenFlag = true;
+    document.documentElement.style.overflow = 'hidden';
+    paintChart();
+  }
 
-  // Where each technique sits in the running order, and what it hands on to.
-  const PLACE = {
-    'Detailed Personal History (DPH)': ['assess', 'Opens the engagement: context, problem, baseline. Everything after it is chosen from what it surfaces.'],
-    'CMA Master Chart': ['assess', 'Read before choosing a clearing tool: the chart says which element and which layer to work.'],
-    'Eye Patterns': ['assess', 'Used while listening, to see which representational system you are running before you pick a tool.'],
-    'Strategy Elicitation': ['assess', 'Maps how you do the thing, so the intervention targets the step that fails.'],
-    'The Meta Model': ['assess', 'Runs through the history-taking; its answers decide the belief the clearing work will target.'],
-    'The Milton Model': ['clear', 'Used in trance and in suggestion, after rapport and before the change work is installed.'],
-    'Collapse Anchors': ['clear', 'First anchor work: takes the charge off one state before chaining builds a new one.'],
-    'Chaining Anchors': ['recalibrate', 'Comes after collapse: builds a route from a stuck state to a resourceful one.'],
-    'Resource Anchor (Ring of Power)': ['recalibrate', 'Installed early as a floor to return to during clearing, then fired in integration.'],
-    'Submodalities': ['clear', 'Applied to a single representation once it is identified; feeds the Swish that follows.'],
-    'Swish Pattern': ['recalibrate', 'After the belief is cleared, it installs the alternative direction.'],
-    'Parts Integration': ['recalibrate', 'The ecology check: run after the emotions are cleared so the parts can agree.'],
-    'Time Line Therapy — negative emotions': ['clear', 'The main clearing block of session three.'],
-    'Time Line Therapy — limiting decision': ['clear', 'Follows the emotion work, on the same timeline, once the charge is off.'],
-    'Time Line Therapy — anxiety': ['clear', 'Same session, separate pass, aimed at future-facing charge.'],
-    'Creating Your Future (CYF)': ['integrate', 'Closes the programme: goals on the timeline once the past is clear.'],
-    'Classical EFT — the Basic Recipe': ['clear', 'The workhorse clearing round; used whenever a single charge is named.'],
-    'Positive EFT': ['recalibrate', 'Installed after the negative round, to build the state rather than remove one.'],
-    'TAPAS': ['clear', 'A tapping variant used when the standard round is not shifting the charge.'],
-    'NAEM': ['clear', 'Emotional clearing inside the session sequence, before cognitive reframing.'],
-    'CHOICES': ['recalibrate', 'The choice statement is what you leave with; it follows the clearing.'],
-    'Detailed Personal History': ['assess', 'Opens the engagement and sets the baseline.'],
-    'CMA Breakthrough session structure': ['assess', 'The container the other tools run inside.']
-  };
+  function closeCharts() {
+    const o = $('#pcOverlay');
+    if (!o) return;
+    o.hidden = true;
+    pcOpenFlag = false;
+    document.documentElement.style.overflow = '';
+    const st = $('#pcStage'); if (st) st.classList.remove('zoomed');
+  }
 
+  function stepChart(d) {
+    pcAt = (pcAt + d + CHARTS.length) % CHARTS.length;
+    const st = $('#pcStage'); if (st) st.classList.remove('zoomed');
+    paintChart();
+  }
+
+  function wireCharts() {
+    const o = $('#pcOverlay');
+    if (!o) return;
+    $('#pcClose').addEventListener('click', closeCharts);
+    $('#pcPrev').addEventListener('click', () => stepChart(-1));
+    $('#pcNext').addEventListener('click', () => stepChart(1));
+    const st = $('#pcStage');
+    let x0 = null, y0 = null, moved = false;
+    st.addEventListener('pointerdown', ev => { x0 = ev.clientX; y0 = ev.clientY; moved = false; });
+    st.addEventListener('pointerup', ev => {
+      if (x0 === null) return;
+      const dx = ev.clientX - x0, dy = ev.clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy)) { stepChart(dx < 0 ? 1 : -1); moved = true; }
+    });
+    const img = pcImg();
+    if (img) img.addEventListener('click', () => {
+      if (moved) { moved = false; return; }
+      st.classList.toggle('zoomed');
+    });
+    document.addEventListener('keydown', ev => {
+      if (!pcOpenFlag) return;
+      if (ev.key === 'Escape') { closeCharts(); }
+      else if (ev.key === 'ArrowRight') { stepChart(1); }
+      else if (ev.key === 'ArrowLeft') { stepChart(-1); }
+    });
+    const pco = $('#pcOpen');
+    if (pco) pco.addEventListener('click', () => openCharts(0));
+  }
+
+  /* ---------------------------------------------------------------- order */
   const ORDER = [
-    { phase: 'Assess', items: ['Muscle testing', 'Sway test', 'Body scan', 'Five-Element Somatic Map', 'Horary clock', 'Numerology', 'Birth chart'] },
-    { phase: 'Clear', items: ['EFT Basic Recipe', 'Choices Method', '9 Gamut', 'Quantum Release', 'Soma-Talk', 'Meridian maintenance', 'Huna four phrases', 'Time Line Therapy'] },
-    { phase: 'Recalibrate', items: ['Anchoring', 'Submodalities', 'Values', 'Induction', 'Pendulum chart', 'Sound'] },
-    { phase: 'Integrate', items: ['Three selves', 'Three Voices journal', 'Future pace', 'Post-session landing'] }
+    { phase: 'Assess', items: ['The band aid', 'SUE and VOC', 'Muscle testing', 'Horary clock', 'Five-element map', 'Pendulum charts'] },
+    { phase: 'Clear', items: ['Pre-checks', 'Neurolymphatic & neurovascular', 'NAEM', 'Classical EFT', 'TAT', 'Time Line Therapy', 'Huna four phrases'] },
+    { phase: 'Recalibrate', items: ['CHOICES', 'Positive EFT', 'Anchors', 'Submodalities', 'Hypnosis', 'Sound'] },
+    { phase: 'Integrate', items: ['Loving-kindness', 'Future pace', 'Three selves', 'Post-session landing'] }
   ];
 
   function renderOrder() {
@@ -1619,28 +2051,39 @@ window.LA_LIBRARY = [{"name":"CMA Master Chart","area":"Assessment tools","from"
       '<ul class="plain">' + p.items.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>').join('');
   }
 
+  /* ----------------------------------------------------------------- boot */
   function boot() {
     const mods = $('#wbMods');
     if (mods) {
-      mods.innerHTML = '<button class="chip on" data-ci="-1">All areas</button>' +
-        AREAS.map((a, i) => '<button class="chip" data-ci="' + i + '">' + esc(a) + '</button>').join('');
-      mods.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
-        const i = Number(b.dataset.ci);
-        course = i < 0 ? 'all' : AREAS[i];
+      mods.innerHTML = '<button class="chip on" data-a="all">All areas</button>' +
+        AREAS.map(a => '<button class="chip" data-a="' + esc(a) + '">' + esc(a) + '</button>').join('');
+      mods.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => {
+        area = b.dataset.a;
         mods.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b));
         render();
       }));
     }
     const search = $('#wbSearch');
     if (search) search.addEventListener('input', () => { query = search.value.trim().toLowerCase(); render(); });
+    const only = $('#wbOnlySteps');
+    if (only) only.addEventListener('change', () => { onlySteps = only.checked; render(); });
+
+    renderBandAid();
     render();
     renderOrder();
+    wireCharts();
+
+    const be = $('#baEntry');
+    if (be) be.addEventListener('click', () => {
+      const e = ALL.filter(x => x.id === BA[baAt])[0];
+      if (e) open(e);
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.LA_WB = { open: openEntry, render: render };
+  window.LA_WB = { open: open, render: render, charts: openCharts };
 })();
 </script>
 </body>
