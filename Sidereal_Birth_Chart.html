@@ -803,9 +803,10 @@ section{background-color:transparent}
 </main>
 
 <style>.dobrow{display:flex;gap:8px}
-.dobrow input{min-width:0;flex:0 0 auto;text-align:center;padding-left:6px;padding-right:6px}
-.dobrow input[id=day],.dobrow input[id=month],.dobrow input[id=hour],.dobrow input[id=minute]{width:calc(2ch + 26px)}
-.dobrow input[id=year]{width:calc(4ch + 26px)}
+.dobrow input{min-width:0;flex:1}
+/* the three date fields only: just past their digit count, sitting together */
+.dobrow input[id=day],.dobrow input[id=month]{flex:0 0 auto;width:calc(2.4ch + 34px)}
+.dobrow input[id=year]{flex:0 0 auto;width:calc(4.2ch + 34px)}
 .hint.inline{display:inline;font-size:10.5px;font-weight:400;letter-spacing:.02em;text-transform:none;opacity:.62;margin-left:6px}
 .controls input{padding:10px 12px;border-radius:10px;border:1px solid rgba(240,216,144,.18);background:rgba(255,255,255,.04);color:var(--ink);font:inherit;font-size:14px}
 .controls input:focus{outline:none;border-color:rgba(231,200,106,.5);box-shadow:0 0 0 3px rgba(231,200,106,.12)}
