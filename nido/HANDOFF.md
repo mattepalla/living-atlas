@@ -47,9 +47,9 @@ Cloudroom hosting (`room-cli deploy`) is unavailable: paid plans only.
 
 ## The two doors
 
-`know/index.html` — **b65**, the arrival (see the table above). Six beats reachable by
-scroll or the buttons; ends on the four ways in. Book a session, the room, the
-atlas, the tour.
+`know/index.html` — **b65**, the arrival page: *Perfect.* → *Welcome traveller.* →
+the line hinges over → the chips (Living Atlas, Nido de Dragón, Instruments,
+Show me around first, Contact), vertical place mark last, contact sheet under it.
 
 `show/index.html` — the tour as a vertical deck: arrival → atlas intro → breath →
 three shelves → which sounds like you → closing, with the four chips repeated at
