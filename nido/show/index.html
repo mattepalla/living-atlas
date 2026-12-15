@@ -11,7 +11,7 @@
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b30</span>
+    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b31</span>
   </div>
 
   <div id="root"></div>
@@ -280,8 +280,8 @@ beat(1);
 
   const boot = () => {
     if (saved) pin(saved.left, saved.top);
+    else { const p = now(); L = p.left; T = p.top; }   // the css owns the spot until you touch it
     if (!editing) return;
-    if (!saved) { const p = now(); pin(p.left, p.top); }
     
     el.style.opacity = ".9";
     el.style.cursor = "move";
@@ -310,6 +310,7 @@ beat(1);
 
     let drag = null;
     el.addEventListener("pointerdown", e => {
+      if (L === null) { const p = now(); L = p.left; T = p.top; }
       drag = {x: e.clientX, y: e.clientY, l: L, t: T};
       el.setPointerCapture(e.pointerId);
       e.preventDefault();
