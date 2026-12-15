@@ -640,11 +640,13 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 </script>   <script src="./scripts/spark-mobile.js" defer type="module"></script>  <script>
 /* the doors: the last frame of the film is held on screen, pushed into her head, and
-   carried into the black the next page opens on. the still is a plain bitmap (an img
-   made from the canvas) and the video boxes are taken out of the layout outright —
-   in Chromium a <video> is torn down on navigation and paints its first frame. */
+   then the next page opens in a full-screen iframe OVER this one — the landing is never
+   unloaded, so Chromium has no video to tear down and repaint as its first frame. */
 (function () {
+  var home = location.href.split('#')[0];
   var still = null, stillCv = null, veil = null;
+  var frame = null, frameLoaded = false, wantReveal = false, revealed = false, films = [];
+
   function clearStill() {
     if (still) { still.remove(); still = null; }
     if (veil) { veil.remove(); veil = null; }
@@ -667,25 +669,91 @@ window.addEventListener('DOMContentLoaded', () => {
       still = img;
     } catch (e) {}
   }
+
+  function openFrame(href) {
+    if (frame) return frame;
+    try {
+      frame = document.createElement('iframe');
+      frame.src = href;
+      frame.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;border:0;background:#000;z-index:2147483645;opacity:0;';
+      frame.addEventListener('load', function () { frameLoaded = true; hookLinks(); if (wantReveal) reveal(); });
+      document.body.appendChild(frame);
+    } catch (e) { frame = null; }
+    return frame;
+  }
+
+  function reveal() {
+    if (revealed || !frame) return;
+    revealed = true;
+    frame.style.opacity = '1';
+    try { frame.contentWindow.scrollTo(0, 0); } catch (e) {}
+    try { history.pushState({ door: 1 }, '', frame.contentWindow.location.href); }
+    catch (e) { history.pushState({ door: 1 }, '', frame.getAttribute('src')); }
+    if (still) { still.remove(); still = null; }     // the frame is under the veil now
+    if (veil) {
+      veil.style.transition = 'opacity .18s linear';
+      veil.style.opacity = '0';
+      setTimeout(function () { if (veil) { veil.remove(); veil = null; } }, 230);
+    }
+    document.documentElement.style.overflow = 'hidden';
+  }
+
+  function closeFrame() {
+    if (frame) { frame.remove(); frame = null; }
+    frameLoaded = false; wantReveal = false; revealed = false;
+    clearStill();
+    films.forEach(function (el) { el.style.display = ''; try { el.play(); } catch (e) {} });
+    document.documentElement.style.overflow = '';
+    history.replaceState(null, '', home);
+  }
+
+  // links inside the iframed page go top level, so the URL bar and history stay honest
+  function hookLinks() {
+    try {
+      var d = frame.contentWindow.document;
+      if (d.__doorHooked) return;
+      d.__doorHooked = true;
+      d.addEventListener('click', function (ev) {
+        var a = ev.target && ev.target.closest && ev.target.closest('a[href]');
+        if (!a) return;
+        var h = a.getAttribute('href');
+        if (!h || h.charAt(0) === '#' || a.target === '_blank') return;
+        var abs = new URL(h, frame.contentWindow.location.href).href;
+        var here = frame.contentWindow.location.href.split('#')[0];
+        if (abs.split('#')[0] === here) return;
+        ev.preventDefault();
+        window.location.href = abs;
+      }, true);
+      if (revealed) history.replaceState({ door: 1 }, '', frame.contentWindow.location.href);
+    } catch (e) {}
+  }
+
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('#know-text a, #show-text a');
     if (!a) return;
+    if (revealed) return;
     var sp = document.getElementById('spark-video'), wh = document.getElementById('white-video');
     var op = function (el) { return el ? parseFloat(getComputedStyle(el).opacity) || 0 : -1; };
     var v = (op(wh) >= op(sp)) ? (wh || sp) : sp;   // whichever film is actually on screen
     if (v) freeze(v);
     if (!still) return;                 // no still: let the link go straight through
     e.preventDefault();
-    // the films leave the page entirely, not just behind the still
+    // the films leave the page outright, and the next page starts loading under the zoom
     ['spark-video', 'white-video', 'white-fill'].forEach(function (id) {
       var el = document.getElementById(id);
-      if (el) { el.style.display = 'none'; try { el.pause(); } catch (err) {} }
+      if (el) { films.push(el); el.style.display = 'none'; try { el.pause(); } catch (err) {} }
     });
+    openFrame(a.href);
+
     // zoom into the top of her head: a slow ease in, then one dynamic push, and the
     // frame goes to black
     var SLOW = 210, FAST = 310, GO_AT = 490;
     var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var go = function () { location.href = a.href; };
+    var go = function () {
+      if (!frame) { location.href = a.href; return; }
+      wantReveal = true;
+      if (frameLoaded) reveal();        // otherwise the frame's load event reveals it
+    };
     if (!reduced) {
       try {
         // map the alpha of the frozen frame: the dark silhouette becomes a mask, so the
@@ -746,6 +814,12 @@ window.addEventListener('DOMContentLoaded', () => {
       } catch (err) { go(); }
     } else { go(); }
   }, true);
-  window.addEventListener('pageshow', clearStill);
+
+  window.addEventListener('popstate', function () {
+    if (!frame) return;
+    if (history.state && history.state.door) { hookLinks(); return; }
+    closeFrame();
+  });
+  window.addEventListener('pageshow', function (ev) { if (ev.persisted) closeFrame(); });
 })();
 </script></body></html>
