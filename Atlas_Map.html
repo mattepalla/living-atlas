@@ -136,20 +136,6 @@
   #mPair input:checked + .track, #mLockSw input:checked + .track { background: rgba(231,200,106,.22); border-color: rgba(231,200,106,.55); }
   #mPair input:checked + .track .dot, #mLockSw input:checked + .track .dot { left: 13px; background: #e7c86a; }
   #mPair input:checked ~ .tx, #mLockSw input:checked ~ .tx { color: #e7c86a; }
-  #swWeightWrap { position: fixed; top: 156px; left: 16px;
-    display: flex; align-items: center; gap: 9px; padding: 5px 12px 5px 9px; border-radius: 20px;
-    border: 1px solid rgba(240,216,144,.22); background: rgba(8,14,20,.92); cursor: pointer; z-index: 31;
-    font: 10.5px ui-monospace, Menlo, monospace; letter-spacing: .12em; text-transform: uppercase;
-    color: #8fa0b0; user-select: none; }
-  #swWeightWrap input { position: absolute; opacity: 0; width: 0; height: 0; }
-  #swWeightWrap .track { width: 30px; height: 16px; border-radius: 9px; background: #1b2532;
-    border: 1px solid #2a3a4a; position: relative; transition: background .15s, border-color .15s; }
-  #swWeightWrap .dot { position: absolute; top: 1.5px; left: 1.5px; width: 11px; height: 11px;
-    border-radius: 50%; background: #6f8090; transition: left .15s, background .15s; }
-  #swWeightWrap input:checked + .track { background: rgba(231,200,106,.22); border-color: rgba(231,200,106,.55); }
-  #swWeightWrap input:checked + .track .dot { left: 15px; background: #e7c86a; }
-  #swWeightWrap input:checked ~ .swText { color: #e7c86a; }
-  #swWeightWrap input:focus-visible + .track { outline: 2px solid rgba(231,200,106,.5); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -157,7 +143,6 @@
 <div id="sitebrand"><a href="Living_Atlas.html" title="The atlas pages">Living <span>Atlas</span><i class="beta">β</i></a><span class="binfo" id="brandinfo"></span></div>
 <input id="search" placeholder="search techniques and modalities   (press /)" autocomplete="off">
 <div id="results" hidden></div>
-<label id="swWeightWrap"><input type="checkbox" id="swWeight"><span class="track"><span class="dot"></span></span><span class="swText">exam weight</span></label>
 <div id="crumb"></div>
 
 <div id="panel"></div>
@@ -1373,11 +1358,6 @@ function select(n) {
   setCrumb();
   draw();
 }
-
-document.getElementById('swWeight').addEventListener('change', e => {
-  WEIGHTED = e.target.checked;
-  draw();
-});
 
 function brandInfo() {
   const el = document.getElementById('brandinfo');
