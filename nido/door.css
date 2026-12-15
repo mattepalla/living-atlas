@@ -113,7 +113,7 @@ input:focus,textarea:focus{outline:none;border-bottom-color:#fff}
 .chips.round .chip:hover{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.05)}
 /* the word needs air between r and f at display size */
 #perfect{letter-spacing:.022em}
-#perfect .gap{letter-spacing:.068em}   /* air between r and f at display size */
+#perfect .gap{letter-spacing:3px}   /* air between r and f at display size */
 
 /* smaller, single-label, hard-left options */
 .chips.round .chip{width:auto;justify-content:flex-start;padding:5px 13px;font-size:clamp(11px,1.5vw,12.5px)}
@@ -125,12 +125,13 @@ input:focus,textarea:focus{outline:none;border-bottom-color:#fff}
 .place{position:absolute;left:-41px;top:495px;margin:0;
   display:flex;justify-content:center;align-items:flex-start;width:100%}
 .place .vname{
-  position:absolute;left:calc(50% + 14px);top:25px;
+  position:absolute;left:calc(50% + 14px);top:10px;
   writing-mode:vertical-rl;transform:none;
   font-family:"Burgundia",Georgia,serif;font-size:clamp(13px,1.7vw,16px);
   letter-spacing:.06em;opacity:.85;line-height:1;
 }
 .place .addr{
+  position:relative;top:10px;
   writing-mode:vertical-rl;transform:none;
   font-family:"Open Sans", -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.4;

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>i Know What i'M lookiNg foR — Nido de Dragón</title>
 <link rel="icon" href="../nido-dot.ico"><link rel="shortcut icon" href="../nido-dot.ico"><link rel="icon" type="image/png" sizes="32x32" href="../nido-dot-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../nido-dot-192.png"><link rel="apple-touch-icon" href="../nido-dot-touch.png">
-<link rel="stylesheet" href="../door.css?v=70">
+<link rel="stylesheet" href="../door.css?v=71">
 </head>
 <body>
 <div class="wrap">
@@ -87,7 +87,7 @@ function beat(n) {
       const body = txt.length >= 3 ? txt.slice(0, 2) + '<span class="gap">r</span>' + txt.slice(3) : txt;
       // the full stop is Burgundia's dot — the font of the line underneath
       const withDot = body.endsWith('.')
-        ? body.slice(0, -1) + '<span style="font-family:Burgundia,Georgia,serif;font-size:.8em">.</span>'
+        ? body.slice(0, -1) + '<span style="font-family:Burgundia,Georgia,serif;font-size:.8em;margin-left:6px">.</span>'
         : body;
       typed.innerHTML = withDot + '<span class="caret" id="caret"></span>';
     };
