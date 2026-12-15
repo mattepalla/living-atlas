@@ -18,6 +18,25 @@ body{padding:0;overflow:hidden}
 #deck > .page{flex:0 0 100vh;height:100vh;padding:calc(clamp(20px,5vw,64px) + clamp(24px,5vh,56px)) clamp(20px,5vw,64px) clamp(20px,5vw,64px);display:flex;flex-direction:column;align-items:center}
 #deck > .page > .wrap{width:100%;max-width:760px}
 @media (prefers-reduced-motion:reduce){#deck{transition:none}}
+/* the big gradient: one tall sky behind everything, travelled at half the pages' speed.
+   it is clear behind page 1 (that page keeps its own black + glow), turns black,
+   then climbs to the paper of the instrument pages, which fills the whole window on page 6. */
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#bg .sky{position:absolute;left:0;right:0;top:0;height:350vh;background-repeat:no-repeat;
+  will-change:transform;transition:transform .62s cubic-bezier(.22,.61,.36,1);
+  background-image:
+    radial-gradient(1100px 760px at 8% calc(250vh - 12vh),  rgba(150,192,150,.42), transparent 62%),
+    radial-gradient(940px 720px at 96% calc(250vh - 4vh),   rgba(238,178,152,.40), transparent 58%),
+    radial-gradient(1000px 860px at 78% calc(250vh + 44vh), rgba(178,203,228,.34), transparent 62%),
+    radial-gradient(900px 780px at 12% calc(250vh + 78vh),  rgba(232,206,150,.32), transparent 60%),
+    radial-gradient(1200px 900px at 50% calc(250vh + 112vh),rgba(150,175,205,.30), transparent 64%),
+    linear-gradient(180deg,
+      rgba(0,0,0,0) 0vh, rgba(0,0,0,0) 46vh,
+      #000 74vh, #1c1a17 134vh, #6f695e 190vh,
+      #fdfbf5 250vh, #f8f4ea 296vh, #f5f0e4 350vh);
+}
+@media (prefers-reduced-motion:reduce){#bg .sky{transition:none}}
+#deck{position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -25,6 +44,7 @@ body{padding:0;overflow:hidden}
   <span id="stepNo" style="position:absolute;left:50%;transform:translateX(-50%)">01 / 06</span>
 </div>
 
+<div id="bg" aria-hidden="true"><div class="sky"></div></div>
 <div id="deck">
   <section class="page" data-n="1"><div class="wrap"><div class="root"></div></div></section>
   <section class="page" data-n="2"><div class="wrap"><div class="root"></div></div></section>
@@ -62,6 +82,7 @@ const get = (k, d) => { try { return localStorage.getItem(LSK + k) || d; } catch
 const at = t => ATLAS + "?at=" + encodeURIComponent(t);
 
 const track = document.getElementById("deck");
+const sky = document.querySelector("#bg .sky");
 const pages = [...track.querySelectorAll(".page")];
 const stepNo = document.getElementById("stepNo");
 let root = null, step = 1;
@@ -81,6 +102,7 @@ function beat(n) {
   step = n;
   stepNo.textContent = String(n).padStart(2, "0") + " / 06";
   track.style.transform = "translate3d(0,-" + ((n - 1) * 100) + "vh,0)";
+  sky.style.transform = "translate3d(0,-" + ((n - 1) * 50) + "vh,0)";   // the sky travels half as far
   const topbar = document.querySelector(".top");
   if (topbar && n !== 1) topbar.style.opacity = ".55";
   try { history.replaceState(null, "", "?p=" + n); } catch (e) {}
