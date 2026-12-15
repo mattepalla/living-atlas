@@ -11,7 +11,7 @@
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span id="stepNo">01 / 06</span>
+    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b6</span>
   </div>
 
   <div id="root"></div>
@@ -84,7 +84,7 @@ function beat(n) {
 
     // one beat, in one place. the arrival is: dot, beat, welcome, beat,
     // the line, beat, the swing — and the options come up with the swing.
-    const BEAT = 700;
+    const BEAT = 900;
 
     const reveal = () => {
       const w = document.getElementById("welcome");
