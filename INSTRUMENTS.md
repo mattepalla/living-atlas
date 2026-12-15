@@ -14,9 +14,14 @@
   fields/links/tabs, place & pin, make a node, other names, depth, zoom speed,
   arrangements + export diff, animation, plus per-rule **↶ / ↷**
 - **pictures from a file** — shrunk to 224 px, kept as a data URL
-- **the frame** — five-digit dev code `61320`, locking shuts the bar and its
-  panels, the closed tools sit above the hint, the documents pill clears the bar,
-  motion above zoom, the version badge is back in the corner as `atlas 6.212 · the kit`
+- **zoom speed** — one number for how hard the wheel bites (`0.0022` was the
+  old feel), applied live and saved with the layout
+- **the frame** — five-digit dev code `61320`; locking shuts the bar and its
+  panels; the documents pill clears the bar; motion sits above zoom
+- **one fixed corner stack** — bottom-left, always: the hint line, then the
+  version badge `atlas 6.212 · the kit`, then the code field, then the bar, then
+  whatever floats above the bar. The code field stays open or shut; each piece
+  is placed from the one below it in `fitDev()`, so nothing can land on anything
 
 `Atlas_Map.html`, version `6.212`. Commits `f7c4075` (the side tabs),
 `3830d97` (pages stop ringing their neighbours), `afdc7b9` (no self edges,
