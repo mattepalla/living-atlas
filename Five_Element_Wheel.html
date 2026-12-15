@@ -75,9 +75,6 @@ body{
 #paper{
   position:fixed;inset:0;z-index:-1;pointer-events:none;
   background-color:var(--paper);
-  background-image:var(--paper-bg);
-  background-repeat:no-repeat;
-  background-attachment:fixed;
 }
 
 /* paper grain */
@@ -89,6 +86,17 @@ body{
 }
 
 /* floating pigment washes */
+#paper{overflow:hidden}
+#paper .ground{
+  position:absolute;inset:0;
+  background-color:var(--paper);
+  background-image:var(--paper-bg);
+  background-repeat:no-repeat;
+  transform:scale(1.24);            /* slack, so the drift never shows an edge */
+  transform-origin:50% 50%;
+  will-change:transform;
+  transition:transform .62s cubic-bezier(.22,.61,.36,1);
+}
 #paper .wash{position:absolute}   /* only the geometry: the theme decides blur, opacity, blend */
 #paper .wash{transition:transform .62s cubic-bezier(.32,0,.2,1),opacity .62s ease}
 .wash.w1{width:520px;height:520px;left:-140px;top:-120px;background:#b9d6b0}
@@ -717,7 +725,6 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 
 html { overflow-x: hidden }          /* the travel must not open a scrollbar */
 #page { will-change: transform; backface-visibility: hidden }
-#paper .wash { transition: transform .62s cubic-bezier(.22,.61,.36,1); will-change: transform }
 
 @media (prefers-reduced-motion: no-preference) {
   #page { animation: page-in .5s cubic-bezier(.22,.61,.36,1) both }
@@ -735,7 +742,7 @@ html { overflow-x: hidden }          /* the travel must not open a scrollbar */
 <script>try{if(sessionStorage.getItem("atlasDir")==="back")document.documentElement.className+=" back"}catch(e){}</script>
 </head>
 <body>
-<div id="paper" aria-hidden="true"><div class="wash w1"></div><div class="wash w2"></div><div class="wash w3"></div><div class="wash w4"></div><div class="wash w5"></div></div>
+<div id="paper" aria-hidden="true"><div class="ground"><div class="wash w1"></div><div class="wash w2"></div><div class="wash w3"></div><div class="wash w4"></div><div class="wash w5"></div></div></div>
 
 <div id="page">
 <header class="topnav"><div class="wrap"><div class="row">
@@ -2647,26 +2654,38 @@ window.LIVING_ATLAS = (function () {
 
   /* the ground: washes drift sideways when a page changes, and up and down as
      you scroll. one transform channel, so the two never fight. */
-  var washes = [].slice.call(document.querySelectorAll('#paper .wash'));
-  var sx = 0, sy = 0;
+  var ground = document.querySelector('#paper .ground');
+  var sx = 0, sy = 0, SCALE = 1.24;
   function paint() {
-    for (var i = 0; i < washes.length; i++) {
-      washes[i].style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
-    }
+    if (!ground) return;
+    ground.style.transform =
+      'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0) scale(' + SCALE + ')';
   }
   function scrollY() { return window.pageYOffset || document.documentElement.scrollTop || 0; }
   function readScroll() {
-    sy = -Math.max(-46, Math.min(46, scrollY() * 0.06));
+    sy = -Math.max(-80, Math.min(80, scrollY() * 0.11));
   }
-  if (washes.length) {
+  if (ground) {
     var dir0 = cameBack ? -1 : 1;                 /* the ground comes in with the page */
-    sx = dir0 * 40; readScroll(); sy -= 12;
+    sx = dir0 * 96; readScroll(); sy -= 26;
     paint();
     requestAnimationFrame(function () { sx = 0; readScroll(); paint(); });
     addEventListener('scroll', function () {
       readScroll(); paint();
     }, { passive: true });
   }
+
+  /* warm the other pages while this one is being read: a page already in the
+     cache starts painting the moment the old one goes, instead of after a
+     round trip. */
+  setTimeout(function () {
+    var links = document.querySelectorAll('.topnav a[href$=".html"], .pager a[href$=".html"]');
+    for (var i = 0; i < links.length; i++) {
+      var u = links[i].href;
+      if (u && u.indexOf(location.origin) === 0 && !u.split('#')[0].endsWith(location.pathname))
+        fetch(u, { cache: 'force-cache' }).catch(function () {});
+    }
+  }, 900);
 
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -2685,7 +2704,7 @@ window.LIVING_ATLAS = (function () {
     try { sessionStorage.setItem('atlasDir', dir < 0 ? 'back' : 'fwd'); } catch (err) {}
     root.classList.toggle('back', dir < 0);
     root.classList.add('leaving');
-    sx = dir > 0 ? -40 : 40;                      /* the ground gives way first */
+    sx = dir > 0 ? -96 : 96;                      /* the ground gives way first */
     paint();
     setTimeout(function () { location.href = url.href; }, 200);
   });
