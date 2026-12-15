@@ -3033,7 +3033,7 @@ function docRows(list) {
   motionBtn.id = 'motionPill';
   motionBtn.textContent = '≈ motion: on';
   motionBtn.title = 'the pulse, the drop, and the breath';
-  motionBtn.style.cssText = 'position:fixed;left:16px;top:124px;z-index:31;padding:5px 12px;border-radius:20px;' +
+  motionBtn.style.cssText = 'position:fixed;left:16px;top:92px;z-index:31;padding:5px 12px;border-radius:20px;' +
     'border:1px solid rgba(200,210,222,.22);background:rgba(8,14,20,.92);color:#cfd6de;' +
     'font:10.5px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;cursor:pointer';
   document.body.appendChild(motionBtn);
@@ -3048,7 +3048,7 @@ function docRows(list) {
   /* the zoom level, above the motion switch: it answers "how far in am I" before you ask */
   const zoomPill = document.createElement('div');
   zoomPill.id = 'zoomPill';
-  zoomPill.style.cssText = 'position:fixed;left:16px;top:92px;z-index:70;padding:5px 12px;border-radius:20px;' +
+  zoomPill.style.cssText = 'position:fixed;left:16px;top:124px;z-index:70;padding:5px 12px;border-radius:20px;' +
     'border:1px solid rgba(200,210,222,.18);background:rgba(8,14,20,.92);color:#8fa0b0;' +
     'font:10.5px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;cursor:default';
   zoomPill.textContent = 'zoom: ' + Math.round(cam.z / (ZFIT * 8) * 100) + '%';   // the far end of the zoom is 100%
