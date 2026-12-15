@@ -674,9 +674,47 @@ window.addEventListener('DOMContentLoaded', () => {
       var el = document.getElementById(id);
       if (el) el.style.visibility = 'hidden';
     });
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () { location.href = a.href; });
-    });
+    // zoom into the middle of the dark head: a slow ease in, then one dynamic push
+    // until the frame is the black the next page opens on
+    var SLOW = 210, FAST = 310, GO_AT = 490;
+    var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var go = function () { location.href = a.href; };
+    if (!reduced) {
+      try {
+        // find the dark mass (the head) in the frozen frame
+        var cw = 64, ch = Math.max(8, Math.round(64 * still.height / still.width));
+        var pv = document.createElement('canvas'); pv.width = cw; pv.height = ch;
+        var px = pv.getContext('2d'); px.drawImage(still, 0, 0, cw, ch);
+        var d8 = px.getImageData(0, 0, cw, ch).data, n = cw * ch;
+        var Ls = new Float32Array(n), lo = 999, hi = -1;
+        for (var i = 0; i < n; i++) {
+          var l = 0.2126 * d8[i * 4] + 0.7152 * d8[i * 4 + 1] + 0.0722 * d8[i * 4 + 2];
+          Ls[i] = l; if (l < lo) lo = l; if (l > hi) hi = l;
+        }
+        var thr = lo + 0.12 * (hi - lo), sx = 0, sy = 0, c = 0;
+        for (var y = 0; y < ch; y++) for (var x = 0; x < cw; x++) {
+          if (Ls[y * cw + x] < thr) { sx += x; sy += y; c++; }
+        }
+        if (c > 8) {
+          still.style.transformOrigin = (sx / c / cw * 100) + '% ' + (sy / c / ch * 100) + '%';
+          still.style.willChange = 'transform';
+          var K = Math.log(30 / 1.12), t0 = 0;
+          var step = function (now) {
+            if (!t0) t0 = now;
+            var t = now - t0, s;
+            if (t < SLOW) {
+              var u = t / SLOW; s = 1 + 0.12 * u * u * u;          // barely moves, then leans in
+            } else {
+              var v = Math.min(1, (t - SLOW) / FAST); s = 1.12 * Math.exp(K * v * v);  // and then it goes
+            }
+            still.style.transform = 'scale(' + s.toFixed(3) + ')';
+            if (t < SLOW + FAST) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+          setTimeout(go, GO_AT);
+        } else { go(); }
+      } catch (err) { go(); }
+    } else { go(); }
   }, true);
   window.addEventListener('pageshow', function () { if (still) { still.remove(); still = null; } });
 })();
