@@ -79,13 +79,12 @@ function beat(n) {
       setTimeout(() => {
         if (inv) { inv.style.opacity = 1; inv.classList.add("go"); }
         // the options wait for the hinge to finish, then arrive one by one
-        if (inv) inv.addEventListener("animationend", bringChips, { once: true });
-        setTimeout(bringChips, 3100); // safety net if animationend never fires
+        setTimeout(bringChips, 900);  // the moment the line has fallen face-down
       }, 420);
     };
 
     const start = () => {
-      if (reduced) { typed.innerHTML = word; reveal(); return; }
+      if (reduced) { typed.innerHTML = 'Pe<span class="gap">r</span>fect.'; reveal(); return; }
       const wrong = "Perfetc";
       let i = 0;
       const step = () => {
@@ -97,7 +96,7 @@ function beat(n) {
             let k = 5;
             const finish = () => {
               if (k < word.length) { k++; write(word.slice(0, k)); setTimeout(finish, 108); return; }
-              const c2 = document.getElementById("caret"); if (c2) c2.classList.add("off");
+              typed.innerHTML = 'Pe<span class="gap">r</span>fect.<span class="caret off"></span>';
               setTimeout(reveal, 240);
             };
             setTimeout(finish, 260);
