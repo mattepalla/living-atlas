@@ -3367,6 +3367,8 @@ function docRows(list) {
     const h = bar.style.display === 'none' ? 0 : Math.round(bar.getBoundingClientRect().height);
     const hint = document.getElementById('hint');
     if (hint) hint.style.bottom = h ? (h + 26) + 'px' : '';
+    const lp = document.getElementById('libPill');           // the documents pill clears the bar too
+    if (lp) lp.style.bottom = h ? (h + 64) + 'px' : '52px';
     document.documentElement.style.setProperty('--devbar', (h + 26) + 'px');
   }
   addEventListener('resize', fitDev);
@@ -3457,6 +3459,7 @@ function docRows(list) {
     'border-radius:9px;border:1px solid rgba(240,216,144,.35);background:rgba(8,14,20,.94);color:#e7c86a;' +
     'font:10.5px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;cursor:pointer';
   document.body.appendChild(pill);
+  dispatchEvent(new Event('resize'));        // so it takes its place above the bar if the bar is open
 
   const box = document.createElement('div');
   box.id = 'libBox';
