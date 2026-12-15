@@ -870,7 +870,7 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 .flip .front{transform:rotateY(180deg);background:#0a0f14}
 .flip .front{background:#0a0f14}
 .flip .front img{width:100%;height:100%;object-fit:contain;display:block}
-.flip .back{border:1px solid rgba(240,216,144,.25);
+.flip .back{border:1px solid rgba(240,216,144,.25);border-radius:9px;
   background:var(--cardback) center/cover no-repeat,
              linear-gradient(150deg,#1e2933 0%,#0f1821 48%,#070b10 100%)}
 #table .slot .nm{opacity:0;transform:translateY(2px);transition:opacity .3s .35s,transform .3s .35s;margin:0 0 5px;line-height:1.25}
@@ -909,7 +909,7 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
   .deckrail{position:relative;height:230px;margin:0 -4px}
   .deckcard{position:absolute;top:0;padding:0;border:0;background:none;cursor:pointer;z-index:var(--z,1);
     touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-  .deckcard .bk{position:absolute;left:0;top:0;width:var(--dw,78px);height:100%;border-radius:6px;pointer-events:none;
+  .deckcard .bk{position:absolute;left:0;top:0;width:var(--dw,78px);height:100%;border-radius:9px;pointer-events:none;
     background:var(--cardback) center/cover no-repeat,#16202a;
     box-shadow:0 8px 18px rgba(0,0,0,.55),0 0 0 1px rgba(240,216,144,.25);
     transform:rotate(var(--rot,0deg));transform-origin:50% 100%;
@@ -924,7 +924,7 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
   .deckmeta{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-top:6px;
     font:11px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
   .deckmeta .hint{color:rgba(240,216,144,.6)}
-  .flycard{position:fixed;z-index:200;border-radius:6px;pointer-events:none;
+  .flycard{position:fixed;z-index:200;border-radius:9px;pointer-events:none;
     background:var(--cardback) center/cover no-repeat,#16202a;
     box-shadow:0 24px 46px rgba(0,0,0,.7),0 0 0 1px rgba(240,216,144,.4)}
   #table .slot.empty{opacity:0;pointer-events:none}
