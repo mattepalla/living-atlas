@@ -123,7 +123,7 @@ input:focus,textarea:focus{outline:none;border-bottom-color:#fff}
 .chips .chip{font-size:clamp(12px,1.7vw,14px);padding:8px 12px}
 
 /* the place, under the options, on its side */
-.place{position:absolute;left:-39px;top:497px;margin:0;
+.place{position:absolute;left:-41px;top:495px;margin:0;
   display:flex;justify-content:center;align-items:flex-start;width:100%}
 .place .vname{
   position:absolute;left:calc(50% + 14px);top:0;
@@ -155,7 +155,7 @@ body.booking .wrap{transform:translateX(-100vw);opacity:0;pointer-events:none}
 
 /* the booking sheet */
 .sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
-  pointer-events:none;text-transform:lowercase}
+  pointer-events:none}
 .sheet-in{width:min(470px,calc(100vw - 2*clamp(20px,5vw,64px)));max-width:calc(100vw - 2*clamp(20px,5vw,64px));text-align:center;
   transform:translateX(110%);opacity:0;
   transition:transform 1s cubic-bezier(.2,.7,.2,1),opacity .8s ease}
@@ -165,6 +165,7 @@ body.booking .sheet-in{transform:translateX(0);opacity:1}
 body.booking .wrap{transform:translateX(-110vw);opacity:0}
 .sheet-line{font-size:clamp(11.4px,1.52vw,13.7px);opacity:.72;margin:0 0 28px}
 #touchField{width:100%;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.28);
+  font-family:"Aesthetic-Moment","Burgundia",Georgia,serif;
   color:#fff;font-family:inherit;font-size:clamp(11.4px,1.52vw,13.7px);text-align:center;padding:10px 0;
   outline:none;border-radius:0;-webkit-user-select:text;user-select:text}
 #touchField::placeholder{color:rgba(255,255,255,.28)}
