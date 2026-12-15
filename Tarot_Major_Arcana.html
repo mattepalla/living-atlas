@@ -1070,7 +1070,7 @@ function library() {
         <div class="carditem" data-file="${key === 'major' ? f : key + '-' + f}">
           ${key === 'major' ? `<span class="numeral">${ROMAN[(DECK_NUM[deck] || {})[f] != null ? DECK_NUM[deck][f] : parseInt(f.slice(0,2),10)]}</span>` : ''}
           <img src="${F(key === 'major' ? f : key + '-' + f)}" alt="${esc(n)}" loading="lazy" onerror="this.onerror=null;this.src='tarot/${key === 'major' ? f : key + '-' + f}.jpg';this.dataset.fb='1'">
-          <span>${esc(cardLabel({ suit: key, file: key === 'major' ? f : key + '-' + f, name: n, num: parseInt(f.slice(0,2), 10) }))}</span>
+          <span>${esc(n)}</span>
         </div>`).join('')}</div>`;
     block.querySelector('.suithead').onclick = () => block.classList.toggle('open');
     wrap.appendChild(block);
