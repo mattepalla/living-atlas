@@ -760,7 +760,7 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
         <div><b>The ends of the deck.</b><span>The Fool frees whatever it touches; the World closes whatever it touches. Either one next to a card changes how final that card is.</span></div>
         <div><b>Position carries meaning.</b><span>Where a spread has places, the place is half the reading: left what comes, right what follows, below the ground, above the aim.</span></div>
         <div><b>Numbers are stages.</b><span>One is the seed, two the meeting, three the first growth, four the structure, five the crisis, six the harmony, seven the test, eight the movement, nine the culmination, ten the end of the cycle.</span></div>
-        <div><b>Courts are people, or ways of acting.</b><span>Valet learns, Cavalier goes, Dame contains, Roi rules — and any of them can be you on a given day.</span></div>
+        <div><b>Courts are people, or ways of acting.</b><span>Page learns, Knight goes, Queen contains, King rules — and any of them can be you on a given day.</span></div>
       </div>
       <p class="tiny mut" style="margin:14px 0 0">These readings are a paraphrase, in this atlas's own words, of Alejandro Jodorowsky's approach to the Marseille tarot (La Voie du Tarot, with Marianne Costa, 1997). They are not quotations; the originals remain his.</p>
     </section>
@@ -899,12 +899,18 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
     border:1px solid rgba(240,216,144,.16);
     background:radial-gradient(120% 120% at 50% -20%, rgba(231,200,106,.07), transparent 60%),
                linear-gradient(180deg,rgba(255,255,255,.025),rgba(0,0,0,.18))}
-  .deckrail{position:relative;height:150px;display:flex;align-items:flex-start;justify-content:center}
-  .deckcard{position:absolute;top:4px;width:78px;aspect-ratio:var(--cardar,3/5);padding:0;border:0;cursor:pointer;
-    border-radius:6px;background:var(--cardback) center/cover no-repeat,#16202a;
+  .deckrail{position:relative;height:230px;margin:0 -4px}
+  .deckcard{position:absolute;top:0;padding:0;border:0;background:none;cursor:pointer;z-index:var(--z,1);
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .deckcard .bk{position:absolute;left:0;top:0;width:var(--dw,78px);height:100%;border-radius:6px;pointer-events:none;
+    background:var(--cardback) center/cover no-repeat,#16202a;
     box-shadow:0 8px 18px rgba(0,0,0,.55),0 0 0 1px rgba(240,216,144,.25);
-    transition:transform .22s cubic-bezier(.3,.9,.2,1),box-shadow .22s;transform-origin:50% 90%}
-  .deckcard:hover{transform:translateY(-14px) rotate(0deg) scale(1.04) !important;box-shadow:0 18px 30px rgba(0,0,0,.7),0 0 0 1px rgba(231,200,106,.55)}
+    transform:rotate(var(--rot,0deg));transform-origin:50% 100%;
+    transition:transform .18s cubic-bezier(.22,.8,.2,1),box-shadow .18s;will-change:transform}
+  .deckcard:hover,.deckcard:focus-visible{z-index:999}
+  .deckcard:hover .bk,.deckcard:focus-visible .bk{transform:translateY(-18px) rotate(var(--rot,0deg)) scale(1.05);
+    box-shadow:0 22px 36px rgba(0,0,0,.72),0 0 0 1px rgba(231,200,106,.6)}
+  .deckcard:focus-visible{outline:none}
   .deckmeta{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-top:6px;
     font:11px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
   .deckmeta .hint{color:rgba(240,216,144,.6)}
@@ -913,7 +919,7 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
     box-shadow:0 24px 46px rgba(0,0,0,.7),0 0 0 1px rgba(240,216,144,.4)}
   #table .slot.empty{opacity:0;pointer-events:none}
   #table .slot.dealt{opacity:1;pointer-events:auto;transition:opacity .25s}
-  @media (max-width:760px){.deckrail{height:118px}.deckcard{width:62px}}
+  @media (max-width:760px){.deckrail{margin:0}}
 </style>
 
 <script>
@@ -968,7 +974,7 @@ const MAJOR = [
 ];
 
 const SUITS = {
-  wands: { name: 'Wands', note: 'Bâtons · fire and action',
+  wands: { name: 'Wands', note: 'fire and action',
     cards: [
       ['01-ace','Ace of Wands','The seed of fire held out. An offer of energy, a beginning that wants hands on it, the first spark before there is a plan. It asks whether you will pick it up while it is still warm.'],
       ['02','Two of Wands','The world in one hand, a rod in the other. Standing at the edge with a plan not yet spent, deciding whether to leave the ground that is known. It asks what you are waiting for, and whether the waiting has become the plan.'],
@@ -982,10 +988,10 @@ const SUITS = {
       ['10','Ten of Wands','The load carried past the point of sense. Everything picked up at once, and the question of what can be put down. It asks which of these loads you never agreed to carry.'],
       ['11-page','Page of Wands','Fire learning to be fire: curiosity, the new venture tried badly and gladly, enthusiasm before skill. It asks you to start badly rather than wait to start well.'],
       ['12-knight','Knight of Wands','Fire on the move. Appetite, charge, action taken before the plan is finished; what it starts, it may not stay to finish. It asks where the fire is going, and whether anything is steering it.'],
-      ['13-queen','Dame de Bâtons','Warmth with a spine. Presence that leads without raising its voice, confidence that makes room for others. It asks you to take up the room you already occupy.'],
-      ['14-king','Roi de Bâtons','Vision held with authority. The will that sets a direction and expects the world to arrange itself around it. It asks what you would build if nobody could stop you.'],
+      ['13-queen','Queen of Wands','Warmth with a spine. Presence that leads without raising its voice, confidence that makes room for others. It asks you to take up the room you already occupy.'],
+      ['14-king','King of Wands','Vision held with authority. The will that sets a direction and expects the world to arrange itself around it. It asks what you would build if nobody could stop you.'],
     ]},
-  cups: { name: 'Cups', note: 'Coupes · water and feeling',
+  cups: { name: 'Cups', note: 'water and feeling',
     cards: [
       ['01-ace','Ace of Cups','The cup offered. Feeling available, the heart open before it knows to whom, love as a capacity rather than an object. It asks whether you can receive what is already being offered.'],
       ['02','Two of Cups','Two cups meeting. One-to-one, mutual regard, the exchange that only works when both hands are out. It asks whether the exchange is equal, or only looks it.'],
@@ -997,12 +1003,12 @@ const SUITS = {
       ['08','Eight of Cups','Walking away from what is full. The cup left behind, the departure that is sad and correct, the search for something with more meaning. It asks what you are leaving, and whether you have said goodbye properly.'],
       ['09','Nine of Cups','The wish granted. Satisfaction, the table set for one who is content, pleasure that does not need an audience. It asks what would actually satisfy you, not what would impress.'],
       ['10','Ten of Cups','The whole household in one arc. Belonging, the family made and chosen, happiness that is shared or is not happiness. It asks who counts as your people, and whether they know it.'],
-      ['11-page','Valet de Coupes','Water learning to feel: tenderness, a message from the heart, the first poem written and hidden. It asks you to say the tender thing before it hardens.'],
-      ['12-knight','Cavalier de Coupes','Water in motion. Romance, the offer carried forward, feeling that acts rather than waits; charming and not always constant. It asks whether the feeling is love or only momentum.'],
-      ['13-queen','Dame de Coupes','The cup held steady. Compassion with boundaries, the one who feels everything and is not flooded by it. It asks you to feel it without becoming it.'],
-      ['14-king','Roi de Coupes',"Feeling held with authority. The calm surface over deep water, the one who can be moved and still keep the room safe. It asks whether you can hold someone else's feeling without drowning in it."],
+      ['11-page','Page of Cups','Water learning to feel: tenderness, a message from the heart, the first poem written and hidden. It asks you to say the tender thing before it hardens.'],
+      ['12-knight','Knight of Cups','Water in motion. Romance, the offer carried forward, feeling that acts rather than waits; charming and not always constant. It asks whether the feeling is love or only momentum.'],
+      ['13-queen','Queen of Cups','The cup held steady. Compassion with boundaries, the one who feels everything and is not flooded by it. It asks you to feel it without becoming it.'],
+      ['14-king','King of Cups',"Feeling held with authority. The calm surface over deep water, the one who can be moved and still keep the room safe. It asks whether you can hold someone else's feeling without drowning in it."],
     ]},
-  swords: { name: 'Swords', note: 'Épées · air and thought',
+  swords: { name: 'Swords', note: 'air and thought',
     cards: [
       ['01-ace','Ace of Swords','The blade of clear thought. A truth that cuts, a decision made sharp, the mind at its most honest and least comfortable. It asks what you already know and have been rounding off.'],
       ['02','Two of Swords','Two blades crossed, eyes bound. A choice refused, a truce that costs more than the fight, the moment before knowing. It asks which choice you are avoiding by calling it complicated.'],
@@ -1019,7 +1025,7 @@ const SUITS = {
       ['13-queen','Queen of Swords','The clear eye. A mind with no sentiment where sentiment would lie, honesty that protects by refusing to flatter. It asks what honesty would sound like without the blade.'],
       ['14-king','King of Swords','Thought with authority. The judgement that is fair and cold, the law spoken by someone who has read the whole file. It asks whether the judgement is fair or only final.'],
     ]},
-  pentacles: { name: 'Pentacles', note: 'Deniers · earth and matter',
+  pentacles: { name: 'Pentacles', note: 'earth and matter',
     cards: [
       ['01-ace','Ace of Pentacles','The coin in the palm. A concrete beginning, the offer of something that can be held, value before it has a use. It asks what you would begin if you trusted it to grow.'],
       ['02','Two of Pentacles','Two coins and a juggling act. Balance between demands, the working life held in two hands, flexibility that is not yet peace. It asks which juggling act is sustainable and which is only impressive.'],
@@ -1031,10 +1037,10 @@ const SUITS = {
       ['08','Eight of Pentacles','The work repeated until it is good. Craft, apprenticeship, the hours that nobody sees and that make the thing. It asks what you are willing to be bad at long enough to become good.'],
       ['09','Nine of Pentacles',"The garden that is one's own. Independence earned, pleasure in what was built, the solitude that is not loneliness."],
       ['10','Ten of Pentacles','The house full. Inheritance, family wealth in the widest sense, what is passed on and what it costs to keep. It asks what you are inheriting, and what you want to pass on instead.'],
-      ['11-page','Valet de Deniers','Earth learning to make: study, the first coin saved, the apprentice who is careful because everything is new. It asks you to learn the thing properly rather than quickly.'],
-      ['12-knight','Cavalier de Deniers','Earth on the move. Slow reliable work, the long haul, progress that will arrive late and intact. It asks whether slow is a strategy or an excuse.'],
-      ['13-queen','Dame de Deniers','The body of the household. Practical care, the one who feeds everyone, wealth that is measured in what is sustained. It asks what you are actually sustaining with your days.'],
-      ['14-king','Roi de Deniers','Matter with authority. The owner, the builder, the one who can say this is mine and make it true. It asks what you own and what owns you.'],
+      ['11-page','Page of Pentacles','Earth learning to make: study, the first coin saved, the apprentice who is careful because everything is new. It asks you to learn the thing properly rather than quickly.'],
+      ['12-knight','Knight of Pentacles','Earth on the move. Slow reliable work, the long haul, progress that will arrive late and intact. It asks whether slow is a strategy or an excuse.'],
+      ['13-queen','Queen of Pentacles','The body of the household. Practical care, the one who feeds everyone, wealth that is measured in what is sustained. It asks what you are actually sustaining with your days.'],
+      ['14-king','King of Pentacles','Matter with authority. The owner, the builder, the one who can say this is mine and make it true. It asks what you own and what owns you.'],
     ]},
 };
 
@@ -1203,21 +1209,37 @@ function resetDeal() {
   rail();
 }
 
-/* the fan: eight backs, overlapping, each one a door into the deck */
+/* the table: the whole deck laid out in two overlapping rows — 78 backs, every one pullable */
 function rail() {
   const railEl = $('#deckRail');
   if (!railEl) return;
   railEl.innerHTML = '';
-  const n = 8;
-  for (let i = 0; i < n; i++) {
+  const W = Math.max(280, railEl.clientWidth || 0);
+  const narrow = W < 700;
+  const w = narrow ? 64 : 78;
+  const h = Math.round(w * (deck === 'rw' ? 440 / 262 : 567 / 293));
+  const target = narrow ? 15 : 20;                        /* px of each back left showing */
+  const perRow = Math.max(8, Math.min(39, Math.floor((W - w - 6) / target) + 1));
+  const total = Math.min(78, perRow * 2);
+  const rows = total > perRow ? 2 : 1;
+  const strip = Math.min(34, (W - w - 6) / Math.max(1, perRow - 1));
+  const rowGap = Math.round(h * 0.62);
+  railEl.style.setProperty('--dw', w + 'px');
+  railEl.style.height = (h + (rows - 1) * rowGap + 36) + 'px';
+  for (let i = 0; i < total; i++) {
+    const row = Math.floor(i / perRow), col = i % perRow;
+    const inRow = Math.min(perRow, total - row * perRow);
+    const rowW = w + (inRow - 1) * strip;
+    const x = (W - rowW) / 2 + col * strip;
+    const last = col === inRow - 1;
+    const rot = ((col / Math.max(1, inRow - 1)) - 0.5) * 2.2;
     const b = document.createElement('button');
     b.className = 'deckcard';
     b.type = 'button';
     b.setAttribute('aria-label', 'Draw a card');
-    const off = i - (n - 1) / 2;
-    b.style.transform = `translateX(${(off * 26).toFixed(1)}px) rotate(${(off * 2.2).toFixed(1)}deg)`;
-    b.style.zIndex = 10 + i;
-    b.onclick = () => dealFrom(b);
+    b.style.cssText = `left:${x.toFixed(1)}px;top:${(row * rowGap).toFixed(1)}px;width:${(last ? w : strip + 1.5).toFixed(1)}px;height:${h}px;--z:${row * 100 + col + 1};--rot:${rot.toFixed(2)}deg`;
+    b.innerHTML = '<span class="bk"></span>';
+    b.onclick = () => dealFrom(b.querySelector('.bk'));
     railEl.appendChild(b);
   }
 }
@@ -1235,16 +1257,18 @@ function dealFrom(origin) {
   slot.querySelector('.nm').textContent = cardLabel(c);
   slot.dataset.file = c.file;
 
-  const from = (origin || $('#deckRail')).getBoundingClientRect();
+  const originEl = (origin && origin.getBoundingClientRect) ? origin : (document.querySelector('.deckcard .bk') || $('#deckRail'));
+  const from = originEl.getBoundingClientRect();
   const to = slot.querySelector('.cardbox').getBoundingClientRect();
   const fly = document.createElement('div');
   fly.className = 'flycard';
-  const w = 78, h = w * 1.8;
-  fly.style.cssText = `left:${from.left + from.width / 2 - w / 2}px;top:${from.top}px;width:${w}px;height:${h}px`;
+  const w = originEl.offsetWidth || Math.round(from.width);
+  const h = originEl.offsetHeight || Math.round(from.height);
+  fly.style.cssText = `left:${from.left + from.width / 2 - w / 2}px;top:${from.top + from.height / 2 - h / 2}px;width:${w}px;height:${h}px`;
   document.body.appendChild(fly);
 
   const dx = (to.left + to.width / 2) - (from.left + from.width / 2);
-  const dy = to.top - from.top;
+  const dy = (to.top + to.height / 2) - (from.top + from.height / 2);
   const k = to.width / w;
   requestAnimationFrame(() => {
     fly.style.transition = 'transform .52s cubic-bezier(.22,.8,.2,1), opacity .18s .38s';
@@ -1280,7 +1304,7 @@ function wireSlot(slot, c) {
 
 function dealAll() {
   const left = current.slots.length - dealt;
-  for (let i = 0; i < left; i++) setTimeout(() => dealFrom(document.querySelector('.deckcard')), i * 160);
+  for (let i = 0; i < left; i++) setTimeout(() => dealFrom(document.querySelector('.deckcard .bk')), i * 160);
 }
 
 /* ── tabs ───────────────────────────────────────────────────────────── */
@@ -1291,6 +1315,7 @@ function switchTab(id) {
     t.setAttribute('aria-selected', String(on));
   });
   document.querySelectorAll('.tabpane').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + id));
+  if (id === 'draw') requestAnimationFrame(rail);
 }
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => switchTab(t.dataset.tab));
 
@@ -1317,6 +1342,8 @@ document.querySelectorAll('.deckchip').forEach(b => {
 
 $('#drawBtn').onclick = dealAll;
 $('#clearBtn').onclick = () => { resetDeal(); $('#cardRead').classList.add('hidden'); };
+let railTimer;
+window.addEventListener('resize', () => { clearTimeout(railTimer); railTimer = setTimeout(rail, 120); });
 
 library(); picker(); resetDeal();
 </script>
