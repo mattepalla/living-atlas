@@ -6,6 +6,12 @@
 <title>i Know What i'M lookiNg foR — Nido de Dragón</title>
 <link rel="icon" href="../nido-dot.ico"><link rel="shortcut icon" href="../nido-dot.ico"><link rel="icon" type="image/png" sizes="32x32" href="../nido-dot-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../nido-dot-192.png"><link rel="apple-touch-icon" href="../nido-dot-touch.png">
 <link rel="stylesheet" href="../door.css?v=74">
+<style>
+/* the ripple on this branch: same rings, twice the reach and twice the time */
+@keyframes ripple-out2{0%{transform:scale(.12);opacity:0}18%{opacity:1}62%{opacity:.75}100%{transform:scale(2);opacity:0}}
+#ripple.on span{animation:ripple-out2 1.9s cubic-bezier(.16,.62,.3,1) forwards}
+#ripple.on span:nth-child(2){animation-delay:.28s}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -69,7 +75,7 @@ function beat(n) {
     root.innerHTML = `<div style="display:flex;flex-direction:column;gap:clamp(16px,2.6vh,26px)">
       <h1 id="perfect" style="font-size:clamp(64px,17vw,148px);line-height:.86;margin-left:-.055em"><span class="caret" id="caret"></span></h1>
       <h1 id="welcome" style="font-size:clamp(28px,5.4vw,46px);line-height:1;opacity:0;transition:opacity .7s ease;margin-left:9px"><em>Welcome home.</em></h1>
-      <div class="flipwrap" style="margin-left:21px"><p class="sub flip" id="invite" style="opacity:0">You've arrived.</p></div>
+      <div class="flipwrap" style="margin-left:26px"><p class="sub flip" id="invite" style="opacity:0">You've arrived.</p></div>
     </div>`;
 
     const word = "Perfect.";
@@ -123,12 +129,12 @@ function beat(n) {
           setTimeout(() => {                              // 900 of reading it
             if (inv) inv.classList.add("go");             // then it swings down
             setTimeout(bringChips, 1120);                 // the first pass through 180° (0.1s sooner)
-            setTimeout(() => {                            // two seconds after the flip starts, a ripple
+            setTimeout(() => {                            // two seconds after the swing has finished, a ripple
               const r = document.getElementById("ripple");
               if (!r || reduced) return;
               r.classList.remove("on"); void r.offsetWidth; r.classList.add("on");
-              setTimeout(() => r.classList.remove("on"), 1000);
-            }, 2000);
+              setTimeout(() => r.classList.remove("on"), 2200);
+            }, 3850 + 2000);                              // hinge: .25s delay + 3.6s, then 2s
           }, AFTER_LINE);
         }, AFTER_WELCOME);
       }, AFTER_DOT);
