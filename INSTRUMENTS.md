@@ -1,6 +1,6 @@
-# The instrument index — map v6.212
+# The instrument index — map v6.300
 
-## What 6.212 adds over 6.211
+## What 6.300 adds over 6.211
 
 - **size, one true scale** — `r = 30 · (w / wmax)^0.62`; no shrinking for room,
   overlap allowed, nothing moved; initials only once a circle is 8.5 px on screen
@@ -14,16 +14,17 @@
   fields/links/tabs, place & pin, make a node, other names, depth, zoom speed,
   arrangements + export diff, animation, plus per-rule **↶ / ↷**
 - **pictures from a file** — shrunk to 224 px, kept as a data URL
+- **breath** — the pulse of the circles deepened from 7 % to 10 % (`const BREATH`)
 - **zoom speed** — one number for how hard the wheel bites (`0.0022` was the
   old feel), applied live and saved with the layout
 - **the frame** — five-digit dev code `61320`; locking shuts the bar and its
   panels; the documents pill clears the bar; motion sits above zoom
 - **one fixed corner stack** — bottom-left, always: the hint line, then the
-  version badge `atlas 6.212 · the kit`, then the code field, then the bar, then
+  version badge `atlas 6.300 · the kit`, then the code field, then the bar, then
   whatever floats above the bar. The code field stays open or shut; each piece
   is placed from the one below it in `fitDev()`, so nothing can land on anything
 
-`Atlas_Map.html`, version `6.212`. Commits `f7c4075` (the side tabs),
+`Atlas_Map.html`, version `6.300`. Commits `f7c4075` (the side tabs),
 `3830d97` (pages stop ringing their neighbours), `afdc7b9` (no self edges,
 the libraries reach every modality), `01f7b78` (the chart and tarot bridge),
 `779ecd6` (the tree).
