@@ -61,6 +61,15 @@ body{
   color:var(--ink);
   font:16px/1.62 var(--sans);
   background-color:var(--paper);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* one sheet under every page: oversized, fixed, and named so that page
+   transitions can move the content over it while it barely shifts. */
+#paper{
+  position:fixed;left:-10%;top:-10%;width:120%;height:120%;z-index:0;
+  pointer-events:none;
+  background-color:var(--paper);
   background-image:
     radial-gradient(1100px 760px at 8% -12%,  rgba(150,192,150,.42), transparent 62%),
     radial-gradient(940px 720px at 96% -4%,   rgba(238,178,152,.40), transparent 58%),
@@ -68,21 +77,20 @@ body{
     radial-gradient(900px 780px at 12% 78%,   rgba(232,206,150,.32), transparent 60%),
     radial-gradient(1200px 900px at 50% 112%, rgba(150,175,205,.30), transparent 64%),
     linear-gradient(178deg,#fdfbf5 0%,#f8f4ea 46%,#f5f0e4 100%);
-  background-attachment:fixed;
   background-repeat:no-repeat;
-  -webkit-font-smoothing:antialiased;
+  view-transition-name: paper;
 }
 
 /* paper grain */
-body::before{
+#paper::after{
   content:"";
-  position:fixed;inset:0;pointer-events:none;z-index:0;
+  position:absolute;inset:0;pointer-events:none;z-index:0;
   opacity:.055;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* floating pigment washes */
-.wash{position:fixed;border-radius:50%;filter:blur(64px);opacity:.34;pointer-events:none;z-index:0;mix-blend-mode:multiply}
+#paper .wash{position:absolute;border-radius:50%;filter:blur(64px);opacity:.34;pointer-events:none;z-index:0;mix-blend-mode:multiply}
 .wash.w1{width:520px;height:520px;left:-140px;top:-120px;background:#b9d6b0}
 .wash.w2{width:460px;height:460px;right:-120px;top:80px;background:#f2bba8}
 .wash.w3{width:560px;height:560px;left:38%;bottom:-260px;background:#bcd0e8}
@@ -719,8 +727,16 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
   from { transform: translate3d(100%,0,0) }
   to   { transform: translate3d(0,0,0) }
 }
-/* the fixed paper is what makes the parallax read: it barely moves */
-::view-transition-group(root) { animation-duration: .52s }
+
+/* the ground: it does not travel with the page. it steps back a hair, then cuts */
+::view-transition-old(paper) {
+  animation: paper-out .3s ease both;
+}
+::view-transition-new(paper) {
+  animation: paper-in .58s cubic-bezier(.32,0,.2,1) both;
+}
+@keyframes paper-out { from { opacity: 1 } to { opacity: 0 } }
+@keyframes paper-in  { from { transform: translate3d(4.5%,0,0) } to { transform: translate3d(0,0,0) } }
 
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none }
@@ -801,7 +817,7 @@ table{width:100%;border-collapse:collapse}
 </style>
 </head>
 <body>
-<div class="wash w1"></div><div class="wash w2"></div><div class="wash w3"></div><div class="wash w4"></div><div class="wash w5"></div>
+<div id="paper" aria-hidden="true"><div class="wash w1"></div><div class="wash w2"></div><div class="wash w3"></div><div class="wash w4"></div><div class="wash w5"></div></div>
 
 <header class="topnav"><div class="wrap"><div class="row">
   <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
