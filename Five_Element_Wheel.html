@@ -834,14 +834,14 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
         <h2 style="margin:0">Statements</h2>
         <span class="note" id="as-pageLabel">Page 1 of 5</span>
       </div>
-      <p class="small mut" style="margin-bottom:14px">There are no right answers. Answer for the last <strong>12 months</strong>, not for today. If a statement does not apply, choose <em>disagree</em> rather than neutral — neutral is for "both true and untrue, equally".</p>
+      <p class="small mut" style="margin-bottom:14px">There are no right answers. Answer for the last <strong>12 months</strong>, not for today. Each statement is scored by how often you actually live it.</p>
 
-      <div class="actions" style="margin-bottom:18px">
-        <button class="btn ghost sm" data-scale="3">+3 Strongly agree</button>
-        <button class="btn ghost sm" data-scale="1">+1 Slightly agree</button>
-        <button class="btn ghost sm" data-scale="0">0 Unsure</button>
-        <button class="btn ghost sm" data-scale="-1">−1 Slightly disagree</button>
-        <button class="btn ghost sm" data-scale="-3">−3 Strongly disagree</button>
+      <div class="scorekey" aria-label="Scoring criteria">
+        <div><b>+3</b><span>You suffer from these symptoms very frequently, or you resonate strongly with the emotional picture.</span></div>
+        <div><b>+1</b><span>You suffer from these symptoms and emotions regularly.</span></div>
+        <div><b>0</b><span>You suffer from these symptoms and emotions occasionally.</span></div>
+        <div><b>−1</b><span>You only have these problems once in a while, or you feel indifferent towards the question.</span></div>
+        <div><b>−3</b><span>A strong negative response: you never experience these emotions or symptoms.</span></div>
       </div>
 
       <div class="sec-head" style="margin-bottom:8px">
@@ -942,6 +942,14 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 .lgline.ko{border-top-style:dashed;border-top-width:1.8px}
 .lgdot{width:9px;height:9px;border-radius:50%;background:rgba(50,45,38,.35);flex:none;margin-left:8px}
 @media (max-width:860px){.wheelshell{grid-template-columns:1fr}.wheellegend{flex-direction:row;flex-wrap:wrap;gap:14px}}
+
+  .scorekey{margin:0 0 20px;border:1px solid rgba(240,216,144,.16);border-radius:14px;
+    background:linear-gradient(180deg,rgba(240,216,144,.045),rgba(255,255,255,.02));overflow:hidden}
+  .scorekey > div{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:baseline;
+    padding:10px 16px;border-bottom:1px solid rgba(240,216,144,.10)}
+  .scorekey > div:last-child{border-bottom:0}
+  .scorekey b{font-family:var(--serif,Georgia,serif);font-weight:500;font-size:17px;color:var(--accent);text-align:right}
+  .scorekey span{font-size:13px;color:var(--ink-soft);line-height:1.45}
 </style>
 
 <script>
@@ -1714,6 +1722,13 @@ window.LIVING_ATLAS = (function () {
   const STORE = 'cma.quiz.v3';      /* v3: answers keyed by statement text, so reordering keeps them */
   const OLD = 'cma.quiz.v2';
   const LIKERT = [3,1,0,-1,-3];
+  const CRITERIA = {
+    3: 'Very frequently, or a strong resonance with the emotional picture',
+    1: 'These symptoms and emotions, regularly',
+    0: 'These symptoms and emotions, occasionally',
+    '-1': 'Only once in a while, or indifferent to the question',
+    '-3': 'A strong negative response: never experiencing this'
+  };
   const PER_PAGE = 20;
 
   /* ---------- state ---------- */
@@ -1805,7 +1820,8 @@ window.LIVING_ATLAS = (function () {
         const b = document.createElement('button');
         b.className = 'chip' + (chosen === v ? ' on' : '');
         b.textContent = (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
-        b.title = v === 3 ? 'Strongly agree' : v === 1 ? 'Slightly agree' : v === 0 ? 'Unsure' : v === -1 ? 'Slightly disagree' : 'Strongly disagree';
+        b.title = (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + ' · ' + CRITERIA[v];
+        b.setAttribute('aria-label', b.title);
         b.style.minWidth = '44px';
         b.style.textAlign = 'center';
         b.onclick = () => { answers[it.text] = v; save(); renderPage(); };
@@ -2206,6 +2222,13 @@ window.LIVING_ATLAS = (function () {
   const STORE = 'cma.quiz.v3';      /* v3: answers keyed by statement text, so reordering keeps them */
   const OLD = 'cma.quiz.v2';
   const LIKERT = [3,1,0,-1,-3];
+  const CRITERIA = {
+    3: 'Very frequently, or a strong resonance with the emotional picture',
+    1: 'These symptoms and emotions, regularly',
+    0: 'These symptoms and emotions, occasionally',
+    '-1': 'Only once in a while, or indifferent to the question',
+    '-3': 'A strong negative response: never experiencing this'
+  };
   const PER_PAGE = 20;
 
   /* ---------- state ---------- */
@@ -2297,7 +2320,8 @@ window.LIVING_ATLAS = (function () {
         const b = document.createElement('button');
         b.className = 'chip' + (chosen === v ? ' on' : '');
         b.textContent = (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
-        b.title = v === 3 ? 'Strongly agree' : v === 1 ? 'Slightly agree' : v === 0 ? 'Unsure' : v === -1 ? 'Slightly disagree' : 'Strongly disagree';
+        b.title = (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + ' · ' + CRITERIA[v];
+        b.setAttribute('aria-label', b.title);
         b.style.minWidth = '44px';
         b.style.textAlign = 'center';
         b.onclick = () => { answers[it.text] = v; save(); renderPage(); };
