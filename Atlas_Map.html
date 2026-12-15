@@ -1311,15 +1311,19 @@ function select(n) {
       cur = par;
     }
     wave = { id: n.id, t0: performance.now(), chain };
-    /* every atlas page this topic answers to ripples red on the outer ring */
-    const nowT = performance.now();
-    let rd = 0;
-    for (const [a, b] of (G.edges || [])) {
-      if (a !== n.id && b !== n.id) continue;
-      const nb = byId.get(a === n.id ? b : a);
-      if (!nb || nb.kind !== 'page') continue;
-      ripple.push({ n: nb, t0: nowT + 120 + rd * 160, red: true });
-      rd++;
+    /* every atlas page this topic answers to ripples red on the outer ring —
+       but a page is not a topic: opening one instrument must not set another
+       one off, or two neighbours read as one click. */
+    if (n.kind !== 'page') {
+      const nowT = performance.now();
+      let rd = 0;
+      for (const [a, b] of (G.edges || [])) {
+        if (a !== n.id && b !== n.id) continue;
+        const nb = byId.get(a === n.id ? b : a);
+        if (!nb || nb.kind !== 'page') continue;
+        ripple.push({ n: nb, t0: nowT + 120 + rd * 160, red: true });
+        rd++;
+      }
     }
   } else if (!n) { wave = null; ripple = []; }
   focused = n;
