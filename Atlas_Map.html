@@ -3369,6 +3369,9 @@ function docRows(list) {
     if (hint) hint.style.bottom = h ? (h + 26) + 'px' : '';
     const lp = document.getElementById('libPill');           // the documents pill clears the bar too
     if (lp) lp.style.bottom = h ? (h + 64) + 'px' : '52px';
+    const closed = h ? '52px' : '40px';                      // shut: the code field sits above the hint
+    if (pill) pill.style.bottom = closed;
+    if (codeBox) codeBox.style.bottom = closed;
     document.documentElement.style.setProperty('--devbar', (h + 26) + 'px');
   }
   addEventListener('resize', fitDev);
@@ -3424,6 +3427,9 @@ function docRows(list) {
     if (lockSw.checked) { say('tools unlocked'); refreshLockUI(); return; }
     memory.removeItem('cma-arrange-code');
     lockSw.checked = false;
+    if (kitBox) { kitBox.remove(); kitBox = null; }          // locking shuts the panels too
+    if (tiesBox) { tiesBox.remove(); tiesBox = null; }
+    showBar(false);
     say('tools locked · code needed');
     refreshLockUI();
   };
