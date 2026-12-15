@@ -74,18 +74,32 @@ instrument tab. It renders:
 No caps, no counters. An earlier version cut every list at twelve and printed
 `+N more`; that is gone, and it should not come back. The tree is the point.
 
-## Who connects to what
+## Who connects to what — derived, not typed
 
-Sixteen modality nodes, ten pages, 145 tools, one container. 239 edges.
+Ten pages, sixteen modalities, 145 tools, one container. 237 edges, none of
+them self edges. The library ties are **not stored**: `autoLink()` runs on every
+load, right after `const G`, so a node added tomorrow arrives connected.
 
 ```
-home (page.Living_Atlas)       → the other nine pages + all sixteen modalities  (25)
-page.NSD_Tool_Flows            → all sixteen modalities + Workbench              (17)
-page.Living_Atlas_Workbench    → all sixteen modalities                          (16)
-page.Sidereal_Birth_Chart      ⇄ page.Tarot_Major_Arcana
+page.Living_Atlas            → every other page + every modality
+page.NSD_Tool_Flows          → every modality + Workbench
+page.Living_Atlas_Workbench  → every modality
+page.Sidereal_Birth_Chart    ⇄ page.Tarot_Major_Arcana, and the home page
 ```
 
-Tarot answers the birth chart, not Esoteric Sciences — the two are one pair.
+`autoLink()` also strips, every load:
+
+- any edge that points at itself
+- `mod.esoteric ↔ page.Tarot_Major_Arcana`
+- `mod.esoteric.tool.2 ↔ page.Sidereal_Birth_Chart`
+
+Both esoteric instruments answer each other, not the Esoteric Sciences shelf —
+the same logic, applied twice. The `NO_TIE` set at the top of `autoLink()` is
+where the next exception goes. Call `autoLink()` again after editing nodes by
+hand and the new ones wire themselves.
+
+Sizes are derived the same way, at load, from the live `G` — nothing to
+recalculate when the map grows.
 
 ## The bridge
 
