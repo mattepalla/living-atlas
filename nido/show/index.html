@@ -73,19 +73,25 @@ const starters = [
 ];
 
 /* the movement: one plane, every page already on it */
+let p1run = 0, leftFirst = false;
 function beat(n) {
   n = Math.max(1, Math.min(6, n));
+  const was = step;
+  if (n === was) return;
   step = n;
   stepNo.textContent = String(n).padStart(2, "0") + " / 06";
   track.style.transform = "translate3d(0,-" + ((n - 1) * 100) + "vh,0)";
   const topbar = document.querySelector(".top");
   if (topbar && n !== 1) topbar.style.opacity = ".55";
   try { history.replaceState(null, "", "?p=" + n); } catch (e) {}
+  if (was === 1 && n !== 1) { p1run++; leftFirst = true; }    // page 1 stops where it is; its timers die
+  if (n === 1 && leftFirst) { leftFirst = false; render(1); }  // back to the door: the arrival starts over
 }
 
 function render(n) {
   root = pages[n - 1].querySelector(".root");
   root.innerHTML = "";
+  const mine1 = n === 1 ? ++p1run : 0;         // page 1's run: leave the page and these die
 
   if (n === 1) {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -139,19 +145,24 @@ function render(n) {
     const AFTER_WELCOME = 2600;  // welcome holds the screen longer than anything else (0.5s late)
     const AFTER_LINE = 1800;     // the line gets the longest read of the three
 
+    const alive = () => mine1 === p1run;
     const reveal = () => {
+      if (!alive()) return;
       const w = document.getElementById("welcome");
       const inv = document.getElementById("invite");
       setTimeout(() => {                                  // 1300 after the dot
+        if (!alive()) return;
         if (w) w.style.opacity = 1;
         setTimeout(() => {                                // 900 after welcome
+          if (!alive()) return;
           if (inv) inv.style.opacity = 1;                 // still level
           setTimeout(() => {                              // 900 of reading it
+            if (!alive()) return;
             if (inv) inv.classList.add("go");             // then it swings down
             setTimeout(bringChips, 1120);                 // the first pass through 180° (0.1s sooner)
             setTimeout(() => {                            // two seconds after the swing has finished, a ripple
               const r = document.getElementById("ripple");
-              if (!r || reduced) return;
+              if (!r || reduced || !alive() || step !== 1) return;   // only while page 1 is the page we are on
               const fire = (centre) => {
                 if (centre) { r.style.top = "50%"; }
                 r.style.left = "50%";
@@ -167,7 +178,6 @@ function render(n) {
               fade(document.getElementById("welcome"), 1600);  // 0.3s later
               fade(document.getElementById("perfect"), 1900);  // 0.3s later
               fade(document.querySelector(".top"), 2100);      // 0.2s later, the page number
-              setTimeout(() => fire(true), 2100 + 700 + 3000); // three seconds after the page number is gone, one more — dead centre
             }, 3850 + 2000);                              // hinge: .25s delay + 3.6s, then 2s
           }, AFTER_LINE);
         }, AFTER_WELCOME);
@@ -175,6 +185,7 @@ function render(n) {
     };
 
     const start = () => {
+      if (!alive()) return;
       if (reduced) { write(word); reveal(); return; }
       const wrong = "Perfetc";
       let i = 0;
@@ -203,7 +214,7 @@ function render(n) {
     };
 
     // the void and the counter come back first
-    setTimeout(() => { if (top) top.style.opacity = ".55"; }, 180);
+    setTimeout(() => { if (alive() && top) top.style.opacity = ".55"; }, 180);
     setTimeout(start, reduced ? 180 : 760);
 
     const walk = root.querySelector("#walk");
