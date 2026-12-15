@@ -676,14 +676,10 @@ window.addEventListener('DOMContentLoaded', () => {
     if (v) freeze(v);
     if (!still) return;                 // no still: let the link go straight through
     e.preventDefault();
-    // the films are destroyed, not hidden: no source, decoder released, element gone —
-    // a media element that no longer exists has no first frame to repaint on unload
+    // the films leave the page entirely, not just behind the still
     ['spark-video', 'white-video', 'white-fill'].forEach(function (id) {
       var el = document.getElementById(id);
-      if (!el) return;
-      try { el.pause(); } catch (err) {}
-      try { el.removeAttribute('src'); el.load(); } catch (err) {}
-      try { el.remove(); } catch (err) {}
+      if (el) { el.style.display = 'none'; try { el.pause(); } catch (err) {} }
     });
     // zoom into the top of her head: a slow ease in, then one dynamic push, and the
     // frame goes to black
