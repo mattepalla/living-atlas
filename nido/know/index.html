@@ -98,9 +98,16 @@ function beat(n) {
       const fitPlace = () => {
         const f = document.getElementById("placeFoot");
         if (!f) return;
-        // sit under the four boxes, not under the column: match their widest row
+        // sit under the boxes, not under the column: match their widest row
         const w = chips.reduce((m, el) => Math.max(m, el.getBoundingClientRect().width), 0);
         if (w) f.style.width = w + "px";
+        // and hang from the last chip, so a fifth option simply pushes the place down
+        const wrapEl = document.querySelector(".wrap");
+        const last = chips[chips.length - 1];
+        if (wrapEl && last) {
+          const bottom = last.getBoundingClientRect().bottom - wrapEl.getBoundingClientRect().top;
+          f.style.top = Math.round(bottom + 16) + "px";
+        }
       };
       const place = () => {
         const f = document.getElementById("placeFoot");
