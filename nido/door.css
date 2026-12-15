@@ -88,11 +88,11 @@ input:focus,textarea:focus{outline:none;border-bottom-color:#fff}
 .flip.go{animation:hinge 3.6s ease-in-out .25s 1 both}
 @keyframes hinge{
   0%{transform:scaleY(1)}
-  30%{transform:scaleY(-.94)}
-  46%{transform:scaleY(-.985)}
-  62%{transform:scaleY(-1.22)}
+  30%{transform:scaleY(-.84)}
+  46%{transform:scaleY(-1)}
+  62%{transform:scaleY(-.84)}
   78%{transform:scaleY(-1)}
-  90%{transform:scaleY(-1.22)}
+  90%{transform:scaleY(-.965)}
   100%{transform:scaleY(-1)}
 }
 @media (prefers-reduced-motion: reduce){.flip.go{animation:none}}
