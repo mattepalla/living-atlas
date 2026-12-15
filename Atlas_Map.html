@@ -607,7 +607,10 @@ function draw() {
     ctx.globalAlpha = a;
     const LOD = cam.z < ZFIT * 0.45;       // below 45% of the fit view, labels give way
     const showToolLabel = focused && focused.id === n.id ? true : (r > 26 && !LOD);
-    if (n.abbr && n.kind !== 'page' && n.kind !== 'field' && r >= 4 && !((isHover || isFocus) && r >= 12)) {
+    // initials are earned by size, not given: a circle only wears them once it is
+    // 8.5 real pixels across on screen, so the wide view stays clean and the
+    // lettering arrives as you come in.
+    if (n.abbr && n.kind !== 'page' && n.kind !== 'field' && r >= 8.5 && !((isHover || isFocus) && r >= 12)) {
       ctx.fillStyle = ringCol;              // the initials wear the ring's own colour
       ctx.font = '600 ' + Math.min(12, Math.max(5, r * 1.2)) + 'px ui-monospace, Menlo, monospace';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1668,24 +1671,19 @@ function docRows(list) {
     const ties = new Map();
     for (const [a, b] of G.edges) { ties.set(a, (ties.get(a) || 0) + 1); ties.set(b, (ties.get(b) || 0) + 1); }
     for (const [a, b] of (G.links || [])) { ties.set(a, (ties.get(a) || 0) + 1); ties.set(b, (ties.get(b) || 0) + 1); }
-    const base = new Map(G.nodes.map(n => [n.id, n.r]));
+    /* size is downstream, in one true scale. The heaviest node keeps the
+       largest circle there is room for (RMAX) and everything else is drawn as a
+       fraction of it: one look reads the order of the map. Leaves go tiny; no
+       node is shrunk to make room for another — overlap is allowed, and the
+       layout stays exactly where it was put. */
+    const RMAX = 30, EXP = 0.62, FLOOR = 2.5;
+    const WMAX = Math.max(...G.nodes.filter(n => n.kind !== 'container').map(n => 1 + deep(n.id) + (ties.get(n.id) || 0)));
     for (const n of G.nodes) {
       if (n.kind === 'container') continue;
       const w = 1 + deep(n.id) + (ties.get(n.id) || 0);
-      // size is weight, in real pixels, not a multiplier: 3 connections and 6 must not look alike.
-      // r = 3.4 + 2.7 · w^0.62 — a leaf 6.1, three lines 9.8, six 13.6, thirteen 17.9, a hub 28
-      n.r = n.kind === 'page' ? base.get(n.id) : Math.min(30, 3.4 + 2.7 * Math.pow(w, 0.62));
-    }
-    for (let pass = 0; pass < 5; pass++) {      // nothing may sit on top of anything else
-      for (const n of G.nodes) {
-        if (n.kind === 'container') continue;
-        let room = Infinity;
-        for (const m of G.nodes) {
-          if (m === n || m.kind === 'container') continue;
-          room = Math.min(room, 0.94 * Math.hypot(n.x - m.x, n.y - m.y) - m.r);
-        }
-        if (isFinite(room)) n.r = Math.max(n.kind === 'page' ? base.get(n.id) : 4, Math.min(n.r, room));
-      }
+      const r = RMAX * Math.pow(w / WMAX, EXP);
+      n.r = Math.max(n.kind === 'page' ? 6 : FLOOR, r);
+      n.w = w;
     }
   }
 

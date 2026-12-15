@@ -40,6 +40,17 @@ ties are written in its tab instead.
 themselves, which is why numerology rang its own node. There are no self edges
 now, and the data should never grow one.
 
+## Size, one true scale
+
+`r = RMAX · (w / WMAX)^0.62`, with `w = 1 + descendants + ties` and `RMAX = 30`.
+The heaviest node (NLP, w 50) takes the largest circle there is room for; NSD
+26.9, Quantum Energetics 21.4, Atlas home 20, Hypnosis and Positive Psychology
+19, Psychophysics 18, flows and workbench 16.5, the other modalities ~15, the
+145 tools 4–6. Nothing is shrunk to make room: overlap is allowed and no node
+has been moved. Initials arrive on screen at 8.5 px radius, so the wide view
+stays quiet and the lettering comes in with the zoom. `EXP`, `RMAX` and
+`MAXZ = ZFIT * 8` are the three numbers that tune it.
+
 ## The tab, in order
 
 For a `kind:'page'` node, the early-return branch at the top of `renderSide()`
