@@ -859,12 +859,12 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
    Keywords are the deck's traditional readings — the course material carries the
    Major Arcana as a pendulum chart and the number associations, not full meanings. */
 const DECKS = {
-  rw:        { label: 'Rider–Waite',         dir: 'tarot/' },
-  marseille: { label: 'Tarot de Marseille',  dir: 'tarot-marseille/' }
+  rw:        { label: 'Rider–Waite',         dir: 'tarot/',           v: '' },
+  marseille: { label: 'Tarot de Marseille',  dir: 'tarot-marseille/', v: '?v=1' }
 };
 let deck = 'rw';
 try { if (localStorage.getItem('cma.tarot.deck') in DECKS) deck = localStorage.getItem('cma.tarot.deck'); } catch (e) {}
-const F = (n) => DECKS[deck].dir + n + '.jpg';
+const F = (n) => DECKS[deck].dir + n + '.jpg' + DECKS[deck].v;
 
 const MAJOR = [
   ['00-the-fool', 'The Fool', 'Beginnings, innocence, a step taken on trust. 22 — master builder.'],
@@ -1021,7 +1021,7 @@ function library() {
         <span class="arrow">▾</span></div>
       <div class="suitgrid">${cards.map(([f, n, r]) => `
         <div class="carditem" data-file="${key === 'major' ? f : key + '-' + f}">
-          <img src="${F(key === 'major' ? f : key + '-' + f)}" alt="${esc(n)}" loading="lazy">
+          <img src="${F(key === 'major' ? f : key + '-' + f)}" alt="${esc(n)}" loading="lazy" onerror="this.onerror=null;this.src='tarot/${key === 'major' ? f : key + '-' + f}.jpg'">
           <span>${esc(n)}</span>
         </div>`).join('')}</div>`;
     block.querySelector('.suithead').onclick = () => block.classList.toggle('open');
