@@ -28,8 +28,12 @@
   #sitebrand { position: fixed; top: 12px; left: 18px; z-index: 120; font: 15px/1.2 Georgia,
     'Iowan Old Style', serif; letter-spacing: .01em; }
   #sitebrand a { color:#f2ede2; text-decoration:none; border-bottom:0; }
-  #sitebrand a:hover { color:#e7c86a; }
+  #sitebrand a:hover { color:#f2ede2; }
   #sitebrand span { color:#e7c86a; }
+  #sitebrand .beta { font-style: normal; font-size: 10.5px; color: #86d3c6; margin-left: 5px; vertical-align: 2px; }
+  #sitebrand .binfo { font-family: ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: .08em;
+    color: #7d8fa1; margin-left: 12px; }
+  #sitebrand .binfo b { color: #9fb4c6; font-weight: 500; }
   #crumb { position: fixed; top: 40px; left: 18px; font-size: 12px; color: #8494a4; }
   #vbadge { position: fixed; left: 16px; bottom: 42px; z-index: 620; pointer-events: none;
     font: 10px/1.5 ui-monospace, Menlo, monospace; letter-spacing: .2em; text-transform: uppercase;
@@ -150,7 +154,7 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="sitebrand"><a href="../../Living_Atlas.html" title="The atlas pages">Living <span>Atlas</span></a></div>
+<div id="sitebrand"><a href="Living_Atlas.html" title="The atlas pages">Living <span>Atlas</span><i class="beta">β</i></a><span class="binfo" id="brandinfo"></span></div>
 <input id="search" placeholder="search techniques and modalities   (press /)" autocomplete="off">
 <div id="results" hidden></div>
 <label id="swWeightWrap"><input type="checkbox" id="swWeight"><span class="track"><span class="dot"></span></span><span class="swText">exam weight</span></label>
@@ -1375,13 +1379,19 @@ document.getElementById('swWeight').addEventListener('change', e => {
   draw();
 });
 
+function brandInfo() {
+  const el = document.getElementById('brandinfo');
+  if (!el) return;
+  el.innerHTML = '<b>' + G.meta.modalities + '</b> modalities · <b>' + toolCount() + '</b> tools';
+}
+
 function toolCount() {
   // only the things that are practices: the two structural group bubbles are not tools
   return G.nodes.filter(n => n.kind === 'tool' && n.title !== 'General' && n.title !== 'Scripts').length;
 }
 
 function setCrumb() {
-  if (!focused) { crumb.innerHTML = `<a class="brandlink" href="Living_Atlas.html"><b>Living Atlas</b><i class="beta">β</i></a><span class="sep">·</span>${G.meta.modalities} modalities, ${toolCount()} tools`; return; }
+  if (!focused) { crumb.innerHTML = ''; return; }
   const chain = [];
   let n = focused;
   while (n) { chain.unshift(n); n = n.parent ? byId.get(n.parent) : null; }
@@ -1479,6 +1489,7 @@ cam.z = goal.z = z0; ZFIT = z0;
   cam.y = goal.y = (y0 + y1) / 2;
 }
 applyHash();
+brandInfo();
 setCrumb();
 draw();
 
