@@ -644,7 +644,7 @@ tbody tr:hover{background:rgba(240,216,144,.07) !important}
 .wb-ophase{background:rgba(240,216,144,.08) !important;color:var(--accent) !important}
 .act{background:rgba(255,255,255,.04) !important;border:1px solid rgba(240,216,144,.18) !important;color:var(--ink) !important}
 .act.on{background:linear-gradient(180deg,rgba(231,200,106,.26),rgba(231,200,106,.12)) !important;color:#f7e9bd !important}
-.detail{background:linear-gradient(180deg, rgba(240,216,144,.05), rgba(255,255,255,.015)) !important;
+.detail{padding:16px 18px;background:linear-gradient(180deg, rgba(240,216,144,.05), rgba(255,255,255,.015)) !important;
   border:1px solid rgba(240,216,144,.14) !important;color:var(--ink-soft) !important}
 section{background-color:transparent}
 
@@ -803,7 +803,9 @@ section{background-color:transparent}
 </main>
 
 <style>.dobrow{display:flex;gap:8px}
-.dobrow input{min-width:0;flex:1}
+.dobrow input{min-width:0;flex:0 0 auto;text-align:center;padding-left:6px;padding-right:6px}
+.dobrow input[id=day],.dobrow input[id=month],.dobrow input[id=hour],.dobrow input[id=minute]{width:calc(2ch + 26px)}
+.dobrow input[id=year]{width:calc(4ch + 26px)}
 .hint.inline{display:inline;font-size:10.5px;font-weight:400;letter-spacing:.02em;text-transform:none;opacity:.62;margin-left:6px}
 .controls input{padding:10px 12px;border-radius:10px;border:1px solid rgba(240,216,144,.18);background:rgba(255,255,255,.04);color:var(--ink);font:inherit;font-size:14px}
 .controls input:focus{outline:none;border-color:rgba(231,200,106,.5);box-shadow:0 0 0 3px rgba(231,200,106,.12)}
@@ -2915,9 +2917,14 @@ window.LA_STARS = {"Aquarius":[[[-48.08,-9.5],[-46.84,-8.98],[-37.11,-5.57],[-28
         });
       });
     }
-    function goToChart() {
+    function goToChart(tries) {
       const out = $('#chartOut');
-      if (!out || out.classList.contains('hidden')) return;
+      if (!out) return;
+      /* the chart takes a frame or two to render: wait for it, then fly */
+      if (out.classList.contains('hidden')) {
+        if ((tries || 0) < 12) setTimeout(() => goToChart((tries || 0) + 1), 40);
+        return;
+      }
       const y = out.getBoundingClientRect().top + window.scrollY - 86;
       window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
     }
