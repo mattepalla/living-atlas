@@ -38,7 +38,9 @@
 <script>
 /* same facts block as the door — keep the two in step */
 const NIDO = { book: "", place: "", contact: "" };
-const ATLAS = "../atlas/";
+const ATLAS = "../atlas/";                 // the Living Atlas (5.828, with the door layer)
+const MAP   = "../../Atlas_Map.html";       // the newest mind map (6.300)
+const PAGES = "../../Living_Atlas.html";    // the newest instrument pages (the ten-page deck)
 const LSK = "nido.";
 const set = (k, v) => { try { localStorage.setItem(LSK + k, v); } catch (e) {} };
 const get = (k, d) => { try { return localStorage.getItem(LSK + k) || d; } catch (e) { return d; } };
@@ -75,7 +77,7 @@ function beat(n) {
       <div class="chips round" id="doorChips">
         <a class="chip" href="${ATLAS}"><span>The Living Atlas</span><span class="k">the library</span></a>
         <div class="chip" data-note="not built yet"><span>Nido de Dragón</span><span class="k">Cerro Brujo</span></div>
-        <a class="chip" href="../../"><span>Instruments</span><span class="k">the pages</span></a>
+        <a class="chip" href="${PAGES}"><span>Instruments</span><span class="k">the pages</span></a>
         <div class="chip" data-book="1" style="cursor:pointer"><span>Contact</span><span class="k">${NIDO.book ? "the diary" : "write to me"}</span></div>
       </div>
     </div>`;
@@ -177,7 +179,7 @@ function beat(n) {
       <div class="row"><button class="btn" id="next">show me</button><button class="btn ghost" id="toMap">just the map</button></div>
     </div>`;
     document.getElementById("next").onclick = () => beat(3);
-    document.getElementById("toMap").onclick = () => { location.href = ATLAS; };
+    document.getElementById("toMap").onclick = () => { location.href = MAP; };
   }
 
   if (n === 3) {
@@ -259,6 +261,8 @@ function beat(n) {
       <div class="chips">
         <a class="chip" href="${NIDO.book || "../show/"}"><span>Book a session</span><span class="k">${NIDO.book ? "the diary" : "opening shortly"}</span></a>
         <a class="chip" href="${ATLAS}"><span>The atlas</span><span class="k">the library</span></a>
+        <a class="chip" href="${PAGES}"><span>Instruments</span><span class="k">the pages</span></a>
+        <a class="chip" href="${MAP}"><span>Mind map</span><span class="k">the whole shelf</span></a>
         <a class="chip" href="../show/"><span>Show me around</span><span class="k">what we use</span></a>
         <a class="chip" href="../"><span>Back to the void</span><span class="k">leave</span></a>
       </div>
