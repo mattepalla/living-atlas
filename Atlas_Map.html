@@ -28,7 +28,8 @@
   #sitebrand { position: fixed; top: 12px; left: 18px; z-index: 120; font: 15px/1.2 Georgia,
     'Iowan Old Style', serif; letter-spacing: .01em; }
   #sitebrand a { color:#f2ede2; text-decoration:none; border-bottom:0; }
-  #sitebrand a:hover { color:#f2ede2; }
+  #sitebrand a { transition: color .16s ease; }
+  #sitebrand a:hover { color:#e7c86a; }
   #sitebrand span { color:#e7c86a; }
   #sitebrand .beta { font-style: normal; font-size: 10.5px; color: #86d3c6; margin-left: 5px; vertical-align: 2px; }
   #sitebrand .binfo { font-family: ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: .08em;
@@ -2415,10 +2416,11 @@ function docRows(list) {
     tiesBox.querySelector('#tiePair').onclick = () => commit('pair');
   }
   bar.querySelector('#mTies').onclick = () => {
+    if (kitBox) { kitBox.remove(); kitBox = null; }
     if (tiesBox) { tiesBox.remove(); tiesBox = null; return; }
     tiesBox = document.createElement('div');
     tiesBox.id = 'tiesBox';
-    tiesBox.style.cssText = 'position:fixed;left:16px;bottom:104px;z-index:34;width:350px;max-height:52vh;overflow:auto;' +
+    tiesBox.style.cssText = 'position:fixed;left:16px;bottom:var(--devbar,104px);z-index:34;width:350px;max-height:52vh;overflow:auto;' +
       'padding:10px 12px;border-radius:10px;border:1px solid rgba(240,216,144,.28);background:rgba(8,14,20,.97);' +
       'font:11px ui-monospace,Menlo,monospace;color:#cfd6de;line-height:1.5';
     document.body.appendChild(tiesBox);
@@ -2882,10 +2884,11 @@ function docRows(list) {
   }
 
   bar.querySelector('#mKit') && (bar.querySelector('#mKit').onclick = () => {
+    if (tiesBox) { tiesBox.remove(); tiesBox = null; }
     if (kitBox) { kitBox.remove(); kitBox = null; return; }
     kitBox = document.createElement('div');
     kitBox.id = 'kit';
-    kitBox.style.cssText = 'position:fixed;right:424px;bottom:104px;z-index:35;width:330px;max-height:66vh;overflow:auto;' +
+    kitBox.style.cssText = 'position:fixed;right:424px;bottom:var(--devbar,104px);z-index:35;width:330px;max-height:66vh;overflow:auto;' +
       'padding:10px 12px;border-radius:10px;border:1px solid rgba(240,216,144,.28);background:rgba(8,14,20,.97);' +
       'font:11px ui-monospace,Menlo,monospace;color:#cfd6de;line-height:1.5;box-shadow:0 24px 60px rgba(0,0,0,.6)';
     kitBox.onclick = ev => ev.stopPropagation();
@@ -3358,12 +3361,25 @@ function docRows(list) {
     if (editMode) refreshPanel(); else { const b = document.getElementById('teBox'); if (b) b.remove(); }
   };
 
+  /* the bar wraps to more rows on a narrow window, so the panels that float
+     above it are placed from its real height, and the line that used to sit
+     under it steps aside while it is there */
+  function fitDev() {
+    const h = bar.style.display === 'none' ? 0 : Math.round(bar.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--devbar', (h + 26) + 'px');
+    const hint = document.getElementById('hint');
+    if (hint) hint.style.visibility = h ? 'hidden' : '';
+  }
+  addEventListener('resize', fitDev);
+
   function showBar(on, remember) {
     bar.style.display = on ? 'flex' : 'none';
+    fitDev();
     pill.style.display = 'none';
     codeBox.style.display = on ? 'none' : 'flex';   // shut: the code field, alone
     if (remember !== false) memory.setItem('cma-arrange', on ? 'open' : 'closed');
     if (typeof refreshLockUI === 'function') refreshLockUI();
+    requestAnimationFrame(fitDev);
   }
   /* the tools never disappear: locked just means dimmed, with the switch asking for the code */
   function refreshLockUI() {
