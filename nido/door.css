@@ -123,7 +123,7 @@ input:focus,textarea:focus{outline:none;border-bottom-color:#fff}
 .chips .chip{font-size:clamp(12px,1.7vw,14px);padding:8px 12px}
 
 /* the place, under the options, on its side */
-.place{position:absolute;left:-27px;top:501px;margin:0;
+.place{position:absolute;left:-33px;top:499px;margin:0;
   display:flex;justify-content:center;align-items:flex-start;width:100%}
 .place .vname{
   position:absolute;left:calc(50% + 14px);top:0;
@@ -206,6 +206,5 @@ body.booking .wrap{transform:translateX(-110vw);opacity:0}
   opacity:0;transition:opacity .8s ease .15s}
 body.booking .sheet-foot{opacity:.55}
 .sheet-foot .who{text-transform:none;opacity:1;font-size:12.5px;letter-spacing:.06em;margin-top:2px}
-.sheet-foot .nido{font-family:"Burgundia",Georgia,serif;font-size:15px;letter-spacing:.14em;opacity:1}
 .sheet-foot a{opacity:.9}
 .sheet-foot a:hover{opacity:1}
