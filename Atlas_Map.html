@@ -3387,9 +3387,11 @@ function docRows(list) {
     const hint = document.getElementById('hint');
     if (hint) hint.style.bottom = h ? (h + 26) + 'px' : '';
     const badge = document.getElementById('vbadge');
-    if (badge && hint) {
-      badge.style.bottom = h ? (h + 26) + 'px' : '';
-      badge.style.left = Math.round(hint.getBoundingClientRect().right + 16) + 'px';
+    if (badge) {
+      // shut: beside the code field. open: above the hint line, so it never shares a row with the bar
+      const shutLeft = codeBox ? Math.round(codeBox.getBoundingClientRect().right + 12) : 156;
+      badge.style.left = (h ? 18 : shutLeft) + 'px';
+      badge.style.bottom = h ? (h + 48) + 'px' : '40px';
     }
     const lp = document.getElementById('libPill');           // the documents pill clears the bar too
     if (lp) lp.style.bottom = h ? (h + 64) + 'px' : '52px';
