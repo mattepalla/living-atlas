@@ -791,7 +791,7 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
   .suitgrid{display:none;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;padding:0 16px 16px}
   .suitblock.open .suitgrid{display:grid}
   .carditem{cursor:pointer;text-align:center}
-  .carditem img{width:100%;border-radius:7px;box-shadow:0 3px 10px rgba(50,40,25,.16);display:block;transition:transform .15s}
+  .carditem img{width:100%;border-radius:0;box-shadow:0 3px 10px rgba(50,40,25,.16);display:block;transition:transform .15s}
   .carditem:hover img{transform:translateY(-3px)}
   .carditem span{display:block;font-size:10.5px;color:var(--ink-soft);margin-top:4px;line-height:1.25}
 
@@ -803,7 +803,7 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 
   #cardRead{display:flex;gap:18px;margin-top:18px;padding:16px;border-radius:14px;
             background:rgba(255,255,255,.7);border:1px solid rgba(70,58,44,.16)}
-  #cardRead img{width:150px;border-radius:8px;box-shadow:0 6px 16px rgba(50,40,25,.2)}
+  #cardRead img{width:150px;border-radius:0;box-shadow:0 6px 16px rgba(50,40,25,.2)}
   #cardRead h3{margin:0 0 6px;font-family:var(--serif,Georgia,serif);font-size:20px}
 
   /* ── the draw field, in the site's dark: no paper panels left ── */
@@ -845,16 +845,18 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 #table .slot:hover .cardbox{transform:translateY(-7px) scale(3);filter:drop-shadow(0 26px 44px rgba(0,0,0,.75))}
 #table .slot.crossed:hover .cardbox{transform:rotate(90deg) scale(2.7) translateY(-4px)}
 #table .slot.crossed .cardbox{transform:rotate(90deg) scale(.9) translate(7%, 7%);transform-origin:50% 50%}
-.flip{position:relative;display:block;width:100%;aspect-ratio:3/5;padding:0;border:0;background:none;
+.flip{position:relative;display:block;width:100%;aspect-ratio:var(--cardar,3/5);padding:0;border:0;background:none;
   cursor:pointer;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.9,.2,1)}
 .flip:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
 .slot.up .flip{transform:rotateY(180deg)}
 .flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  border-radius:7px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.55)}
+  border-radius:0;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.55)}
 .flip .front{transform:rotateY(180deg);background:#0a0f14}
-.flip .front img{width:100%;height:100%;object-fit:cover;display:block}
-.flip .back{border:1px solid rgba(240,216,144,.4);
-  background:linear-gradient(150deg,#1e2933 0%,#0f1821 48%,#070b10 100%)}
+.flip .front{background:#0a0f14}
+.flip .front img{width:100%;height:100%;object-fit:contain;display:block}
+.flip .back{border:1px solid rgba(240,216,144,.25);
+  background:var(--cardback) center/cover no-repeat,
+             linear-gradient(150deg,#1e2933 0%,#0f1821 48%,#070b10 100%)}
 #table .slot .nm{opacity:0;transform:translateY(2px);transition:opacity .3s .35s,transform .3s .35s;margin:0 0 5px;line-height:1.25}
 #table .slot.up .nm{opacity:1;transform:none}
 #table .slot .nm.note{color:var(--mut)}
@@ -886,8 +888,10 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
    Keywords are the deck's traditional readings — the course material carries the
    Major Arcana as a pendulum chart and the number associations, not full meanings. */
 const DECKS = {
-  rw:        { label: 'Rider–Waite',         dir: 'tarot/',           v: '' },
-  marseille: { label: 'Tarot de Marseille',  dir: 'tarot-marseille/', v: '?v=1' }
+  rw:        { label: 'Rider–Waite',         dir: 'tarot/',           v: '',
+               back: 'tarot/cardback.jpg',           ar: '262 / 440' },
+  marseille: { label: 'Tarot de Marseille',  dir: 'tarot-marseille/', v: '?v=1',
+               back: 'tarot-marseille/cardback.jpg', ar: '293 / 567' }
 };
 let deck = 'rw';
 try { if (localStorage.getItem('cma.tarot.deck') in DECKS) deck = localStorage.getItem('cma.tarot.deck'); } catch (e) {}
@@ -1186,12 +1190,20 @@ function switchTab(id) {
 }
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => switchTab(t.dataset.tab));
 
+function deckSurface() {
+  const d = DECKS[deck];
+  document.documentElement.style.setProperty('--cardback', 'url("' + d.back + '")');
+  document.documentElement.style.setProperty('--cardar', d.ar);
+}
+deckSurface();
+
 document.querySelectorAll('.deckchip').forEach(b => {
   b.classList.toggle('on', b.dataset.deck === deck);
   b.onclick = () => {
     deck = b.dataset.deck;
     try { localStorage.setItem('cma.tarot.deck', deck); } catch (e) {}
     document.querySelectorAll('.deckchip').forEach(x => x.classList.toggle('on', x.dataset.deck === deck));
+    deckSurface();
     library();
     if ($('#table').children.length) draw();
     const read = document.querySelector('#cardRead img');
