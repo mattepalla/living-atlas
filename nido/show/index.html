@@ -11,7 +11,7 @@
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b8</span>
+    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b9</span>
   </div>
 
   <div id="root"></div>
@@ -85,8 +85,8 @@ function beat(n) {
     // the arrival, in three waits he set: dot 1300, welcome 900, the line 900.
     const BEFORE_DOT = 900;      // "Perfect" hangs there, then the full stop lands
     const AFTER_DOT = 1300;      // the dot sits on its own before anything moves
-    const AFTER_WELCOME = 900;   // welcome traveller has the screen to itself
-    const AFTER_LINE = 900;      // the line is level and readable, then it swings
+    const AFTER_WELCOME = 1300;  // welcome traveller gets the same room as the dot
+    const AFTER_LINE = 1300;     // and the line gets it too, before it swings
 
     const reveal = () => {
       const w = document.getElementById("welcome");
