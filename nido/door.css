@@ -207,3 +207,117 @@ body #booking{display:none !important}
 
 /* the box collapses in a blink before the spark */
 .sheet.sending .sheet-in{transform:scale(.04);opacity:0;transition:transform .22s cubic-bezier(.5,0,.9,.3),opacity .22s ease}
+
+/* ============ show: one deck, six panels, vertical swipes only ============ */
+html.show{height:100%;overflow:hidden;overscroll-behavior:none}
+body.show{display:block;padding:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body.show .wrap{
+  position:fixed;inset:0;width:100%;max-width:none;display:block;padding:0;gap:0;overflow:hidden;
+  transition:transform .95s cubic-bezier(.6,0,.3,1),opacity .7s ease;
+}
+body.show #deck{
+  --i:0;position:absolute;inset:0;will-change:transform;
+  transform:translate3d(0,calc(var(--i) * -100%),0);
+  transition:transform .9s cubic-bezier(.55,0,.2,1);
+}
+body.show .panel{
+  position:absolute;left:0;width:100%;height:100%;top:calc(var(--i) * 100%);
+  display:flex;flex-direction:column;justify-content:center;border:0;overflow:hidden;
+  padding:clamp(54px,9vh,92px) clamp(20px,5vw,64px) clamp(38px,7vh,80px);
+  pointer-events:none;
+}
+body.show .panel.is-current{pointer-events:auto}
+body.show .p-in{width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;
+  gap:clamp(10px,2vh,24px);max-height:100%}
+body.show .p-in.center{align-items:center;text-align:center}
+body.show .sub.dim{opacity:.5}
+body.show .hushed{font-size:clamp(13px,1.8vw,15px);line-height:1.55;opacity:.45;max-width:52ch}
+
+/* the void link, alone in the top bar */
+body.show .top{position:absolute;left:0;right:0;top:clamp(16px,2.6vh,28px);
+  padding:0 clamp(20px,5vw,64px);justify-content:flex-start;z-index:30;pointer-events:none}
+body.show .top a{pointer-events:auto}
+
+/* the address, on its side, bottom of panel 1 */
+body.show .place{position:absolute;left:0;bottom:clamp(10px,2.4vh,26px);top:auto;width:auto;
+  display:block;margin:0;padding-left:clamp(9px,1.6vw,18px)}
+body.show .place .addr{writing-mode:vertical-rl;transform:none;opacity:.3;
+  font-family:"Open Sans",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+
+/* panel 1 type: fluid in both directions so nothing overflows a short screen */
+body.show #perfect{font-size:clamp(50px,min(16vw,20vh),138px);line-height:.86;margin-left:-.055em}
+body.show #welcome{font-size:clamp(23px,min(5.4vw,6vh),44px);line-height:1;opacity:0;transition:opacity .7s ease}
+body.show #invite{font-size:clamp(15px,min(2vw,2.6vh),19px);letter-spacing:.01em}
+
+/* panel 4: three shelves, no boxes */
+body.show .shelves{display:flex;flex-direction:column}
+body.show .shelf{display:flex;flex-direction:column;gap:5px;cursor:pointer;
+  padding:clamp(10px,2vh,20px) 0;opacity:.82;
+  transition:opacity .45s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
+body.show .shelf:hover{opacity:1;transform:translateX(9px)}
+body.show .shelf i{font-style:normal;font-family:"Open Sans",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:.45}
+body.show .shelf b{font-family:"Open Sans",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-size:clamp(17px,2.4vw,22px);font-weight:700;letter-spacing:-.01em}
+body.show .shelf p{font-size:clamp(13px,1.7vw,15px);line-height:1.5;opacity:.55;max-width:50ch}
+body.show .cardnote{font-size:11px;letter-spacing:.12em;opacity:.45;margin-top:2px}
+
+/* panel 3: the breath, the question under it */
+body.show .breathwrap{display:flex;flex-direction:column;align-items:center;text-align:center}
+body.show .breath{width:clamp(120px,min(60vw,30vh),240px);margin:clamp(8px,2vh,18px) auto}
+body.show .ask{font-size:clamp(13px,1.8vw,15px);opacity:.55;margin-top:clamp(8px,1.8vh,18px)}
+body.show #carry{width:min(380px,78vw);text-align:center;font-size:clamp(14px,1.9vw,17px);padding:8px 2px}
+body.show .repnote{font-size:11px;letter-spacing:.09em;opacity:0;transition:opacity .9s ease;margin-top:4px}
+body.show .repnote.in{opacity:.4}
+
+/* panel 5: three nodes that come alive, sub-nodes hanging off them */
+body.show .who{display:flex;flex-direction:column;gap:clamp(2px,.9vh,10px)}
+body.show .unit{padding:clamp(5px,1.1vh,11px) 0}
+body.show .choice{display:inline-flex;align-items:center;gap:clamp(10px,1.6vw,16px);cursor:pointer;
+  font-family:"Open Sans",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-size:clamp(18px,3vw,29px);line-height:1.15;letter-spacing:-.01em;opacity:.6;
+  transition:opacity .45s ease,letter-spacing .55s ease}
+body.show .choice .dot{width:8px;height:8px;border-radius:50%;border:1px solid rgba(255,255,255,.45);
+  flex:0 0 auto;
+  transition:transform .55s cubic-bezier(.2,.7,.2,1),background .45s ease,border-color .45s ease,box-shadow .55s ease}
+body.show .unit:hover .choice,body.show .unit.open .choice{opacity:1}
+body.show .unit:hover .choice .dot,body.show .unit.open .choice .dot{
+  background:#fff;border-color:#fff;transform:scale(1.5);box-shadow:0 0 20px rgba(255,255,255,.5)}
+body.show .nodes{display:flex;flex-wrap:wrap;gap:clamp(10px,2.6vw,28px);
+  padding:clamp(6px,1.2vh,12px) 0 2px clamp(18px,2.6vw,26px);
+  opacity:0;transform:translateY(-5px);pointer-events:none;
+  transition:opacity .4s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
+body.show .unit:hover .nodes,body.show .unit.open .nodes{opacity:1;transform:none;pointer-events:auto}
+body.show .node{display:inline-flex;align-items:center;gap:7px;cursor:pointer;opacity:.68;
+  font-size:clamp(11px,1.5vw,13px);letter-spacing:.02em;transition:opacity .3s ease}
+body.show .node .p{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);
+  transition:background .3s ease,transform .3s ease,box-shadow .3s ease}
+body.show .node:hover{opacity:1}
+body.show .node:hover .p{background:#fff;transform:scale(1.35);box-shadow:0 0 12px rgba(255,255,255,.6)}
+body.show .ornothing{font-size:12px;letter-spacing:.16em;text-transform:lowercase;opacity:.35;cursor:pointer;
+  transition:opacity .3s ease}
+body.show .ornothing:hover{opacity:.8}
+
+/* the ripple, ported from the landing page */
+#ripple{position:fixed;left:50%;top:50%;width:66px;height:66px;margin:-33px 0 0 -33px;
+  pointer-events:none;z-index:3;opacity:0;mix-blend-mode:difference}
+#ripple.on{opacity:1}
+#ripple span{position:absolute;inset:0;border-radius:50%;border:1.5px solid #fff;transform:scale(.12);opacity:0}
+#ripple.on span{animation:ripple-out .95s cubic-bezier(.16,.62,.3,1) forwards}
+#ripple.on span:nth-child(2){animation-delay:.14s;border-width:1px;border-color:rgba(255,255,255,.7)}
+@keyframes ripple-out{0%{transform:scale(.12);opacity:0}18%{opacity:1}62%{opacity:.75}100%{transform:scale(1);opacity:0}}
+
+/* short screens */
+@media (max-height:700px){
+  body.show .panel{padding:clamp(46px,8vh,72px) clamp(18px,4.4vw,54px) clamp(26px,5vh,50px)}
+  body.show .p-in{gap:clamp(6px,1.4vh,16px)}
+  body.show .breath{width:clamp(96px,min(50vw,26vh),190px)}
+}
+@media (prefers-reduced-motion:reduce){
+  #ripple{display:none}
+  body.show #deck{transition:none}
+}
+
+/* a node click: the deck leaves to the right, then the page changes */
+body.show .wrap.swipe-right{transform:translateX(112vw);opacity:0}
