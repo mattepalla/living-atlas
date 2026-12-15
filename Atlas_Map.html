@@ -1648,6 +1648,13 @@ addEventListener('keydown', e => {
 
 // boot
 function applyHash() {
+  // ?at=<title> opens a node by its name, the way the atlas doors deep-link
+  const want = new URLSearchParams(location.search).get('at');
+  if (want) {
+    const t = want.trim().toLowerCase();
+    const hit = [...G.nodes].find(x => (x.title || '').trim().toLowerCase() === t);
+    if (hit) { select(hit); if (typeof flyTo === 'function') flyTo(hit, Math.max(goal.z, 1.25)); return; }
+  }
   const id = decodeURIComponent(location.hash.slice(1));
   if (!id) return;
   const n = byId.get(id);
