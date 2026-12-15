@@ -1087,6 +1087,8 @@ function openNodePage(n, host) {
 
 function renderSide(n) {
   if (!n) return;                     // stays as it was
+  // which way we are going: back along the trail, or on to something new
+  try { window.__npDir = (forwardTrail.indexOf(n.id) >= 0) ? -1 : 1; } catch (e) {}
   if (!trail.length || trail[trail.length - 1] !== n.id) {
     trail.push(n.id);
     forwardTrail = [];
@@ -2679,6 +2681,65 @@ function docRows(list) {
   // the door: the same code that unlocks the tools
   setInterval(() => { pill.style.display = code() ? 'block' : 'none'; }, 500);
   if (code()) pill.style.display = 'block';
+})();
+</script>
+
+<script>
+/* ── moving across a bigger canvas: the page swipes sideways, the map drifts behind it ── */
+(function () {
+  const panel = document.getElementById('panel');
+  const canvas = document.getElementById('c');
+  if (!panel || !canvas) return;
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const PAGE_TRAVEL = 56;    // px the page slides in from
+  const MAP_FRACTION = 0.24; // the map moves this much of the page travel
+  const SCROLL_FRACTION = 0.07;
+  const SCROLL_MAX = 26;     // px the map may drift on a long page
+
+  let parY = 0;              // drift from scrolling the page
+  let parX = 0;              // drift from the page swap itself
+  let raf = 0;
+
+  if (!reduced) {
+    canvas.style.willChange = 'transform';
+    canvas.style.transition = 'transform .42s cubic-bezier(.2,.7,.2,1)';
+  }
+
+  const paint = () => {
+    if (reduced) return;
+    canvas.style.transform = 'translate3d(' + parX.toFixed(2) + 'px,' + parY.toFixed(2) + 'px,0)';
+  };
+
+  /* the page swap: content is replaced, so the animation is on the panel itself */
+  let first = true;
+  new MutationObserver(() => {
+    if (reduced || first) { first = false; return; }
+    const dir = (window.__npDir === -1) ? -1 : 1;
+
+    panel.animate(
+      [{ transform: 'translate3d(' + (dir * PAGE_TRAVEL) + 'px,0,0)', opacity: 0 },
+       { transform: 'none', opacity: 1 }],
+      { duration: 520, easing: 'cubic-bezier(.16,.72,.22,1)', fill: 'none' }
+    );
+
+    parX = dir * PAGE_TRAVEL * MAP_FRACTION;
+    paint();
+    parY = 0;                                     // a new page starts at the top
+    setTimeout(() => { parX = 0; paint(); }, 30);
+  }).observe(panel, { childList: true });
+
+  /* scrolling the page drifts the map too, slower and only a little */
+  panel.addEventListener('scroll', () => {
+    if (reduced || raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const want = Math.max(-SCROLL_MAX, Math.min(SCROLL_MAX, -(panel.scrollTop || 0) * SCROLL_FRACTION));
+      if (Math.abs(want - parY) < 0.5) return;
+      parY = want;
+      paint();
+    });
+  }, { passive: true });
 })();
 </script>
 
