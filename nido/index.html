@@ -630,7 +630,8 @@ window.addEventListener('DOMContentLoaded', () => {
   function handleOrientation() {
     const warning = document.getElementById('orientation-warning');
     const isPortrait = window.matchMedia("(orientation: portrait)").matches;
-    warning.classList.toggle('hidden', isPortrait);
+    const phoneLandscape = window.innerHeight < 520 && window.innerWidth > window.innerHeight;
+    warning.classList.toggle('hidden', isPortrait || !phoneLandscape);
   }
 
   window.addEventListener('DOMContentLoaded', handleOrientation);
