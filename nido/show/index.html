@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sHow Me Around First — Nido de Dragón</title>
-<link rel="icon" href="../favicon.ico?v=21" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="../point-32.png?v=21"><link rel="icon" type="image/png" sizes="192x192" href="../point-192.png?v=21"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=21">
+<link rel="icon" href="../nido.ico"><link rel="shortcut icon" href="../nido.ico"><link rel="icon" type="image/png" sizes="32x32" href="../nido-point-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../nido-point-192.png"><link rel="apple-touch-icon" href="../nido-touch.png">
 <link rel="stylesheet" href="../door.css?v=17">
 </head>
 <body>
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b23</span>
+    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b24</span>
   </div>
 
   <div id="root"></div>
@@ -252,7 +252,7 @@ beat(1);
   const el = document.getElementById("placeFoot");
   if (!el) return;
   const q = new URLSearchParams(location.search);
-  let px = parseFloat(q.get("px") || "0"), py = parseFloat(q.get("py") || "0");
+  let px = parseFloat(q.get("px") || "-36"), py = parseFloat(q.get("py") || "-38");
   let sc = parseFloat(q.get("sc") || "1"), rot = parseFloat(q.get("rot") || "0");
   el.style.opacity = ".9";
   el.classList.add("editing");
