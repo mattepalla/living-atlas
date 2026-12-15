@@ -1,6 +1,24 @@
-# The instrument index — map v6.211
+# The instrument index — map v6.212
 
-`Atlas_Map.html`, version `6.211`. Commits `f7c4075` (the side tabs),
+## What 6.212 adds over 6.211
+
+- **size, one true scale** — `r = 30 · (w / wmax)^0.62`; no shrinking for room,
+  overlap allowed, nothing moved; initials only once a circle is 8.5 px on screen
+- **paths light up** — `emphasis(n)` reaches the instrument pages a topic leads
+  to through its tools; the three index pages stay out of the ripple
+- **ties are policy, not code** — every instrument answers its own tool and not
+  the Esoteric Sciences shelf; cut and pair, editable, re-derived on load
+- **one door** — `persist()` → `reindex()`; add, remove, rename, connect, cut,
+  reparent, rename-a-page, all translate with nothing hand-maintained
+- **the kit** — thirteen sections: size rule, ties, hierarchy, colour & light,
+  fields/links/tabs, place & pin, make a node, other names, depth, zoom speed,
+  arrangements + export diff, animation, plus per-rule **↶ / ↷**
+- **pictures from a file** — shrunk to 224 px, kept as a data URL
+- **the frame** — five-digit dev code `61320`, locking shuts the bar and its
+  panels, the closed tools sit above the hint, the documents pill clears the bar,
+  motion above zoom, the version badge is back in the corner as `atlas 6.212 · the kit`
+
+`Atlas_Map.html`, version `6.212`. Commits `f7c4075` (the side tabs),
 `3830d97` (pages stop ringing their neighbours), `afdc7b9` (no self edges,
 the libraries reach every modality), `01f7b78` (the chart and tarot bridge),
 `779ecd6` (the tree).
