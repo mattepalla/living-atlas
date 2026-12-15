@@ -151,7 +151,7 @@ starred (`★`) to sit at the top, and both states are saved with the layout.
 | ties | the cut and pair lists, removable, two pickers |
 | hierarchy | up a level · take the one before as a child · earlier / later among siblings |
 | colour & light | colour and luminosity for one node, a multi-selection, or every node of its kind |
-| fields, links, tabs | attach/detach a link, attach/detach a picture, add a tab, write a tab's text |
+| fields, links, tabs | link, picture (a URL **or a file from the machine**, shrunk to 224 px and kept as a data URL), tab text |
 | place & pin | exact x / y, and a pin so dragging cannot move a node |
 | make a node | name, kind, made inside the selection |
 | other names | extra search words that are not in the name |
@@ -159,14 +159,21 @@ starred (`★`) to sit at the top, and both states are saved with the layout.
 | arrangements | save the whole layout under a name, load it, delete it; export only the diff |
 | animation | every change rings the node it touched |
 
+Each section carries its own **↶ / ↷**. A rule remembers only its own moves, so
+undoing a colour leaves the move where it is, and undoing a move leaves the
+colour alone; hierarchy and node creation are remembered whole, including the
+order of the tree. Twelve steps per rule, in memory.
+
 Everything is derived and saved: `__look` `__links` `__imgs` `__alias` `__lock`
 `__depth` `__size` `__ties` `__tabs` `__kit` `__dups` `__edges`.
 
 Still missing, honestly:
 
 - pictures are a URL — there is no upload
-- undo is one step for the whole layout, not one rule
 - multi-selection is made by ⌘-clicking in pair mode, and applies to ties and colour
+- per-rule undo covers the kit's own actions, not the hand drags (those keep the
+  one-step global undo)
+- a tab's text is undone with the whole fields section, not on its own
 
 ## The bridge
 ## The bridge
