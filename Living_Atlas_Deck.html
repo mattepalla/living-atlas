@@ -762,11 +762,13 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
   transition:transform .62s cubic-bezier(.22,.61,.36,1);
 }
 #deck > .slide {
-  flex:0 0 100vw; height:100vh; box-sizing:border-box;
+  flex:0 0 100vw; height:100vh; box-sizing:border-box; position:relative;
   padding-top:var(--navh,44px);
 }
 #deck > .slide > iframe {
-  display:block; width:100%; height:100%; border:0; background:transparent;
+  position:absolute; inset:var(--navh,44px) 0 0 0;
+  width:100%; height:calc(100% - var(--navh,44px));
+  border:0; background:transparent;
 }
 #decknav {
   position:fixed; top:0; left:0; right:0; z-index:8;
@@ -779,7 +781,7 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 <div id="paper" aria-hidden="true"><div class="ground"><div class="wash w1"></div><div class="wash w2"></div><div class="wash w3"></div><div class="wash w4"></div><div class="wash w5"></div></div></div>
 <div id="decknav"><header class="topnav"><div class="wrap"><div class="row">
 <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
-<a class="navlink" href="Living_Atlas.html">Home</a>
+<a class="navlink" href="Living_Atlas_Home.html">Home</a>
 <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
 <a class="navlink" href="VAKAd_Representational_Test.html">Rep. System Test</a>
 <a class="navlink" href="Tarot_Major_Arcana.html">Tarot</a>
@@ -791,19 +793,19 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 <a class="navlink" href="Huna_TCM_Hermetic.html">Models</a>
 </div></div></header></div>
 <div id="deck">
-<section class="slide" data-slug="home" data-file="Living_Atlas.html"><iframe src="Living_Atlas.html?deck=1" title="Home" loading="lazy"></iframe></section>
-<section class="slide" data-slug="life" data-file="Wheel_Of_Life_Assessment.html"><iframe src="Wheel_Of_Life_Assessment.html?deck=1" title="The Life Wheel" loading="lazy"></iframe></section>
-<section class="slide" data-slug="systems" data-file="VAKAd_Representational_Test.html"><iframe src="VAKAd_Representational_Test.html?deck=1" title="Rep. System Test" loading="lazy"></iframe></section>
-<section class="slide" data-slug="tarot" data-file="Tarot_Major_Arcana.html"><iframe src="Tarot_Major_Arcana.html?deck=1" title="Tarot" loading="lazy"></iframe></section>
-<section class="slide" data-slug="chart" data-file="Sidereal_Birth_Chart.html"><iframe src="Sidereal_Birth_Chart.html?deck=1" title="Birth Chart" loading="lazy"></iframe></section>
-<section class="slide" data-slug="numbers" data-file="NSD_Numerology_Tool.html"><iframe src="NSD_Numerology_Tool.html?deck=1" title="Numerology" loading="lazy"></iframe></section>
-<section class="slide" data-slug="elements" data-file="Five_Element_Wheel.html"><iframe src="Five_Element_Wheel.html?deck=1" title="Element Wheel" loading="lazy"></iframe></section>
-<section class="slide" data-slug="flows" data-file="NSD_Tool_Flows.html"><iframe src="NSD_Tool_Flows.html?deck=1" title="Tool flows" loading="lazy"></iframe></section>
-<section class="slide" data-slug="workbench" data-file="Living_Atlas_Workbench.html"><iframe src="Living_Atlas_Workbench.html?deck=1" title="Workbench" loading="lazy"></iframe></section>
-<section class="slide" data-slug="models" data-file="Huna_TCM_Hermetic.html"><iframe src="Huna_TCM_Hermetic.html?deck=1" title="Models" loading="lazy"></iframe></section>
+<section class="slide" data-slug="home" data-file="Living_Atlas_Home.html" data-title="Home"></section>
+<section class="slide" data-slug="life" data-file="Wheel_Of_Life_Assessment.html" data-title="The Life Wheel"></section>
+<section class="slide" data-slug="systems" data-file="VAKAd_Representational_Test.html" data-title="Rep. System Test"></section>
+<section class="slide" data-slug="tarot" data-file="Tarot_Major_Arcana.html" data-title="Tarot"></section>
+<section class="slide" data-slug="chart" data-file="Sidereal_Birth_Chart.html" data-title="Birth Chart"></section>
+<section class="slide" data-slug="numbers" data-file="NSD_Numerology_Tool.html" data-title="Numerology"></section>
+<section class="slide" data-slug="elements" data-file="Five_Element_Wheel.html" data-title="Element Wheel"></section>
+<section class="slide" data-slug="flows" data-file="NSD_Tool_Flows.html" data-title="Tool flows"></section>
+<section class="slide" data-slug="workbench" data-file="Living_Atlas_Workbench.html" data-title="Workbench"></section>
+<section class="slide" data-slug="models" data-file="Huna_TCM_Hermetic.html" data-title="Models"></section>
 </div>
 <script>
-var ORDER_FILES = ['Living_Atlas.html', 'Wheel_Of_Life_Assessment.html', 'VAKAd_Representational_Test.html', 'Tarot_Major_Arcana.html', 'Sidereal_Birth_Chart.html', 'NSD_Numerology_Tool.html', 'Five_Element_Wheel.html', 'NSD_Tool_Flows.html', 'Living_Atlas_Workbench.html', 'Huna_TCM_Hermetic.html'];
+var ORDER_FILES = ['Living_Atlas_Home.html', 'Wheel_Of_Life_Assessment.html', 'VAKAd_Representational_Test.html', 'Tarot_Major_Arcana.html', 'Sidereal_Birth_Chart.html', 'NSD_Numerology_Tool.html', 'Five_Element_Wheel.html', 'NSD_Tool_Flows.html', 'Living_Atlas_Workbench.html', 'Huna_TCM_Hermetic.html'];
 var ORDER_LEN = 10;
 
 (function () {
@@ -825,6 +827,23 @@ var ORDER_LEN = 10;
   }
 
   function frame(i) { return slides[i] ? slides[i].querySelector('iframe') : null; }
+
+  /* one frame at a time, plus its two neighbours: ten live documents at once
+     is what made the deck crawl. */
+  function mount(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    if (frame(i)) return;
+    var f = document.createElement('iframe');
+    f.src = files[i] + '?deck=1';
+    f.setAttribute('title', slides[i].getAttribute('data-title') || files[i]);
+    f.addEventListener('load', function () { onframe(f); });
+    slides[i].appendChild(f);
+  }
+  function trim() {
+    for (var j = 0; j < slides.length; j++) {
+      if (Math.abs(j - at) > 1) { var f = frame(j); if (f) f.parentNode.removeChild(f); }
+    }
+  }
   function win(i) { var f = frame(i); try { return f ? f.contentWindow : null; } catch (e) { return null; } }
 
   function readScroll() {
@@ -854,6 +873,7 @@ var ORDER_LEN = 10;
       slides[j].classList.toggle('live', j === at);
     try { history.replaceState(null, '', '?at=' + slugs[at]); } catch (e) {}
     markHere(); readScroll(); paint();
+    mount(at); mount(at + 1); trim();
   }
 
   function go(i, instant) {
@@ -914,13 +934,6 @@ var ORDER_LEN = 10;
     if (e.key === 'ArrowRight') go(at + 1);
     else if (e.key === 'ArrowLeft') go(at - 1);
   });
-
-  for (var s = 0; s < slides.length; s++) {
-    (function (f) {
-      f.addEventListener('load', function () { onframe(f); });
-      try { if (f.contentDocument && f.contentDocument.readyState === 'complete') onframe(f); } catch (e) {}
-    })(slides[s].querySelector('iframe'));
-  }
 
   lift();
   go(fromURL(), true);
