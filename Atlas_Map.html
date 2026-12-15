@@ -255,16 +255,16 @@ const byIdGlobal = byId;   // the Map every panel reads; the arrange block keeps
 
 /* The site pages on the outer ring: where they live, and the line the page itself opens with. */
 const SITE = {
-  'page.VAKAd_Representational_Test': ['../../VAKAd_Representational_Test.html', "Five statements, four phrases each. In every statement you rank the four phrases from 4 = closest to describing you down to 1 = least descriptive. The totals give your relative…"],
-  'page.Five_Element_Wheel': ['../../Five_Element_Wheel.html', "This is the five-element working page, in three views. Element Wheel — click an element for its TCM correspondences, Shen and Ko relations, horary hours, muscles, symptoms, wound…"],
-  'page.Sidereal_Birth_Chart': ['../../Sidereal_Birth_Chart.html', "A real birth chart, in the sidereal zodiac: Sun, Moon, Mercury through Pluto, the North Node, the Ascendant and the Midheaven, houses and major aspects — from your birth date,…"],
-  'page.NSD_Numerology_Tool': ['../../NSD_Numerology_Tool.html', "The numerology working page. It scores your full birth name and birth date in the Pythagorean system — Expression, Soul Urge, Personality, Life Path, Attitude, Birthday — and…"],
-  'page.Tarot_Major_Arcana': ['../../Tarot_Major_Arcana.html', "Two decks read side by side: Rider–Waite in Pamela Colman Smith's 1909 drawings, and the Tarot de Marseille of 1760 in Yoav Ben-Dov's restoration after the historical deck. Both indexed by suit, drawn on demand, from a single card up to the Celtic Cross."],
-  'page.Wheel_Of_Life_Assessment': ['../../Wheel_Of_Life_Assessment.html', "Seventy statements across seven areas, rated 1 to 5. There are no wrong answers, no grade, no rating — and no interpretation of your responses other than your own. Be honest even…"],
-  'page.Living_Atlas': ['../../Living_Atlas.html', "One page of working tools a working set for sessions: rate yourself against the five elements, read your name in numbers, and move from the reading into the work. No accounts, no…"],
-  'page.NSD_Tool_Flows': ['../../NSD_Tool_Flows.html', "The toolbox, one flowchart per tool, grouped by where it works: somatic tools that work on the unconscious mind, cognitive tools for the conscious mind, and spiritual tools for…"],
-  'page.Living_Atlas_Workbench': ['../../Living_Atlas_Workbench.html', "The technique library. Every technique the practice is built on, with its steps written out where they are numbered and described where they are not. Nothing paraphrased, nothing…"],
-  'page.Huna_TCM_Hermetic': ['../../Huna_TCM_Hermetic.html', "The systems the work runs on, each outlined on its own tab, and one that puts the first three next to each other: what they share, where they genuinely differ, and which one…"]
+  'page.VAKAd_Representational_Test': ['VAKAd_Representational_Test.html', "Five statements, four phrases each. In every statement you rank the four phrases from 4 = closest to describing you down to 1 = least descriptive. The totals give your relative…"],
+  'page.Five_Element_Wheel': ['Five_Element_Wheel.html', "This is the five-element working page, in three views. Element Wheel — click an element for its TCM correspondences, Shen and Ko relations, horary hours, muscles, symptoms, wound…"],
+  'page.Sidereal_Birth_Chart': ['Sidereal_Birth_Chart.html', "A real birth chart, in the sidereal zodiac: Sun, Moon, Mercury through Pluto, the North Node, the Ascendant and the Midheaven, houses and major aspects — from your birth date,…"],
+  'page.NSD_Numerology_Tool': ['NSD_Numerology_Tool.html', "The numerology working page. It scores your full birth name and birth date in the Pythagorean system — Expression, Soul Urge, Personality, Life Path, Attitude, Birthday — and…"],
+  'page.Tarot_Major_Arcana': ['Tarot_Major_Arcana.html', "Two decks read side by side: Rider–Waite in Pamela Colman Smith's 1909 drawings, and the Tarot de Marseille of 1760 in Yoav Ben-Dov's restoration after the historical deck. Both indexed by suit, drawn on demand, from a single card up to the Celtic Cross."],
+  'page.Wheel_Of_Life_Assessment': ['Wheel_Of_Life_Assessment.html', "Seventy statements across seven areas, rated 1 to 5. There are no wrong answers, no grade, no rating — and no interpretation of your responses other than your own. Be honest even…"],
+  'page.Living_Atlas': ['Living_Atlas.html', "One page of working tools a working set for sessions: rate yourself against the five elements, read your name in numbers, and move from the reading into the work. No accounts, no…"],
+  'page.NSD_Tool_Flows': ['NSD_Tool_Flows.html', "The toolbox, one flowchart per tool, grouped by where it works: somatic tools that work on the unconscious mind, cognitive tools for the conscious mind, and spiritual tools for…"],
+  'page.Living_Atlas_Workbench': ['Living_Atlas_Workbench.html', "The technique library. Every technique the practice is built on, with its steps written out where they are numbered and described where they are not. Nothing paraphrased, nothing…"],
+  'page.Huna_TCM_Hermetic': ['Huna_TCM_Hermetic.html', "The systems the work runs on, each outlined on its own tab, and one that puts the first three next to each other: what they share, where they genuinely differ, and which one…"]
 };
 for (const [id, [href, desc]] of Object.entries(SITE)) {
   const n = byId.get(id);
