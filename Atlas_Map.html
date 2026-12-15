@@ -2712,9 +2712,8 @@ function docRows(list) {
   };
 
   /* the page swap: content is replaced, so the animation is on the panel itself */
-  let first = true;
   new MutationObserver(() => {
-    if (reduced || first) { first = false; return; }
+    if (reduced) return;
     const dir = (window.__npDir === -1) ? -1 : 1;
 
     panel.animate(
