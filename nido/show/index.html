@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sHow Me Around First — Nido de Dragón</title>
 <link rel="icon" href="../nido-dot.ico"><link rel="shortcut icon" href="../nido-dot.ico"><link rel="icon" type="image/png" sizes="32x32" href="../nido-dot-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../nido-dot-192.png"><link rel="apple-touch-icon" href="../nido-dot-touch.png">
-<link rel="stylesheet" href="../door.css?v=36">
+<link rel="stylesheet" href="../door.css?v=37">
 </head>
 <body>
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b39</span>
+    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b40</span>
   </div>
 
   <div id="root"></div>
@@ -20,20 +20,6 @@
     <span class="addr">Cerro Brujo · Bocas del Toro · Panamá</span>
     <span class="vname">Nido de Dragón</span>
   </div>
-</div>
-  <div id="booking" aria-hidden="true">
-    <p class="bk-line">please do get in touch<br>or i will</p>
-    <div class="bk-form">
-      <input id="bkInput" type="text" autocomplete="off" spellcheck="false" placeholder="how to reach you">
-      <button class="bk-send" id="bkSend">send</button>
-    </div>
-    <div class="bk-foot">
-      <span class="bk-word">nido</span>
-      <a href="mailto:mattepalla@gmail.com">mattepalla@gmail.com</a>
-      <a href="tel:+36307471136">+36307471136</a>
-    </div>
-  </div>
-
 </div>
 
 <div class="sheet" id="sheet">
@@ -360,25 +346,6 @@ beat(1);
   };
   setTimeout(boot, 2400);
   addEventListener("load", () => setTimeout(boot, 300));
-})();
-/* ---- booking ---- */
-(function(){
-  const body = document.body;
-  const panel = document.getElementById("booking");
-  if (!panel) return;
-  document.addEventListener("click", e => {
-    const chip = e.target.closest("[data-book]");
-    if (chip) { body.classList.add("booking"); panel.setAttribute("aria-hidden","false"); setTimeout(() => { const i = document.getElementById("bkInput"); if (i) i.focus(); }, 700); }
-  });
-  addEventListener("keydown", e => {
-    if (e.key === "Escape" && body.classList.contains("booking")) { body.classList.remove("booking"); panel.setAttribute("aria-hidden","true"); }
-  });
-  const send = document.getElementById("bkSend");
-  if (send) send.onclick = () => {
-    const v = (document.getElementById("bkInput").value || "").trim();
-    const bodyText = v ? ("please do get in touch\n\nmy details: " + v) : "please do get in touch";
-    location.href = "mailto:mattepalla@gmail.com?subject=" + encodeURIComponent("hello from nido") + "&body=" + encodeURIComponent(bodyText);
-  };
 })();
 
 /* the booking sheet: the page swipes left, the sheet comes in from the right */

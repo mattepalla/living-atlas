@@ -152,34 +152,6 @@ input:focus,textarea:focus{outline:none;border-bottom-color:#fff}
 /* ---- booking: the page swipes left, the same void stays ---- */
 .wrap{transition:transform .95s cubic-bezier(.45,0,.2,1),opacity .95s ease}
 body.booking .wrap{transform:translateX(-100vw);opacity:0;pointer-events:none}
-#booking{
-  position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;
-  opacity:0;transform:translateX(60px);pointer-events:none;
-  transition:transform .95s cubic-bezier(.45,0,.2,1) .12s,opacity .9s ease .12s;
-  padding:clamp(20px,5vw,64px);
-}
-body.booking #booking{opacity:1;transform:none;pointer-events:auto}
-.bk-line{font-size:clamp(15px,2vw,18px);line-height:1.7;opacity:.8;text-align:center;margin:0 0 clamp(22px,4vh,38px)}
-.bk-form{display:flex;flex-direction:column;align-items:center;gap:clamp(18px,3vh,28px);width:min(420px,86vw)}
-.bk-form input{text-align:center;font-size:clamp(15px,2vw,18px)}
-.bk-send{
-  font-family:"Open Sans",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
-  font-size:11px;letter-spacing:.2em;text-transform:lowercase;color:#fff;
-  background:none;border:none;border-bottom:1px solid rgba(255,255,255,.3);
-  padding:6px 2px;cursor:pointer;opacity:.8;transition:opacity .3s ease,border-color .3s ease;
-}
-.bk-send:hover{opacity:1;border-bottom-color:#fff}
-.bk-foot{
-  position:fixed;left:0;right:0;bottom:clamp(18px,4vh,38px);
-  display:flex;flex-direction:column;align-items:center;gap:6px;
-  font-family:"Open Sans",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
-  font-size:10.5px;letter-spacing:.2em;text-transform:lowercase;opacity:0;
-  transition:opacity .9s ease .5s;
-}
-body.booking .bk-foot{opacity:.5}
-.bk-foot .bk-word{font-family:"Burgundia",Georgia,serif;font-size:13px;letter-spacing:.34em;color:#FBEFD9;opacity:.9}
-.bk-foot a{color:inherit;text-decoration:none;letter-spacing:.16em}
-.bk-foot a:hover{opacity:.85}
 
 /* the booking sheet */
 .sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
