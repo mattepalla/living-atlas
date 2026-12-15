@@ -11,7 +11,7 @@
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b13</span>
+    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b14</span>
   </div>
 
   <div id="root"></div>
@@ -55,12 +55,12 @@ function beat(n) {
     root.innerHTML = `<div style="display:flex;flex-direction:column;gap:clamp(16px,2.6vh,26px)">
       <h1 id="perfect" style="font-size:clamp(64px,17vw,148px);line-height:.86;margin-left:-.055em"><span class="caret" id="caret"></span></h1>
       <h1 id="welcome" style="font-size:clamp(28px,5.4vw,46px);line-height:1;opacity:0;transition:opacity .7s ease"><em>Welcome traveller.</em></h1>
-      <div class="flipwrap"><p class="sub flip" id="invite" style="opacity:0">Let me show you around then…</p></div>
+      <div class="flipwrap"><p class="sub flip" id="invite" style="opacity:0">Here are your choices…</p></div>
       <div class="chips round" id="doorChips">
-        <a class="chip" href="${NIDO.book || "../know/index.html"}"><span>Book a session</span><span class="k">${NIDO.book ? "the diary" : "opening shortly"}</span></a>
-        <a class="chip" href="../know/index.html"><span>Nido de Dragón — the room</span><span class="k">Cerro Brujo</span></a>
+        <a class="chip" href="${NIDO.book || "../know/index.html"}"><span>Booking</span><span class="k">${NIDO.book ? "the diary" : "opening shortly"}</span></a>
+        <a class="chip" href="../know/index.html"><span>Nido de Dragón</span><span class="k">Cerro Brujo</span></a>
         <a class="chip" href="${ATLAS}"><span>The Living Atlas</span><span class="k">the library</span></a>
-        <a class="chip" id="walk"><span>Walk me through it</span><span class="k">the tour</span></a>
+        <a class="chip" href="../../"><span>The Toolbox</span><span class="k">the pages</span></a>
       </div>
     </div>`;
 
