@@ -330,7 +330,8 @@ for (const n of G.nodes) if (n.kind === 'modality') WEIGHT[n.cluster] = n.weight
 function vis(n) {
   let r = n.r;
   if (WEIGHTED) r = r * (0.6 + (WEIGHT[n.cluster] || 10) / 20);
-  const breath = MOTION ? 1 + 0.07 * Math.sin(animT * 0.55 + n.x * 0.012 + n.y * 0.008) : 1;
+  const BREATH = 0.10;        // how deep the breath goes — was 0.07
+  const breath = MOTION ? 1 + BREATH * Math.sin(animT * 0.55 + n.x * 0.012 + n.y * 0.008) : 1;
   return Math.max(n.kind === 'step' ? 1 : 1.6, r * cam.z * breath);
 }
 
