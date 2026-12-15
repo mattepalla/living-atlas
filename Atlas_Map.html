@@ -3379,26 +3379,22 @@ function docRows(list) {
     if (editMode) refreshPanel(); else { const b = document.getElementById('teBox'); if (b) b.remove(); }
   };
 
-  /* the bar wraps to more rows on a narrow window, so the panels that float
-     above it are placed from its real height, and the line that used to sit
-     under it steps aside while it is there */
+  /* the bottom-left stack never moves: hint, then the version, then the code
+     field, then the bar, then whatever floats above the bar. Each is placed from
+     the one below it, so nothing can ever sit on anything else. */
   function fitDev() {
     const h = bar.style.display === 'none' ? 0 : Math.round(bar.getBoundingClientRect().height);
     const hint = document.getElementById('hint');
-    if (hint) hint.style.bottom = h ? (h + 26) + 'px' : '';
     const badge = document.getElementById('vbadge');
-    if (badge) {
-      // shut: beside the code field. open: above the hint line, so it never shares a row with the bar
-      const shutLeft = codeBox ? Math.round(codeBox.getBoundingClientRect().right + 12) : 156;
-      badge.style.left = (h ? 18 : shutLeft) + 'px';
-      badge.style.bottom = h ? (h + 48) + 'px' : '40px';
-    }
-    const lp = document.getElementById('libPill');           // the documents pill clears the bar too
-    if (lp) lp.style.bottom = h ? (h + 64) + 'px' : '52px';
-    const closed = h ? '52px' : '40px';                      // shut: the code field sits above the hint
-    if (pill) pill.style.bottom = closed;
-    if (codeBox) codeBox.style.bottom = closed;
-    document.documentElement.style.setProperty('--devbar', (h + 26) + 'px');
+    const lp = document.getElementById('libPill');
+    const code = document.getElementById('arrangeCode');
+    if (hint) { hint.style.left = '18px'; hint.style.bottom = '14px'; }
+    if (badge) { badge.style.left = '18px'; badge.style.bottom = '46px'; }
+    if (code) { code.style.left = '18px'; code.style.bottom = '80px'; }
+    if (pill) { pill.style.left = '18px'; pill.style.bottom = '80px'; }
+    if (lp) lp.style.bottom = (h ? h + 140 : 122) + 'px';
+    bar.style.bottom = '124px';
+    document.documentElement.style.setProperty('--devbar', (h ? h + 142 : 140) + 'px');
   }
   addEventListener('resize', fitDev);
 
@@ -3406,7 +3402,7 @@ function docRows(list) {
     bar.style.display = on ? 'flex' : 'none';
     fitDev();
     pill.style.display = 'none';
-    codeBox.style.display = on ? 'none' : 'flex';   // shut: the code field, alone
+    codeBox.style.display = 'flex';                  // the code field stays, open or shut
     if (remember !== false) memory.setItem('cma-arrange', on ? 'open' : 'closed');
     if (typeof refreshLockUI === 'function') refreshLockUI();
     requestAnimationFrame(fitDev);
