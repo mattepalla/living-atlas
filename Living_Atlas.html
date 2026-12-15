@@ -233,7 +233,8 @@ label.fl{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-t
 /* nav */
 .topnav{position:relative;z-index:2;padding:14px 0 0}
 .topnav .row{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
-.topnav .brand{font-family:var(--serif);font-size:18px;margin-right:12px;color:var(--ink);white-space:nowrap}
+.topnav .brand{font-family:var(--serif);font-size:18px;margin-right:12px;color:var(--ink);white-space:nowrap;border-bottom:0;text-decoration:none}
+.topnav .brand:hover{border-bottom:0;color:var(--accent)}
 @media (min-width:1240px){.topnav .row{flex-wrap:nowrap}}
 .topnav .brand span{color:var(--accent)}
 .navlink{
@@ -702,7 +703,7 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 <div class="wash w1"></div><div class="wash w2"></div><div class="wash w3"></div><div class="wash w4"></div><div class="wash w5"></div>
 
 <header class="topnav"><div class="wrap"><div class="row">
-  <div class="brand">Living <span>Atlas</span></div>
+  <a class="brand" href="nido/atlas/index.html" title="Open the mind map">Living <span>Atlas</span></a>
   <a class="navlink here" href="Living_Atlas.html">Home</a>
   <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
   <a class="navlink" href="VAKAd_Representational_Test.html">Rep. System Test</a>

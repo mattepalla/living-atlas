@@ -6,7 +6,7 @@
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #0f1620; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #080c11; }
   body { font: 13px/1.55 ui-monospace, "SF Mono", Menlo, monospace; color: #e7ecf2; }
   canvas { display: block; cursor: grab; }
   canvas.drag { cursor: grabbing; }
@@ -255,7 +255,7 @@ function vis(n) {
 
 function draw() {
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#0f1620'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#080c11'; ctx.fillRect(0, 0, W, H);
   // NSD is the enclosing figure, not a node inside it
   for (const n of G.nodes) {
     if (n.kind !== 'container') continue;
