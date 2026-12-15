@@ -84,19 +84,18 @@ input:focus,textarea:focus{outline:none;border-bottom-color:#fff}
 .flipwrap{display:block}
 .flip{
   display:inline-block;transform-origin:bottom center;
-  transition:opacity .5s ease;
+  transition:opacity .25s ease;
   backface-visibility:visible;-webkit-backface-visibility:visible;
 }
 /* it falls over the top and stays upside down, rocking to rest */
 .flip.go{animation:hinge 3.6s linear .25s 1 both}
 @keyframes hinge{
   0%{transform:rotateX(0deg);animation-timing-function:cubic-bezier(.55,0,.9,.6)}
-  34%{transform:rotateX(186deg);animation-timing-function:ease-out}
-  46%{transform:rotateX(176deg)}
-  58%{transform:rotateX(183deg)}
-  70%{transform:rotateX(178deg)}
-  82%{transform:rotateX(181deg)}
-  92%{transform:rotateX(179.4deg)}
+  30%{transform:rotateX(200deg);animation-timing-function:ease-in-out}
+  46%{transform:rotateX(160deg)}
+  62%{transform:rotateX(190deg)}
+  78%{transform:rotateX(170deg)}
+  90%{transform:rotateX(182deg);animation-timing-function:ease-out}
   100%{transform:rotateX(180deg)}
 }
 @media (prefers-reduced-motion: reduce){.flip.go{animation:none}}
