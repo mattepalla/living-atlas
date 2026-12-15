@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sHow Me Around First — Nido de Dragón</title>
 <link rel="icon" href="../nido-dot.ico"><link rel="shortcut icon" href="../nido-dot.ico"><link rel="icon" type="image/png" sizes="32x32" href="../nido-dot-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../nido-dot-192.png"><link rel="apple-touch-icon" href="../nido-dot-touch.png">
-<link rel="stylesheet" href="../door.css?v=32">
+<link rel="stylesheet" href="../door.css?v=33">
 </head>
 <body>
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b34</span>
+    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b35</span>
   </div>
 
   <div id="root"></div>
@@ -21,7 +21,33 @@
     <span class="vname">Nido de Dragón</span>
   </div>
 </div>
+  <div id="booking" aria-hidden="true">
+    <p class="bk-line">please do get in touch<br>or i will</p>
+    <div class="bk-form">
+      <input id="bkInput" type="text" autocomplete="off" spellcheck="false" placeholder="how to reach you">
+      <button class="bk-send" id="bkSend">send</button>
+    </div>
+    <div class="bk-foot">
+      <span class="bk-word">nido</span>
+      <a href="mailto:mattepalla@gmail.com">mattepalla@gmail.com</a>
+      <a href="tel:+36307471136">+36307471136</a>
+    </div>
+  </div>
 
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="sheet-in">
+    <p class="sub sheet-line">please do get in touch<br>or i will</p>
+    <input id="touchField" type="text" inputmode="email" autocomplete="off" spellcheck="false" placeholder="your email or number">
+    <button id="sendBtn" type="button">send</button>
+  </div>
+  <div class="sheet-foot">
+    <span class="nido">nido</span>
+    <a href="mailto:mattepalla@gmail.com">mattepalla@gmail.com</a>
+    <a href="tel:+36307471136">+36307471136</a>
+  </div>
+</div>
 <script>
 /* same facts block as the door — keep the two in step */
 const NIDO = { book: "", place: "", contact: "" };
@@ -60,7 +86,7 @@ function beat(n) {
       <h1 id="welcome" style="font-size:clamp(28px,5.4vw,46px);line-height:1;opacity:0;transition:opacity .7s ease"><em>Welcome traveller.</em></h1>
       <div class="flipwrap"><p class="sub flip" id="invite" style="opacity:0">Here are your choices…</p></div>
       <div class="chips round" id="doorChips">
-        <a class="chip" href="${NIDO.book || "../know/index.html"}"><span>Booking</span><span class="k">${NIDO.book ? "the diary" : "opening shortly"}</span></a>
+        <div class="chip" data-book="1" style="cursor:pointer"><span>Booking</span><span class="k">${NIDO.book ? "the diary" : "write to me"}</span></div>
         <div class="chip" data-note="not built yet"><span>Nido de Dragón</span><span class="k">Cerro Brujo</span></div>
         <a class="chip" href="${ATLAS}"><span>The Living Atlas</span><span class="k">the library</span></a>
         <a class="chip" href="../../"><span>Instruments</span><span class="k">the pages</span></a>
@@ -335,6 +361,39 @@ beat(1);
   setTimeout(boot, 2400);
   addEventListener("load", () => setTimeout(boot, 300));
 })();
+/* ---- booking ---- */
+(function(){
+  const body = document.body;
+  const panel = document.getElementById("booking");
+  if (!panel) return;
+  document.addEventListener("click", e => {
+    const chip = e.target.closest("[data-book]");
+    if (chip) { body.classList.add("booking"); panel.setAttribute("aria-hidden","false"); setTimeout(() => { const i = document.getElementById("bkInput"); if (i) i.focus(); }, 700); }
+  });
+  addEventListener("keydown", e => {
+    if (e.key === "Escape" && body.classList.contains("booking")) { body.classList.remove("booking"); panel.setAttribute("aria-hidden","true"); }
+  });
+  const send = document.getElementById("bkSend");
+  if (send) send.onclick = () => {
+    const v = (document.getElementById("bkInput").value || "").trim();
+    const bodyText = v ? ("please do get in touch\n\nmy details: " + v) : "please do get in touch";
+    location.href = "mailto:mattepalla@gmail.com?subject=" + encodeURIComponent("hello from nido") + "&body=" + encodeURIComponent(bodyText);
+  };
+})();
+
+/* the booking sheet: the page swipes left, the sheet comes in from the right */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-book]");
+  if (b) { e.preventDefault(); document.body.classList.add("booking"); const f = document.getElementById("touchField"); if (f) setTimeout(() => f.focus(), 500); return; }
+  if (e.target.id === "sheet") document.body.classList.remove("booking");
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.body.classList.remove("booking"); });
+const sendBtn = document.getElementById("sendBtn");
+if (sendBtn) sendBtn.addEventListener("click", () => {
+  const f = document.getElementById("touchField");
+  const v = f ? f.value.trim() : "";
+  location.href = "mailto:mattepalla@gmail.com?subject=" + encodeURIComponent("nido") + "&body=" + encodeURIComponent(v);
+});
 </script>
 </body>
 </html>
