@@ -670,7 +670,7 @@ section{background-color:transparent}
 <header class="topnav"><div class="wrap"><div class="row">
   <div class="brand">Living <span>Atlas</span></div>
   <a class="navlink" href="Living_Atlas.html">Home</a>
-  <a class="navlink" href="Wheel_Of_Life_Assessment.html">Wheel of Life</a>
+  <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Wheel</a>
   <a class="navlink" href="VAKAd_Representational_Test.html">Rep system test</a>
   <a class="navlink" href="Five_Element_Wheel.html">Element wheel</a>
   <a class="navlink here" href="Sidereal_Birth_Chart.html">Birth chart</a>
@@ -799,8 +799,8 @@ section{background-color:transparent}
 <style>.dobrow{display:flex;gap:8px}
 .dobrow input{min-width:0;flex:1}
 .hint.inline{display:inline;font-size:10.5px;font-weight:400;letter-spacing:.02em;text-transform:none;opacity:.62;margin-left:6px}
-.controls input{padding:10px 12px;border-radius:10px;border:1px solid rgba(70,58,44,.2);background:rgba(255,255,255,.82);font:inherit;font-size:14px}
-.controls input:focus{outline:none;border-color:rgba(70,58,44,.45);box-shadow:0 0 0 3px rgba(53,122,118,.12)}
+.controls input{padding:10px 12px;border-radius:10px;border:1px solid rgba(240,216,144,.18);background:rgba(255,255,255,.04);color:var(--ink);font:inherit;font-size:14px}
+.controls input:focus{outline:none;border-color:rgba(231,200,106,.5);box-shadow:0 0 0 3px rgba(231,200,106,.12)}
 .cwrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start}
 @media (max-width:900px){.cwrap{grid-template-columns:1fr}}
 #chartSvg{width:100%;height:auto;max-height:680px}
@@ -829,7 +829,7 @@ section{background-color:transparent}
 .pos td{padding:5px 0;border-bottom:1px solid rgba(70,58,44,.08)}
 .pos td.num{text-align:right;font-variant-numeric:tabular-nums;opacity:.7}
 .pos td.pb{white-space:nowrap}
-.pos tr.angle td{font-weight:600;color:#2b625f}
+.pos tr.angle td{font-weight:600;color:var(--teal)}
 .swrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
 .swcard{border-radius:14px;padding:16px;border:1px solid color-mix(in srgb,var(--e) 22%,transparent);background:linear-gradient(165deg,var(--ew),rgba(255,255,255,.86))}
 .swhead{display:flex;gap:12px;align-items:center;margin-bottom:4px}
@@ -887,6 +887,101 @@ section{background-color:transparent}
 .skyhit{fill:transparent;cursor:default}
 .sum{font-size:13.4px;line-height:1.6}
 .sum p{margin:0 0 10px}
+</style>
+<style>
+/* ══ dark pass: the wheel, the three cards, the gated chart ══════════════════
+   Everything here is scoped to this page. The wheel is drawn in white on the
+   dark ground; the colour wheel itself is repainted by the script below, which
+   turns chart.js' pastel hsl(lon,52%,88%) into deep zodiac hues.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* (e) birth data: the same curved card as the panel below it */
+.controls{
+  background:linear-gradient(180deg, rgba(240,216,144,.055), rgba(255,255,255,.02)) !important;
+  border:1px solid var(--line) !important;
+  border-radius:var(--r-lg);
+  padding:22px 24px;
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(6px);
+  margin-top:18px;
+}
+
+@media(max-width:720px){
+  .controls{padding:18px 16px;border-radius:18px}   /* same as .card at this width */
+}
+
+/* (a) the wheel structure, in white on the dark ground */
+#chartSvg .cring{stroke:rgba(242,237,226,.34);stroke-width:1.1}
+#chartSvg .cring.faint{stroke:rgba(242,237,226,.18)}
+#chartSvg .cbound{stroke:rgba(8,12,17,.55);stroke-width:1.4}
+#chartSvg .cboundw{stroke:#fff;stroke-width:2}
+#chartSvg .ctick{stroke:rgba(242,237,226,.26)}
+#chartSvg .ccusp{stroke:rgba(242,237,226,.14)}
+#chartSvg .ccusp.main{stroke:rgba(231,200,106,.78);stroke-width:1.6}
+#chartSvg .caxis{stroke:rgba(231,200,106,.5)}
+#chartSvg .caspect{opacity:.8}
+
+/* (b) the details: house numbers, degrees, axis labels, planet icons */
+#chartSvg .chouse{fill:rgba(242,237,226,.5)}
+#chartSvg .cdeg{fill:rgba(242,237,226,.62)}
+#chartSvg .caxlabel{fill:var(--accent)}
+#chartSvg .cplanet{fill:var(--ink)}
+#chartSvg .cdot{fill:var(--accent)}
+#chartSvg .cband{cursor:default}
+#chartSvg .cbandhit{cursor:default}
+
+/* (c) Sun · Moon · Ascendant markers, sitting on the colour wheel */
+#chartSvg .cmark{pointer-events:none}
+#chartSvg .cmark .mring{fill:#080c11;stroke-width:1.6}
+#chartSvg .cmark .mspoke{stroke-width:1;opacity:.8}
+#chartSvg .cmark .mglyph{fill:var(--ink);font-family:var(--serif,Georgia,serif);text-anchor:middle;dominant-baseline:central}
+#chartSvg .cmark .msm{font-size:9.5px;letter-spacing:.04em}
+
+/* (a) the three cards under "Sun, Moon and Ascendant": dark glass, no paper */
+.swcard{
+  border-radius:var(--r-md);
+  padding:16px;
+  border:1px solid color-mix(in srgb, var(--e, #e7c86a) 42%, transparent);
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--e, #e7c86a) 13%, transparent), rgba(255,255,255,.02) 66%),
+    rgba(255,255,255,.012);
+  color:var(--ink-soft);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35), 0 18px 40px -30px rgba(0,0,0,.9);
+}
+.swcard h4{color:var(--ink)}
+.swglyph{
+  background:rgba(255,255,255,.03);
+  border:1px solid color-mix(in srgb, var(--e, #e7c86a) 45%, transparent);
+  box-shadow:inset 0 0 16px -8px color-mix(in srgb, var(--e, #e7c86a) 70%, transparent);
+}
+.swcard .small{color:var(--ink-soft)}
+.swcard .mut,.swcard .tiny.mut{color:var(--mut)}
+.swcard .nbblock{border-top-color:rgba(240,216,144,.16)}
+
+/* placements table */
+.pos th{border-bottom-color:var(--line-soft)}
+.pos td{border-bottom-color:rgba(240,216,144,.08)}
+.pos td.num{color:var(--mut);opacity:1}
+
+/* (d) everything behind the passphrase: dark, not grey */
+#chartGated .gsec h3{color:var(--ink)}
+#chartGated .pcard{
+  border-radius:var(--r-md);
+  background:linear-gradient(180deg, rgba(240,216,144,.05), rgba(255,255,255,.015));
+  border:1px solid rgba(240,216,144,.14);
+  color:var(--ink-soft);
+}
+#chartGated .pcard h4{color:var(--ink)}
+#chartGated .pcard .small{color:var(--ink-soft)}
+#chartGated .pcard .mut,#chartGated .pcard .tiny{color:var(--mut)}
+#chartGated .mk{color:var(--ink-soft)}
+#chartGated .mk li b{color:var(--ink)}
+#chartGated .mk li:before{color:var(--accent)}
+#chartGated .ptable th{background:transparent !important;color:var(--mut);border-bottom-color:var(--line-soft)}
+#chartGated .ptable td{border-bottom-color:rgba(240,216,144,.08);color:var(--ink-soft)}
+#chartGated .sum{color:var(--ink-soft)}
+#chartGated .sum strong{color:var(--ink)}
+#chartGated .lock{margin-top:0}
 </style>
 
 <script>
@@ -2840,6 +2935,118 @@ window.LA_STARS = {"Aquarius":[[[-48.08,-9.5],[-46.84,-8.98],[-37.11,-5.57],[-28
   else boot();
 
   window.LA_CHART = { run: run, findPlace: findPlace, zoneOffsetHours: zoneOffsetHours };
+})();
+</script>
+<script>
+/* ── dark pass for the sidereal wheel ────────────────────────────────────────
+   chart.js paints the colour wheel with pastel hsl(lon,52%,88%) and the sign
+   glyphs with hsl(lon,38%,42%), both set as attributes, so no stylesheet can
+   reach the per-degree hue. This page-local pass repaints them whenever the
+   chart is redrawn: deep, low-luminance zodiac hues for the wheel, the same
+   hue lifted for the glyphs, and a Sun / Moon / Ascendant marker sitting on
+   the wheel itself. Nothing outside this page is touched. */
+(function () {
+  var svg = document.getElementById('chartSvg');
+  if (!svg) return;
+
+  var CX = 360, CY = 360, R_SIGN = 262, R_OUT = 306;  // chart.js geometry
+  var BAND_S = 54, BAND_L = 27;                        // deep, still chromatic
+
+  function hueOf(css) {
+    if (!css) return 0;
+    var m = /hsl\(\s*(-?[\d.]+)/.exec(css);
+    if (m) return ((parseFloat(m[1]) % 360) + 360) % 360;
+    m = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(css);
+    if (!m) return 0;
+    var r = m[1] / 255, g = m[2] / 255, b = m[3] / 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    if (!d) return 0;
+    var h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return h * 60;
+  }
+  function pt(lon, asc, r) {
+    var a = (180 + (lon - asc)) * Math.PI / 180;
+    return { x: CX + r * Math.cos(a), y: CY - r * Math.sin(a) };
+  }
+  function node(name, attrs, text) {
+    var n = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function markers(c) {
+    var asc = c.positions.Ascendant.tropical;
+    var list = [
+      { key: 'Sun', glyph: '\u2609' },
+      { key: 'Moon', glyph: '\u263D' },
+      { key: 'Ascendant', glyph: 'AC' }
+    ];
+    var used = [];
+    var mid = (R_SIGN + R_OUT) / 2;   // 284: the middle of the colour wheel itself
+    list.forEach(function (m) {
+      var p = c.positions[m.key];
+      if (!p) return;
+      var lon = ((p.tropical % 360) + 360) % 360;
+      var clash = used.filter(function (u) { return Math.abs(u - lon) < 9; }).length;
+      var rr = mid + (clash ? (clash % 2 ? 13 : -13) : 0);   // nudged, still inside the band
+      used.push(lon);
+      var at = pt(lon, asc, rr), outer = pt(lon, asc, R_OUT - 2), inner = pt(lon, asc, R_SIGN + 2);
+      var hue = Math.round(lon);
+      var g = node('g', { 'class': 'cmark' });
+      g.appendChild(node('line', { x1: inner.x, y1: inner.y, x2: outer.x, y2: outer.y, 'class': 'mspoke',
+        stroke: 'hsl(' + hue + ',78%,72%)' }));
+      g.appendChild(node('circle', { cx: at.x, cy: at.y, r: 12, 'class': 'mring',
+        stroke: 'hsl(' + hue + ',78%,70%)' }));
+      g.appendChild(node('text', { x: at.x, y: at.y, 'class': 'mglyph' + (m.glyph === 'AC' ? ' msm' : '') },
+        m.glyph));
+      svg.appendChild(g);
+    });
+  }
+
+  var done = new WeakSet();
+  function enhance() {
+    var c = window.__chart;
+    var bands = svg.querySelectorAll('.cband');
+    if (!bands.length) return;
+    // the wheel: two degrees per band, drawn north from 0° — same order, dark fills
+    for (var i = 0; i < bands.length; i++) {
+      var lon = i * 2 + 1;
+      bands[i].setAttribute('fill', 'hsl(' + lon + ',' + BAND_S + '%,' + BAND_L + '%)');
+    }
+    // the constellation glyphs: the same hue, lifted so they read on the dark band
+    svg.querySelectorAll('.csign').forEach(function (t) {
+      t.setAttribute('fill', 'hsl(' + Math.round(hueOf(t.getAttribute('fill'))) + ',64%,76%)');
+    });
+    svg.querySelectorAll('.cmark').forEach(function (m) { m.remove(); });
+    if (c && c.positions) markers(c);
+  }
+
+  // chart.js rebuilds #chartSvg on every run; repaint only when the nodes are new
+  new MutationObserver(function () {
+    var band = svg.querySelector('.cband');
+    if (!band || done.has(band)) return;
+    enhance();
+    done.add(band);
+  }).observe(svg, { childList: true });
+
+  // the three summary cards: --e / --ew were written as pastel inks, rewrite to dark glass
+  var sum = document.getElementById('chartSummary');
+  if (sum) {
+    var seen = new WeakSet();
+    new MutationObserver(function () {
+      var card = sum.querySelector('.swcard');
+      if (!card || seen.has(card)) return;
+      sum.querySelectorAll('.swcard').forEach(function (el) {
+        var h = Math.round(hueOf(el.style.getPropertyValue('--e')));
+        el.style.setProperty('--e', 'hsl(' + h + ',58%,64%)');
+        el.style.setProperty('--ew', 'hsl(' + h + ',46%,22%)');
+        var g = el.querySelector('.swglyph');
+        if (g) g.style.color = 'hsl(' + h + ',62%,70%)';
+        seen.add(el);
+      });
+    }).observe(sum, { childList: true });
+  }
 })();
 </script>
 </body>

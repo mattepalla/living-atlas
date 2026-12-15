@@ -670,7 +670,7 @@ section{background-color:transparent}
 <header class="topnav"><div class="wrap"><div class="row">
   <div class="brand">Living <span>Atlas</span></div>
   <a class="navlink here" href="Living_Atlas.html">Home</a>
-  <a class="navlink" href="Wheel_Of_Life_Assessment.html">Wheel of Life</a>
+  <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Wheel</a>
   <a class="navlink" href="VAKAd_Representational_Test.html">Rep system test</a>
   <a class="navlink" href="Five_Element_Wheel.html">Element wheel</a>
   <a class="navlink" href="Sidereal_Birth_Chart.html">Birth chart</a>
@@ -734,7 +734,7 @@ section{background-color:transparent}
       </a>
       <a class="card tool tinted el-fire" href="Wheel_Of_Life_Assessment.html" style="--e:#c1573f;--ew:#f9e2da">
         <div class="toolglyph">火</div>
-        <h3>Wheel of Life</h3>
+        <h3>The Wheel</h3>
         <p class="small">Seventy statements across seven areas, rated 1 to 5, drawn on the wheel as the assessment sheet describes — one notch per five points. No grade, no interpretation but your own; the shape shows the flat spots.</p>
         <span class="toolgo">Rate your life →</span>
       </a>
@@ -831,11 +831,31 @@ section{background-color:transparent}
 .hero-actions{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
 .hero-meta{display:flex;gap:26px;flex-wrap:wrap;margin-top:30px;font-size:12.4px;color:rgba(50,45,38,.66)}
 .hero-meta b{font-family:var(--serif,Georgia,serif);font-size:17px;color:rgba(50,45,38,.9);margin-right:5px}
-.sec{margin:26px 0 10px}
+/* 26px 0 10px killed .wrap's `margin:0 auto`, so every .sec block sat 80px
+   left of the hero at 1280. Keep the vertical rhythm, keep the centring. */
+.sec{margin:26px auto 10px}
 .sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 .tools{gap:16px}
-.card.tool{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;padding:20px;transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s}
+.card.tool{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;padding:20px;transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s,border-color .28s}
 .card.tool:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(80,60,30,.14)}
+
+/* The tool cards carry .tinted with an inline --e/--ew pair, and the dark sheet
+   paints .tinted from color-mix(--e 12%) at radius 14 — a paper recipe on a
+   near-black ground, which reads as a flat grey slab. Give them the same dark
+   glass as the other cards: warm gradient, warm hairline, 22px radius, gold hover. */
+#tools .card.tool.tinted{
+  background:linear-gradient(180deg, rgba(240,216,144,.055), rgba(255,255,255,.02));
+  border:1px solid rgba(240,216,144,.16);
+  border-radius:var(--r-lg);
+  box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+}
+#tools .card.tool.tinted:hover{
+  border-color:rgba(231,200,106,.5);
+  box-shadow:0 18px 40px -26px rgba(231,200,106,.5), 0 2px 12px -6px rgba(0,0,0,.7);
+}
+#tools .card.tool.tinted .toolglyph{border-color:rgba(240,216,144,.3)}
+#tools .card.tool.tinted .toolgo{color:var(--accent)}
 .card.tool h3{margin:0;font-family:var(--serif,Georgia,serif);font-size:21px}
 .card.tool p{margin:0;flex:1}
 .toolglyph{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif,Georgia,serif);font-size:22px;background:rgba(255,255,255,.66);border:1px solid rgba(70,58,44,.16)}

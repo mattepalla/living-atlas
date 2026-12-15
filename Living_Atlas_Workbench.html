@@ -670,7 +670,7 @@ section{background-color:transparent}
 <header class="topnav"><div class="wrap"><div class="row">
   <div class="brand">Living <span>Atlas</span></div>
   <a class="navlink" href="Living_Atlas.html">Home</a>
-  <a class="navlink" href="Wheel_Of_Life_Assessment.html">Wheel of Life</a>
+  <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Wheel</a>
   <a class="navlink" href="VAKAd_Representational_Test.html">Rep system test</a>
   <a class="navlink" href="Five_Element_Wheel.html">Element wheel</a>
   <a class="navlink" href="Sidereal_Birth_Chart.html">Birth chart</a>
@@ -716,13 +716,13 @@ section{background-color:transparent}
 
 <style>
 .wb-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
-#wbSearch{flex:1 1 320px;min-width:0;padding:11px 14px;border-radius:11px;border:1px solid rgba(70,58,44,.2);background:rgba(255,255,255,.85);font:inherit;font-size:14px}
-#wbSearch:focus{outline:none;border-color:rgba(70,58,44,.45);box-shadow:0 0 0 3px rgba(53,122,118,.12)}
+#wbSearch{flex:1 1 320px;min-width:0;padding:11px 14px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:inherit;font-size:14px}
+#wbSearch:focus{outline:none;border-color:rgba(240,216,144,.42);box-shadow:0 0 0 3px rgba(231,200,106,.12)}
 .wb-sec{margin:20px 0 6px}
 .wb-sec h3{font-family:var(--serif,Georgia,serif);font-size:19px}
 .wbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:10px}
 .wbcard{display:flex;flex-direction:column;gap:5px;text-align:left;padding:13px 15px;border-radius:12px;cursor:pointer;font:inherit;color:inherit;
-  border:1px solid rgba(70,58,44,.14);background:rgba(255,255,255,.62);transition:transform .22s,box-shadow .22s,border-color .22s}
+  border:1px solid var(--line);background:linear-gradient(180deg,rgba(240,216,144,.05),rgba(255,255,255,.02));transition:transform .22s,box-shadow .22s,border-color .22s}
 .wbcard:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(80,60,30,.12);border-color:rgba(43,98,95,.35)}
 .wb-mod{font-size:9.4px;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
 .wb-name{font-family:var(--serif,Georgia,serif);font-size:15.4px;line-height:1.25}
@@ -738,17 +738,17 @@ section{background-color:transparent}
 .wb-steps{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:8px}
 .wb-steps li{font-size:13.2px;line-height:1.55}
 .wb-order{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.wb-ophase{padding:14px 16px;border-radius:13px;background:rgba(255,255,255,.55);border:1px solid rgba(70,58,44,.1)}
+.wb-ophase{padding:14px 16px;border-radius:13px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
 .wb-oph{display:flex;gap:9px;align-items:center;margin-bottom:8px}
 .wb-onum{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:rgba(43,98,95,.12);color:#2b625f}
 .wb-oph h4{margin:0;font-family:var(--serif,Georgia,serif);font-size:15.5px}
 .wb-ophase ul li{font-size:12.4px;line-height:1.5;padding-left:14px}
-.wb-flowbox{margin:6px 0 16px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.55);border:1px solid rgba(70,58,44,.1)}
+.wb-flowbox{margin:6px 0 16px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
 .wb-flow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.wb-step{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:9px;font-size:11.4px;letter-spacing:.08em;text-transform:uppercase;background:rgba(70,58,44,.06);color:rgba(60,50,40,.55)}
-.wb-step b{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:9.5px;background:rgba(70,58,44,.12)}
-.wb-step.on{background:linear-gradient(160deg,#357a76,#2b625f);color:#fff}
-.wb-step.on b{background:rgba(255,255,255,.25);color:#fff}
+.wb-step{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:9px;font-size:11.4px;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--mut)}
+.wb-step b{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:9.5px;background:rgba(231,200,106,.16);color:var(--accent)}
+.wb-step.on{background:linear-gradient(160deg,rgba(231,200,106,.26),rgba(231,200,106,.12));border-color:rgba(240,216,144,.35);color:#f7e9bd}
+.wb-step.on b{background:rgba(231,200,106,.3);color:#f7e9bd}
 .wb-fields{margin:0;display:flex;flex-direction:column;gap:14px}
 .wb-field dt{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.55;margin-bottom:5px}
 .wb-field dd{margin:0;font-size:13.2px;line-height:1.55}
@@ -1441,7 +1441,7 @@ window.LA_LIBRARY = [{"name":"CMA Master Chart","area":"Assessment tools","from"
         '<button class="wbcard" data-li="' + LIB.indexOf(t) + '">' +
           '<span class="wb-mod">' + esc(t.area) + '</span>' +
           '<span class="wb-name">' + esc(t.name) + '</span>' +
-          '<span class="wb-meta">' + ((t.steps || []).length ? (t.steps.length + ' quoted steps') : 'quoted description') +  + '</span>' +
+          '<span class="wb-meta">' + ((t.steps || []).length ? (t.steps.length + ' quoted steps') : 'quoted description') + '</span>' +
         '</button>').join('') + '</div></section>';
   }
 

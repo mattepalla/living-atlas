@@ -669,7 +669,7 @@ section{background-color:transparent}
 <header class="topnav"><div class="wrap"><div class="row">
   <div class="brand">Living <span>Atlas</span></div>
   <a class="navlink" href="Living_Atlas.html">Home</a>
-  <a class="navlink" href="Wheel_Of_Life_Assessment.html">Wheel of Life</a>
+  <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Wheel</a>
   <a class="navlink" href="VAKAd_Representational_Test.html">Rep system test</a>
   <a class="navlink" href="Five_Element_Wheel.html">Element wheel</a>
   <a class="navlink" href="Sidereal_Birth_Chart.html">Birth chart</a>
@@ -711,7 +711,6 @@ section{background-color:transparent}
     <section class="card">
       <div class="sec-head">
         <h2 style="margin:0">The draw</h2>
-        <span class="note" id="spreadNote">one card</span>
       </div>
       <div id="spreadPicker" class="chips" style="margin-bottom:14px"></div>
       <div class="actions">
@@ -747,6 +746,23 @@ section{background-color:transparent}
             background:rgba(255,255,255,.7);border:1px solid rgba(70,58,44,.16)}
   #cardRead img{width:150px;border-radius:8px;box-shadow:0 6px 16px rgba(50,40,25,.2)}
   #cardRead h3{margin:0 0 6px;font-family:var(--serif,Georgia,serif);font-size:20px}
+
+  /* ── the draw field, in the site's dark: no paper panels left ── */
+  .table-area{background:rgba(0,0,0,.28);border:1px solid rgba(240,216,144,.10);
+              border-radius:var(--r-md);padding:12px}
+  #table:empty{display:none}
+  .slot{background:rgba(255,255,255,.03);border:1px dashed rgba(240,216,144,.20);
+        border-radius:12px;color:var(--ink-soft)}
+  .slot img{box-shadow:0 6px 18px rgba(0,0,0,.55)}
+  .slot .pos{color:var(--mut)}
+  .slot .nm{color:var(--ink-soft)}
+  .slot .nm[style]{color:var(--mut)!important}
+  #cardRead{background:linear-gradient(180deg,rgba(240,216,144,.055),rgba(255,255,255,.02));
+            border:1px solid rgba(240,216,144,.16);border-radius:var(--r-md);color:var(--ink-soft)}
+  #cardRead img{box-shadow:0 6px 18px rgba(0,0,0,.55)}
+  #cardRead h3{color:var(--ink)}
+  #cardRead .small{color:var(--ink-soft)}
+  #cardRead .small[style]{color:var(--mut)!important}
 </style>
 
 <script>
@@ -925,7 +941,7 @@ function picker() {
     const b = document.createElement('button');
     b.className = 'chip' + (s.id === current.id ? ' on' : '');
     b.textContent = s.name;
-    b.onclick = () => { current = s; picker(); $('#spreadNote').textContent = s.name.toLowerCase(); };
+    b.onclick = () => { current = s; picker(); };
     wrap.appendChild(b);
   });
 }
@@ -975,7 +991,6 @@ $('#drawBtn').onclick = draw;
 $('#clearBtn').onclick = () => { $('#table').innerHTML = ''; $('#cardRead').classList.add('hidden'); };
 
 library(); picker();
-$('#spreadNote').textContent = current.name.toLowerCase();
 </script>
 </body>
 </html>

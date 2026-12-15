@@ -669,7 +669,7 @@ section{background-color:transparent}
 <header class="topnav"><div class="wrap"><div class="row">
   <div class="brand">Living <span>Atlas</span></div>
   <a class="navlink" href="Living_Atlas.html">Home</a>
-  <a class="navlink" href="Wheel_Of_Life_Assessment.html">Wheel of Life</a>
+  <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Wheel</a>
   <a class="navlink" href="VAKAd_Representational_Test.html">Rep system test</a>
   <a class="navlink here" href="Five_Element_Wheel.html">Element wheel</a>
   <a class="navlink" href="Sidereal_Birth_Chart.html">Birth chart</a>
@@ -1671,6 +1671,367 @@ window.LIVING_ATLAS = (function () {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+</script>
+<script>
+(function(){
+  const D = window.LIVING_ATLAS;
+  const ORDER = D.E.map(e => e.key);
+  const STORE = 'cma.quiz.v3';      /* v3: answers keyed by statement text, so reordering keeps them */
+  const OLD = 'cma.quiz.v2';
+  const LIKERT = [3,1,0,-1,-3];
+  const PER_PAGE = 20;
+
+  /* ---------- state ---------- */
+  let orderMode = 'mixed';          /* 'mixed' = round robin (default) | 'grouped' = by element */
+  let answers = {};                 /* statement text -> score */
+  let page = 0;
+  let items = [];
+
+  /* ---------- item order ---------- */
+  function buildItems(mode) {
+    const pools = {};
+    D.E.forEach(e => pools[e.key] = e.symptoms.slice());
+    const out = [];
+    if (mode === 'grouped') {
+      ORDER.forEach(k => {
+        pools[k].forEach(text => out.push({ el: k, text }));
+      });
+    } else {
+      let guard = 0;
+      while (out.length < 100 && guard++ < 500) {
+        ORDER.forEach(k => {
+          if (pools[k].length && out.length < 100) out.push({ el: k, text: pools[k].shift() });
+        });
+      }
+    }
+    return out;
+  }
+
+  const pages = 100 / PER_PAGE;
+  const $ = s => document.querySelector(s);
+  const itemsEl = $('#as-items'), progEl = $('#as-prog'), progTxt = $('#as-progTxt');
+
+  /* ---------- restore ---------- */
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (saved && saved.v === 3 && saved.a) {
+      answers = saved.a;
+      orderMode = saved.o === 'grouped' ? 'grouped' : 'mixed';
+      page = Math.min(saved.p || 0, pages - 1);
+    } else {
+      const old = JSON.parse(localStorage.getItem(OLD) || 'null');
+      if (old && old.v === 2 && Array.isArray(old.a)) {
+        /* migrate: v2 stored answers by index in mixed order */
+        buildItems('mixed').forEach((it, n) => {
+          if (old.a[n] !== null && old.a[n] !== undefined) answers[it.text] = old.a[n];
+        });
+        page = Math.min(old.p || 0, pages - 1);
+      }
+    }
+  } catch (err) { /* ignore corrupt state */ }
+
+  items = buildItems(orderMode);
+
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify({ v: 3, o: orderMode, a: answers, p: page })); } catch (err) {}
+  }
+
+  /* ---------- render ---------- */
+  function renderPage() {
+    itemsEl.innerHTML = '';
+    const start = page * PER_PAGE;
+    let lastEl = null;
+    items.slice(start, start + PER_PAGE).forEach((it, idx) => {
+      const n = start + idx;
+      const el = D.BY[it.el];
+      if (orderMode === 'grouped' && it.el !== lastEl) {
+        const head = document.createElement('div');
+        head.className = 'sec-head el-' + it.el;
+        head.style.margin = '14px 0 0';
+        head.innerHTML = '<h4 style="margin:0">' + el.glyph + ' ' + el.name + '</h4>' +
+          '<span class="note">' + el.season + ' · ' + el.emotion + ' · ' + el.yin + '/' + el.yang + '</span>';
+        itemsEl.appendChild(head);
+        lastEl = it.el;
+      }
+      const chosen = answers[it.text];
+      const wrap = document.createElement('div');
+      wrap.className = 'panel' + (orderMode === 'grouped' ? ' el-' + it.el : '');
+      wrap.style.padding = '13px 15px';
+      wrap.innerHTML =
+        '<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">' +
+          '<div class="tiny mut mono" style="min-width:26px">' + (n + 1) + '</div>' +
+          '<div style="flex:1;min-width:220px"><div style="font-size:14.5px">' + it.text + '</div></div>' +
+        '</div>' +
+        '<div class="actions" style="margin-top:9px;padding-left:36px"></div>';
+      const row = wrap.querySelector('.actions');
+      LIKERT.forEach(v => {
+        const b = document.createElement('button');
+        b.className = 'chip' + (chosen === v ? ' on' : '');
+        b.textContent = (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
+        b.title = v === 3 ? 'Strongly agree' : v === 1 ? 'Slightly agree' : v === 0 ? 'Unsure' : v === -1 ? 'Slightly disagree' : 'Strongly disagree';
+        b.style.minWidth = '44px';
+        b.style.textAlign = 'center';
+        b.onclick = () => { answers[it.text] = v; save(); renderPage(); };
+        row.appendChild(b);
+      });
+      itemsEl.appendChild(wrap);
+    });
+    $('#as-pageLabel').textContent = 'Page ' + (page + 1) + ' of ' + pages;
+    $('#as-back').disabled = page === 0;
+    $('#as-next').textContent = page === pages - 1 ? 'See my result →' : 'Next page →';
+    document.querySelectorAll('#as-orderToggle .chip').forEach(c => {
+      c.classList.toggle('on', c.dataset.order === orderMode);
+    });
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function answered() { return items.filter(it => answers[it.text] !== undefined).length; }
+
+  function updateProgress() {
+    const done = answered();
+    progEl.style.width = (done / items.length * 100) + '%';
+    progTxt.textContent = done + ' of ' + items.length + ' answered' + (done === items.length ? ' — ready.' : '');
+  }
+
+  /* ---------- order switch keeps every answer ---------- */
+  document.querySelectorAll('#as-orderToggle .chip').forEach(btn => {
+    btn.onclick = () => {
+      const mode = btn.dataset.order;
+      if (mode === orderMode) return;
+      orderMode = mode;
+      items = buildItems(orderMode);
+      page = 0;
+      $('#as-orderNote').textContent = mode === 'grouped'
+        ? 'All 20 statements for one element together, in the Shen order Wood → Fire → Earth → Metal → Water. Faster to scan, but the pattern is visible — which can bias the answer.'
+        : 'One statement per element in turn, so no run of similar questions gives the pattern away. Switching keeps the answers you already gave.';
+      save();
+      renderPage();
+    };
+  });
+
+  $('#as-back').onclick = () => { if (page > 0) { page--; save(); renderPage(); } };
+  $('#as-next').onclick = () => {
+    const missing = items.slice(page * PER_PAGE, (page + 1) * PER_PAGE)
+      .filter(it => answers[it.text] === undefined).length;
+    if (missing > 0) {
+      const go = confirm(missing + ' statement(s) on this page are unanswered. Unanswered scores 0. Continue?');
+      if (!go) return;
+    }
+    if (page < pages - 1) { page++; save(); renderPage(); }
+    else finish();
+  };
+  $('#as-reset').onclick = () => {
+    if (!confirm('Clear all answers and start again?')) return;
+    answers = {}; page = 0; save(); renderPage();
+    $('#as-results').classList.add('hidden');
+  };
+  $('#as-again').onclick = () => { $('#as-results').classList.add('hidden'); $('#as-quizWrap').classList.remove('hidden'); window.scrollTo({top:0}); };
+
+  /* ---------- scoring ---------- */
+  function score() {
+    const sums = {}, counts = {};
+    ORDER.forEach(k => { sums[k] = 0; counts[k] = 0; });
+    items.forEach(it => {
+      const v = answers[it.text] === undefined ? 0 : answers[it.text];
+      sums[it.el] += v;
+      if (v > 0) counts[it.el]++;
+    });
+    const max = 20 * 3, min = 20 * -3;
+    const pct = {};
+    ORDER.forEach(k => pct[k] = Math.round((sums[k] - min) / (max - min) * 100));
+    const ranked = ORDER.slice().sort((a, b) => sums[b] - sums[a]);
+    return { sums, pct, ranked, counts };
+  }
+
+  let lastScores = null;
+
+  function finish() {
+    const s = score();
+    lastScores = s;
+    const dom = s.ranked[0], sec = s.ranked[1], low = s.ranked[s.ranked.length - 1];
+
+    $('#as-quizWrap').classList.add('hidden');
+    $('#as-results').classList.remove('hidden');
+    $('#as-resMeta').textContent = '100 statements · dominant ' + D.BY[dom].name + ' · weakest ' + D.BY[low].name;
+
+    const bars = $('#as-bars');
+    bars.innerHTML = '';
+    s.ranked.forEach(k => {
+      const e = D.BY[k];
+      const row = document.createElement('div');
+      row.innerHTML =
+        '<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px">' +
+          '<strong style="font-family:var(--serif);font-size:15px">' + e.name + '</strong>' +
+          '<span class="tiny mut">' + e.glyph + ' · ' + e.season + ' · ' + e.yin + '/' + e.yang + '</span>' +
+          '<span class="tiny mono mut" style="margin-left:auto">' + s.sums[k] + ' / 60 · ' + s.pct[k] + '%</span>' +
+        '</div>' +
+        '<div class="meter"><i style="width:' + Math.max(2, s.pct[k]) + '%;background:' + e.pigment + '"></i></div>';
+      bars.appendChild(row);
+    });
+
+    const de = D.BY[dom], se = D.BY[sec], le = D.BY[low];
+    $('#as-verdict').innerHTML =
+      '<div class="grid g2">' +
+        '<div class="card tinted el-' + dom + '" style="margin:0">' +
+          '<h4>Dominant</h4>' +
+          '<h3 style="font-family:var(--serif);font-size:22px;margin:0 0 4px">' + de.glyph + ' ' + de.name + '</h3>' +
+          '<p class="small mut" style="margin:0 0 8px">' + de.season + ' · ' + de.direction + ' · ' + de.emotion + '</p>' +
+          '<p class="small" style="margin:0">' + de.wound + '. ' + de.focus + '</p>' +
+        '</div>' +
+        '<div class="card tinted el-' + sec + '" style="margin:0">' +
+          '<h4>Secondary</h4>' +
+          '<h3 style="font-family:var(--serif);font-size:20px;margin:0 0 4px">' + se.glyph + ' ' + se.name + '</h3>' +
+          '<p class="small" style="margin:0 0 8px">' + se.season + ' · ' + se.emotion + '</p>' +
+          '<p class="small" style="margin:0">' + se.wound + '.</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card" style="margin-top:16px;box-shadow:none;background:rgba(255,255,255,.5)">' +
+        '<h4>Needs support</h4>' +
+        '<p class="small" style="margin:0 0 6px"><strong>' + le.glyph + ' ' + le.name + '</strong> scored lowest (' + s.sums[low] + '). In the Ko cycle it is the element being over-controlled by your dominant — ' + D.KO[dom].how.toLowerCase() + '. Support it before you push harder on the dominant.</p>' +
+        '<p class="small mut" style="margin:0">First move: ' + le.solutions[0] + '</p>' +
+      '</div>';
+
+    const rel = $('#as-relations');
+    rel.innerHTML = '';
+    const feeder = ORDER.find(k => D.SHEN[k].to === dom);
+    const controller = ORDER.find(k => D.KO[k].to === dom);
+    const cards = [
+      { t: 'Shen — what your ' + de.name + ' feeds', body: '<strong>' + de.name + ' → ' + D.BY[D.SHEN[dom].to].name + '</strong><br>' + D.SHEN[dom].how + '. Your dominant element is the fuel source. Whatever you build sits on this: ' + de.flowPhase, el: D.SHEN[dom].to },
+      { t: 'Ko — what your ' + de.name + ' controls', body: '<strong>' + de.name + ' → ' + D.BY[D.KO[dom].to].name + '</strong><br>' + D.KO[dom].how + '. Over-control shows up as ' + D.BY[D.KO[dom].to].blocked.toLowerCase() + '.', el: D.KO[dom].to },
+      { t: 'Who feeds your ' + de.name, body: '<strong>' + D.BY[feeder].name + ' → ' + de.name + '</strong><br>' + D.SHEN[feeder].how + '. If this is thin, ' + de.name.toLowerCase() + ' runs on empty.', el: dom },
+      { t: 'Who controls your ' + de.name, body: '<strong>' + D.BY[controller].name + ' → ' + de.name + '</strong><br>' + D.KO[controller].how + '. This is the pressure you feel when the body tightens for no obvious reason.', el: dom }
+    ];
+    cards.forEach(c => {
+      const d = document.createElement('div');
+      d.className = 'panel el-' + c.el;
+      d.innerHTML = '<h4>' + c.t + '</h4><p class="small" style="margin:0">' + c.body + '</p>';
+      rel.appendChild(d);
+    });
+
+    renderDossier(dom);
+    save();
+  }
+
+  /* ---------- dossier (gated) ---------- */
+  let unlocked = false, domKey = null;
+
+  function renderDossier(dom) {
+    domKey = dom;
+    const box = $('#as-dossier');
+    box.innerHTML = unlocked ? dossierHTML(D.BY[dom]) : '';
+    box.classList.toggle('hidden', !unlocked);
+    $('#as-lockBox').classList.toggle('hidden', unlocked);
+  }
+
+  function li(arr) { return '<ul style="margin:0;padding-left:18px">' + arr.map(x => '<li style="margin-bottom:5px">' + x + '</li>').join('') + '</ul>'; }
+
+  function dossierHTML(e) {
+    return '<div class="unlocked el-' + e.key + '">' +
+      '<div class="card tinted" style="margin:0 0 16px">' +
+        '<h4>Dominant element</h4>' +
+        '<h3 style="font-family:var(--serif);font-size:26px;margin:0 0 6px">' + e.glyph + ' ' + e.name + '</h3>' +
+        '<p class="small" style="margin:0 0 10px">' + e.flowPhase + '</p>' +
+        '<div class="chips">' +
+          ['Season ' + e.season, 'Direction ' + e.direction, 'Climate ' + e.climate, 'Colour ' + e.colour,
+           'Stage ' + e.stageTCM, 'Polarity ' + e.polarity, e.mind].map(t => '<span class="tag e">' + t + '</span>').join('') +
+        '</div>' +
+      '</div>' +
+
+      '<h3 style="margin-top:18px">TCM correspondences</h3>' +
+      '<table><tbody>' +
+        row('Yin organ', e.yin) + row('Yang organ', e.yang) + row('Opening', e.opening) +
+        row('Fluid', e.fluid) + row('Tissue', e.tissue) + row('Taste', e.taste) + row('Smell', e.smell) +
+        row('Sound', e.sound) + row('Emotion', e.emotion) + row('Virtue', e.virtue) +
+        row('Negative (yin)', e.negativeYin) + row('Negative (yang)', e.negativeYang) +
+        row('Reveals', e.reveals) + row('Muscles to test', e.muscles.join(', ')) +
+        row('Horary hours', e.hours.map(h => h.m + ' ' + h.t).join(' · ')) +
+        row('Body zones', e.bodyZones) +
+      '</tbody></table>' +
+
+      '<h3 style="margin-top:20px">Somatic map &amp; recalibration</h3>' +
+      '<p class="small"><strong>Blocked expression:</strong> ' + e.blocked + '</p>' +
+      '<p class="small"><strong>Recalibration:</strong> ' + e.recalibration + '</p>' +
+      '<p class="small"><strong>Soma-Talk:</strong> ' + e.somaMessage + '</p>' +
+      '<p class="small"><strong>Affirmation:</strong> <em>' + e.affirmation + '</em></p>' +
+
+      '<h3 style="margin-top:20px">Wound, origin, client language</h3>' +
+      '<p class="small"><strong>Wound:</strong> ' + e.wound + '</p>' +
+      '<p class="small"><strong>Origins:</strong> ' + e.origins + '</p>' +
+      '<p class="small"><strong>How the client says it:</strong></p>' + li(e.language) +
+
+      '<h3 style="margin-top:20px">Assessment symptoms (full list)</h3>' +
+      '<div class="small">' + li(e.symptoms.slice(0, 20)) + '</div>' +
+
+      '<h3 style="margin-top:20px">Solutions</h3>' + li(e.solutions) +
+      '<h3 style="margin-top:16px">Blockages</h3>' + li(e.blockages) +
+
+      '<h3 style="margin-top:20px">Coaching questions</h3>' + li(e.keys) +
+
+      '<h3 style="margin-top:20px">Huna</h3>' +
+      '<p class="small">' + e.hunaSelf + '</p>' +
+      '<p class="small mut">Three Selves: Unihipili (Ku) holds the memory and the emotion · Uhane (Lono) chooses and reasons · Aumakua (Kane) guides. Work the body (Kino) first, then Unihipili, then let Uhane re-decide. Reclaim with Ho’oponopono: I’m sorry · Please forgive me · Thank you · I love you.</p>' +
+
+      '<h3 style="margin-top:20px">Hermetic principles in play</h3>' + li(e.hermetic) +
+
+      '<hr class="rule">' +
+      '<h4>Six-session arc for this element</h4>' +
+      '<ol class="small" style="padding-left:18px;margin:0">' +
+        '<li>Session 1 — regulate: ' + e.recalibration + '</li>' +
+        '<li>Session 2 — connection: ' + e.muscles.join(' + ') + ' muscle test, meridian balance.</li>' +
+        '<li>Session 3 — unwind: ' + e.language[0] + ' — clear with EFT until the SUDS drops.</li>' +
+        '<li>Session 4 — identify: age-regress the origin (' + e.origins.toLowerCase() + '), run Change Personal History.</li>' +
+        '<li>Session 5 — recode: TLT, release ' + e.emotion.toLowerCase() + ', install the virtue: ' + e.virtue.toLowerCase() + '.</li>' +
+        '<li>Session 6 — integrate: ' + e.keys[0] + ' Answer it in writing, then one action this week.</li>' +
+      '</ol>' +
+      '<p class="small synth" style="margin-top:14px"><span class="tag synth">Synthesis</span> The session arc is my assembly of the tradition; every individual line is sourced.</p>' +
+    '</div>';
+  }
+  function row(k, v) { return '<tr><th style="width:150px">' + k + '</th><td>' + v + '</td></tr>'; }
+
+  $('#as-lockForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    const val = $('#as-pw').value.trim();
+    if (val === '369') {
+      unlocked = true;
+      $('#as-pwErr').textContent = '';
+      if (!domKey && lastScores) domKey = lastScores.ranked[0];
+      if (domKey) renderDossier(domKey);
+    } else {
+      $('#as-pwErr').textContent = 'Not it.';
+      $('#as-pw').value = '';
+    }
+  });
+
+  renderPage();
+})();
+</script>
+<script>
+/* Answering a statement must never move the page.
+   assessment.js rebuilds the whole list on every answer and ends the render with
+   window.scrollTo({top:0,behavior:'smooth'}) — that is what threw the reader back
+   to the top mid-test. A capture listener notices an answer click, blocks any
+   scroll-to-top fired while it is being recorded, and restores the exact scroll
+   offset afterwards in case anything else moved it. Paging still scrolls. */
+(function () {
+  var realTo = window.scrollTo.bind(window);
+  var guard = null;
+  window.scrollTo = function (x, y) {
+    if (guard !== null) return;
+    if (x && typeof x === 'object') return realTo(x);
+    return realTo(x, y);
+  };
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest || !t.closest('#as-items button')) return;
+    guard = window.scrollY;
+    setTimeout(function () {
+      var y = guard;
+      guard = null;
+      if (Math.abs(window.scrollY - y) > 1) realTo({ top: y, left: 0, behavior: 'instant' });
+    }, 0);
+  }, true);
 })();
 </script>
 <script>

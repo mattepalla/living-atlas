@@ -710,6 +710,13 @@ section.card{margin:0 0 30px}
 .masthead{margin:0 0 30px}
 .controls h2{margin-top:0}
 table{width:100%;border-collapse:collapse}
+
+/* ── the personal-year field: a typed number, not a spinner ── */
+#py{appearance:textfield;-webkit-appearance:none;-moz-appearance:textfield}
+#py::-webkit-outer-spin-button,#py::-webkit-inner-spin-button{-webkit-appearance:none;appearance:none;margin:0}
+
+/* ── the interpretation panel: the same curve and hairline as the cards ── */
+#detail{border-radius:var(--r-md)}
 </style>
 </head>
 <body>
@@ -718,7 +725,7 @@ table{width:100%;border-collapse:collapse}
 <header class="topnav"><div class="wrap"><div class="row">
   <div class="brand">Living <span>Atlas</span></div>
   <a class="navlink" href="Living_Atlas.html">Home</a>
-  <a class="navlink" href="Wheel_Of_Life_Assessment.html">Wheel of Life</a>
+  <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Wheel</a>
   <a class="navlink" href="VAKAd_Representational_Test.html">Rep system test</a>
   <a class="navlink" href="Five_Element_Wheel.html">Element wheel</a>
   <a class="navlink" href="Sidereal_Birth_Chart.html">Birth chart</a>

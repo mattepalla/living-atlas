@@ -669,7 +669,7 @@ section{background-color:transparent}
 <header class="topnav"><div class="wrap"><div class="row">
   <div class="brand">Living <span>Atlas</span></div>
   <a class="navlink" href="Living_Atlas.html">Home</a>
-  <a class="navlink" href="Wheel_Of_Life_Assessment.html">Wheel of Life</a>
+  <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Wheel</a>
   <a class="navlink here" href="VAKAd_Representational_Test.html">Rep system test</a>
   <a class="navlink" href="Five_Element_Wheel.html">Element wheel</a>
   <a class="navlink" href="Sidereal_Birth_Chart.html">Birth chart</a>
@@ -754,7 +754,6 @@ section{background-color:transparent}
 </main>
 
 <script>
-const STORE = 'cma.repsys.v1';
 const SYSTEMS = {
   V:  { name: 'Visual',            colour: '#456d9c' },
   A:  { name: 'Auditory',          colour: '#5c8a5c' },
@@ -834,7 +833,7 @@ function buildQuestions() {
           if (taken >= 0 && taken !== pi) cur[taken] = cur[pi];
           cur[pi] = v;
           answers[qi] = cur;
-          save(); buildQuestions(); updateProgress(); autoscore();
+          buildQuestions(); updateProgress(); autoscore();
         };
         chips.appendChild(b);
       });
@@ -918,12 +917,15 @@ function render(scroll) {
   if (scroll) document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function save() { try { localStorage.setItem(STORE, JSON.stringify({ v: 1, answers })); } catch (e) {} }
-function load() {
-  try {
-    const raw = localStorage.getItem(STORE);
-    if (raw) { const d = JSON.parse(raw); if (d && d.answers) answers = d.answers; }
-  } catch (e) {}
+// No storage anywhere: a fresh load always starts blank. Nothing is written to
+// localStorage or sessionStorage, and nothing is restored on load — a refresh
+// gives every statement unanswered and the score back at zero.
+function clearAll() {
+  answers = {};
+  scored = false;
+  document.getElementById('resultCard').classList.add('hidden');
+  buildQuestions();
+  updateProgress();
 }
 
 let scored = false;
@@ -936,7 +938,7 @@ function autoscore() {
   scored = true;
 }
 document.getElementById('againBtn').onclick = () => {
-  document.getElementById('resultCard').classList.add('hidden');
+  clearAll();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 document.getElementById('copyBtn').onclick = async () => {
@@ -995,7 +997,8 @@ const REFERENCE = `
   });
 })();
 
-load(); buildQuestions(); updateProgress();
+// start clean: nothing restored, nothing kept between visits
+clearAll();
 autoscore();
 </script>
 </body>

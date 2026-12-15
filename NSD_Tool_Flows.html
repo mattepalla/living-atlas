@@ -670,7 +670,7 @@ section{background-color:transparent}
 <header class="topnav"><div class="wrap"><div class="row">
   <div class="brand">Living <span>Atlas</span></div>
   <a class="navlink" href="Living_Atlas.html">Home</a>
-  <a class="navlink" href="Wheel_Of_Life_Assessment.html">Wheel of Life</a>
+  <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Wheel</a>
   <a class="navlink" href="VAKAd_Representational_Test.html">Rep system test</a>
   <a class="navlink" href="Five_Element_Wheel.html">Element wheel</a>
   <a class="navlink" href="Sidereal_Birth_Chart.html">Birth chart</a>
@@ -777,6 +777,39 @@ section{background-color:transparent}
 .wf-layers{margin-top:6px}
 .wf-close{margin-top:14px}
 #workflowOut{margin-top:18px}
+
+/* ── dark: the tool boxes, their tint kept but on the site's ground ── */
+.toolcard{
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--e) 13%, transparent), rgba(255,255,255,.02) 70%),
+    rgba(255,255,255,.015);
+  border:1px solid color-mix(in srgb, var(--e) 45%, transparent);
+  color:var(--ink-soft);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35), 0 18px 40px -30px rgba(0,0,0,.9);
+}
+.toolcard:hover{transform:translateY(-3px);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35), 0 16px 34px -24px rgba(0,0,0,.95)}
+.toolcard .tc-top{color:var(--mut);opacity:1}
+.toolcard .tc-name{color:var(--ink)}
+.toolcard .tc-what{color:var(--ink-soft);opacity:1}
+
+/* ── dark: the rail stations inside a flow, numbers in the accent ── */
+.fl-rail{stroke:rgba(240,216,144,.16)}
+.fl-node{fill:rgba(255,255,255,.03);stroke:rgba(231,200,106,.45);stroke-width:1.4}
+.fl-num{fill:var(--accent);font-weight:600}
+.fl-label{fill:var(--mut)}
+
+/* ── dark: the written flow, steps numbered in the accent ── */
+.fl-sec dt{opacity:1;color:var(--mut)}
+.fl-sec dd{color:var(--ink-soft)}
+.fl-steps li{color:var(--ink-soft)}
+.fl-steps li::marker{color:var(--accent);font-weight:600}
+
+/* ── dark: the assembled workflow phases ── */
+.wf-phase{background:linear-gradient(180deg,rgba(240,216,144,.05),rgba(255,255,255,.015));
+  border:1px solid rgba(240,216,144,.14);border-radius:var(--r-md)}
+.wf-num{color:var(--accent)}
+.wf-tools li{color:var(--ink-soft)}
 </style>
 
 
