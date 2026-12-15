@@ -798,9 +798,28 @@ tbody tr:hover{background:rgba(231,200,106,.06) !important}
 .table-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
 #table.table-area{gap:8px;justify-items:center;align-items:start}
 @media (max-width:760px){#table.table-area{min-width:calc(var(--spread-cols,4) * 88px)}}
-#table .slot{width:100%;max-width:130px}
+#table .slot{width:100%;max-width:120px}
 #table .slot.crossed{position:relative;z-index:2}
-#table .slot.crossed img{transform:rotate(90deg) scale(.92);box-shadow:0 8px 24px rgba(0,0,0,.6)}
+.cardbox{position:relative;width:100%}
+#table .slot.crossed .cardbox{transform:rotate(90deg) scale(.9);transform-origin:50% 50%}
+.flip{position:relative;display:block;width:100%;aspect-ratio:3/5;padding:0;border:0;background:none;
+  cursor:pointer;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.9,.2,1)}
+.flip:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.slot.up .flip{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:7px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.55)}
+.flip .front{transform:rotateY(180deg);background:#0a0f14}
+.flip .front img{width:100%;height:100%;object-fit:cover;display:block}
+.flip .back{display:grid;place-items:center;border:1px solid rgba(240,216,144,.45);
+  background:
+    repeating-linear-gradient(45deg, rgba(231,200,106,.10) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(-45deg, rgba(231,200,106,.10) 0 2px, transparent 2px 9px),
+    radial-gradient(circle at 50% 42%, rgba(231,200,106,.22), transparent 62%),
+    linear-gradient(160deg,#2a1416,#14090b 60%,#1d0f11)}
+.flip .back .sigil{font-size:clamp(14px,2.4vw,22px);color:rgba(240,216,144,.85);text-shadow:0 0 12px rgba(231,200,106,.35)}
+#table .slot .nm{opacity:0;transform:translateY(2px);transition:opacity .3s .35s,transform .3s .35s}
+#table .slot.up .nm{opacity:1;transform:none}
+#table .slot .nm.note{color:var(--mut)}
 #table .slot.crossed .nm,#table .slot.crossed .pos{opacity:.85}
 @media (max-width:760px){#table .slot{max-width:76px}#table img{width:100%}}
 </style>
@@ -1043,14 +1062,22 @@ function draw() {
     const c = deck[i];
     return `<div class="slot${rot ? ' crossed' : ''}" style="grid-column:${cx};grid-row:${cy}">
       <span class="pos">${esc(label)}</span>
-      <img src="${F(c.file)}" alt="${esc(c.name)}" data-i="${i}">
-      <div class="nm">${esc(c.name)}</div>${note ? `<div class="nm" style="color:var(--mut)">${esc(note)}</div>` : ''}</div>`;
+      <div class="cardbox"><button class="flip" type="button" data-i="${i}" aria-label="Turn the card for ${esc(label)}">
+        <span class="face back"><span class="sigil">✦</span></span>
+        <span class="face front"><img src="${F(c.file)}" alt="${esc(c.name)}"></span>
+      </button></div>
+      <div class="nm">${esc(c.name)}</div>${note ? `<div class="nm note">${esc(note)}</div>` : ''}</div>`;
   }).join('');
-  table.querySelectorAll('img').forEach(img => {
-    img.onclick = () => {
-      const c = deck[+img.dataset.i];
-      showCard(c, c.file);
-      $('#cardRead').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  table.querySelectorAll('.flip').forEach(btn => {
+    btn.onclick = () => {
+      const slot = btn.closest('.slot');
+      const c = deck[+btn.dataset.i];
+      const up = slot.classList.toggle('up');
+      btn.setAttribute('aria-pressed', up ? 'true' : 'false');
+      if (up) {
+        showCard(c, c.file);
+        $('#cardRead').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     };
   });
 }
