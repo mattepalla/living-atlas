@@ -66,7 +66,13 @@ function beat(n) {
 
     const word = "Perfect.";
     const typed = document.getElementById("perfect");
-    const write = (txt) => { typed.innerHTML = txt + '<span class="caret" id="caret"></span>'; };
+    const write = (txt) => {
+      // "r" is wrapped the moment it is typed, so the spacing never jumps at the end
+      const body = txt.length >= 3
+        ? txt.slice(0, 2) + '<span class="gap">r</span>' + txt.slice(3)
+        : txt;
+      typed.innerHTML = body + '<span class="caret" id="caret"></span>';
+    };
     const chips = [...document.querySelectorAll("#doorChips .chip")];
 
     const bringChips = () => {
@@ -90,7 +96,7 @@ function beat(n) {
     };
 
     const start = () => {
-      if (reduced) { typed.innerHTML = 'Pe<span class="gap">r</span>fect.'; reveal(); return; }
+      if (reduced) { write(word); const c0 = document.getElementById("caret"); if (c0) c0.classList.remove("off"); reveal(); return; }
       const wrong = "Perfetc";
       let i = 0;
       const step = () => {
@@ -102,7 +108,7 @@ function beat(n) {
             let k = 5;
             const finish = () => {
               if (k < word.length) { k++; write(word.slice(0, k)); setTimeout(finish, 108); return; }
-              typed.innerHTML = 'Pe<span class="gap">r</span>fect.<span class="caret off"></span>';
+              const c2 = document.getElementById("caret"); if (c2) c2.classList.add("off");
               setTimeout(reveal, 240);
             };
             setTimeout(finish, 260);
