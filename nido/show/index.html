@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sHow Me Around First — Nido de Dragón</title>
-<link rel="icon" href="../favicon.ico?v=20" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="../point-32.png?v=20"><link rel="icon" type="image/png" sizes="192x192" href="../point-192.png?v=20"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=20">
+<link rel="icon" href="../favicon.ico?v=21" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="../point-32.png?v=21"><link rel="icon" type="image/png" sizes="192x192" href="../point-192.png?v=21"><link rel="apple-touch-icon" href="../apple-touch-icon.png?v=21">
 <link rel="stylesheet" href="../door.css?v=17">
 </head>
 <body>
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b21</span>
+    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b22</span>
   </div>
 
   <div id="root"></div>
@@ -246,6 +246,64 @@ function beat(n) {
 }
 
 beat(1);
+/* ---- placement tool: ?edit=1 drags, scales and turns the place block, and hands back the url ---- */
+(function(){
+  if (!new URLSearchParams(location.search).has("edit")) return;
+  const el = document.getElementById("placeFoot");
+  if (!el) return;
+  const q = new URLSearchParams(location.search);
+  let px = parseFloat(q.get("px") || "0"), py = parseFloat(q.get("py") || "0");
+  let sc = parseFloat(q.get("sc") || "1"), rot = parseFloat(q.get("rot") || "0");
+  el.style.opacity = ".9";
+  el.classList.add("editing");
+  el.style.transformOrigin = "top center";
+  const hud = document.createElement("div");
+  hud.style.cssText = "position:fixed;left:14px;bottom:14px;z-index:9999;font:11px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.06em;background:rgba(0,0,0,.85);border:1px solid rgba(255,255,255,.28);padding:10px 12px;max-width:78vw;color:#fff;border-radius:6px";
+  document.body.appendChild(hud);
+  const draw = () => {
+    el.style.transform = `translate(${px}px,${py}px) scale(${sc}) rotate(${rot}deg)`;
+    const u = new URL(location.href);
+    u.search = `?edit=1&px=${Math.round(px)}&py=${Math.round(py)}&sc=${sc.toFixed(2)}&rot=${Math.round(rot)}`;
+    hud.innerHTML = `x ${Math.round(px)}   y ${Math.round(py)}   scale ${sc.toFixed(2)}   turn ${Math.round(rot)}&deg;<br>`
+      + `<span style="opacity:.6">drag to move · wheel scales · shift+wheel turns · arrows nudge</span><br>`
+      + `<span style="color:#9fd">${u.href}</span>`;
+  };
+  draw();
+  let drag = null;
+  el.style.cursor = "move";
+  el.addEventListener("pointerdown", e => {
+    drag = {x:e.clientX, y:e.clientY, px, py};
+    el.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  el.addEventListener("pointermove", e => {
+    if (!drag) return;
+    px = drag.px + (e.clientX - drag.x);
+    py = drag.py + (e.clientY - drag.y);
+    draw();
+  });
+  el.addEventListener("pointerup", () => { drag = null; });
+  el.addEventListener("wheel", e => {
+    e.preventDefault();
+    if (e.shiftKey) rot += (e.deltaY > 0 ? 2 : -2);
+    else sc = Math.max(.2, Math.min(4, sc * (e.deltaY > 0 ? .98 : 1.02)));
+    draw();
+  }, {passive:false});
+  addEventListener("keydown", e => {
+    const big = e.shiftKey ? 10 : 1;
+    const k = e.key;
+    if (k === "ArrowLeft") px -= big;
+    else if (k === "ArrowRight") px += big;
+    else if (k === "ArrowUp") py -= big;
+    else if (k === "ArrowDown") py += big;
+    else if (k === "+" || k === "=") sc = Math.min(4, sc + .02);
+    else if (k === "-") sc = Math.max(.2, sc - .02);
+    else if (k === "[") rot -= 2;
+    else if (k === "]") rot += 2;
+    else return;
+    e.preventDefault(); draw();
+  });
+})();
 </script>
 </body>
 </html>
