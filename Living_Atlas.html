@@ -709,21 +709,35 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 /* ── the pages of the atlas slide, and the sheet underneath barely moves ──
    every page is one <div id="page"> that travels; #paper is the ground it
    travels over, oversized and nearly still, so the whole atlas reads as one
-   canvas rather than a stack of separate sheets.                            */
+   canvas rather than a stack of separate sheets.
+
+   forward: tab to the right → the page leaves left, the next comes from right.
+   back:    tab to the left  → the page leaves right, the next comes from left. */
 
 #page { will-change: transform }
 #paper { transition: transform .62s cubic-bezier(.32,0,.2,1) }
-html.leaving #paper { transform: translate3d(-3%,0,0) }
 
 @media (prefers-reduced-motion: no-preference) {
   #page { animation: page-in .52s cubic-bezier(.32,0,.2,1) both }
-  html.leaving #page { animation: page-out .38s cubic-bezier(.4,0,.8,.4) both }
   #paper { animation: sheet-in .62s cubic-bezier(.32,0,.2,1) both }
-  @keyframes page-in  { from { transform: translate3d(100%,0,0) } to { transform: none } }
-  @keyframes page-out { from { transform: none; opacity: 1 } to { transform: translate3d(-34%,0,0); opacity: .45 } }
-  @keyframes sheet-in { from { transform: translate3d(3%,0,0) } to { transform: none } }
+
+  html.back #page { animation-name: page-in-back }
+  html.back #paper { animation-name: sheet-in-back }
+
+  html.leaving #page { animation: page-out .38s cubic-bezier(.4,0,.8,.4) both }
+  html.leaving.back #page { animation-name: page-out-back }
+  html.leaving #paper { transform: translate3d(-3%,0,0) }
+  html.leaving.back #paper { transform: translate3d(3%,0,0) }
+
+  @keyframes page-in      { from { transform: translate3d(100%,0,0) } to { transform: none } }
+  @keyframes page-in-back { from { transform: translate3d(-100%,0,0) } to { transform: none } }
+  @keyframes page-out      { from { transform: none; opacity: 1 } to { transform: translate3d(-34%,0,0); opacity: .45 } }
+  @keyframes page-out-back { from { transform: none; opacity: 1 } to { transform: translate3d(34%,0,0); opacity: .45 } }
+  @keyframes sheet-in      { from { transform: translate3d(3%,0,0) } to { transform: none } }
+  @keyframes sheet-in-back { from { transform: translate3d(-3%,0,0) } to { transform: none } }
 }
 </style>
+<script>try{if(sessionStorage.getItem("atlasDir")==="back")document.documentElement.className+=" back"}catch(e){}</script>
 </head>
 <body>
 <div id="paper" aria-hidden="true"><div class="wash w1"></div><div class="wash w2"></div><div class="wash w3"></div><div class="wash w4"></div><div class="wash w5"></div></div>
@@ -1230,14 +1244,39 @@ window.LIVING_ATLAS = (function () {
 </div>
 
 <script>
-/* ── the atlas moves sideways ──────────────────────────────────────────────
-   A link to another atlas page does not cut: the page slides out to the
-   left while the sheet underneath drifts a fraction of the way, and the
-   next page arrives from the right. Progressive: without JS it is a plain
-   link to a plain page, exactly as before.                                   */
+/* ── the atlas moves sideways, and it moves the way you asked it to ────────
+   Click a tab to the right of the one you are on: the page leaves to the
+   left and the next arrives from the right. Click a tab to the left: the
+   whole thing runs backwards. The sheet underneath drifts a fraction of
+   the way, in the same direction, so the atlas reads as one canvas.
+
+   Without JS this is a plain link to a plain page. Nothing else changes.  */
 (function () {
   if (!window.matchMedia) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root = document.documentElement;
+
+  /* we came in backwards: the class is already on <html> from the head script */
+  var cameBack = root.classList.contains('back');
+  try {
+    if (sessionStorage.getItem('atlasDir') === 'back') { if (!cameBack) root.classList.add('back'); }
+    sessionStorage.removeItem('atlasDir');
+  } catch (e) {}
+  if (cameBack) setTimeout(function () { root.classList.remove('back'); }, 800);
+
+  if (reduced) return;
+
+  /* which way is this link? the nav is a row of tabs: its order is the way */
+  function directionFor(a) {
+    var nav = [].slice.call(document.querySelectorAll('.topnav a[href]'));
+    var here = -1, to = -1;
+    for (var i = 0; i < nav.length; i++) {
+      if (nav[i].classList.contains('here')) here = i;
+      if (nav[i] === a) to = i;
+    }
+    if (here > -1 && to > -1) return to > here ? 1 : -1;
+    return 1;                       // anything else reads as going forward
+  }
 
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -1250,8 +1289,12 @@ window.LIVING_ATLAS = (function () {
     if (url.pathname === location.pathname && url.search === location.search) return;
     if (!/\.html?$/i.test(url.pathname)) return;
 
+    var dir = directionFor(a);
     e.preventDefault();
-    document.documentElement.classList.add('leaving');
+
+    try { sessionStorage.setItem('atlasDir', dir < 0 ? 'back' : 'fwd'); } catch (err) {}
+    root.classList.toggle('back', dir < 0);
+    root.classList.add('leaving');
     setTimeout(function () { location.href = url.href; }, 340);
   });
 })();
