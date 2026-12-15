@@ -704,6 +704,12 @@ section{background-color:transparent}
 #cards .card .v{font:600 26px/1.05 var(--serif);color:var(--ink);margin-top:7px}
 #cards .card.master .v{color:#f7e9bd}
 #cards .card.debtcard{border-color:rgba(224,86,63,.42)}
+
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+section.card{margin:0 0 30px}
+.masthead{margin:0 0 30px}
+.controls h2{margin-top:0}
+table{width:100%;border-collapse:collapse}
 </style>
 </head>
 <body>
@@ -729,8 +735,8 @@ section{background-color:transparent}
   <p class="lede">The numerology working page. It scores your full birth name and birth date in the Pythagorean system — Expression, Soul Urge, Personality, Life Path, Attitude, Birthday — and shows how the letters and numbers distribute, the way the element page shows how the five elements distribute. Master numbers 11 / 22 / 33 survive, karmic debt and karmic lessons are flagged, and the extended reading sits behind the same passphrase. Everything runs inside this one file: no account, no internet.</p>
 </div></div>
 
-<main>
-<section class="controls">
+<main class="wrap">
+<section class="card controls">
 <h2>Client inputs</h2>
 <div class="grid g3">
 <div><label for="name">Full birth name</label><input id="name" placeholder="All birth certificate names, middle names included" autocomplete="off"><p class="hint">Spaces and hyphens split name parts. Apostrophes and full stops carry no value.</p></div>
@@ -738,36 +744,36 @@ section{background-color:transparent}
 <div><label for="py">Personal year override</label><input id="py" type="number" min="1900" max="9999" placeholder="Optional year"><p class="hint">Leave blank to use the current year.</p></div>
 </div>
 <div id="ybox"></div>
-<div class="actions"><button class="act" id="score">Score</button><button class="act ghost" id="clear">Clear</button><button class="act ghost" id="print">Print / Save as PDF</button></div>
+<div class="actions"><button class="btn" id="score">Score</button><button class="btn ghost" id="clear">Clear</button><button class="btn ghost" id="print">Print / Save as PDF</button></div>
 </section>
 
-<section>
+<section class="card">
 <h2>Results — tap a card for its interpretation</h2>
 <div class="big" id="cards"></div>
 <div id="detail" class="detail"><h3>No result selected</h3><p class="src">Enter a name and date of birth, then tap any card to read what the number means in that category.</p></div>
 </section>
 
-<section>
+<section class="card">
 <h2>Number profile</h2>
 <div id="profile" class="stack"><p class="hint">Enter a name to see how its letters distribute across the numbers.</p></div>
 </section>
 
-<section id="karmasec">
+<section class="card" id="karmasec">
 <h2>Karma</h2>
 <div id="karma"></div>
 </section>
 
-<section>
+<section class="card">
 <h2>Calculation basis</h2>
 <table><thead><tr><th>Category</th><th>Score</th><th>How it is derived</th></tr></thead><tbody id="basis"></tbody></table>
 </section>
 
-<section>
+<section class="card">
 <h2>Name workings</h2>
 <div id="workings"></div>
 </section>
 
-<section>
+<section class="card">
 <h2>Birth workings</h2>
 <div id="birth"></div>
 </section>
@@ -891,7 +897,7 @@ function extendedHtml(key,num,debt){
   if(unlocked)return `<div class="fulltext">${body}</div>`;
   return `<div class="lock" id="lock">
     <div class="lockhead"><span class="lk">🔒</span><div><b>Full notes</b><div class="hint">Everything written about this number. Password required.</div></div></div>
-    <div class="lockform"><input id="pw" type="password" inputmode="numeric" maxlength="8" placeholder="Password" autocomplete="off" aria-label="Password"><button class="act" id="unlock">Unlock</button><span class="err" id="pwerr"></span></div>
+    <div class="lockform"><input id="pw" type="password" inputmode="numeric" maxlength="8" placeholder="Password" autocomplete="off" aria-label="Password"><button class="btn" id="unlock">Unlock</button><span class="err" id="pwerr"></span></div>
   </div>`;
 }
 function wireLock(){
