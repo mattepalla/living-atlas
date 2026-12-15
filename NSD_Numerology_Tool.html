@@ -728,7 +728,14 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
    forward: tab to the right → the page leaves left, the next comes from right.
    back:    tab to the left  → the page leaves right, the next comes from left. */
 
-html { overflow-x: hidden }          /* the travel must not open a scrollbar */
+html { overflow-x: hidden }
+
+/* Inside the deck each page is a frame in one document: it drops its own
+   sheet (the deck has one), its own tab row (the deck has one) and its own
+   entrance animation (the deck moves the frames). */
+html.deck, html.deck body { background: transparent }
+html.deck #paper { display: none }
+html.deck .topnav { display: none }          /* the travel must not open a scrollbar */
 #page { will-change: transform; backface-visibility: hidden }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -800,6 +807,7 @@ table{width:100%;border-collapse:collapse}
 #detail{border-radius:var(--r-md)}
 </style>
 <script>try{if(sessionStorage.getItem("atlasDir")==="back")document.documentElement.className+=" back"}catch(e){}</script>
+<script>try{if(/[?&]deck=1/.test(location.search))document.documentElement.className+=" deck"}catch(e){}</script>
 </head>
 <body>
 <div id="paper" aria-hidden="true"><div class="ground"><div class="wash w1"></div><div class="wash w2"></div><div class="wash w3"></div><div class="wash w4"></div><div class="wash w5"></div></div></div>
@@ -1145,6 +1153,8 @@ buildY();render();
 
    Without JS this is a plain link to a plain page. Nothing else changes.  */
 (function () {
+  /* framed inside the atlas deck: the deck owns the movement */
+  if (document.documentElement.classList.contains("deck")) return;
   if (!window.matchMedia) return;
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root = document.documentElement;
