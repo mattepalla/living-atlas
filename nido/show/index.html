@@ -132,8 +132,29 @@ function beat(n) {
             setTimeout(() => {                            // two seconds after the swing has finished, a ripple
               const r = document.getElementById("ripple");
               if (!r || reduced) return;
+              // the same line as Welcome home — same markup, same attributes — moved onto the
+              // centre of the ripple
+              const line = (txt, next) => {
+                const src = document.getElementById("welcome");
+                const el = document.createElement("h1");
+                el.innerHTML = "<em>" + txt + "</em>";
+                el.setAttribute("style", (src ? src.getAttribute("style") : "") +
+                  ";position:fixed;left:50%;top:58%;margin:0;z-index:4;pointer-events:none;text-align:center;" +
+                  "white-space:nowrap;transform:translate(-50%,-50%)");
+                document.body.appendChild(el);
+                requestAnimationFrame(() => { el.style.opacity = "1"; });
+                setTimeout(() => {
+                  el.style.opacity = "0";
+                  setTimeout(() => { el.remove(); if (next) next(); }, 700);
+                }, 2600);
+              };
               r.classList.remove("on"); void r.offsetWidth; r.classList.add("on");
               setTimeout(() => r.classList.remove("on"), 2200);
+              setTimeout(() => {                          // two seconds after the ripple is gone
+                line("you know the drill", () => {
+                  setTimeout(() => line("scroll on"), 2000);   // two seconds after that one is gone
+                });
+              }, 2200 + 2000);
             }, 3850 + 2000);                              // hinge: .25s delay + 3.6s, then 2s
           }, AFTER_LINE);
         }, AFTER_WELCOME);
