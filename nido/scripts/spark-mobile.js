@@ -1,13 +1,14 @@
 const video = document.getElementById('spark-video');
-const text  = document.getElementById('spark-text');
 
 function unlockVideo() {
-  video.play().catch(()=>{});
-  video.style.opacity = 1;   // reveal first frame
-  text.style.opacity  = 1;   // reveal text
+  // iOS will not decode video until a gesture has happened. Start the decoder,
+  // but do not reveal a frame: the page opens on black here too.
+  if (video) video.play().catch(() => {});
   document.removeEventListener('touchstart', unlockVideo);
 }
 
-document.addEventListener('touchstart', unlockVideo, { once: true, passive: true });
-video.setAttribute('playsinline', '');
-video.setAttribute('webkit-playsinline', '');
+if (video) {
+  document.addEventListener('touchstart', unlockVideo, { once: true, passive: true });
+  video.setAttribute('playsinline', '');
+  video.setAttribute('webkit-playsinline', '');
+}
