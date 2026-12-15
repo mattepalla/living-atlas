@@ -83,15 +83,15 @@ input:focus,textarea:focus{outline:none;border-bottom-color:#fff}
 .flipwrap{display:block}
 .flip{
   display:inline-block;transform-origin:bottom center;
-  transition:opacity .5s ease;backface-visibility:hidden;
+  transition:opacity .5s ease;backface-visibility:hidden;transform-style:preserve-3d;
 }
 .flip.go{animation:hinge 2.4s cubic-bezier(.4,0,.2,1) .25s 1 both}
 @keyframes hinge{
-  0%{transform:scaleY(1)}
-  30%{transform:scaleY(-1)}
-  60%{transform:scaleY(-1)}
-  92%{transform:scaleY(1)}
-  100%{transform:scaleY(1)}
+  0%{transform:rotateX(0deg)}
+  26%{transform:rotateX(96deg)}
+  34%{transform:rotateX(96deg)}   /* past the edge, back face hidden */
+  62%{transform:rotateX(0deg)}
+  100%{transform:rotateX(0deg)}
 }
 @media (prefers-reduced-motion: reduce){.flip.go{animation:none}}
 
@@ -103,13 +103,13 @@ input:focus,textarea:focus{outline:none;border-bottom-color:#fff}
 .chips.round{margin-top:clamp(14px,2.6vh,30px);border-top:none;gap:9px}
 .chips.round .chip{
   border:1px solid rgba(255,255,255,.20);border-radius:999px;
-  font-family:"Burgundia",Georgia,serif;font-size:clamp(15px,2.2vw,19px);letter-spacing:.01em;
-  text-transform:none;padding:10px 20px;opacity:0;transform:translateY(8px);
+  font-family:"Burgundia",Georgia,serif;font-size:clamp(13px,1.8vw,16px);letter-spacing:.01em;
+  text-transform:none;padding:8px 17px;opacity:0;transform:translateY(8px);
   transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1),border-color .25s ease,background .25s ease;
 }
 .chips.round .chip.in{opacity:.92;transform:translateY(0)}
-.chips.round .chip .k{font-size:.78em;letter-spacing:.12em;text-transform:uppercase;opacity:.45}
+.chips.round .chip .k{font-size:.76em;letter-spacing:.12em;text-transform:uppercase;opacity:.45}
 .chips.round .chip:hover{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.05)}
 /* the word needs air between r and f at display size */
 #perfect{letter-spacing:.022em}
-#perfect .gap{letter-spacing:.12em}   /* air between r and f at display size */
+#perfect .gap{letter-spacing:.068em}   /* air between r and f at display size */

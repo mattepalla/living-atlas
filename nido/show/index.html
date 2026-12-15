@@ -16,7 +16,7 @@
 
   <div id="root"></div>
 
-  <div class="row"><span class="foot">Nido de Dragón <span style="font-size:.67em">· Cerro Brujo · Bocas del Toro · Panamá</span></span></div>
+  <div class="row"><span class="foot" id="placeFoot" style="opacity:0;transition:opacity .9s ease">Nido de Dragón <span style="font-size:.67em">· Cerro Brujo · Bocas del Toro · Panamá</span></span></div>
 </div>
 
 <script>
@@ -69,8 +69,14 @@ function beat(n) {
     const write = (txt) => { typed.innerHTML = txt + '<span class="caret" id="caret"></span>'; };
     const chips = [...document.querySelectorAll("#doorChips .chip")];
 
-    const bringChips = () => chips.forEach((el, i) =>
-      setTimeout(() => el.classList.add("in"), 130 * i));
+    const bringChips = () => {
+      chips.forEach((el, i) => setTimeout(() => el.classList.add("in"), 130 * i));
+      // the place name is the last thing to arrive
+      setTimeout(() => {
+        const f = document.getElementById("placeFoot");
+        if (f) f.style.opacity = ".35";
+      }, 130 * (chips.length - 1) + 900);
+    };
 
     const reveal = () => {
       const w = document.getElementById("welcome");
