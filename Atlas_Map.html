@@ -3027,7 +3027,7 @@ function docRows(list) {
   len.addEventListener('pointerdown', e => e.stopPropagation());
 
   /* ---- retractable, and behind 777 --------------------------------------- */
-  const CODE = '48217';        // five digits, change it here
+  const CODE = '61320';        // five digits, change it here
   const memory = LS;   // survives a new tab; the switch still locks
   /* the motion switch: everyone sees it, so it does not live in the dev bar */
   const motionBtn = document.createElement('button');
@@ -3367,8 +3367,8 @@ function docRows(list) {
   function fitDev() {
     const h = bar.style.display === 'none' ? 0 : Math.round(bar.getBoundingClientRect().height);
     document.documentElement.style.setProperty('--devbar', (h + 26) + 'px');
-    const hint = document.getElementById('hint');
-    if (hint) hint.style.visibility = h ? 'hidden' : '';
+    const hint = document.getElementById('hint');   // the line lifts above the bar, it never goes away
+    if (hint) hint.style.bottom = h ? (h + 26) + 'px' : '';
   }
   addEventListener('resize', fitDev);
 
