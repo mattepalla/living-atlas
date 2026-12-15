@@ -18,6 +18,7 @@
 </div>
 
 <div id="sparkPip" aria-hidden="true"></div>
+<div id="ripple" aria-hidden="true" style="top:58%"><span></span><span></span></div>
 <div class="sheet" id="sheet">
   <div class="sheet-in">
     <textarea id="touchNote" rows="2" spellcheck="false" placeholder="what is on your mind"></textarea>
@@ -122,6 +123,12 @@ function beat(n) {
           setTimeout(() => {                              // 900 of reading it
             if (inv) inv.classList.add("go");             // then it swings down
             setTimeout(bringChips, 1120);                 // the first pass through 180° (0.1s sooner)
+            setTimeout(() => {                            // two seconds after the flip starts, a ripple
+              const r = document.getElementById("ripple");
+              if (!r || reduced) return;
+              r.classList.remove("on"); void r.offsetWidth; r.classList.add("on");
+              setTimeout(() => r.classList.remove("on"), 1000);
+            }, 2000);
           }, AFTER_LINE);
         }, AFTER_WELCOME);
       }, AFTER_DOT);
