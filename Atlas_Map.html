@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Living Atlas — the three planes (V6.200)</title>
+<title>Living Atlas — the three planes (V6.201)</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -1390,24 +1390,29 @@ let matches = [], cursor = 0;
 input.addEventListener('input', () => {
   const q = input.value.trim().toLowerCase();
   if (!q) { results.hidden = true; matches = []; return; }
+  // indexing: any word start, any substring, ranked so a name hit beats a mention
+  const wordRe = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const atWord = new RegExp('(^|[^a-z0-9])' + wordRe, 'i');
   matches = G.nodes.filter(n => n.kind !== 'step')
     .map(n => {
       const quotes = (G.corpus && G.corpus[n.id] || []).map(r => r[0]);
+      const title = n.title.toLowerCase();
       const hay = (n.title + ' ' + (n.text || '') + ' ' + quotes.join(' ')).toLowerCase();
       if (!hay.includes(q)) return null;
       let score = 0;
+      if (title === q) score += 120;
+      else if (atWord.test(title)) score += 60;
+      else if (title.includes(q)) score += 30;
       if (n.kind === 'tool') score += 8;
       if (n.kind === 'modality') score += 4;
-      if (n.title.toLowerCase().startsWith(q)) score += 4;
-      if (n.title.toLowerCase() === q) score += 6;
-      const hit = n.title.toLowerCase().includes(q) ? '' :
-        (quotes.find(s => s.toLowerCase().includes(q)) || '');
+      if (n.kind === 'page') score += 2;
+      const hit = quotes.find(s => s.toLowerCase().includes(q)) || '';
       if (hit) score += 3;
       return { n, score, len: n.title.length, hit };
     })
     .filter(Boolean)
-    .sort((a, b) => b.score - a.score || a.len - b.len)
-    .slice(0, 8);
+    .sort((a, b) => b.score - a.score || a.len - b.len || a.n.title.localeCompare(b.n.title))
+    .slice(0, 12);
   const docHits = searchDocs(q, 5);
   window.__docHits = docHits;
   cursor = 0;
