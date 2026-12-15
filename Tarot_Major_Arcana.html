@@ -893,6 +893,20 @@ let deck = 'rw';
 try { if (localStorage.getItem('cma.tarot.deck') in DECKS) deck = localStorage.getItem('cma.tarot.deck'); } catch (e) {}
 const F = (n) => DECKS[deck].dir + n + '.jpg' + DECKS[deck].v;
 
+/* each deck numbers its own trumps: VIII is Strength in the Rider–Waite and Justice in the Marseille */
+const ROMAN = ['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
+const DECK_NUM = {
+  rw:        { '08-strength': 8,  '11-justice': 11 },
+  marseille: { '08-strength': 11, '11-justice': 8 }
+};
+const DECK_NAME = { marseille: { '08-strength': 'Force' }, rw: {} };
+function cardLabel(c) {
+  if (c.suit !== 'major') return c.name;
+  const n = (DECK_NUM[deck] || {})[c.file] != null ? DECK_NUM[deck][c.file] : c.num;
+  const name = (DECK_NAME[deck] || {})[c.file] || c.name;
+  return (n === 0 ? '0 · ' : ROMAN[n] + ' · ') + name;
+}
+
 const MAJOR = [
   ['00-the-fool', 'The Fool', 'The card with no number. Total freedom, the step taken before there is a reason, trust in life as it comes. Where it falls, the reading is asking for a leap and not a plan.'],
   ['01-the-magician', 'The Magician', 'Le Bateleur stands at his table with the four suits in front of him: will that has found hands, the first act, skill offered to the world. He says I want, and the wanting is enough to begin.'],
@@ -1049,7 +1063,7 @@ function library() {
       <div class="suitgrid">${cards.map(([f, n, r]) => `
         <div class="carditem" data-file="${key === 'major' ? f : key + '-' + f}">
           <img src="${F(key === 'major' ? f : key + '-' + f)}" alt="${esc(n)}" loading="lazy" onerror="this.onerror=null;this.src='tarot/${key === 'major' ? f : key + '-' + f}.jpg';this.dataset.fb='1'">
-          <span>${esc(n)}</span>
+          <span>${esc(key === 'major' ? cardLabel({ suit: 'major', file: f, name: n, num: parseInt(f.slice(0,2), 10) }) : n)}</span>
         </div>`).join('')}</div>`;
     block.querySelector('.suithead').onclick = () => block.classList.toggle('open');
     wrap.appendChild(block);
@@ -1067,7 +1081,7 @@ function showCard(card, file) {
   const box = $('#cardRead');
   box.classList.remove('hidden');
   box.innerHTML = `<img src="${F(file)}" alt="${esc(card.name)}">
-    <div><h3>${esc(card.name)}</h3>
+    <div><h3>${esc(cardLabel(card))}</h3>
       <p class="small" style="margin:0 0 8px">${esc(card.reading)}</p>
       <p class="small" style="margin:0;color:var(--mut)">${esc(suitLabel(card.suit))}</p></div>`;
 }
@@ -1136,7 +1150,7 @@ function draw() {
     const c = deck[i];
     return `<div class="slot${rot ? ' crossed' : ''}" style="grid-column:${cx};grid-row:${cy}">
       <span class="pos">${esc(label)}</span>
-      <div class="nm">${esc(c.name)}</div>
+      <div class="nm">${esc(cardLabel(c))}</div>
       <div class="cardbox"><button class="flip" type="button" data-i="${i}" aria-label="Turn the card for ${esc(label)}">
         <span class="face back"></span>
         <span class="face front"><img src="${F(c.file)}" alt="${esc(c.name)}"></span>
