@@ -2608,20 +2608,22 @@ function docRows(list) {
   } catch (e) {}
 
   try {
-    const link = (href, label, side) => {
-      const a = document.createElement('a');
-      a.href = href; a.textContent = label;
-      a.style.cssText = 'position:fixed;top:14px;' + side + ':14px;z-index:60;' +
-        'font:11px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;' +
-        'color:#5f7386;text-decoration:none;padding:7px 11px;border:1px solid #17222c;' +
-        'border-radius:999px;background:rgba(8,12,16,.72);backdrop-filter:blur(6px)';
-      a.onmouseenter = () => { a.style.color = '#c8ccd2'; a.style.borderColor = '#2b3b49'; };
-      a.onmouseleave = () => { a.style.color = '#5f7386'; a.style.borderColor = '#17222c'; };
-      document.body.appendChild(a);
-      return a;
+    // both ways out live together, top right: nido, then resources
+    const bar = document.createElement('div');
+    bar.style.cssText = 'position:fixed;top:14px;right:14px;z-index:60;display:flex;gap:8px;align-items:center';
+    const pill = (href, label) => {
+      const el = document.createElement('a');
+      el.href = href; el.textContent = label;
+      el.style.cssText = 'font:11px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;' +
+        'color:#5f7386;text-decoration:none;padding:7px 11px;border:1px solid #17222c;border-radius:999px;' +
+        'background:rgba(11,16,22,.78);backdrop-filter:blur(6px);white-space:nowrap';
+      el.onmouseenter = () => { el.style.color = '#e7c86a'; el.style.borderColor = '#2b3b49'; };
+      el.onmouseleave = () => { el.style.color = '#5f7386'; el.style.borderColor = '#17222c'; };
+      return el;
     };
-    link('../', '← nido', 'left');            // the landing page
-    link('../../', 'resources ↗', 'right');   // the hub: every resource, all tabs
+    bar.appendChild(pill('../', 'nido'));
+    bar.appendChild(pill('../../', 'resources ↗'));
+    document.body.appendChild(bar);
   } catch (e) {}
 })();
 </script>
