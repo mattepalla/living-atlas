@@ -709,33 +709,39 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 
 /* ── the pages of the atlas slide, and the ground drifts under them ──────
    the content is one <div id="page"> that travels; #paper is the sheet it
-   travels over, and the washes inside it are the parts that move, so the
-   ground can shift without ever showing an edge.
+   travels over, and the washes inside it are what move, so the ground can
+   shift without ever showing an edge.
 
    forward: tab to the right → the page leaves left, the next comes from right.
    back:    tab to the left  → the page leaves right, the next comes from left. */
 
-#page { will-change: transform }
+html { overflow-x: hidden }          /* the travel must not open a scrollbar */
+#page { will-change: transform; backface-visibility: hidden }
 
 @media (prefers-reduced-motion: no-preference) {
-  #page { animation: page-in .52s cubic-bezier(.32,0,.2,1) both }
-  #page .wash { animation: ground-in .62s cubic-bezier(.32,0,.2,1) both }
+  #page {
+    animation: page-in .54s cubic-bezier(.22,.61,.36,1) both;
+    animation-delay: 0s;
+  }
+  #paper .wash {
+    animation: ground-in .58s cubic-bezier(.22,.61,.36,1) both;
+  }
 
   html.back #page { animation-name: page-in-back }
   html.back #paper .wash { animation-name: ground-in-back }
 
-  html.leaving #page { animation: page-out .38s cubic-bezier(.4,0,.8,.4) both }
+  html.leaving #page { animation: page-out .3s cubic-bezier(.4,0,1,1) both }
   html.leaving.back #page { animation-name: page-out-back }
 
-  html.leaving #paper .wash { transform: translate3d(-42px,14px,0) }
-  html.leaving.back #paper .wash { transform: translate3d(42px,14px,0) }
+  html.leaving #paper .wash { transform: translate3d(-40px,10px,0) }
+  html.leaving.back #paper .wash { transform: translate3d(40px,10px,0) }
 
-  @keyframes page-in      { from { transform: translate3d(100%,0,0) } to { transform: none } }
-  @keyframes page-in-back { from { transform: translate3d(-100%,0,0) } to { transform: none } }
-  @keyframes page-out      { from { transform: none; opacity: 1 } to { transform: translate3d(-34%,0,0); opacity: .45 } }
-  @keyframes page-out-back { from { transform: none; opacity: 1 } to { transform: translate3d(34%,0,0); opacity: .45 } }
-  @keyframes ground-in      { from { transform: translate3d(42px,-14px,0) } to { transform: none } }
-  @keyframes ground-in-back { from { transform: translate3d(-42px,-14px,0) } to { transform: none } }
+  @keyframes page-in      { from { transform: translate3d(100vw,0,0) } to { transform: none } }
+  @keyframes page-in-back { from { transform: translate3d(-100vw,0,0) } to { transform: none } }
+  @keyframes page-out      { from { transform: none } to { transform: translate3d(-100vw,0,0) } }
+  @keyframes page-out-back { from { transform: none } to { transform: translate3d(100vw,0,0) } }
+  @keyframes ground-in      { from { transform: translate3d(40px,-10px,0) } to { transform: none } }
+  @keyframes ground-in-back { from { transform: translate3d(-40px,-10px,0) } to { transform: none } }
 }
 </style>
 <script>try{if(sessionStorage.getItem("atlasDir")==="back")document.documentElement.className+=" back"}catch(e){}</script>
@@ -2475,7 +2481,8 @@ window.LA_FILL = {
     if (sessionStorage.getItem('atlasDir') === 'back') { if (!cameBack) root.classList.add('back'); }
     sessionStorage.removeItem('atlasDir');
   } catch (e) {}
-  if (cameBack) setTimeout(function () { root.classList.remove('back'); }, 800);
+  /* the class stays for the life of this document: removing it would re-apply the
+     forward animation and the page would swing back the other way */
 
   if (reduced) return;
 
@@ -2508,7 +2515,7 @@ window.LA_FILL = {
     try { sessionStorage.setItem('atlasDir', dir < 0 ? 'back' : 'fwd'); } catch (err) {}
     root.classList.toggle('back', dir < 0);
     root.classList.add('leaving');
-    setTimeout(function () { location.href = url.href; }, 340);
+    setTimeout(function () { location.href = url.href; }, 300);
   });
 })();
 </script>
