@@ -7,6 +7,10 @@
 <link rel="icon" href="../nido-dot.ico"><link rel="shortcut icon" href="../nido-dot.ico"><link rel="icon" type="image/png" sizes="32x32" href="../nido-dot-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../nido-dot-192.png"><link rel="apple-touch-icon" href="../nido-dot-touch.png">
 <link rel="stylesheet" href="../door.css?v=74">
 <style>
+@font-face{font-family:"Mom's Typewriter";src:url(../fonts/MomsTypewriter.ttf) format("truetype");font-weight:400;font-style:normal;font-display:swap}
+.mvline{position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;
+  text-align:center;white-space:pre;font-family:"Mom's Typewriter","Courier Prime","American Typewriter","Courier New",Courier,monospace;
+  font-size:clamp(18px,2.4vw,28px);letter-spacing:.22em;text-transform:lowercase;color:#f7f6f3;opacity:0}
 /* the ripple on this branch: same rings, twice the reach and twice the time */
 @keyframes ripple-out2{0%{transform:scale(.12);opacity:0}18%{opacity:1}62%{opacity:.75}100%{transform:scale(2);opacity:0}}
 #ripple.on span{animation:ripple-out2 1.9s cubic-bezier(.16,.62,.3,1) forwards}
@@ -132,28 +136,22 @@ function beat(n) {
             setTimeout(() => {                            // two seconds after the swing has finished, a ripple
               const r = document.getElementById("ripple");
               if (!r || reduced) return;
-              // the same line as Welcome home — same markup, same attributes — moved onto the
-              // centre of the ripple
-              const line = (txt, next) => {
-                const src = document.getElementById("welcome");
-                const el = document.createElement("h1");
-                el.innerHTML = "<em>" + txt + "</em>";
-                el.setAttribute("style", (src ? src.getAttribute("style") : "") +
-                  ";position:fixed;left:50%;top:58%;margin:0;z-index:4;pointer-events:none;text-align:center;" +
-                  "white-space:nowrap;transform:translate(-50%,-50%)");
+              // the "move" word from the landing's opening: Mom's Typewriter, clamp(18px,2.4vw,28px),
+              // .22em, lowercase, #f7f6f3, no fade — on for one second, then gone — centred on the ripple
+              const line = (txt, next, hold) => {
+                const el = document.createElement("div");
+                el.className = "mvline";
+                el.textContent = txt;
                 document.body.appendChild(el);
                 requestAnimationFrame(() => { el.style.opacity = "1"; });
-                setTimeout(() => {
-                  el.style.opacity = "0";
-                  setTimeout(() => { el.remove(); if (next) next(); }, 700);
-                }, 2600);
+                if (hold) setTimeout(() => { el.remove(); if (next) next(); }, hold);
               };
               r.classList.remove("on"); void r.offsetWidth; r.classList.add("on");
               setTimeout(() => r.classList.remove("on"), 2200);
               setTimeout(() => {                          // two seconds after the ripple is gone
                 line("you know the drill", () => {
                   setTimeout(() => line("scroll on"), 2000);   // two seconds after that one is gone
-                });
+                }, 1000);                                  // one second of the word, then it is gone
               }, 2200 + 2000);
             }, 3850 + 2000);                              // hinge: .25s delay + 3.6s, then 2s
           }, AFTER_LINE);
