@@ -697,6 +697,51 @@ tbody tr:hover{background:rgba(231,200,106,.06) !important}
 /* one size for headers across the whole atlas — the home page is the reference */
 .masthead h1,.wrap>h1,h1{font-size:clamp(34px,5.2vw,58px)}
 h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
+
+/* ── the pages of the atlas slide, and the paper underneath moves less ──────
+   cross-document view transitions: one page leaves to the left, the next
+   arrives from the right. the paper drifts a fraction of that distance, so
+   the whole thing feels like a bigger sheet we are moving across.          */
+@view-transition { navigation: auto; }
+
+::view-transition-old(root) {
+  animation: atlas-out .52s cubic-bezier(.32,0,.2,1) both;
+}
+::view-transition-new(root) {
+  animation: atlas-in .52s cubic-bezier(.32,0,.2,1) both;
+}
+@keyframes atlas-out {
+  from { transform: translate3d(0,0,0); opacity: 1 }
+  to   { transform: translate3d(-34%,0,0); opacity: .55 }
+}
+@keyframes atlas-in {
+  from { transform: translate3d(100%,0,0) }
+  to   { transform: translate3d(0,0,0) }
+}
+/* the fixed paper is what makes the parallax read: it barely moves */
+::view-transition-group(root) { animation-duration: .52s }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none }
+}
+
+/* the pigment washes drift against the scroll, slower than the page —
+   a canvas bigger than the window. browsers without scroll timelines
+   simply keep them still. */
+@supports (animation-timeline: scroll()) {
+  .wash {
+    animation: wash-drift linear both;
+    animation-timeline: scroll(root block);
+  }
+  @keyframes wash-drift {
+    from { translate: 0 0 }
+    to   { translate: 0 -64px }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wash { animation: none }
+}
 </style>
 </head>
 <body>
