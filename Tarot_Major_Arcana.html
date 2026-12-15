@@ -1321,13 +1321,12 @@ function wireSlot(slot, c) {
   if (pb) pb.onclick = () => {
     slot.classList.add('up');
     showCard(c, c.file);
-    $('#cardRead').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
   const btn = slot.querySelector('.flip');
   btn.onclick = () => {
     const up = slot.classList.toggle('up');
     btn.setAttribute('aria-pressed', up ? 'true' : 'false');
-    if (up) { showCard(c, c.file); $('#cardRead').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    if (up) showCard(c, c.file);
   };
 }
 
