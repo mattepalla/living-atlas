@@ -201,3 +201,6 @@ body #booking{display:none !important}
 .sheet-done{margin:0;font-family:"Burgundia",Georgia,serif;font-size:clamp(11.4px,1.52vw,13.7px);
   opacity:0;transition:opacity .9s ease;pointer-events:none;position:absolute;left:0;right:0;text-align:center}
 .sheet-done.in{opacity:.72}
+
+/* the box collapses in a blink before the spark */
+.sheet.sending .sheet-in{transform:scale(.04);opacity:0;transition:transform .22s cubic-bezier(.5,0,.9,.3),opacity .22s ease}
