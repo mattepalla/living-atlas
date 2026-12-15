@@ -638,4 +638,33 @@ window.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('orientationchange', handleOrientation);
   window.addEventListener('resize', handleOrientation);
 });
-</script>   <script src="./scripts/spark-mobile.js" defer type="module"></script>  </body></html>
+</script>   <script src="./scripts/spark-mobile.js" defer type="module"></script>  <script>
+/* the doors: hold the last frame of the film on screen while the next page loads,
+   so the landing never flashes its own middle on the way out */
+(function () {
+  var still = null;
+  function freeze(src) {
+    try {
+      var w = window.innerWidth, h = window.innerHeight;
+      var cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483647;pointer-events:none;';
+      var vw = src.videoWidth || 16, vh = src.videoHeight || 9;
+      var sc = Math.max(w / vw, h / vh);
+      var dw = vw * sc, dh = vh * sc;
+      cv.getContext('2d').drawImage(src, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      document.body.appendChild(cv);
+      still = cv;
+    } catch (e) {}
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('#know-text a, #show-text a');
+    if (!a) return;
+    var v = document.getElementById('white-video') || document.getElementById('spark-video');
+    if (v) freeze(v);
+    if (still) e.preventDefault();      // wait a frame so the still is painted, then go
+    setTimeout(function () { location.href = a.href; }, still ? 40 : 0);
+  }, true);
+  window.addEventListener('pageshow', function () { if (still) { still.remove(); still = null; } });
+})();
+</script></body></html>
