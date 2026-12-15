@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Wheel — Living Atlas</title>
+<title>The Life Wheel — Living Atlas</title>
 <meta name="description" content="The Wheel of Life assessment: seventy statements across seven areas, rated 1 to 5, plotted on the wheel as the sheet describes — one notch per five points.">
 <style>
 /* ============================================================
@@ -662,6 +662,12 @@ section{background-color:transparent}
 
 .toolgo{color:var(--accent) !important}
 .card.tool:hover .toolgo{color:#f7e9bd !important}
+
+/* ── the five element chips: dark, still five-coloured ─────────────────── */
+.fivechip{background:linear-gradient(160deg,color-mix(in srgb,var(--e) 24%,transparent),rgba(255,255,255,.03)) !important;
+  border:1px solid color-mix(in srgb,var(--e) 42%,transparent) !important}
+.fivechip:hover{box-shadow:0 12px 26px rgba(0,0,0,.55) !important;border-color:color-mix(in srgb,var(--e) 62%,transparent) !important}
+.fivechip .fg{color:var(--e)}
 </style>
 </head>
 <body>
@@ -670,7 +676,7 @@ section{background-color:transparent}
 <header class="topnav"><div class="wrap"><div class="row">
   <div class="brand">Living <span>Atlas</span></div>
   <a class="navlink" href="Living_Atlas.html">Home</a>
-  <a class="navlink here" href="Wheel_Of_Life_Assessment.html">The Wheel</a>
+  <a class="navlink here" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
   <a class="navlink" href="VAKAd_Representational_Test.html">Rep system test</a>
   <a class="navlink" href="Five_Element_Wheel.html">Element wheel</a>
   <a class="navlink" href="Sidereal_Birth_Chart.html">Birth chart</a>
@@ -721,7 +727,7 @@ section{background-color:transparent}
   </section>
 
   <section class="card">
-    <div class="sec-head"><h2 style="margin:0">The Wheel</h2><span class="note">One notch per five points</span></div>
+    <div class="sec-head"><h2 style="margin:0">The Life Wheel</h2><span class="note">One notch per five points</span></div>
     <div class="wl-wrap">
       <div class="wl-canvas">
         <svg id="wlWheel" viewBox="0 0 640 640" role="img" aria-label="The Wheel chart"></svg>
