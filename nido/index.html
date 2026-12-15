@@ -660,7 +660,9 @@ window.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('#know-text a, #show-text a');
     if (!a) return;
-    var v = document.getElementById('white-video') || document.getElementById('spark-video');
+    var sp = document.getElementById('spark-video'), wh = document.getElementById('white-video');
+    var op = function (el) { return el ? parseFloat(getComputedStyle(el).opacity) || 0 : -1; };
+    var v = (op(wh) >= op(sp)) ? (wh || sp) : sp;   // whichever film is actually on screen
     if (v) freeze(v);
     if (!still) return;                 // no still: let the link go straight through
     e.preventDefault();
