@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sHow Me Around First — Nido de Dragón</title>
 <link rel="icon" href="../nido-dot.ico"><link rel="shortcut icon" href="../nido-dot.ico"><link rel="icon" type="image/png" sizes="32x32" href="../nido-dot-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../nido-dot-192.png"><link rel="apple-touch-icon" href="../nido-dot-touch.png">
-<link rel="stylesheet" href="../door.css?v=50">
+<link rel="stylesheet" href="../door.css?v=51">
 </head>
 <body>
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b55</span>
+    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b56</span>
   </div>
 
   <div id="root"></div>
@@ -22,7 +22,7 @@
   </div>
 </div>
 
-<div id="hole" aria-hidden="true"></div>
+<video id="sparkPip" muted playsinline preload="none" aria-hidden="true" src="spark/spark-mobile.mp4"></video>
 <div class="sheet" id="sheet">
   <div class="sheet-in">
     <p class="sub sheet-line">please do get in touch<br>or I will</p>
@@ -362,7 +362,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
   const sheet = document.getElementById("sheet");
   const field = document.getElementById("touchNote");
   const btn = document.getElementById("sendBtn");
-  const hole = document.getElementById("hole");
+  const pip = document.getElementById("sparkPip");
   const done = document.getElementById("sheetDone");
   if (!sheet || !field || !btn) return;
   let busy = false;
@@ -380,11 +380,16 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
     if (busy) return;
     busy = true;
 
-    // it goes down the hole
+    // the box collapses, and a spark catches for a second
     sheet.classList.add("sending");
-    hole.classList.add("open");
-    setTimeout(() => { sheet.classList.add("swallowed"); }, 620);
-    setTimeout(() => { hole.classList.add("shut"); }, 1050);
+    if (pip) {
+      setTimeout(() => {
+        try { pip.currentTime = 0; } catch (e) {}
+        pip.classList.add("open");
+        pip.play().catch(() => {});
+      }, 140);
+      setTimeout(() => { pip.classList.remove("open"); }, 1180);
+    }
 
     let ok = true;
     try {
@@ -405,10 +410,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
       // if the wire fails, it still reaches him: their own mail app
       setTimeout(() => { location.href = "mailto:mattepalla@gmail.com?subject=" + encodeURIComponent("nido") + "&body=" + encodeURIComponent(m); }, 1300);
     }
-    setTimeout(() => {
-      if (done) done.classList.add("in");
-      if (hole) hole.classList.add("shut");
-    }, 1500);
+    setTimeout(() => { if (done) done.classList.add("in"); }, 1350);
   };
 
   btn.addEventListener("click", send);
