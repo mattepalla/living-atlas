@@ -1720,7 +1720,9 @@ window.LIVING_ATLAS = (function () {
 
   /* ---------- restore ---------- */
   try {
-    const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+    /* a refresh starts a clean test: nothing is restored */
+    try { localStorage.removeItem(STORE); } catch (err) {}
+    const saved = null;
     if (saved && saved.v === 3 && saved.a) {
       answers = saved.a;
       orderMode = saved.o === 'grouped' ? 'grouped' : 'mixed';
@@ -1865,6 +1867,11 @@ window.LIVING_ATLAS = (function () {
 
     $('#as-quizWrap').classList.add('hidden');
     $('#as-results').classList.remove('hidden');
+    const profile = $('#as-results').querySelector('.card');
+    if (profile) {
+      const y = profile.getBoundingClientRect().top + window.scrollY - 86;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }
     $('#as-resMeta').textContent = '100 statements · dominant ' + D.BY[dom].name + ' · weakest ' + D.BY[low].name;
 
     const bars = $('#as-bars');
@@ -2205,7 +2212,9 @@ window.LIVING_ATLAS = (function () {
 
   /* ---------- restore ---------- */
   try {
-    const saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+    /* a refresh starts a clean test: nothing is restored */
+    try { localStorage.removeItem(STORE); } catch (err) {}
+    const saved = null;
     if (saved && saved.v === 3 && saved.a) {
       answers = saved.a;
       orderMode = saved.o === 'grouped' ? 'grouped' : 'mixed';
@@ -2350,6 +2359,11 @@ window.LIVING_ATLAS = (function () {
 
     $('#as-quizWrap').classList.add('hidden');
     $('#as-results').classList.remove('hidden');
+    const profile = $('#as-results').querySelector('.card');
+    if (profile) {
+      const y = profile.getBoundingClientRect().top + window.scrollY - 86;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }
     $('#as-resMeta').textContent = '100 statements · dominant ' + D.BY[dom].name + ' · weakest ' + D.BY[low].name;
 
     const bars = $('#as-bars');
