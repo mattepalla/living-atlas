@@ -112,19 +112,45 @@ page.Living_Atlas_Workbench  → every modality
 page.Sidereal_Birth_Chart    ⇄ page.Tarot_Major_Arcana, and the home page
 ```
 
-`autoLink()` also strips, every load:
+`autoLink()` also strips, every load: any edge pointing at itself, and the
+direct tie between the **Esoteric Sciences shelf** and each of its three
+instruments — Tarot, Birth chart, Numerology.
 
-- any edge that points at itself
-- `mod.esoteric ↔ page.Tarot_Major_Arcana`
-- `mod.esoteric.tool.2 ↔ page.Sidereal_Birth_Chart`
+Instead, every instrument answers **its own tool**:
 
-Both esoteric instruments answer each other, not the Esoteric Sciences shelf —
-the same logic, applied twice. The `NO_TIE` set at the top of `autoLink()` is
-where the next exception goes. Call `autoLink()` again after editing nodes by
-hand and the new ones wire themselves.
+```
+page.Tarot_Major_Arcana    ↔ mod.esoteric.tool.0   (Tarot)
+page.Sidereal_Birth_Chart  ↔ mod.esoteric.tool.2   (Sidereal Astrology)
+page.NSD_Numerology_Tool   ↔ mod.esoteric.tool.1   (Numerology)
+page.Sidereal_Birth_Chart  ⇄ page.Tarot_Major_Arcana
+```
+
+Those are the `cut` and `pair` lists of `window.__tieRules`, and they are
+editable from the dev bar (`⇄ ties`), so the map's policy is data, not code.
 
 Sizes are derived the same way, at load, from the live `G` — nothing to
 recalculate when the map grows.
+
+## Paths light up, not just neighbours
+
+`emphasis(n)` drives both the dimming and the red ripple. It takes the node,
+everything it touches, and then every **instrument page** those neighbours lead
+to. That is why clicking Esoteric Sciences lights all three instruments: the
+shelf only touches their tools, but the path runs through. Paths stop at an
+instrument — they do not run on — and the three index pages (home, flows,
+workbench) are never lit, because they answer everything and would say nothing.
+
+## The dev toolkit
+
+Bottom-left bar, once unlocked:
+
+- `size 30 curve 0.62 apply` — the size rule itself, live: `r = rm · (w / wmax)^e`.
+  Saved with the layout, so the rule travels with the arrangement.
+- `⇄ ties` — every cut and every pair, each removable with ×, plus two node
+  pickers to add one. A cut is permanent; a pair is derived and returns on
+  every load while both nodes exist.
+- the rest as before: arrange, rename, duplicate, reset, save, undo, redo,
+  export, import, restore, rotate, link length, pair mode.
 
 ## The bridge
 
