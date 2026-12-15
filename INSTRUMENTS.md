@@ -140,18 +140,42 @@ shelf only touches their tools, but the path runs through. Paths stop at an
 instrument — they do not run on — and the three index pages (home, flows,
 workbench) are never lit, because they answer everything and would say nothing.
 
-## The dev toolkit
+## The toolkit — `⚒ kit`
 
-Bottom-left bar, once unlocked:
+One foldable panel in the dev bar. Every section collapses, and any section can
+be starred (`★`) to sit at the top; both states are saved with the layout.
 
-- `size 30 curve 0.62 apply` — the size rule itself, live: `r = rm · (w / wmax)^e`.
-  Saved with the layout, so the rule travels with the arrangement.
-- `⇄ ties` — every cut and every pair, each removable with ×, plus two node
-  pickers to add one. A cut is permanent; a pair is derived and returns on
-  every load while both nodes exist.
-- the rest as before: arrange, rename, duplicate, reset, save, undo, redo,
-  export, import, restore, rotate, link length, pair mode.
+| section | what it does |
+|---|---|
+| size rule | `r = rm · (w / wmax)^e` — one number for the whole map, live |
+| ties | the cut and pair lists, each removable, plus two pickers |
+| hierarchy | up a level, take the one before it as a child, earlier / later among siblings |
+| colour & light | colour and luminosity for one node, or for every node of its kind |
+| fields, links, tabs | attach or detach a link, add or empty a tab of the written page |
+| animation | every change rings the node it touched |
 
+Everything the panel changes is derived state, so it goes through the same door
+as a hand edit — `persist()` → `reindex()` → `draw()` — and the node it touched
+rings, so the change is seen as it lands. Colour and light are drawn through
+`colourOf(n)`, so one override reaches the ring, the label and the initials at
+once; luminosity is a single multiplier, 1 as it is, below darkens, above lifts
+toward white. All of it is saved: `__look`, `__links`, `__tabs`, `__size`,
+`__ties`, `__kit`.
+
+## What the toolkit still cannot do
+
+Honest list, in the order I would add it:
+
+- **drag on the map is still the only way to place a node** — no numeric x/y
+- **no node creation from scratch**, only duplicate (⌘D) and reparent
+- **tab bodies are read-only** — a new tab opens empty; filling it needs the
+  rename/paste flow
+- **no picture field** anywhere in the data, so nothing to attach
+- **multi-select works for ties only** — colour and hierarchy act on one node
+  (or one kind) at a time
+- **no undo per rule** — undo is one step back for the whole layout
+
+## The bridge
 ## The bridge
 
 Written on both pages, in prose, cross-linked:

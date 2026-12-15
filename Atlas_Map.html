@@ -340,6 +340,28 @@ function vis(n) {
    just a neighbour: Esoteric Sciences lights its three instruments even though
    the shelf only touches their tools. The home page is never expanded, or it
    would light the whole map at once. */
+/* A node's own look — colour, light — lives beside the data, never inside it,
+   and is drawn through here so one override reaches the ring, the label and
+   the initials at once. Luminosity is a single multiplier: 1 is the colour as
+   it is, below 1 darkens, above 1 lifts it toward white. */
+function mixHex(hex, toward, k) {
+  const h = String(hex).replace('#', '');
+  const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+  const a = [0, 2, 4].map(i => parseInt(full.substr(i, 2), 16));
+  const b = toward === 'white' ? [255, 255, 255] : [0, 0, 0];
+  return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, '0')).join('');
+}
+function shadeColour(hex, lum) {
+  if (lum == null || lum === 1) return hex;
+  return lum < 1 ? mixHex(hex, 'black', 1 - lum) : mixHex(hex, 'white', Math.min(1, lum - 1));
+}
+function lookOf(n) { return (window.__look || {})[n.id] || null; }
+function colourOf(n) {
+  const l = lookOf(n);
+  const base = (l && l.colour) || COLOUR[n.kind] || '#8494a4';
+  return shadeColour(base, l && l.lum);
+}
+
 function emphasis(n) {
   const s = new Set();
   if (!n) return s;
@@ -632,7 +654,7 @@ function draw() {
     if (n.kind === 'step' && cam.z < 0.55) continue;
     const p = toScreen(n), r = vis(n);
     if (p.x < -160 || p.x > W + 160 || p.y < -80 || p.y > H + 80) continue;
-    const colour = COLOUR[n.kind] || '#8494a4';
+    const colour = colourOf(n);
     const a = dim(n);
     if (n.kind === 'doc') {
       ctx.globalAlpha = a;
@@ -1082,6 +1104,9 @@ function openNodePage(n, host) {
                 ['integration', 'what it sits with'], ['outcome', 'what it produces']];
   // a page may legitimately omit a tab (NODE_RULES: written, or absent). Show the tabs it has,
   // and never leave the reader on an empty one.
+  for (const pair of ((window.__extraTabs || {})[n.pageKey || n.title] || [])) {
+    if (!TABS.some(t => t[0] === pair[0])) TABS.push(pair);     // tabs added in the kit
+  }
   const HAVE = TABS.filter(t => (NP.tabs[t[0]] || []).length);
   const TABSX = HAVE.length ? HAVE : TABS;
   window.__npState = window.__npState || {};
@@ -1861,6 +1886,10 @@ function docRows(list) {
     if (dirty.__dups) out.__dups = dirty.__dups;
     if (dirty.__size) out.__size = dirty.__size;
     if (dirty.__ties) out.__ties = dirty.__ties;
+    if (dirty.__look) out.__look = dirty.__look;
+    if (dirty.__kit) out.__kit = dirty.__kit;
+    if (dirty.__tabs) out.__tabs = dirty.__tabs;
+    if (dirty.__links) out.__links = dirty.__links;
     return out;
   }
   function saver() {
@@ -2144,6 +2173,10 @@ function docRows(list) {
       dirty.__ties = saved.__ties;
       window.__tieRules = saved.__ties;
     }
+    if (saved.__look) { dirty.__look = saved.__look; window.__look = saved.__look; }
+    if (saved.__kit) { dirty.__kit = saved.__kit; window.__kitState = saved.__kit; }
+    if (saved.__tabs) { dirty.__tabs = saved.__tabs; window.__extraTabs = saved.__tabs; }
+    if (saved.__links) dirty.__links = saved.__links;
     if (saved.__dups) {
       dirty.__dups = saved.__dups;
       for (const rec of saved.__dups) {
@@ -2235,6 +2268,7 @@ function docRows(list) {
       ' curve <input id="mEx" type="number" min="0.15" max="1.6" step="0.02">' +
       '<button id="mSizeGo">apply</button></span>' +
     '<button id="mTies" title="which ties are cut, and which instrument answers which tool">⇄ ties</button>' +
+    '<button id="mKit" title="size, ties, hierarchy, colour, links, tabs — every rule in one place">⚒ kit</button>' +
     '<button id="mrestore" title="bring back the save before this one">↺ restore</button>' +
     '<span id="mdialWrap"><canvas id="mdial" width="96" height="96" style="width:48px;height:48px;cursor:grab"></canvas></span>' +
     '<select id="mwho"><option value="sel">selection</option></select>' +
@@ -2363,6 +2397,222 @@ function docRows(list) {
     document.body.appendChild(tiesBox);
     paintTies();
   };
+
+  /* ---- the kit: every rule and every field of the map, in one foldable place
+     Sections collapse, and any section can be starred to sit at the top. What
+     the kit changes is derived state, so every change is reindexed and drawn by
+     the same path as a hand edit — and it rings the node it touched, so a
+     change is seen the moment it lands. ------------------------------------- */
+  let kitBox = null;
+  const KIT = window.__kitState || (window.__kitState = { fav: ['size', 'hierarchy'], shut: ['ties'] });
+  const kitSave = () => { dirty.__kit = { fav: KIT.fav.slice(), shut: KIT.shut.slice() }; persist(); };
+  const ring = (n, red) => { if (n && typeof ripple !== 'undefined') ripple.push({ n, t0: performance.now(), red: !!red }); };
+  const sel = () => (typeof focused !== 'undefined' && focused) ? focused : null;
+  const sibsOf = n => G.nodes.filter(x => (x.parent || null) === (n.parent || null) && x.kind !== 'container');
+
+  function lookSet(ids, patch) {
+    if (!dirty.__look) dirty.__look = {};
+    for (const id of ids) Object.assign(dirty.__look[id] || (dirty.__look[id] = {}), patch);
+    window.__look = dirty.__look;
+    persist();
+    for (const id of ids) ring(byId[id]);
+  }
+
+  function kitSec(id, title, body) {
+    const shut = KIT.shut.indexOf(id) >= 0, fav = KIT.fav.indexOf(id) >= 0;
+    return '<section style="border-top:1px solid rgba(240,216,144,.14);padding:7px 0">' +
+      '<div data-head="' + id + '" style="display:flex;align-items:center;gap:6px;cursor:pointer">' +
+        '<span style="color:#6f8090;width:8px">' + (shut ? '▸' : '▾') + '</span>' +
+        '<span style="color:#c9b98a;font:9.5px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase">' +
+          title + '</span>' +
+        '<button data-star="' + id + '" style="margin-left:auto;border:0;background:none;cursor:pointer;' +
+          'font:11px ui-monospace,Menlo,monospace;color:' + (fav ? '#e7c86a' : '#3b4c5b') + '">★</button>' +
+      '</div>' + (shut ? '' : '<div style="margin-top:7px">' + body + '</div>') + '</section>';
+  }
+
+  function kitRender() {
+    if (!kitBox) return;
+    const n = sel();
+    const F = COLOUR;
+    const kind = n ? n.kind : '';
+    const look = n ? (lookOf(n) || {}) : {};
+    const secs = {};
+
+    secs.size =
+      '<div style="display:flex;gap:6px;align-items:center">size <input id="kRm" type="number" min="6" max="120" step="1" value="' +
+        sizeRule().rmax + '"> curve <input id="kEx" type="number" min="0.15" max="1.6" step="0.02" value="' + sizeRule().exp + '">' +
+        '<button data-do="size">apply</button></div>' +
+      '<div style="color:#6f8090;margin-top:5px">r = rm · (w / wmax)^e · one number sets the whole map</div>';
+
+    secs.ties = '<button data-do="ties">open the tie rules</button>' +
+      '<div style="color:#6f8090;margin-top:5px">' + tieRule().cut.length + ' cut · ' + tieRule().pair.length + ' pair</div>';
+
+    secs.hierarchy = n
+      ? '<div style="color:#7f95a8;margin-bottom:5px">' + esc(rootPath(n).map(c => c.title).join(' › ')) + '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:5px">' +
+        '<button data-do="out">↥ up a level</button>' +
+        '<button data-do="adopt">↙ take the one before</button>' +
+        '<button data-do="sibUp">↑ earlier</button>' +
+        '<button data-do="sibDown">↓ later</button></div>' +
+        '<div style="color:#6f8090;margin-top:5px">' + G.nodes.filter(x => x.parent === n.id).length + ' inside it · ' +
+          ((n.parent && byId[n.parent]) ? 'inside ' + esc(byId[n.parent].title) : 'top level') + '</div>'
+      : '<div style="color:#6f8090">select a node</div>';
+
+    secs.colour = n
+      ? '<div style="display:flex;gap:6px;align-items:center">' +
+          '<input id="kCol" type="color" value="' + ((look.colour || F[kind] || '#8494a4')) + '" style="width:34px;height:22px;padding:0;border:1px solid #2a3a4a;background:#0a1017">' +
+          '<span style="color:#6f8090">light</span><input id="kLum" type="range" min="0.35" max="1.75" step="0.05" value="' + (look.lum || 1) + '" style="width:96px">' +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">' +
+          '<button data-do="colThis">this node</button>' +
+          '<button data-do="colKind">all ' + esc(kind || 'like it') + '</button>' +
+          '<button data-do="colClear">clear</button></div>'
+      : '<div style="color:#6f8090">select a node</div>';
+
+    const NI = n ? NODE_PAGE[n.pageKey || n.title] : null;
+    const tabsOf = (NI && NI.tabs) ? Object.keys(NI.tabs) : [];
+    secs.fields = n
+      ? '<div style="color:#6f8090;margin-bottom:4px">link</div>' +
+        '<div style="display:flex;gap:5px"><input id="kHref" type="text" placeholder="a page or a url" value="' + esc(n.href || '') + '"' +
+          ' style="flex:1;min-width:0;padding:3px 5px;border-radius:5px;border:1px solid #2a3a4a;background:#0a1017;color:#cfd6de;font:inherit">' +
+          '<button data-do="hrefSet">attach</button><button data-do="hrefCut">✕</button></div>' +
+        '<div style="color:#6f8090;margin:8px 0 4px">tabs of the written page</div>' +
+        (NI ? '<div style="line-height:1.7">' + (tabsOf.map(k =>
+            '<span style="color:#a9bac8">' + esc(k) + '</span><button data-tabx="' + k + '" style="margin:0 8px 0 3px;border:0;background:none;color:#7c4a52;cursor:pointer">×</button>'
+          ).join('') || '<span style="color:#6f8090">none</span>') + '</div>' +
+          '<div style="display:flex;gap:5px;margin-top:5px"><input id="kTab" type="text" placeholder="new tab"' +
+            ' style="flex:1;min-width:0;padding:3px 5px;border-radius:5px;border:1px solid #2a3a4a;background:#0a1017;color:#cfd6de;font:inherit">' +
+            '<button data-do="tabAdd">add</button></div>'
+          : '<div style="color:#6f8090">this node has no written page</div>')
+      : '<div style="color:#6f8090">select a node</div>';
+
+    secs.anim = '<div style="color:#6f8090">every change rings the node it touched: ' +
+      (MOTION ? 'on' : 'off — the motion switch is off') + '</div>' +
+      '<button data-do="ring" style="margin-top:6px">ring the selection</button>';
+
+    const titles = { size: 'size rule', ties: 'ties', hierarchy: 'hierarchy', colour: 'colour & light',
+                     fields: 'fields, links, tabs', anim: 'animation' };
+    const order = KIT.fav.concat(Object.keys(titles).filter(k => KIT.fav.indexOf(k) < 0));
+    kitBox.innerHTML =
+      '<div style="display:flex;align-items:center;gap:8px;padding-bottom:6px">' +
+        '<b style="color:#e7c86a;font:10.5px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase">⚒ kit</b>' +
+        '<span style="color:#6f8090;font:10px ui-monospace,Menlo,monospace">' + (n ? esc(n.title) : 'nothing selected') + '</span>' +
+        '<button id="kClose" style="margin-left:auto;border:0;background:none;color:#8fa0b0;cursor:pointer;font:13px ui-monospace,Menlo,monospace">✕</button>' +
+      '</div>' +
+      order.map(id => kitSec(id, titles[id], secs[id])).join('');
+
+    kitBox.querySelector('#kClose').onclick = () => { kitBox.remove(); kitBox = null; };
+    kitBox.querySelectorAll('[data-head]').forEach(h => h.onclick = ev => {
+      if (ev.target.hasAttribute('data-star')) return;
+      const id = h.getAttribute('data-head'), i = KIT.shut.indexOf(id);
+      if (i >= 0) KIT.shut.splice(i, 1); else KIT.shut.push(id);
+      kitSave(); kitRender();
+    });
+    kitBox.querySelectorAll('[data-star]').forEach(b => b.onclick = ev => {
+      ev.stopPropagation();
+      const id = b.getAttribute('data-star'), i = KIT.fav.indexOf(id);
+      if (i >= 0) KIT.fav.splice(i, 1); else KIT.fav.push(id);
+      kitSave(); kitRender();
+    });
+    kitBox.querySelectorAll('[data-do]').forEach(b => b.onclick = () => kitDo(b.getAttribute('data-do')));
+    kitBox.querySelectorAll('[data-tabx]').forEach(b => b.onclick = () => {
+      const key = b.getAttribute('data-tabx');
+      if (!NI || !NI.tabs) return;
+      NI.tabs[key] = [];
+      if (!dirty.__tabsOff) dirty.__tabsOff = {};
+      (dirty.__tabsOff[n.pageKey || n.title] || (dirty.__tabsOff[n.pageKey || n.title] = [])).push(key);
+      persist(); ring(n); kitRender();
+      say('tab "' + key + '" emptied · its content stays on disk');
+    });
+  }
+
+  function kitDo(what) {
+    const n = sel(), look = n ? (lookOf(n) || {}) : {};
+    const col = kitBox && kitBox.querySelector('#kCol'), lum = kitBox && kitBox.querySelector('#kLum');
+    try {
+      if (what === 'size') {
+        const rmax = Math.min(120, Math.max(6, +kitBox.querySelector('#kRm').value || 30));
+        const exp = Math.min(1.6, Math.max(0.15, +kitBox.querySelector('#kEx').value || 0.62));
+        Object.assign(sizeRule(), { rmax, exp });
+        dirty.__size = { rmax, exp };
+        persist(); say('size · r = ' + rmax + ' · (w / wmax)^' + exp);
+      } else if (what === 'ties') {
+        bar.querySelector('#mTies').click();
+      } else if (!n) { say('select a node first'); return; }
+      else if (what === 'out') {
+        const up = (n.parent && byId[n.parent]) ? byId[n.parent] : null;
+        const gp = (up && up.parent && byId[up.parent]) ? up.parent : null;
+        if (!up) { say('already at the top level'); return; }
+        if (gp) n.parent = gp; else delete n.parent;
+        snapshot(); persist(); ring(n);
+        say('moved · ' + n.title + ' is now ' + (gp ? 'inside ' + byId[gp].title : 'at the top level'));
+      } else if (what === 'adopt') {
+        const all = sibsOf(n), i = all.indexOf(n);
+        if (i <= 0) { say('nothing before it to take'); return; }
+        const prev = all[i - 1];
+        if (prev.kind === 'container') { say('cannot take the container'); return; }
+        snapshot(); prev.parent = n.id; persist(); ring(n); ring(prev);
+        say('adopted · ' + prev.title + ' now sits inside ' + n.title);
+      } else if (what === 'sibUp' || what === 'sibDown') {
+        const all = sibsOf(n), i = all.indexOf(n), j = i + (what === 'sibUp' ? -1 : 1);
+        if (j < 0 || j >= all.length) { say('no sibling that way'); return; }
+        const other = all[j], a = G.nodes.indexOf(n), b = G.nodes.indexOf(other);
+        snapshot(); G.nodes[a] = other; G.nodes[b] = n;
+        persist(); ring(n);
+        say('order · ' + n.title + ' ' + (what === 'sibUp' ? 'before' : 'after') + ' ' + other.title);
+      } else if (what === 'colThis') {
+        lookSet([n.id], { colour: col.value, lum: +lum.value });
+        say('colour · ' + n.title);
+      } else if (what === 'colKind') {
+        const ids = G.nodes.filter(x => x.kind === n.kind).map(x => x.id);
+        lookSet(ids, { colour: col.value, lum: +lum.value });
+        say('colour · all ' + ids.length + ' ' + n.kind);
+      } else if (what === 'colClear') {
+        const ids = (what === 'colClear') ? G.nodes.filter(x => x.kind === n.kind).map(x => x.id) : [n.id];
+        for (const id of ids) { if (dirty.__look) delete dirty.__look[id]; }
+        persist(); kitRender(); say('colour cleared · ' + ids.length + ' nodes back to the palette');
+      } else if (what === 'hrefSet' || what === 'hrefCut') {
+        const v = what === 'hrefCut' ? '' : kitBox.querySelector('#kHref').value.trim();
+        if (!dirty.__links) dirty.__links = {};
+        dirty.__links[n.id] = v;
+        reindex(); persist(); ring(n);
+        say(v ? 'linked · ' + n.title : 'link detached · ' + n.title);
+      } else if (what === 'tabAdd') {
+        const NI = NODE_PAGE[n.pageKey || n.title];
+        const label = (kitBox.querySelector('#kTab').value || '').trim();
+        if (!NI) { say('this node has no written page'); return; }
+        if (!label) { say('a tab needs a name'); return; }
+        const key = label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        if (!NI.tabs[key]) NI.tabs[key] = [{ text: '' }];
+        const k = n.pageKey || n.title;
+        if (!window.__extraTabs) window.__extraTabs = {};
+        (window.__extraTabs[k] || (window.__extraTabs[k] = [])).push([key, label]);
+        dirty.__tabs = window.__extraTabs;
+        persist(); ring(n); kitRender();
+        say('tab added · ' + label);
+      } else if (what === 'ring') {
+        ring(n, n.kind === 'page');
+        say('rung · ' + n.title);
+      }
+    } catch (err) { say('the kit could not do that · ' + err.message); }
+  }
+
+  bar.querySelector('#mKit') && (bar.querySelector('#mKit').onclick = () => {
+    if (kitBox) { kitBox.remove(); kitBox = null; return; }
+    kitBox = document.createElement('div');
+    kitBox.id = 'kit';
+    kitBox.style.cssText = 'position:fixed;right:424px;bottom:104px;z-index:35;width:330px;max-height:66vh;overflow:auto;' +
+      'padding:10px 12px;border-radius:10px;border:1px solid rgba(240,216,144,.28);background:rgba(8,14,20,.97);' +
+      'font:11px ui-monospace,Menlo,monospace;color:#cfd6de;line-height:1.5;box-shadow:0 24px 60px rgba(0,0,0,.6)';
+    kitBox.onclick = ev => ev.stopPropagation();
+    document.body.appendChild(kitBox);
+    kitBox.querySelectorAll('button').forEach(b => { b.style.cssText = b.style.cssText ||
+      'padding:2px 7px;border-radius:5px;border:1px solid rgba(240,216,144,.28);background:#0a1017;color:#e7c86a;font:inherit;cursor:pointer'; });
+    kitBox.querySelectorAll('input').forEach(i => { if (i.type !== 'color' && i.type !== 'range') i.style.cssText =
+      'width:52px;padding:2px 4px;border-radius:5px;border:1px solid #2a3a4a;background:#0a1017;color:#e7c86a;font:inherit;text-align:center'; });
+    kitRender();
+  });
+
   /* ---- rotate dial -------------------------------------------------------- */
   const dial = bar.querySelector('#mdial'), who = bar.querySelector('#mwho');
   const dctx = dial.getContext('2d');
@@ -2623,6 +2873,8 @@ function docRows(list) {
   function reindex() {
     if (dirty.__size) Object.assign(window.__sizeRule || (window.__sizeRule = {}), dirty.__size);
     if (dirty.__ties) window.__tieRules = dirty.__ties;
+    if (dirty.__look) window.__look = dirty.__look;
+    if (dirty.__tabs) window.__extraTabs = dirty.__tabs;
     // two views of the same index: the Map the panels read, and the plain copy
     // the arrange tools carry. Both are rebuilt here so neither can go stale.
     byIdGlobal.clear();
@@ -2643,6 +2895,10 @@ function docRows(list) {
       if (!n.href) n.href = pair[0];
       if (!n.desc) n.desc = pair[1];
       if (!n.sub) n.sub = String(pair[1]).split(/[.;]/)[0].slice(0, 46);
+    }
+    for (const id in (dirty.__links || {})) {       // a link attached in the kit
+      const n = byIdGlobal.get(id); if (!n) continue;
+      if (dirty.__links[id]) n.href = dirty.__links[id]; else delete n.href;
     }
     autoLink((dirty.__edges && dirty.__edges.minus) || []);   // derived ties, minus the ones cut on purpose
     G.edges = (G.edges || []).filter(([a, b]) => a !== b && has(a) && has(b));
