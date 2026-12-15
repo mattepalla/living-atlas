@@ -11,7 +11,7 @@
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b25</span>
+    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b26</span>
   </div>
 
   <div id="root"></div>
@@ -93,13 +93,6 @@ function beat(n) {
         fitPlace();
         setTimeout(fitPlace, 600);
         addEventListener("resize", fitPlace);
-        const saved = localStorage.getItem("nidoPlace");
-        if (saved && !new URLSearchParams(location.search).has("edit")) {
-          try {
-            const s = JSON.parse(saved);
-            f.style.transform = `translate(${s.px}px,${s.py}px) scale(${s.sc}) rotate(${s.rot}deg)`;
-          } catch (e) {}
-        }
         f.style.opacity = ".35";
       };
       setTimeout(place, 130 * (chips.length - 1) + 900);
@@ -262,74 +255,82 @@ function beat(n) {
 }
 
 beat(1);
-/* ---- placement tool: ?edit=1 drags, scales and turns the place block, and hands back the url ---- */
+/* ---- the placement tool: drag it, save it, it stays. HUD in the far corner. ---- */
 (function(){
-  if (!new URLSearchParams(location.search).has("edit")) return;
   const el = document.getElementById("placeFoot");
-  if (!el) return;
+  const wrap = document.querySelector(".wrap");
+  if (!el || !wrap) return;
   const q = new URLSearchParams(location.search);
-  let px = parseFloat(q.get("px") || "-36"), py = parseFloat(q.get("py") || "-38");
-  let sc = parseFloat(q.get("sc") || "1"), rot = parseFloat(q.get("rot") || "0");
-  el.style.opacity = ".9";
-  el.classList.add("editing");
-  el.style.transformOrigin = "top center";
-  const hud = document.createElement("div");
-  hud.style.cssText = "position:fixed;left:14px;bottom:14px;z-index:9999;font:11px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.06em;background:rgba(0,0,0,.85);border:1px solid rgba(255,255,255,.28);padding:10px 12px;max-width:78vw;color:#fff;border-radius:6px";
-  document.body.appendChild(hud);
-  let lastUrl = "";
-  const draw = () => {
-    el.style.transform = `translate(${px}px,${py}px) scale(${sc}) rotate(${rot}deg)`;
-    lastUrl = location.origin + location.pathname
-      + `?edit=1&px=${Math.round(px)}&py=${Math.round(py)}&sc=${sc.toFixed(2)}&rot=${Math.round(rot)}`;
-    history.replaceState(null, "", lastUrl);
-    try { localStorage.setItem("nidoPlace", JSON.stringify({px, py, sc, rot})); } catch (e) {}
-    hud.innerHTML = `x ${Math.round(px)}   y ${Math.round(py)}   scale ${sc.toFixed(2)}   turn ${Math.round(rot)}&deg;<br>`
-      + `<span style="opacity:.6">drag · wheel scales · shift+wheel turns · arrows nudge</span><br>`
-      + `<span style="color:#9fd">${lastUrl}</span><br>`
-      + `<span id="cps" style="color:#fff;background:rgba(255,255,255,.16);padding:3px 9px;border-radius:4px">copy link</span>`;
-    const b = document.getElementById("cps");
-    if (b) b.onclick = () => copy();
+  const editing = q.has("edit");
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem("nidoPlaceAbs") || "null"); } catch (e) {}
+  let L = saved ? saved.left : null, T = saved ? saved.top : null;
+
+  const pin = (left, top) => {
+    L = left; T = top;
+    el.style.position = "absolute";
+    el.style.left = left + "px";
+    el.style.top = top + "px";
+    el.style.margin = "0";
   };
-  const copy = () => {
-    try { navigator.clipboard.writeText(lastUrl); } catch (e) {}
-    const b = document.getElementById("cps");
-    if (b) { b.textContent = "copied"; setTimeout(() => { b.textContent = "copy link"; }, 1200); }
+  const now = () => {
+    const wr = wrap.getBoundingClientRect(), r = el.getBoundingClientRect();
+    return {left: r.left - wr.left, top: r.top - wr.top};
   };
-  draw();
-  let drag = null;
-  el.style.cursor = "move";
-  el.addEventListener("pointerdown", e => {
-    drag = {x:e.clientX, y:e.clientY, px, py};
-    el.setPointerCapture(e.pointerId);
-    e.preventDefault();
-  });
-  el.addEventListener("pointermove", e => {
-    if (!drag) return;
-    px = drag.px + (e.clientX - drag.x);
-    py = drag.py + (e.clientY - drag.y);
-    draw();
-  });
-  el.addEventListener("pointerup", () => { if (drag) copy(); drag = null; });
-  el.addEventListener("wheel", e => {
-    e.preventDefault();
-    if (e.shiftKey) rot += (e.deltaY > 0 ? 2 : -2);
-    else sc = Math.max(.2, Math.min(4, sc * (e.deltaY > 0 ? .98 : 1.02)));
-    draw();
-  }, {passive:false});
-  addEventListener("keydown", e => {
-    const big = e.shiftKey ? 10 : 1;
-    const k = e.key;
-    if (k === "ArrowLeft") px -= big;
-    else if (k === "ArrowRight") px += big;
-    else if (k === "ArrowUp") py -= big;
-    else if (k === "ArrowDown") py += big;
-    else if (k === "+" || k === "=") sc = Math.min(4, sc + .02);
-    else if (k === "-") sc = Math.max(.2, sc - .02);
-    else if (k === "[") rot -= 2;
-    else if (k === "]") rot += 2;
-    else return;
-    e.preventDefault(); draw();
-  });
+
+  const boot = () => {
+    if (saved) pin(saved.left, saved.top);
+    if (!editing) return;
+    if (!saved) { const p = now(); pin(p.left, p.top); }
+    el.classList.add("editing");
+    el.style.opacity = ".9";
+    el.style.cursor = "move";
+
+    const hud = document.createElement("div");
+    hud.style.cssText = "position:fixed;top:12px;right:12px;z-index:9999;font:11px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.05em;background:rgba(0,0,0,.9);border:1px solid rgba(255,255,255,.3);padding:9px 11px;color:#fff;border-radius:6px;text-align:right";
+    document.body.appendChild(hud);
+    const redraw = () => {
+      hud.innerHTML = `<b>${Math.round(L)}, ${Math.round(T)}</b><br>`
+        + `<span style="opacity:.55">drag · arrows nudge</span><br>`
+        + `<span id="sv" style="display:inline-block;margin-top:6px;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:4px;cursor:pointer">save</span> `
+        + `<span id="rs" style="display:inline-block;background:rgba(255,255,255,.08);padding:3px 8px;border-radius:4px;cursor:pointer;opacity:.7">reset</span>`;
+      const sv = document.getElementById("sv");
+      sv.onclick = () => {
+        try { localStorage.setItem("nidoPlaceAbs", JSON.stringify({left: L, top: T})); } catch (e) {}
+        sv.textContent = "saved"; setTimeout(() => { sv.textContent = "save"; }, 1400);
+      };
+      document.getElementById("rs").onclick = () => {
+        try { localStorage.removeItem("nidoPlaceAbs"); } catch (e) {}
+        location.href = location.pathname;
+      };
+    };
+    redraw();
+
+    let drag = null;
+    el.addEventListener("pointerdown", e => {
+      drag = {x: e.clientX, y: e.clientY, l: L, t: T};
+      el.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    el.addEventListener("pointermove", e => {
+      if (!drag) return;
+      pin(drag.l + (e.clientX - drag.x), drag.t + (e.clientY - drag.y));
+      redraw();
+    });
+    el.addEventListener("pointerup", () => { drag = null; });
+    addEventListener("keydown", e => {
+      const big = e.shiftKey ? 10 : 1;
+      const k = e.key; let hit = true;
+      if (k === "ArrowLeft") pin(L - big, T);
+      else if (k === "ArrowRight") pin(L + big, T);
+      else if (k === "ArrowUp") pin(L, T - big);
+      else if (k === "ArrowDown") pin(L, T + big);
+      else hit = false;
+      if (hit) { e.preventDefault(); redraw(); }
+    });
+  };
+  setTimeout(boot, 2400);
+  addEventListener("load", () => setTimeout(boot, 300));
 })();
 </script>
 </body>
