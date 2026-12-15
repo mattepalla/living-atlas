@@ -1,0 +1,105 @@
+# The instrument index — map v6.211
+
+`Atlas_Map.html`, version `6.211`. Commits `f7c4075` (the side tabs),
+`3830d97` (pages stop ringing their neighbours), `afdc7b9` (no self edges,
+the libraries reach every modality), `01f7b78` (the chart and tarot bridge),
+`779ecd6` (the tree).
+
+`https://mattepalla.github.io/living-atlas/Atlas_Map.html`
+
+## What this version is
+
+The ten library pages stopped being somewhere you leave to. They are now part
+of the map: each one has a side tab of its own, and the map shows what a page
+serves and what points at it.
+
+Ten `kind:'page'` nodes, one per library page:
+
+```
+page.Wheel_Of_Life_Assessment      page.NSD_Tool_Flows
+page.VAKAd_Representational_Test   page.Living_Atlas_Workbench
+page.Five_Element_Wheel            page.Huna_TCM_Hermetic
+page.Sidereal_Birth_Chart          page.Living_Atlas
+page.NSD_Numerology_Tool           page.Tarot_Major_Arcana
+```
+
+## The rules that make it read
+
+**A page selects, it does not navigate.** `pick()` used to open the page and
+throw the map away. Now it just selects: the way in is a button in the tab,
+`open the page ↗`. Hovering a page node says *Instrument Page*, not the page's
+own title, so the label never pretends to be a destination.
+
+**A page is not a topic.** Red ripples mean *this topic answers to that page*.
+Ringing for both directions of one tie made two neighbours look like one click,
+so the ripple loop is skipped when the selected node is itself a page. A page's
+ties are written in its tab instead.
+
+**Nothing connects to itself.** Two self edges survived an earlier pass —
+`page.NSD_Numerology_Tool` and `page.Tarot_Major_Arcana` each pointed at
+themselves, which is why numerology rang its own node. There are no self edges
+now, and the data should never grow one.
+
+## The tab, in order
+
+For a `kind:'page'` node, the early-return branch at the top of `renderSide()`
+— above the `NODE_PAGE` shortcut — draws:
+
+1. `instrument page` kicker, then the title
+2. the first sentence of the page, cut at 150 characters
+3. `open the page ↗`
+4. the tree: what it leads to, what feeds it
+5. `the ten instruments`, the other nine, always all nine
+
+## The tree
+
+One function, `treeConnections(n)`, used by both the node page and the
+instrument tab. It renders:
+
+- the parent, then the whole subtree as `├─` / `└─` / `│` guides, down to the
+  leaves (depth capped at five, cycle-safe)
+- `leads to →` and `fed by ←`, one per line, every tie
+
+No caps, no counters. An earlier version cut every list at twelve and printed
+`+N more`; that is gone, and it should not come back. The tree is the point.
+
+## Who connects to what
+
+Sixteen modality nodes, ten pages, 145 tools, one container. 239 edges.
+
+```
+home (page.Living_Atlas)       → the other nine pages + all sixteen modalities  (25)
+page.NSD_Tool_Flows            → all sixteen modalities + Workbench              (17)
+page.Living_Atlas_Workbench    → all sixteen modalities                          (16)
+page.Sidereal_Birth_Chart      ⇄ page.Tarot_Major_Arcana
+```
+
+Tarot answers the birth chart, not Esoteric Sciences — the two are one pair.
+
+## The bridge
+
+Written on both pages, in prose, cross-linked:
+
+- `Sidereal_Birth_Chart.html` — *The chart and the cards*: twenty-two trumps is
+  not a coincidence of history, ten planets and twelve signs are exactly
+  twenty-two, and the Golden Dawn wrote that correspondence in deliberately.
+  The chart holds the planetary half still; a draw answers the moment.
+- `Tarot_Major_Arcana.html` — *The cards and the chart*: a reading has no floor
+  of its own. The same twenty-two symbols, fixed at birth instead of dealt
+  across a table. Read the figure first and the draw has somewhere to land.
+
+The tarot page carries both decks: Rider–Waite 1909 (Pamela Colman Smith) and
+Tarot de Marseille 1760 (Ben-Dov's restoration).
+
+## Working on it
+
+`Atlas_Map.html` is hand-edited and huge — never read it whole, use `grep -n`
+and `sed -n`. `const G` is one JSON line at the top; parse it, edit the object,
+write it back with `json.dumps(…, ensure_ascii=True, separators=(',',':'))`,
+then check the whole script parses with `jsc` before committing.
+
+The ten pages are generated: `pages/*.html` + `assets/living-atlas.css` →
+`perl build.pl` → `python3 deck.py`. Never edit the built page HTML. Copy the
+built files to `site/`, then commit.
+
+Pages cache ~10 minutes on Pages. Verify with `?q=$RANDOM` and reload with ⌘⇧R.
