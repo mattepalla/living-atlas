@@ -73,8 +73,6 @@
   #panel .field span.todo, #side .field span.todo { color: #7d6b3f; font-style: italic; }
   #panel a.src, #side a.src { display: block; margin-top: 5px; font-size: 10.5px; color: #6f8fa8; }
 
-  #hint { position: fixed; bottom: 14px; left: 18px; font-size: 11px; color: #55606d; }
-
   /* the panel's navigation: a pointer wherever a click goes somewhere */
   /* the sidebar is on top of everything: nothing painted under it takes its clicks */
   #panel, #side { z-index: 60; }
@@ -143,7 +141,6 @@
 <div id="crumb"></div>
 
 <div id="panel"></div>
-<div id="hint">three overlapping planes · seven regions · techniques inside them</div>
 <script>
 
   // Some browsers refuse storage on file:// (privacy mode, blocked cookies, hardened settings).
@@ -3367,8 +3364,6 @@ function docRows(list) {
   function fitDev() {
     const h = bar.style.display === 'none' ? 0 : Math.round(bar.getBoundingClientRect().height);
     document.documentElement.style.setProperty('--devbar', (h + 26) + 'px');
-    const hint = document.getElementById('hint');   // the line lifts above the bar, it never goes away
-    if (hint) hint.style.bottom = h ? (h + 26) + 'px' : '';
   }
   addEventListener('resize', fitDev);
 
