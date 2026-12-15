@@ -790,7 +790,11 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
   .suithead .arrow{color:var(--mut);font-size:12px}
   .suitgrid{display:none;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;padding:0 16px 16px}
   .suitblock.open .suitgrid{display:grid}
-  .carditem{cursor:pointer;text-align:center}
+  .carditem{cursor:pointer;text-align:center;position:relative}
+  .carditem .numeral{position:absolute;top:5px;left:5px;z-index:2;min-width:22px;padding:2px 5px;
+    border-radius:4px;background:rgba(8,12,17,.82);border:1px solid rgba(240,216,144,.35);
+    color:#f7e9bd;font:600 9.5px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.06em;text-align:center;
+    backdrop-filter:blur(3px)}
   .carditem img{width:100%;border-radius:0;box-shadow:0 3px 10px rgba(50,40,25,.16);display:block;transition:transform .15s}
   .carditem:hover img{transform:translateY(-3px)}
   .carditem span{display:block;font-size:10.5px;color:var(--ink-soft);margin-top:4px;line-height:1.25}
@@ -903,17 +907,10 @@ const DECK_NUM = {
   rw:        { '08-strength': 8,  '11-justice': 11 },
   marseille: { '08-strength': 11, '11-justice': 8 }
 };
-const DECK_NAME = { marseille: { '08-strength': 'Force' }, rw: {} };
-const FR = [['Wands','Bâtons'],['Cups','Coupes'],['Swords','Épées'],['Pentacles','Deniers'],
-            ['Page of','Valet of'],['Knight of','Cavalier of'],['Queen of','Dame of'],['King of','Roi of']];
 function cardLabel(c) {
-  if (c.suit !== 'major') {
-    if (deck !== 'marseille') return c.name;
-    return FR.reduce((t, [a, b]) => t.replace(a, b), c.name);
-  }
+  if (c.suit !== 'major') return c.name;
   const n = (DECK_NUM[deck] || {})[c.file] != null ? DECK_NUM[deck][c.file] : c.num;
-  const name = (DECK_NAME[deck] || {})[c.file] || c.name;
-  return (n === 0 ? '0 · ' : ROMAN[n] + ' · ') + name;
+  return (n === 0 ? '0 · ' : ROMAN[n] + ' · ') + c.name;
 }
 
 const MAJOR = [
@@ -1071,6 +1068,7 @@ function library() {
         <span class="arrow">▾</span></div>
       <div class="suitgrid">${cards.map(([f, n, r]) => `
         <div class="carditem" data-file="${key === 'major' ? f : key + '-' + f}">
+          ${key === 'major' ? `<span class="numeral">${ROMAN[(DECK_NUM[deck] || {})[f] != null ? DECK_NUM[deck][f] : parseInt(f.slice(0,2),10)]}</span>` : ''}
           <img src="${F(key === 'major' ? f : key + '-' + f)}" alt="${esc(n)}" loading="lazy" onerror="this.onerror=null;this.src='tarot/${key === 'major' ? f : key + '-' + f}.jpg';this.dataset.fb='1'">
           <span>${esc(cardLabel({ suit: key, file: key === 'major' ? f : key + '-' + f, name: n, num: parseInt(f.slice(0,2), 10) }))}</span>
         </div>`).join('')}</div>`;
