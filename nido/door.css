@@ -88,12 +88,12 @@ input:focus,textarea:focus{outline:none;border-bottom-color:#fff}
 .flip.go{animation:hinge 3.6s linear .25s 1 both}
 @keyframes hinge{
   0%{transform:scaleY(1);animation-timing-function:cubic-bezier(.55,0,.9,.6)}
-  30%{transform:scaleY(-.94);animation-timing-function:ease-in-out}
-  46%{transform:scaleY(-.94)}
-  62%{transform:scaleY(-.985)}
-  78%{transform:scaleY(-.985)}
-  90%{transform:scaleY(-1);animation-timing-function:ease-out}
-  100%{transform:scaleY(-1)}
+  30%{transform:scaleY(-1.08);animation-timing-function:ease-in-out}
+  46%{transform:scaleY(-1.08)}
+  62%{transform:scaleY(-1.15)}
+  78%{transform:scaleY(-1.15)}
+  90%{transform:scaleY(-1.22);animation-timing-function:ease-out}
+  100%{transform:scaleY(-1.22)}
 }
 @media (prefers-reduced-motion: reduce){.flip.go{animation:none}}
 
