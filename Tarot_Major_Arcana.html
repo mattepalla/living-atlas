@@ -848,10 +848,10 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 @media (max-width:760px){.table-scroll{overflow-x:auto;overflow-y:auto;-webkit-overflow-scrolling:touch}}
 #table.table-area{gap:8px;justify-items:center;align-items:start;width:max-content;max-width:100%;margin:18px auto 0;--cell:96px}
 @media (max-width:760px){#table.table-area{--cell:74px}}
-#table .slot{width:100%;max-width:92px}
-#table .slot.crossed{position:relative;z-index:2;padding-top:56px}
+#table .slot{width:100%;max-width:92px;padding:3px;min-height:0}
+#table .slot.crossed{position:relative;z-index:2;padding-top:13px}
 /* the crossing card keeps its place; only its caption moves — a vertical strip that turns with the card */
-#table .slot.crossed .sidecap{position:absolute;right:-27px;top:86px;z-index:3;pointer-events:auto;
+#table .slot.crossed .sidecap{position:absolute;right:-27px;top:49px;z-index:3;pointer-events:auto;
   writing-mode:vertical-rl;display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--mut)}
 #table .slot.crossed .sidecap .pos{margin:0;font-size:9.5px;letter-spacing:.12em}
 #table .slot.crossed .sidecap .nm{margin:0;opacity:1;font-size:9.5px;line-height:1.1;max-height:86px;overflow:hidden}
@@ -877,8 +877,8 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 #table .slot.up .nm{opacity:1;transform:none}
 #table .slot .nm.note{color:var(--mut)}
 #table .slot.crossed .nm,#table .slot.crossed .pos{opacity:.85}
-#table .slot .pos{margin:0 0 4px}
-#table .slot .posbtn{display:block;margin:0 0 4px;padding:0;border:0;background:none;font-family:inherit;font-weight:inherit;font-size:10px;line-height:1.6;
+#table .slot .pos{margin:0 0 2px;font-size:9.5px;line-height:1.2}
+#table .slot .posbtn{display:block;margin:0 0 2px;padding:0;border:0;background:none;font-family:inherit;font-weight:inherit;font-size:9.5px;line-height:1.2;
   letter-spacing:inherit;text-transform:inherit;color:inherit;cursor:pointer}
 #table .slot .posbtn:hover,#table .slot .posbtn:focus-visible{color:#f7e9bd;text-decoration:underline;text-underline-offset:3px}
 #table .slot .posbtn:focus-visible{outline:1px solid rgba(231,200,106,.5);outline-offset:2px;border-radius:3px}
@@ -1212,11 +1212,10 @@ function resetDeal() {
     const stacked = paired.has(cx + ',' + cy);
     return `<div class="slot empty${rot ? ' crossed' : ''}" style="grid-column:${cx};grid-row:${cy}">
       ${rot ? '' : (stacked ? `<button class="pos posbtn" type="button" title="View the ${esc(label)} card">${esc(label)}</button>` : `<span class="pos">${esc(label)}</span>`)}
-      ${rot ? '' : '<div class="nm"></div>'}
       <div class="cardbox"><button class="flip" type="button" aria-label="Turn the card for ${esc(label)}">
         <span class="face back"></span>
         <span class="face front"><img alt=""></span>
-      </button></div>${rot ? `<div class="sidecap"><button class="pos posbtn" type="button" title="View the ${esc(label)} card">${esc(label)}</button><span class="nm"></span></div>` : (note ? `<div class="nm note">${esc(note)}</div>` : '')}</div>`;
+      </button></div>${rot ? `<div class="sidecap"><button class="pos posbtn" type="button" title="View the ${esc(label)} card">${esc(label)}</button></div>` : ''}</div>`;
   }).join('');
   $('#cardRead').classList.add('hidden');
   deckLeft();
@@ -1274,7 +1273,6 @@ function dealFrom(origin) {
 
   const img = slot.querySelector('.front img');
   img.src = F(c.file); img.alt = cardLabel(c);
-  slot.querySelector('.nm').textContent = cardLabel(c);
   slot.dataset.file = c.file;
 
   const originEl = (origin && origin.getBoundingClientRect) ? origin : (document.querySelector('.deckcard:not(.pulled) .bk') || $('#deckRail'));
@@ -1309,11 +1307,6 @@ function dealFrom(origin) {
     slot.classList.remove('empty');
     slot.classList.add('dealt');
     deckLeft();
-    requestAnimationFrame(() => {
-      slot.classList.add('up');
-      slot.querySelector('.flip').setAttribute('aria-pressed', 'true');
-      showCard(c, c.file);
-    });
     setTimeout(() => fly.remove(), 260);
   }, 500);
 
