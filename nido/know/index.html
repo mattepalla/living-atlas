@@ -71,8 +71,8 @@ function beat(n) {
     root.innerHTML = `<div style="display:flex;flex-direction:column;gap:clamp(16px,2.6vh,26px)">
       <h1 id="perfect" style="font-size:clamp(64px,17vw,148px);line-height:.86;margin-left:-.055em"><span class="caret" id="caret"></span></h1>
       <h1 id="welcome" style="font-size:clamp(28px,5.4vw,46px);line-height:1;opacity:0;transition:opacity .7s ease;margin-left:9px"><em>Welcome traveller.</em></h1>
-      <div class="flipwrap" style="margin-left:15px"><p class="sub flip" id="invite" style="opacity:0">Here are your choices…</p></div>
-      <div class="chips round" id="doorChips" style="margin-left:15px">
+      <div class="flipwrap" style="margin-left:18px"><p class="sub flip" id="invite" style="opacity:0">Here are your choices…</p></div>
+      <div class="chips round" id="doorChips" style="margin-left:18px">
         <a class="chip" href="${ATLAS}"><span>The Living Atlas</span><span class="k">the library</span></a>
         <div class="chip" data-note="not built yet"><span>Nido de Dragón</span><span class="k">Cerro Brujo</span></div>
         <a class="chip" href="${PAGES}"><span>Instruments</span><span class="k">the pages</span></a>
@@ -130,7 +130,7 @@ function beat(n) {
           if (inv) inv.style.opacity = 1;                 // still level
           setTimeout(() => {                              // 900 of reading it
             if (inv) inv.classList.add("go");             // then it swings down
-            setTimeout(bringChips, 1220);                 // the first pass through 180°
+            setTimeout(bringChips, 1120);                 // the first pass through 180° (0.1s sooner)
           }, AFTER_LINE);
         }, AFTER_WELCOME);
       }, AFTER_DOT);
