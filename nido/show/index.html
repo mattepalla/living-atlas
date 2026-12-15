@@ -5,18 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sHow Me Around First — Nido de Dragón</title>
 <link rel="icon" href="../app-icon.png" type="image/png">
-<link rel="stylesheet" href="../door.css?v=11">
+<link rel="stylesheet" href="../door.css?v=12">
 </head>
 <body>
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b14</span>
+    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b15</span>
   </div>
 
   <div id="root"></div>
 
-  <div class="row"><span class="foot" id="placeFoot" style="opacity:0;transition:opacity .9s ease">Nido de Dragón <span style="font-size:.67em">· Cerro Brujo · Bocas del Toro · Panamá</span></span></div>
+  <div class="place" id="placeFoot" style="opacity:0;transition:opacity .9s ease">
+    <span class="vname">Nido de Dragón</span>
+    <span class="addr">Cerro Brujo · Bocas del Toro · Panamá</span>
+  </div>
 </div>
 
 <script>
@@ -60,7 +63,7 @@ function beat(n) {
         <a class="chip" href="${NIDO.book || "../know/index.html"}"><span>Booking</span><span class="k">${NIDO.book ? "the diary" : "opening shortly"}</span></a>
         <a class="chip" href="../know/index.html"><span>Nido de Dragón</span><span class="k">Cerro Brujo</span></a>
         <a class="chip" href="${ATLAS}"><span>The Living Atlas</span><span class="k">the library</span></a>
-        <a class="chip" href="../../"><span>The Toolbox</span><span class="k">the pages</span></a>
+        <a class="chip" href="../../"><span>The Instruments</span><span class="k">the pages</span></a>
       </div>
     </div>`;
 
