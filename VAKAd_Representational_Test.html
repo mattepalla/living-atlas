@@ -668,6 +668,13 @@ section{background-color:transparent}
 .fivechip:hover{box-shadow:0 12px 26px rgba(0,0,0,.55) !important;border-color:color-mix(in srgb,var(--e) 62%,transparent) !important}
 .fivechip .fg{color:var(--e)}
 </style>
+<style>
+/* numbers dead centre in the choice fields */
+#questions .chip{justify-content:center;padding:0;display:grid;place-items:center;min-width:40px}
+/* the sheet's legend reads "4 · closest to describing you" */
+.scale-legend .sl{display:flex;align-items:baseline;gap:7px}
+.scale-legend .dot{color:var(--accent);opacity:.85}
+</style>
 </head>
 <body>
 <div class="wash w1"></div><div class="wash w2"></div><div class="wash w3"></div><div class="wash w4"></div><div class="wash w5"></div>
@@ -676,7 +683,7 @@ section{background-color:transparent}
   <div class="brand">Living <span>Atlas</span></div>
   <a class="navlink" href="Living_Atlas.html">Home</a>
   <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
-  <a class="navlink here" href="VAKAd_Representational_Test.html">Rep system test</a>
+  <a class="navlink here" href="VAKAd_Representational_Test.html">Rep. System Test</a>
   <a class="navlink" href="Five_Element_Wheel.html">Element wheel</a>
   <a class="navlink" href="Sidereal_Birth_Chart.html">Birth chart</a>
   <a class="navlink" href="NSD_Numerology_Tool.html">Numerology</a>
@@ -694,7 +701,7 @@ section{background-color:transparent}
     <div class="actions" style="margin-top:14px">
       <span class="tag">5 statements</span>
       <span class="tag">rank 4 · 3 · 2 · 1</span>
-      <span class="tag synth">scored by column totals</span>
+      <span class="tag synth">five entries for each letter</span>
     </div>
   </section>
 
@@ -705,10 +712,10 @@ section{background-color:transparent}
     </div>
     <p style="margin:0 0 14px;font-family:var(--serif,Georgia,serif);font-size:16.5px">“For each of the following statements, please place a number next to every phrase. Use the following system to indicate your preferences:”</p>
     <div class="scale-legend">
-      <div class="sl"><b>4</b> <span>Closest to describing you</span></div>
-      <div class="sl"><b>3</b> <span>Next best description</span></div>
-      <div class="sl"><b>2</b> <span>Next best</span></div>
-      <div class="sl"><b>1</b> <span>Least descriptive of you</span></div>
+      <div class="sl"><b>4</b><span class="dot">·</span><span>Closest to describing you</span></div>
+      <div class="sl"><b>3</b><span class="dot">·</span><span>Next best description</span></div>
+      <div class="sl"><b>2</b><span class="dot">·</span><span>Next best</span></div>
+      <div class="sl"><b>1</b><span class="dot">·</span><span>Least descriptive of you</span></div>
     </div>
     <p class="small" style="margin:14px 0 0">One number per phrase, one of each number per statement.</p>
   </section>
@@ -724,7 +731,7 @@ section{background-color:transparent}
 
   <section class="card hidden" id="resultCard">
     <div class="sec-head">
-      <h2 style="margin:0">Step Two — the totals</h2>
+      <h2 style="margin:0">Step Two — add the numbers</h2>
       <span class="note" id="pairNote"></span>
     </div>
     <div id="bars"></div>
@@ -790,7 +797,7 @@ const TEST = [
     ['Ad', 'select the most intellectually relevant point in an interesting subject'],
     ['K',  'select the most comfortable furniture'],
     ['V',  'select rich, attractive colour combinations'] ] },
-  { q: 'Which of these is most true of me:', phrases: [
+  { q: '', phrases: [
     ['A',  'I am very attuned to the sounds of my surroundings'],
     ['Ad', 'I am very adept at making sense of new facts and data'],
     ['K',  'I am very sensitive to the way articles of clothing feel on my body'],
@@ -814,7 +821,9 @@ function buildQuestions() {
     const card = el('div', 'card tight');
     card.style.padding = '16px 18px';
     const ranks = answers[qi] || [null, null, null, null];
-    card.innerHTML = `<p style="margin:0 0 12px;font-family:var(--serif,Georgia,serif);font-size:16px">${qi + 1}. ${esc(item.q)}</p>`;
+    card.innerHTML = item.q
+      ? `<p style="margin:0 0 12px;font-family:var(--serif,Georgia,serif);font-size:16px">${qi + 1}. ${esc(item.q)}</p>`
+      : `<p style="margin:0 0 12px;font-family:var(--serif,Georgia,serif);font-size:16px">${qi + 1}.</p>`;
     const grid = el('div', '');
     grid.style.display = 'grid';
     grid.style.gap = '8px';
