@@ -11,7 +11,7 @@
 <div class="wrap">
   <div class="top" style="opacity:0;transition:opacity .9s ease">
     <a href="../">← the void</a>
-    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b22</span>
+    <span id="stepNo">01 / 06</span><span id="build" style="opacity:.45;margin-left:10px;font-size:10px;letter-spacing:.1em">b23</span>
   </div>
 
   <div id="root"></div>
@@ -260,13 +260,23 @@ beat(1);
   const hud = document.createElement("div");
   hud.style.cssText = "position:fixed;left:14px;bottom:14px;z-index:9999;font:11px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.06em;background:rgba(0,0,0,.85);border:1px solid rgba(255,255,255,.28);padding:10px 12px;max-width:78vw;color:#fff;border-radius:6px";
   document.body.appendChild(hud);
+  let lastUrl = "";
   const draw = () => {
     el.style.transform = `translate(${px}px,${py}px) scale(${sc}) rotate(${rot}deg)`;
-    const u = new URL(location.href);
-    u.search = `?edit=1&px=${Math.round(px)}&py=${Math.round(py)}&sc=${sc.toFixed(2)}&rot=${Math.round(rot)}`;
+    lastUrl = location.origin + location.pathname
+      + `?edit=1&px=${Math.round(px)}&py=${Math.round(py)}&sc=${sc.toFixed(2)}&rot=${Math.round(rot)}`;
+    history.replaceState(null, "", lastUrl);
     hud.innerHTML = `x ${Math.round(px)}   y ${Math.round(py)}   scale ${sc.toFixed(2)}   turn ${Math.round(rot)}&deg;<br>`
-      + `<span style="opacity:.6">drag to move · wheel scales · shift+wheel turns · arrows nudge</span><br>`
-      + `<span style="color:#9fd">${u.href}</span>`;
+      + `<span style="opacity:.6">drag · wheel scales · shift+wheel turns · arrows nudge</span><br>`
+      + `<span style="color:#9fd">${lastUrl}</span><br>`
+      + `<span id="cps" style="color:#fff;background:rgba(255,255,255,.16);padding:3px 9px;border-radius:4px">copy link</span>`;
+    const b = document.getElementById("cps");
+    if (b) b.onclick = () => copy();
+  };
+  const copy = () => {
+    try { navigator.clipboard.writeText(lastUrl); } catch (e) {}
+    const b = document.getElementById("cps");
+    if (b) { b.textContent = "copied"; setTimeout(() => { b.textContent = "copy link"; }, 1200); }
   };
   draw();
   let drag = null;
@@ -282,7 +292,7 @@ beat(1);
     py = drag.py + (e.clientY - drag.y);
     draw();
   });
-  el.addEventListener("pointerup", () => { drag = null; });
+  el.addEventListener("pointerup", () => { if (drag) copy(); drag = null; });
   el.addEventListener("wheel", e => {
     e.preventDefault();
     if (e.shiftKey) rot += (e.deltaY > 0 ? 2 : -2);
