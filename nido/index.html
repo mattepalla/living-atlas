@@ -662,8 +662,19 @@ window.addEventListener('DOMContentLoaded', () => {
     if (!a) return;
     var v = document.getElementById('white-video') || document.getElementById('spark-video');
     if (v) freeze(v);
-    if (still) e.preventDefault();      // wait a frame so the still is painted, then go
-    setTimeout(function () { location.href = a.href; }, still ? 40 : 0);
+    if (!still) return;                 // no still: let the link go straight through
+    e.preventDefault();
+    // Chromium tears the video surface down as soon as the page starts to leave and
+    // paints the first frame into its box — so the boxes are hidden behind the still,
+    // and the jump waits for two frames, which is the point where the still is on
+    // screen for certain (Brave, Chrome).
+    ['spark-video', 'white-video', 'white-fill'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.style.visibility = 'hidden';
+    });
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { location.href = a.href; });
+    });
   }, true);
   window.addEventListener('pageshow', function () { if (still) { still.remove(); still = null; } });
 })();
