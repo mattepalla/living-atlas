@@ -380,6 +380,287 @@ ul.plain li:before{content:"?";position:absolute;left:2px;opacity:.4;font-size:1
 .step h4{margin:0 0 6px;font-family:var(--serif,Georgia,serif);font-size:16px}
 .step p{margin:0}
 .foot .wrap{max-width:none;padding:0}
+
+
+/* ============================================================
+   DARK THEME — palette sampled from the film (#001818, #181818,
+   #001830) with the mind-map slate (#0f1620) and its amber
+   (#e7c86a). Applies to every page.
+   ============================================================ */
+
+/* Dark theme trial — palette sampled from the film itself:
+   #001818 / #181818 / #001830 for the darks, #f0d890 / #f0c078 for the light,
+   with the mind-map slate (#0f1620) and its amber (#e7c86a) as the bridge. */
+:root{
+  --paper:#080c11;
+  --paper-2:#0d141c;
+  --ink:#f2ede2;
+  --ink-soft:#cfc7b6;
+  --mut:#8b8677;
+  --line:rgba(240,216,144,.16);
+  --line-soft:rgba(240,216,144,.08);
+
+  --wood:#7fb3a3;  --wood-ink:#a8d2c4;  --wood-wash:rgba(127,179,163,.14);
+  --fire:#d0705a;  --fire-ink:#e99580;  --fire-wash:rgba(208,112,90,.14);
+  --earth:#c2a06a; --earth-ink:#dcc08f; --earth-wash:rgba(194,160,106,.14);
+  --metal:#9aa8b8; --metal-ink:#c2ccd8; --metal-wash:rgba(154,168,184,.14);
+  --water:#6b8fc9; --water-ink:#9ab6e0; --water-wash:rgba(107,143,201,.14);
+
+  --accent:#e7c86a;
+  --gold:#e7c86a;
+  --teal:#7fb3a3;
+  --shadow:0 30px 70px -40px rgba(0,0,0,.9), 0 2px 10px -6px rgba(0,0,0,.6);
+}
+
+body{
+  color:var(--ink);
+  background-color:#080c11;
+  background-image:
+    radial-gradient(1100px 780px at 6% -10%, rgba(0,24,48,.85), transparent 60%),
+    radial-gradient(900px 700px at 96% 0%,   rgba(240,200,120,.10), transparent 58%),
+    radial-gradient(1000px 820px at 74% 52%, rgba(0,24,24,.75), transparent 62%),
+    radial-gradient(880px 760px at 8% 82%,   rgba(240,192,120,.07), transparent 60%),
+    linear-gradient(180deg, #080c11 0%, #0f1620 46%, #080c11 100%);
+  background-attachment:fixed;
+}
+
+/* the watercolour blobs become film light: warm, low and diffused */
+.wash{mix-blend-mode:screen;opacity:.16;filter:blur(90px)}
+.wash.w1{background:#0a2b34}
+.wash.w2{background:#e7c86a}
+.wash.w3{background:#0d3550}
+.wash.w4{background:#c2a06a}
+.wash.w5{background:#7fb3a3}
+
+/* film grain, so the flat fills do not read as plastic */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.16;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.5'/></svg>");
+  mix-blend-mode:overlay;
+}
+
+.wrap{position:relative;z-index:2}
+
+/* type */
+h1,h2,h3,h4{color:var(--ink);font-weight:500}
+.masthead h1{letter-spacing:-.01em}
+.masthead h1 em{color:var(--accent);font-style:italic}
+.kicker,.note,.small,.mut{color:var(--mut)}
+.lede{color:var(--ink-soft)}
+a{color:var(--accent)}
+a:hover{color:#f3dc9a}
+
+/* surfaces */
+.card{
+  background:linear-gradient(180deg, rgba(240,216,144,.055), rgba(255,255,255,.02));
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(6px);
+}
+.card.tight{background:rgba(255,255,255,.028)}
+.sec-head h2,.sec-head h3{color:var(--ink)}
+.rule,hr{border-color:var(--line-soft)}
+.tag{background:rgba(231,200,106,.12);color:var(--accent);border-color:rgba(231,200,106,.3)}
+.tag.synth{background:rgba(127,179,163,.14);color:var(--teal);border-color:rgba(127,179,163,.32)}
+
+/* nav */
+.topnav .brand{color:var(--ink)}
+.topnav .brand span{color:var(--accent)}
+.navlink{color:var(--mut);border:1px solid transparent;border-radius:99px;padding:4px 10px}
+.navlink:hover{color:var(--ink);border-color:var(--line)}
+.navlink.here{color:#08110f;background:var(--accent);border-color:var(--accent)}
+
+/* controls */
+.btn{background:var(--accent);color:#0a0f14;border:none}
+.btn:hover{filter:brightness(1.05)}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line);box-shadow:none}
+.chip{background:rgba(255,255,255,.035);border:1px solid var(--line);color:var(--ink-soft)}
+.chip:hover{background:rgba(231,200,106,.12);color:var(--ink)}
+.chip.on{background:var(--accent);color:#0a0f14;border-color:var(--accent)}
+input,select,textarea{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink)}
+input::placeholder{color:var(--mut)}
+/* the segmented control, in the same language as the cards */
+.tabs{background:rgba(255,255,255,.035);border:1px solid rgba(240,216,144,.16);
+      border-radius:14px;padding:5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.tab{background:transparent;border:1px solid transparent;color:var(--mut);
+     letter-spacing:.12em;border-radius:10px}
+.tab:hover{color:var(--ink);background:rgba(255,255,255,.045)}
+.tab.on{background:linear-gradient(180deg,rgba(231,200,106,.24),rgba(231,200,106,.09));
+        color:#f7e9bd;border-color:rgba(231,200,106,.48);
+        box-shadow:0 8px 22px -14px rgba(231,200,106,.75), inset 0 1px 0 rgba(255,255,255,.08)}
+
+/* tables and grids */
+.corr,tr,td,th{border-color:var(--line-soft)!important}
+.corr dt{color:var(--mut)}
+.corr dd{color:var(--ink-soft)}
+.meter{background:rgba(255,255,255,.07)}
+.meter i{background:linear-gradient(90deg,var(--teal),var(--accent))!important}
+
+/* the wheel itself */
+.wring{stroke:rgba(240,216,144,.16)}
+.wring.faint{stroke:rgba(240,216,144,.10)}
+.shenPath{stroke:var(--teal)}
+.koPath{stroke:rgba(231,200,106,.55)}
+.node .label{fill:var(--ink)}
+.node .season{fill:var(--mut)}
+.node .glyph{fill:var(--ink)}
+.node .disc{fill:rgba(255,255,255,.03)}
+.node .halo{opacity:.22}
+.node:hover .halo,.node.on .halo{opacity:.4}
+.wheellegend{color:var(--ink-soft)}
+
+.lock,.lockhead{background:rgba(255,255,255,.03);border-color:var(--line)}
+.foot{color:var(--mut);border-color:var(--line-soft)}
+
+/* ── element boxes, the same glass-and-rim language as the wheel ─────────── */
+.tinted, .panel.tinted, .card.tinted, .unlocked{
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--e) 12%, transparent), rgba(255,255,255,.02) 62%),
+    rgba(255,255,255,.015);
+  border:1px solid color-mix(in srgb, var(--e) 42%, transparent);
+  border-radius:var(--r-md);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35), 0 18px 40px -30px rgba(0,0,0,.9);
+}
+.tinted h2,.tinted h3,.tinted h4,.tinted strong{color:var(--ink)}
+.tinted .elglyph{border-color:color-mix(in srgb, var(--e) 55%, transparent);color:var(--e);background:rgba(255,255,255,.02)}
+.tinted .note,.tinted .small,.tinted dt{color:var(--mut)}
+.tinted dd,.tinted li,.tinted p{color:var(--ink-soft)}
+.elglyph{background:rgba(255,255,255,.02)}
+
+/* ── cycles: darker than the cards, so the arcs carry the light ──────────── */
+.cyclecard, .card:has(.shenPath){
+  background:linear-gradient(180deg, rgba(0,24,24,.55), rgba(8,12,17,.9));
+  border-color:rgba(127,179,163,.22);
+}
+.shenPath{stroke-width:2; opacity:.5}
+.shenPath.on{opacity:1; stroke-width:3.2}
+.koPath{stroke:rgba(231,200,106,.45); opacity:.35}
+.koPath.on{opacity:.95}
+
+/* ── horary clock: its own dark well ────────────────────────────────────── */
+.hours .hr{
+  background:rgba(0,0,0,.35);
+  border:1px solid rgba(240,216,144,.12);
+  border-radius:10px;
+  color:var(--ink-soft);
+}
+.hours strong, .hours b{color:var(--accent)}
+
+/* ── workflow: steps as dark tiles with a warm index ────────────────────── */
+.flow li{
+  background:linear-gradient(180deg, rgba(240,216,144,.05), rgba(255,255,255,.015));
+  border:1px solid rgba(240,216,144,.14);
+  color:var(--ink-soft);
+}
+.flow li strong{color:var(--accent);opacity:.9}
+
+/* tables inside the element panel keep the same ground */
+.corrgrid .corr{background:rgba(255,255,255,.02);border:1px solid rgba(240,216,144,.1);
+  border-radius:10px;padding:8px 10px}
+.corrgrid .corr dd{color:var(--ink)}
+
+/* ── element test: statements, scale, results panel ─────────────────────── */
+.panel{
+  background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
+  border:1px solid rgba(240,216,144,.16);
+  border-radius:var(--r-md);
+  color:var(--ink-soft);
+  box-shadow:0 20px 46px -34px rgba(0,0,0,.9);
+}
+.panel h2,.panel h3,.panel strong,.panel b{color:var(--ink)}
+.panel .note,.panel .mut{color:var(--mut)}
+.panel .meter{background:rgba(255,255,255,.08)}
+.panel .chip{background:rgba(255,255,255,.04);border-color:rgba(240,216,144,.14)}
+.panel .chip.on{background:rgba(231,200,106,.2);color:#f7e9bd;border-color:rgba(231,200,106,.45)}
+
+/* ── overview: element cards and their logos, in the element's own colour ── */
+.ecard{
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--e, #f2ede2) 14%, transparent), rgba(255,255,255,.02) 68%),
+    rgba(255,255,255,.012);
+  border:1px solid color-mix(in srgb, var(--e, #f2ede2) 44%, transparent);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35), 0 18px 40px -30px rgba(0,0,0,.9);
+}
+.ecard:hover{box-shadow:0 16px 34px -24px rgba(0,0,0,.95), inset 0 0 0 1px rgba(0,0,0,.35)}
+.ecard h3{color:var(--ink)}
+.ecard p,.ecard .small{color:var(--mute, var(--ink-soft))}
+.gl,.elglyph{
+  background:rgba(255,255,255,.02)!important;
+  border-color:color-mix(in srgb, var(--e, #f2ede2) 55%, transparent)!important;
+  color:var(--e, var(--ink))!important;
+  box-shadow:inset 0 0 14px -6px color-mix(in srgb, var(--e, #f2ede2) 60%, transparent);
+}
+
+/* ── correspondence matrix ──────────────────────────────────────────────── */
+.matrix th,.matrix td{border-color:rgba(240,216,144,.12)!important;color:var(--ink-soft)}
+.matrix thead th{color:var(--ink);border-bottom-color:rgba(240,216,144,.28)!important}
+.matrix tbody th{color:var(--mut);opacity:1}
+.matrix tbody tr:hover td{background:rgba(240,216,144,.06)!important}
+
+/* the last of the paper showing through: soft buttons, matrix headers,
+   horary rows and the overview logos */
+.btn.soft{background:rgba(255,255,255,.05);color:var(--ink-soft);border:1px solid var(--line)}
+.btn.soft:hover{background:rgba(240,216,144,.12);color:var(--ink)}
+th{background:rgba(0,0,0,.35)!important;color:var(--accent)!important}
+.matrix thead th{background:rgba(0,0,0,.45)!important}
+.hr{background:rgba(0,0,0,.32);border:1px solid rgba(240,216,144,.12);color:var(--ink-soft)}
+.hr .hrm{color:var(--accent)}
+.ecard .gl{background:rgba(255,255,255,.02)!important;border-color:color-mix(in srgb, var(--e, #f2ede2) 55%, transparent)!important;color:var(--e, var(--ink))!important}
+.matrix tbody tr:hover td{background:rgba(240,216,144,.06)!important}
+.chip.on{background:linear-gradient(180deg,rgba(231,200,106,.26),rgba(231,200,106,.12));color:#f7e9bd;border-color:rgba(231,200,106,.5)}
+#ask, .askbar input, input#ask{
+  background:rgba(255,255,255,.04);border:1px solid rgba(240,216,144,.18);color:var(--ink);
+}
+#ask:focus{outline:none;border-color:rgba(231,200,106,.5);box-shadow:0 0 0 3px rgba(231,200,106,.12)}
+
+/* row hover: a warm wash on the row itself, not a white slab behind the cells */
+tbody tr:hover{background:rgba(240,216,144,.07)!important}
+.matrix tbody tr:hover td{background:transparent!important}
+.matrix tbody tr:hover th{background:rgba(240,216,144,.10)!important;color:var(--accent)!important}
+.tablewrap tbody tr:hover td, .tablewrap tbody tr:hover{background-color:rgba(240,216,144,.07)!important}
+
+/* ── component sweep: any panel, tile or control still carrying paper ───── */
+.tr-item,.step,.wbcard,.toolglyph,.wl-criteria,.suitblock,.tr-p,
+.panel,.qcard,.intro,.lockform,.tabpane .card,.elcard{
+  background:linear-gradient(180deg, rgba(240,216,144,.05), rgba(255,255,255,.015)) !important;
+  border:1px solid rgba(240,216,144,.14) !important;
+  color:var(--ink-soft);
+}
+.toolglyph{background:rgba(255,255,255,.02) !important;color:var(--accent) !important;
+  border-color:rgba(240,216,144,.3) !important}
+.wbcard:hover,.tr-item:hover,.step:hover{background:rgba(240,216,144,.09) !important;
+  border-color:rgba(240,216,144,.3) !important}
+input,select,textarea{background:rgba(255,255,255,.04) !important;
+  border:1px solid rgba(240,216,144,.18) !important;color:var(--ink) !important}
+input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(231,200,106,.5) !important;
+  box-shadow:0 0 0 3px rgba(231,200,106,.12)}
+.wl-dot{background:rgba(255,255,255,.05) !important;border-color:rgba(240,216,144,.2) !important}
+.wl-dot.on{background:var(--accent) !important;color:#0a0f14 !important}
+.controls{background:rgba(255,255,255,.03) !important;border:1px solid rgba(240,216,144,.14) !important}
+tbody tr:hover{background:rgba(240,216,144,.07) !important}
+.wash{opacity:.12 !important}
+.wb-ophase{background:rgba(240,216,144,.08) !important;color:var(--accent) !important}
+.act{background:rgba(255,255,255,.04) !important;border:1px solid rgba(240,216,144,.18) !important;color:var(--ink) !important}
+.act.on{background:linear-gradient(180deg,rgba(231,200,106,.26),rgba(231,200,106,.12)) !important;color:#f7e9bd !important}
+.detail{background:linear-gradient(180deg, rgba(240,216,144,.05), rgba(255,255,255,.015)) !important;
+  border:1px solid rgba(240,216,144,.14) !important;color:var(--ink-soft) !important}
+section{background-color:transparent}
+
+/* ── remaining paper habits: tabs, dots, small teal labels ─────────────── */
+.tab{color:var(--mut) !important}
+.tab:hover{color:var(--ink) !important}
+.tab.on{background:rgba(231,200,106,.16) !important;color:#f7e9bd !important;box-shadow:none !important}
+.wl-dot{color:var(--ink-soft) !important}
+.wl-dot.on{color:#0a0f14 !important}
+.chip.on{background:linear-gradient(160deg,#3f8f88,#2b6a64) !important;color:#f7e9bd !important}
+.summary,.take,.cta{color:var(--accent) !important}
+.hero-meta,.hero-meta span,.hero-meta b,.hero-meta strong{color:var(--mut) !important}
+.hero-meta b,.hero-meta strong{color:var(--ink-soft) !important}
+.wb-onum{color:var(--accent) !important}
+
+.toolgo{color:var(--accent) !important}
+.card.tool:hover .toolgo{color:#f7e9bd !important}
 </style>
 </head>
 <body>
@@ -389,9 +670,11 @@ ul.plain li:before{content:"?";position:absolute;left:2px;opacity:.4;font-size:1
   <div class="brand">Living <span>Atlas</span></div>
   <a class="navlink" href="Living_Atlas.html">Home</a>
   <a class="navlink" href="Wheel_Of_Life_Assessment.html">Wheel of Life</a>
+  <a class="navlink" href="VAKAd_Representational_Test.html">Rep system test</a>
   <a class="navlink here" href="Five_Element_Wheel.html">Element wheel</a>
   <a class="navlink" href="Sidereal_Birth_Chart.html">Birth chart</a>
   <a class="navlink" href="NSD_Numerology_Tool.html">Numerology</a>
+  <a class="navlink" href="Tarot_Major_Arcana.html">Tarot</a>
   <a class="navlink" href="NSD_Tool_Flows.html">Tool flows</a>
   <a class="navlink" href="Living_Atlas_Workbench.html">Workbench</a>
   <a class="navlink" href="Huna_TCM_Hermetic.html">Models</a>
@@ -566,7 +849,7 @@ ul.plain li:before{content:"?";position:absolute;left:2px;opacity:.4;font-size:1
 
     <!-- password-gated dossier -->
     <div class="card">
-      <div class="sec-head"><h2 style="margin:0">Dominant element dossier</h2><span class="note">Everything the manuals hold on this element</span></div>
+      <div class="sec-head"><h2 style="margin:0">Dominant element dossier</h2><span class="note">Everything we work with on this element</span></div>
       <div class="lock" id="as-lockBox">
         <div class="lockhead">
           <div class="lk">🔒</div>
@@ -595,7 +878,7 @@ ul.plain li:before{content:"?";position:absolute;left:2px;opacity:.4;font-size:1
   </div>
   <footer class="foot">
     <p><strong>Cycles.</strong> Shen (generating): Wood feeds Fire, Fire turns to Earth, Earth bears Metal, Metal carries Water, Water nourishes Wood. Ko (controlling): Wood parts Earth, Earth absorbs Water, Water quenches Fire, Fire melts Metal, Metal cuts Wood.</p>
-    <p>Sources: <em>EP&amp;SK Manual 2024 v3</em> (Law of Five Elements, meridian and emotion tables, Horary clock), <em>NSD Coach Resource Manual</em> (Five-Element Somatic Map, Soma-Talk), <em>5 Element Assessment</em>, <em>NSD Breakthrough Guide</em>. Synthesis is tagged.</p>
+    <p>Written for working sessions. Interpretation is the coach’s; nothing here replaces the room.</p>
   </footer>
 </main>
 
@@ -632,11 +915,17 @@ ul.plain li:before{content:"?";position:absolute;left:2px;opacity:.4;font-size:1
    Source: NSD Coach Resource Manual (5-Element Somatic Map, Soma-Talk),
    EP&SK Manual 2024 v3 (Law of Five Elements, meridian/emotion tables, Horary clock),
    5 Element Assessment, NSD Breakthrough Guide.
-   Every field is close to the manual wording. Synthesis is marked where it is mine. */
+   Every field is close to the tradition wording. Synthesis is marked where it is mine. */
 window.LIVING_ATLAS = (function () {
   const E = [
     {
-      key: 'wood', name: 'Wood', pigment: '#5c8a5c', ink: '#3c633d', wash: '#e4efe0',
+      key: 'wood', name: 'Wood', pigment: '#7fb3a3', ink: '#a8d2c4', wash: 'rgba(127,179,163,.14)',
+      emotionalIndications: 'Lethargy',
+      responsibleFor: 'Control, Decisions',
+      lifeAspect: 'Will',
+      personality: 'Hard working',
+      injuredByExcess: 'Walking',
+      meridianStates: [["Liver", "Repressed anger"], ["Gall Bladder", "Rage, internal conflict, indecision"]],
       glyph: '木', season: 'Spring', direction: 'East', climate: 'Windy', colour: 'Green',
       yin: 'Liver', yang: 'Gall Bladder',
       opening: 'Eyes', fluid: 'Tears', tissue: 'Tendons & ligaments', stageTCM: 'Birth',
@@ -671,7 +960,13 @@ window.LIVING_ATLAS = (function () {
       blockages: ['Anger swallowed to keep the peace', 'A rule that self-expression is unsafe', 'Decision deferred so long it became identity', 'Over-planning used as a substitute for moving']
     },
     {
-      key: 'fire', name: 'Fire', pigment: '#c1573f', ink: '#8f3629', wash: '#f9e2da',
+      key: 'fire', name: 'Fire', pigment: '#d0705a', ink: '#e99580', wash: 'rgba(208,112,90,.14)',
+      emotionalIndications: 'Hysteria',
+      responsibleFor: 'Joy',
+      lifeAspect: 'Spirit',
+      personality: 'Active',
+      injuredByExcess: 'Eye strain',
+      meridianStates: [["Heart", "Joy (excessive), hysteria, shock"], ["Small Intestine", "Confusion, vulnerability"], ["Pericardium", "Sadness, sorrow, instability, emotional void"], ["Triple Warmer", "Disorientation, particularly socially, suspicion"]],
       glyph: '火', season: 'Summer', direction: 'South', climate: 'Hot', colour: 'Red',
       yin: 'Heart', yang: 'Small Intestine',
       opening: 'Tongue', fluid: 'Sweat', tissue: 'Blood & vessels', stageTCM: 'Growth',
@@ -706,7 +1001,13 @@ window.LIVING_ATLAS = (function () {
       blockages: ['Love given instead of received', 'Joy used as armour', 'Trust withdrawn after one betrayal', 'Busyness as a way to avoid intimacy']
     },
     {
-      key: 'earth', name: 'Earth', pigment: '#b3894b', ink: '#7d5c2b', wash: '#f6ecd8',
+      key: 'earth', name: 'Earth', pigment: '#c2a06a', ink: '#dcc08f', wash: 'rgba(194,160,106,.14)',
+      emotionalIndications: 'Worry, Obsession, Self-absorption',
+      responsibleFor: 'Compassion',
+      lifeAspect: 'Ideas',
+      personality: 'Calm',
+      injuredByExcess: 'Sitting',
+      meridianStates: [["Stomach", "Anxiety, emptiness, addiction"], ["Spleen", "Self-esteem, worried thoughts"]],
       glyph: '土', season: 'Late summer', direction: 'Centre', climate: 'Damp', colour: 'Yellow',
       yin: 'Spleen', yang: 'Stomach',
       opening: 'Mouth', fluid: 'Saliva', tissue: 'Muscles & flesh', stageTCM: 'Transformation',
@@ -741,7 +1042,13 @@ window.LIVING_ATLAS = (function () {
       blockages: ['Over-giving to secure belonging', 'Worry used as a form of control', 'Nourishment refused — sleep, food, help', 'Identity built on being indispensable']
     },
     {
-      key: 'metal', name: 'Metal', pigment: '#6f7d8b', ink: '#4a5764', wash: '#e7ecef',
+      key: 'metal', name: 'Metal', pigment: '#9aa8b8', ink: '#c2ccd8', wash: 'rgba(154,168,184,.14)',
+      emotionalIndications: 'Grief, Rejection',
+      responsibleFor: 'Letting go',
+      lifeAspect: 'Animal spirit',
+      personality: 'Simple',
+      injuredByExcess: 'Lying down',
+      meridianStates: [["Lung", "Grief"], ["Large Intestine", "Stubbornness, stagnation, holding on to past hurts"]],
       glyph: '金', season: 'Autumn', direction: 'West', climate: 'Dry', colour: 'White',
       yin: 'Lungs', yang: 'Large Intestine',
       opening: 'Nose', fluid: 'Mucus', tissue: 'Skin & body hair', stageTCM: 'Harvest',
@@ -776,7 +1083,13 @@ window.LIVING_ATLAS = (function () {
       blockages: ['Mourning never permitted', 'Perfectionism as a defence against criticism', 'Inhale shallow, exhale withheld', 'Old identity kept alive by refusing to release']
     },
     {
-      key: 'water', name: 'Water', pigment: '#456d9c', ink: '#2d4c72', wash: '#dfe8f4',
+      key: 'water', name: 'Water', pigment: '#6b8fc9', ink: '#9ab6e0', wash: 'rgba(107,143,201,.14)',
+      emotionalIndications: 'Paranoia, Foolishness, Hardiness',
+      responsibleFor: 'Ambition, Willpower',
+      lifeAspect: 'Faith, Courage',
+      personality: 'Likes movement',
+      injuredByExcess: 'Standing',
+      meridianStates: [["Kidney", "Chronic fear, sadness, insecurity"], ["Bladder", "Memory, disappointment"]],
       glyph: '水', season: 'Winter', direction: 'North', climate: 'Cold', colour: 'Blue / black',
       yin: 'Kidneys', yang: 'Bladder',
       opening: 'Ears', fluid: 'Urine', tissue: 'Bones & marrow', stageTCM: 'Storage',
@@ -1094,8 +1407,19 @@ window.LIVING_ATLAS = (function () {
     ['Tissue', 'tissue'], ['Stage (TCM)', 'stageTCM'], ['Taste', 'taste'], ['Smell', 'smell'],
     ['Sound', 'sound'], ['Emotion', 'emotion'], ['Virtue', 'virtue'], ['Reveals', 'reveals'],
     ['Negative (yin)', 'negativeYin'], ['Negative (yang)', 'negativeYang'],
+    ['Emotional indications', 'emotionalIndications'], ['Responsible for', 'responsibleFor'],
+    ['Life aspect', 'lifeAspect'], ['Personality', 'personality'],
+    ['Injured by excess of', 'injuredByExcess'],
     ['Polarity', 'polarity'], ['Mind', 'mind'], ['Body zones', 'bodyZones'], ['Muscles', 'muscles']
   ];
+
+  function meridianTable(e) {
+    const rows = e.meridianStates;
+    if (!rows || !rows.length) return '';
+    return '<div class="sec-head" style="margin:16px 0 6px"><h3 style="margin:0;font-size:15px">Meridian and the negative state it carries</h3></div>' +
+      '<div class="corrgrid">' + rows.map(([m, st]) =>
+        '<div class="corr"><dt>' + esc(m) + '</dt><dd>' + esc(st) + '</dd></div>').join('') + '</div>';
+  }
 
   function corrTable(e) {
     let h = '<div class="corrgrid">';
@@ -1218,8 +1542,8 @@ window.LIVING_ATLAS = (function () {
         '</div>' +
         '<p class="small" style="margin:14px 0 0"><strong>Blocked state:</strong> ' + esc(e.blocked) + '. <strong>Recalibration:</strong> ' + esc(e.recalibration) + '.</p>' +
       '</div>' +
-      '<div class="card"><div class="sec-head"><h3 style="margin:0">Correspondences</h3><span class="note">Law of Five Elements</span></div>' + corrTable(e) + '</div>' +
-      '<div class="card"><div class="sec-head"><h3 style="margin:0">Cycles</h3><span class="note">Shen and Ko</span></div>' + cycleBlock(e) +
+      '<div class="card"><div class="sec-head"><h3 style="margin:0">Correspondences</h3><span class="note">Five Element characteristics</span></div>' + corrTable(e) + meridianTable(e) + '</div>' +
+      '<div class="card cyclecard"><div class="sec-head"><h3 style="margin:0">Cycles</h3><span class="note">Shen and Ko</span></div>' + cycleBlock(e) +
         '<h4 style="margin:20px 0 8px">Horary clock</h4>' + hoursBlock(e) + '</div>' +
       '<div class="card"><div class="sec-head"><h3 style="margin:0">Workflow</h3><span class="note">Assess · clear · recalibrate · integrate</span></div>' +
         workflow(e) +
@@ -1780,7 +2104,7 @@ window.LIVING_ATLAS = (function () {
         '<li>Session 5 — recode: TLT, release ' + e.emotion.toLowerCase() + ', install the virtue: ' + e.virtue.toLowerCase() + '.</li>' +
         '<li>Session 6 — integrate: ' + e.keys[0] + ' Answer it in writing, then one action this week.</li>' +
       '</ol>' +
-      '<p class="small synth" style="margin-top:14px"><span class="tag synth">Synthesis</span> The session arc is my assembly of the manuals; every individual line is sourced.</p>' +
+      '<p class="small synth" style="margin-top:14px"><span class="tag synth">Synthesis</span> The session arc is my assembly of the tradition; every individual line is sourced.</p>' +
     '</div>';
   }
   function row(k, v) { return '<tr><th style="width:150px">' + k + '</th><td>' + v + '</td></tr>'; }

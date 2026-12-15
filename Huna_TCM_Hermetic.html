@@ -381,6 +381,287 @@ ul.plain li:before{content:"?";position:absolute;left:2px;opacity:.4;font-size:1
 .step h4{margin:0 0 6px;font-family:var(--serif,Georgia,serif);font-size:16px}
 .step p{margin:0}
 .foot .wrap{max-width:none;padding:0}
+
+
+/* ============================================================
+   DARK THEME — palette sampled from the film (#001818, #181818,
+   #001830) with the mind-map slate (#0f1620) and its amber
+   (#e7c86a). Applies to every page.
+   ============================================================ */
+
+/* Dark theme trial — palette sampled from the film itself:
+   #001818 / #181818 / #001830 for the darks, #f0d890 / #f0c078 for the light,
+   with the mind-map slate (#0f1620) and its amber (#e7c86a) as the bridge. */
+:root{
+  --paper:#080c11;
+  --paper-2:#0d141c;
+  --ink:#f2ede2;
+  --ink-soft:#cfc7b6;
+  --mut:#8b8677;
+  --line:rgba(240,216,144,.16);
+  --line-soft:rgba(240,216,144,.08);
+
+  --wood:#7fb3a3;  --wood-ink:#a8d2c4;  --wood-wash:rgba(127,179,163,.14);
+  --fire:#d0705a;  --fire-ink:#e99580;  --fire-wash:rgba(208,112,90,.14);
+  --earth:#c2a06a; --earth-ink:#dcc08f; --earth-wash:rgba(194,160,106,.14);
+  --metal:#9aa8b8; --metal-ink:#c2ccd8; --metal-wash:rgba(154,168,184,.14);
+  --water:#6b8fc9; --water-ink:#9ab6e0; --water-wash:rgba(107,143,201,.14);
+
+  --accent:#e7c86a;
+  --gold:#e7c86a;
+  --teal:#7fb3a3;
+  --shadow:0 30px 70px -40px rgba(0,0,0,.9), 0 2px 10px -6px rgba(0,0,0,.6);
+}
+
+body{
+  color:var(--ink);
+  background-color:#080c11;
+  background-image:
+    radial-gradient(1100px 780px at 6% -10%, rgba(0,24,48,.85), transparent 60%),
+    radial-gradient(900px 700px at 96% 0%,   rgba(240,200,120,.10), transparent 58%),
+    radial-gradient(1000px 820px at 74% 52%, rgba(0,24,24,.75), transparent 62%),
+    radial-gradient(880px 760px at 8% 82%,   rgba(240,192,120,.07), transparent 60%),
+    linear-gradient(180deg, #080c11 0%, #0f1620 46%, #080c11 100%);
+  background-attachment:fixed;
+}
+
+/* the watercolour blobs become film light: warm, low and diffused */
+.wash{mix-blend-mode:screen;opacity:.16;filter:blur(90px)}
+.wash.w1{background:#0a2b34}
+.wash.w2{background:#e7c86a}
+.wash.w3{background:#0d3550}
+.wash.w4{background:#c2a06a}
+.wash.w5{background:#7fb3a3}
+
+/* film grain, so the flat fills do not read as plastic */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.16;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.5'/></svg>");
+  mix-blend-mode:overlay;
+}
+
+.wrap{position:relative;z-index:2}
+
+/* type */
+h1,h2,h3,h4{color:var(--ink);font-weight:500}
+.masthead h1{letter-spacing:-.01em}
+.masthead h1 em{color:var(--accent);font-style:italic}
+.kicker,.note,.small,.mut{color:var(--mut)}
+.lede{color:var(--ink-soft)}
+a{color:var(--accent)}
+a:hover{color:#f3dc9a}
+
+/* surfaces */
+.card{
+  background:linear-gradient(180deg, rgba(240,216,144,.055), rgba(255,255,255,.02));
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(6px);
+}
+.card.tight{background:rgba(255,255,255,.028)}
+.sec-head h2,.sec-head h3{color:var(--ink)}
+.rule,hr{border-color:var(--line-soft)}
+.tag{background:rgba(231,200,106,.12);color:var(--accent);border-color:rgba(231,200,106,.3)}
+.tag.synth{background:rgba(127,179,163,.14);color:var(--teal);border-color:rgba(127,179,163,.32)}
+
+/* nav */
+.topnav .brand{color:var(--ink)}
+.topnav .brand span{color:var(--accent)}
+.navlink{color:var(--mut);border:1px solid transparent;border-radius:99px;padding:4px 10px}
+.navlink:hover{color:var(--ink);border-color:var(--line)}
+.navlink.here{color:#08110f;background:var(--accent);border-color:var(--accent)}
+
+/* controls */
+.btn{background:var(--accent);color:#0a0f14;border:none}
+.btn:hover{filter:brightness(1.05)}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line);box-shadow:none}
+.chip{background:rgba(255,255,255,.035);border:1px solid var(--line);color:var(--ink-soft)}
+.chip:hover{background:rgba(231,200,106,.12);color:var(--ink)}
+.chip.on{background:var(--accent);color:#0a0f14;border-color:var(--accent)}
+input,select,textarea{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink)}
+input::placeholder{color:var(--mut)}
+/* the segmented control, in the same language as the cards */
+.tabs{background:rgba(255,255,255,.035);border:1px solid rgba(240,216,144,.16);
+      border-radius:14px;padding:5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.tab{background:transparent;border:1px solid transparent;color:var(--mut);
+     letter-spacing:.12em;border-radius:10px}
+.tab:hover{color:var(--ink);background:rgba(255,255,255,.045)}
+.tab.on{background:linear-gradient(180deg,rgba(231,200,106,.24),rgba(231,200,106,.09));
+        color:#f7e9bd;border-color:rgba(231,200,106,.48);
+        box-shadow:0 8px 22px -14px rgba(231,200,106,.75), inset 0 1px 0 rgba(255,255,255,.08)}
+
+/* tables and grids */
+.corr,tr,td,th{border-color:var(--line-soft)!important}
+.corr dt{color:var(--mut)}
+.corr dd{color:var(--ink-soft)}
+.meter{background:rgba(255,255,255,.07)}
+.meter i{background:linear-gradient(90deg,var(--teal),var(--accent))!important}
+
+/* the wheel itself */
+.wring{stroke:rgba(240,216,144,.16)}
+.wring.faint{stroke:rgba(240,216,144,.10)}
+.shenPath{stroke:var(--teal)}
+.koPath{stroke:rgba(231,200,106,.55)}
+.node .label{fill:var(--ink)}
+.node .season{fill:var(--mut)}
+.node .glyph{fill:var(--ink)}
+.node .disc{fill:rgba(255,255,255,.03)}
+.node .halo{opacity:.22}
+.node:hover .halo,.node.on .halo{opacity:.4}
+.wheellegend{color:var(--ink-soft)}
+
+.lock,.lockhead{background:rgba(255,255,255,.03);border-color:var(--line)}
+.foot{color:var(--mut);border-color:var(--line-soft)}
+
+/* ── element boxes, the same glass-and-rim language as the wheel ─────────── */
+.tinted, .panel.tinted, .card.tinted, .unlocked{
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--e) 12%, transparent), rgba(255,255,255,.02) 62%),
+    rgba(255,255,255,.015);
+  border:1px solid color-mix(in srgb, var(--e) 42%, transparent);
+  border-radius:var(--r-md);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35), 0 18px 40px -30px rgba(0,0,0,.9);
+}
+.tinted h2,.tinted h3,.tinted h4,.tinted strong{color:var(--ink)}
+.tinted .elglyph{border-color:color-mix(in srgb, var(--e) 55%, transparent);color:var(--e);background:rgba(255,255,255,.02)}
+.tinted .note,.tinted .small,.tinted dt{color:var(--mut)}
+.tinted dd,.tinted li,.tinted p{color:var(--ink-soft)}
+.elglyph{background:rgba(255,255,255,.02)}
+
+/* ── cycles: darker than the cards, so the arcs carry the light ──────────── */
+.cyclecard, .card:has(.shenPath){
+  background:linear-gradient(180deg, rgba(0,24,24,.55), rgba(8,12,17,.9));
+  border-color:rgba(127,179,163,.22);
+}
+.shenPath{stroke-width:2; opacity:.5}
+.shenPath.on{opacity:1; stroke-width:3.2}
+.koPath{stroke:rgba(231,200,106,.45); opacity:.35}
+.koPath.on{opacity:.95}
+
+/* ── horary clock: its own dark well ────────────────────────────────────── */
+.hours .hr{
+  background:rgba(0,0,0,.35);
+  border:1px solid rgba(240,216,144,.12);
+  border-radius:10px;
+  color:var(--ink-soft);
+}
+.hours strong, .hours b{color:var(--accent)}
+
+/* ── workflow: steps as dark tiles with a warm index ────────────────────── */
+.flow li{
+  background:linear-gradient(180deg, rgba(240,216,144,.05), rgba(255,255,255,.015));
+  border:1px solid rgba(240,216,144,.14);
+  color:var(--ink-soft);
+}
+.flow li strong{color:var(--accent);opacity:.9}
+
+/* tables inside the element panel keep the same ground */
+.corrgrid .corr{background:rgba(255,255,255,.02);border:1px solid rgba(240,216,144,.1);
+  border-radius:10px;padding:8px 10px}
+.corrgrid .corr dd{color:var(--ink)}
+
+/* ── element test: statements, scale, results panel ─────────────────────── */
+.panel{
+  background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
+  border:1px solid rgba(240,216,144,.16);
+  border-radius:var(--r-md);
+  color:var(--ink-soft);
+  box-shadow:0 20px 46px -34px rgba(0,0,0,.9);
+}
+.panel h2,.panel h3,.panel strong,.panel b{color:var(--ink)}
+.panel .note,.panel .mut{color:var(--mut)}
+.panel .meter{background:rgba(255,255,255,.08)}
+.panel .chip{background:rgba(255,255,255,.04);border-color:rgba(240,216,144,.14)}
+.panel .chip.on{background:rgba(231,200,106,.2);color:#f7e9bd;border-color:rgba(231,200,106,.45)}
+
+/* ── overview: element cards and their logos, in the element's own colour ── */
+.ecard{
+  background:
+    linear-gradient(165deg, color-mix(in srgb, var(--e, #f2ede2) 14%, transparent), rgba(255,255,255,.02) 68%),
+    rgba(255,255,255,.012);
+  border:1px solid color-mix(in srgb, var(--e, #f2ede2) 44%, transparent);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35), 0 18px 40px -30px rgba(0,0,0,.9);
+}
+.ecard:hover{box-shadow:0 16px 34px -24px rgba(0,0,0,.95), inset 0 0 0 1px rgba(0,0,0,.35)}
+.ecard h3{color:var(--ink)}
+.ecard p,.ecard .small{color:var(--mute, var(--ink-soft))}
+.gl,.elglyph{
+  background:rgba(255,255,255,.02)!important;
+  border-color:color-mix(in srgb, var(--e, #f2ede2) 55%, transparent)!important;
+  color:var(--e, var(--ink))!important;
+  box-shadow:inset 0 0 14px -6px color-mix(in srgb, var(--e, #f2ede2) 60%, transparent);
+}
+
+/* ── correspondence matrix ──────────────────────────────────────────────── */
+.matrix th,.matrix td{border-color:rgba(240,216,144,.12)!important;color:var(--ink-soft)}
+.matrix thead th{color:var(--ink);border-bottom-color:rgba(240,216,144,.28)!important}
+.matrix tbody th{color:var(--mut);opacity:1}
+.matrix tbody tr:hover td{background:rgba(240,216,144,.06)!important}
+
+/* the last of the paper showing through: soft buttons, matrix headers,
+   horary rows and the overview logos */
+.btn.soft{background:rgba(255,255,255,.05);color:var(--ink-soft);border:1px solid var(--line)}
+.btn.soft:hover{background:rgba(240,216,144,.12);color:var(--ink)}
+th{background:rgba(0,0,0,.35)!important;color:var(--accent)!important}
+.matrix thead th{background:rgba(0,0,0,.45)!important}
+.hr{background:rgba(0,0,0,.32);border:1px solid rgba(240,216,144,.12);color:var(--ink-soft)}
+.hr .hrm{color:var(--accent)}
+.ecard .gl{background:rgba(255,255,255,.02)!important;border-color:color-mix(in srgb, var(--e, #f2ede2) 55%, transparent)!important;color:var(--e, var(--ink))!important}
+.matrix tbody tr:hover td{background:rgba(240,216,144,.06)!important}
+.chip.on{background:linear-gradient(180deg,rgba(231,200,106,.26),rgba(231,200,106,.12));color:#f7e9bd;border-color:rgba(231,200,106,.5)}
+#ask, .askbar input, input#ask{
+  background:rgba(255,255,255,.04);border:1px solid rgba(240,216,144,.18);color:var(--ink);
+}
+#ask:focus{outline:none;border-color:rgba(231,200,106,.5);box-shadow:0 0 0 3px rgba(231,200,106,.12)}
+
+/* row hover: a warm wash on the row itself, not a white slab behind the cells */
+tbody tr:hover{background:rgba(240,216,144,.07)!important}
+.matrix tbody tr:hover td{background:transparent!important}
+.matrix tbody tr:hover th{background:rgba(240,216,144,.10)!important;color:var(--accent)!important}
+.tablewrap tbody tr:hover td, .tablewrap tbody tr:hover{background-color:rgba(240,216,144,.07)!important}
+
+/* ── component sweep: any panel, tile or control still carrying paper ───── */
+.tr-item,.step,.wbcard,.toolglyph,.wl-criteria,.suitblock,.tr-p,
+.panel,.qcard,.intro,.lockform,.tabpane .card,.elcard{
+  background:linear-gradient(180deg, rgba(240,216,144,.05), rgba(255,255,255,.015)) !important;
+  border:1px solid rgba(240,216,144,.14) !important;
+  color:var(--ink-soft);
+}
+.toolglyph{background:rgba(255,255,255,.02) !important;color:var(--accent) !important;
+  border-color:rgba(240,216,144,.3) !important}
+.wbcard:hover,.tr-item:hover,.step:hover{background:rgba(240,216,144,.09) !important;
+  border-color:rgba(240,216,144,.3) !important}
+input,select,textarea{background:rgba(255,255,255,.04) !important;
+  border:1px solid rgba(240,216,144,.18) !important;color:var(--ink) !important}
+input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(231,200,106,.5) !important;
+  box-shadow:0 0 0 3px rgba(231,200,106,.12)}
+.wl-dot{background:rgba(255,255,255,.05) !important;border-color:rgba(240,216,144,.2) !important}
+.wl-dot.on{background:var(--accent) !important;color:#0a0f14 !important}
+.controls{background:rgba(255,255,255,.03) !important;border:1px solid rgba(240,216,144,.14) !important}
+tbody tr:hover{background:rgba(240,216,144,.07) !important}
+.wash{opacity:.12 !important}
+.wb-ophase{background:rgba(240,216,144,.08) !important;color:var(--accent) !important}
+.act{background:rgba(255,255,255,.04) !important;border:1px solid rgba(240,216,144,.18) !important;color:var(--ink) !important}
+.act.on{background:linear-gradient(180deg,rgba(231,200,106,.26),rgba(231,200,106,.12)) !important;color:#f7e9bd !important}
+.detail{background:linear-gradient(180deg, rgba(240,216,144,.05), rgba(255,255,255,.015)) !important;
+  border:1px solid rgba(240,216,144,.14) !important;color:var(--ink-soft) !important}
+section{background-color:transparent}
+
+/* ── remaining paper habits: tabs, dots, small teal labels ─────────────── */
+.tab{color:var(--mut) !important}
+.tab:hover{color:var(--ink) !important}
+.tab.on{background:rgba(231,200,106,.16) !important;color:#f7e9bd !important;box-shadow:none !important}
+.wl-dot{color:var(--ink-soft) !important}
+.wl-dot.on{color:#0a0f14 !important}
+.chip.on{background:linear-gradient(160deg,#3f8f88,#2b6a64) !important;color:#f7e9bd !important}
+.summary,.take,.cta{color:var(--accent) !important}
+.hero-meta,.hero-meta span,.hero-meta b,.hero-meta strong{color:var(--mut) !important}
+.hero-meta b,.hero-meta strong{color:var(--ink-soft) !important}
+.wb-onum{color:var(--accent) !important}
+
+.toolgo{color:var(--accent) !important}
+.card.tool:hover .toolgo{color:#f7e9bd !important}
 </style>
 </head>
 <body>
@@ -390,9 +671,11 @@ ul.plain li:before{content:"?";position:absolute;left:2px;opacity:.4;font-size:1
   <div class="brand">Living <span>Atlas</span></div>
   <a class="navlink" href="Living_Atlas.html">Home</a>
   <a class="navlink" href="Wheel_Of_Life_Assessment.html">Wheel of Life</a>
+  <a class="navlink" href="VAKAd_Representational_Test.html">Rep system test</a>
   <a class="navlink" href="Five_Element_Wheel.html">Element wheel</a>
   <a class="navlink" href="Sidereal_Birth_Chart.html">Birth chart</a>
   <a class="navlink" href="NSD_Numerology_Tool.html">Numerology</a>
+  <a class="navlink" href="Tarot_Major_Arcana.html">Tarot</a>
   <a class="navlink" href="NSD_Tool_Flows.html">Tool flows</a>
   <a class="navlink" href="Living_Atlas_Workbench.html">Workbench</a>
   <a class="navlink here" href="Huna_TCM_Hermetic.html">Models</a>
@@ -402,23 +685,25 @@ ul.plain li:before{content:"?";position:absolute;left:2px;opacity:.4;font-size:1
   <section class="masthead">
     <div class="kicker">Models · Huna · TCM · Hermetic</div>
     <h1>Three maps, <em>one session</em></h1>
-    <p class="lede">The three systems the material runs on, each outlined on its own tab, and then a fourth that puts them next to each other: what they share, where they genuinely differ, and which one answers which question in the room.</p>
+    <p class="lede">The systems the work runs on, each outlined on its own tab, and one that puts the first three next to each other: what they share, where they genuinely differ, and which one answers which question in the room.</p>
   </section>
 
   <div class="tabs" role="tablist" aria-label="Models">
     <button class="tab on" role="tab" aria-selected="true" data-tab="huna">Huna</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="tcm">TCM</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="hermetic">Hermetic</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="values">Values levels</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="overview">Overview</button>
   </div>
 
   <div class="tabpane" id="tab-huna"><div class="card" id="hunaBody"></div></div>
   <div class="tabpane hidden" id="tab-tcm"><div class="card" id="tcmBody"></div></div>
   <div class="tabpane hidden" id="tab-hermetic"><div class="card" id="hermeticBody"></div></div>
+  <div class="tabpane hidden" id="tab-values"><div class="card" id="valuesBody"></div></div>
   <div class="tabpane hidden" id="tab-overview"><div class="card" id="overviewBody"></div></div>
 
   <footer class="foot">
-    <p>Sources: <em>EP&amp;SK Manual 2024 v3</em> — 2.6 Quantum Energetics &amp; the Seven Universal Spiritual Laws; 3.1 Aloha; 3.2 Why Huna; 3.3 Huna &amp; Quantum Energetics; 3.4 The Three Selves; 3.5 The Four Bodies; 3.6 Being Pono; 3.7 Ho’oponopono — and the Law of Five Elements, meridian and emotion tables and Horary clock in the same manual, with the <em>NSD Coach Resource Manual</em> Five-Element Somatic Map.</p>
+    <p>Written for working sessions. Interpretation is the coach’s; nothing here replaces the room.</p>
   </footer>
 </main>
 
@@ -445,11 +730,17 @@ ul.plain li:before{content:"?";position:absolute;left:2px;opacity:.4;font-size:1
    Source: NSD Coach Resource Manual (5-Element Somatic Map, Soma-Talk),
    EP&SK Manual 2024 v3 (Law of Five Elements, meridian/emotion tables, Horary clock),
    5 Element Assessment, NSD Breakthrough Guide.
-   Every field is close to the manual wording. Synthesis is marked where it is mine. */
+   Every field is close to the tradition wording. Synthesis is marked where it is mine. */
 window.LIVING_ATLAS = (function () {
   const E = [
     {
-      key: 'wood', name: 'Wood', pigment: '#5c8a5c', ink: '#3c633d', wash: '#e4efe0',
+      key: 'wood', name: 'Wood', pigment: '#7fb3a3', ink: '#a8d2c4', wash: 'rgba(127,179,163,.14)',
+      emotionalIndications: 'Lethargy',
+      responsibleFor: 'Control, Decisions',
+      lifeAspect: 'Will',
+      personality: 'Hard working',
+      injuredByExcess: 'Walking',
+      meridianStates: [["Liver", "Repressed anger"], ["Gall Bladder", "Rage, internal conflict, indecision"]],
       glyph: '木', season: 'Spring', direction: 'East', climate: 'Windy', colour: 'Green',
       yin: 'Liver', yang: 'Gall Bladder',
       opening: 'Eyes', fluid: 'Tears', tissue: 'Tendons & ligaments', stageTCM: 'Birth',
@@ -484,7 +775,13 @@ window.LIVING_ATLAS = (function () {
       blockages: ['Anger swallowed to keep the peace', 'A rule that self-expression is unsafe', 'Decision deferred so long it became identity', 'Over-planning used as a substitute for moving']
     },
     {
-      key: 'fire', name: 'Fire', pigment: '#c1573f', ink: '#8f3629', wash: '#f9e2da',
+      key: 'fire', name: 'Fire', pigment: '#d0705a', ink: '#e99580', wash: 'rgba(208,112,90,.14)',
+      emotionalIndications: 'Hysteria',
+      responsibleFor: 'Joy',
+      lifeAspect: 'Spirit',
+      personality: 'Active',
+      injuredByExcess: 'Eye strain',
+      meridianStates: [["Heart", "Joy (excessive), hysteria, shock"], ["Small Intestine", "Confusion, vulnerability"], ["Pericardium", "Sadness, sorrow, instability, emotional void"], ["Triple Warmer", "Disorientation, particularly socially, suspicion"]],
       glyph: '火', season: 'Summer', direction: 'South', climate: 'Hot', colour: 'Red',
       yin: 'Heart', yang: 'Small Intestine',
       opening: 'Tongue', fluid: 'Sweat', tissue: 'Blood & vessels', stageTCM: 'Growth',
@@ -519,7 +816,13 @@ window.LIVING_ATLAS = (function () {
       blockages: ['Love given instead of received', 'Joy used as armour', 'Trust withdrawn after one betrayal', 'Busyness as a way to avoid intimacy']
     },
     {
-      key: 'earth', name: 'Earth', pigment: '#b3894b', ink: '#7d5c2b', wash: '#f6ecd8',
+      key: 'earth', name: 'Earth', pigment: '#c2a06a', ink: '#dcc08f', wash: 'rgba(194,160,106,.14)',
+      emotionalIndications: 'Worry, Obsession, Self-absorption',
+      responsibleFor: 'Compassion',
+      lifeAspect: 'Ideas',
+      personality: 'Calm',
+      injuredByExcess: 'Sitting',
+      meridianStates: [["Stomach", "Anxiety, emptiness, addiction"], ["Spleen", "Self-esteem, worried thoughts"]],
       glyph: '土', season: 'Late summer', direction: 'Centre', climate: 'Damp', colour: 'Yellow',
       yin: 'Spleen', yang: 'Stomach',
       opening: 'Mouth', fluid: 'Saliva', tissue: 'Muscles & flesh', stageTCM: 'Transformation',
@@ -554,7 +857,13 @@ window.LIVING_ATLAS = (function () {
       blockages: ['Over-giving to secure belonging', 'Worry used as a form of control', 'Nourishment refused — sleep, food, help', 'Identity built on being indispensable']
     },
     {
-      key: 'metal', name: 'Metal', pigment: '#6f7d8b', ink: '#4a5764', wash: '#e7ecef',
+      key: 'metal', name: 'Metal', pigment: '#9aa8b8', ink: '#c2ccd8', wash: 'rgba(154,168,184,.14)',
+      emotionalIndications: 'Grief, Rejection',
+      responsibleFor: 'Letting go',
+      lifeAspect: 'Animal spirit',
+      personality: 'Simple',
+      injuredByExcess: 'Lying down',
+      meridianStates: [["Lung", "Grief"], ["Large Intestine", "Stubbornness, stagnation, holding on to past hurts"]],
       glyph: '金', season: 'Autumn', direction: 'West', climate: 'Dry', colour: 'White',
       yin: 'Lungs', yang: 'Large Intestine',
       opening: 'Nose', fluid: 'Mucus', tissue: 'Skin & body hair', stageTCM: 'Harvest',
@@ -589,7 +898,13 @@ window.LIVING_ATLAS = (function () {
       blockages: ['Mourning never permitted', 'Perfectionism as a defence against criticism', 'Inhale shallow, exhale withheld', 'Old identity kept alive by refusing to release']
     },
     {
-      key: 'water', name: 'Water', pigment: '#456d9c', ink: '#2d4c72', wash: '#dfe8f4',
+      key: 'water', name: 'Water', pigment: '#6b8fc9', ink: '#9ab6e0', wash: 'rgba(107,143,201,.14)',
+      emotionalIndications: 'Paranoia, Foolishness, Hardiness',
+      responsibleFor: 'Ambition, Willpower',
+      lifeAspect: 'Faith, Courage',
+      personality: 'Likes movement',
+      injuredByExcess: 'Standing',
+      meridianStates: [["Kidney", "Chronic fear, sadness, insecurity"], ["Bladder", "Memory, disappointment"]],
       glyph: '水', season: 'Winter', direction: 'North', climate: 'Cold', colour: 'Blue / black',
       yin: 'Kidneys', yang: 'Bladder',
       opening: 'Ears', fluid: 'Urine', tissue: 'Bones & marrow', stageTCM: 'Storage',
@@ -706,14 +1021,35 @@ window.LIVING_ATLAS = (function () {
 /* Living Atlas — three models compared: Huna, TCM, and the seven Hermetic principles.
    Huna and hermetic text follows EP&SK Manual 2024 v3 (sections 2.6, 3.4–3.7);
    TCM follows the Law of Five Elements section of the same manual and the NSD
-   Five-Element Somatic Map. Quoted where the manual is quoted. */
+   Five-Element Somatic Map. Quoted where the tradition is quoted. */
 window.LA_TRADITIONS = (function () {
+  const VALUES = {
+    intro: 'The values levels describe development as a sequence of stages, each with its own way of deciding what matters. The sequence is not a ladder of better and worse: each level solves the problem the previous one left open.',
+    sections: [
+      { title: 'The levels, in order', items: [
+        ['1 · Beige — survival', 'Express self as just another animal, according to the dictates of the immediate physiological needs.'],
+        ['2 · Purple — tribe', 'Sacrifice self to the ways of the elders, the ancestors and the chief.'],
+        ['3 · Red — empire', 'Express self, to hell with the consequences, lest one suffer the torment of unbearable shame.'],
+        ['4 · Blue — order', 'Sacrifice self now in order to receive reward later.'],
+        ['5 · Orange — achievement', 'Express self for what self desires, but in a fashion calculated not to bring down the wrath of others.'],
+        ['6 · Green — community', 'Sacrifice now in order to get acceptance now. Group and cause oriented.'],
+        ['7 · Yellow — system', 'Express self for what self desires, but never at the expense of others, and in a manner that all life — not just my life — will profit.'],
+        ['8 · Turquoise — global flux', 'Adjust to the realities of existence and accept the existential dichotomies as they are, and go on living.']
+      ] },
+      { title: 'How it is used in the work', items: [
+        ['Values elicitation', 'Ask what matters about a context, then what matters about that — the answer moves down the hierarchy toward the deepest value.'],
+        ['Conflict', 'Two people in conflict are often at different levels, not disagreeing about facts. Name the level and the conflict changes shape.'],
+        ['Change', 'People move to the next level when the current one stops solving its own problem — not because they were persuaded.']
+      ] }
+    ]
+  };
+
 
   const HUNA = {
-    intro: 'Huna is a traditional Hawaiian system of knowledge and spirituality — “secret” or “hidden wisdom” — that treats body, mind and spirit as one field. The manual uses it as the energetic layer under the coaching work, approached through seven principles and a set of practices that sit outside them.',
+    intro: 'Huna is a traditional Hawaiian system of knowledge and spirituality — “secret” or “hidden wisdom” — that treats body, mind and spirit as one field. Tradition uses it as the energetic layer under the coaching work, approached through seven principles and a set of practices that sit outside them.',
     sections: [
       { title: 'The three selves', items: [
-        ['Unihipili — the subconscious self', 'Stores memories, emotions, habits and automatic behaviour. Runs on instinct, keeps the body going, and holds both positive and negative experience. The manual calls it the seat of the emotions and the “inner child”.'],
+        ['Unihipili — the subconscious self', 'Stores memories, emotions, habits and automatic behaviour. Runs on instinct, keeps the body going, and holds both positive and negative experience. Tradition calls it the seat of the emotions and the “inner child”.'],
         ['Uhane — the conscious self', 'The waking, rational mind: critical thinking, decisions, logical analysis. It meets the world and chooses.'],
         ['Aumakua — the Higher Self', 'The superconscious: higher wisdom, intuition, spiritual guidance, the soul’s purpose. The source of insight rather than information.'],
         ['Integration', 'Align conscious desire (Uhane) with subconscious programming (Unihipili) and take guidance from the Aumakua. Healing happens by clearing what the Unihipili holds.']
@@ -734,13 +1070,13 @@ window.LA_TRADITIONS = (function () {
         ['7 · PONO — effectiveness is the measure of truth', 'Use what works. If what you are doing is not effective, or you are not happy, change it. BE HEALED.']
       ] },
       { title: 'Practices — outside the seven', items: [
-        ['Ho’oponopono', 'The forgiveness practice: I am sorry, please forgive me, thank you, I love you — said to the self, the other and the whole. The manual treats it as a practice in its own right, not as one of the seven principles.'],
+        ['Ho’oponopono', 'The forgiveness practice: I am sorry, please forgive me, thank you, I love you — said to the self, the other and the whole. Tradition treats it as a practice in its own right, not as one of the seven principles.'],
         ['Aloha as a way of working', 'Huna responds to aloha; life energy flows best when focus and intention come from the heart.'],
-        ['The naming', 'The manual notes the controversy: some hold that these teachings were originally called Ho’omana (ho’o, to make, and mana, life force — chi, kundalini), meaning to empower.']
+        ['The naming', 'Tradition notes the controversy: some hold that these teachings were originally called Ho’omana (ho’o, to make, and mana, life force — chi, kundalini), meaning to empower.']
       ] },
-      { title: 'Why the manual pairs it with quantum energetics', items: [
+      { title: 'Why the tradition pairs it with quantum energetics', items: [
         ['Energy and consciousness', 'Both treat energy as fundamental and consciousness as the thing shaping its behaviour.'],
-        ['Interconnectedness', 'Everything is related; a tug on one string is felt on all the others — entanglement in the manual’s reading.'],
+        ['Interconnectedness', 'Everything is related; a tug on one string is felt on all the others — entanglement in the tradition’s reading.'],
         ['Influence of mind', 'Makia and the observer effect say the same thing in two languages: attention changes what is measured.']
       ] }
     ]
@@ -764,14 +1100,14 @@ window.LA_TRADITIONS = (function () {
       { title: 'The diagnostic layer', items: [
         ['Horary clock', 'Two-hour windows through the day, one per meridian. A symptom that peaks at 1–3am is Liver (Wood) before it is anything else.'],
         ['Body zones', 'Head, neck and shoulders — Wood. Chest and upper back — Fire. Belly — Earth. Skin and breath — Metal. Lower back and bone — Water.'],
-        ['Muscle association', 'Pectoralis major for Wood, subscapularis for Fire — the kinesiology set the manual uses to test the element.'],
+        ['Muscle association', 'Pectoralis major for Wood, subscapularis for Fire — the kinesiology set the tradition uses to test the element.'],
         ['Emotion and virtue', 'Each element carries an emotion and the virtue it becomes when balanced: anger into vision, joy into discernment, worry into care, grief into worth, fear into will.']
       ] }
     ]
   };
 
   const HERMETIC = {
-    intro: 'The seven principles, as the manual presents them — each paired with its reading in quantum energetics and the practical instruction that follows.',
+    intro: 'The seven principles, as the tradition presents them — each paired with its reading in quantum energetics and the practical instruction that follows.',
     principles: null
   };
 
@@ -790,7 +1126,7 @@ window.LA_TRADITIONS = (function () {
       ['How you know something', 'Huna: through relationship, forgiveness and lived practice. TCM: through signs — pulse, tongue, hour, emotion, tissue. Hermetic: through correspondence and analogy.'],
       ['Where the coach stands', 'Huna makes the coach a participant in an energetic exchange. TCM makes the coach a reader of signs. Hermetic makes the coach a user of law.'],
       ['The two sets of seven', 'Huna\u2019s seven principles are behavioural \u2014 how to be (aware, free, focused, here, loving, strong, healed). The seven hermetic principles are laws of causation \u2014 how things work (mentalism, correspondence, vibration, polarity, rhythm, cause and effect, gender). Same count, different job; they are often confused.'],
-      ['Evidence', 'TCM has centuries of clinical record and a defined exam. Huna has lineage and personal testimony. Hermeticism has internal coherence rather than measurement — which is exactly how the manual frames it, as a mirror and a method.']
+      ['Evidence', 'TCM has centuries of clinical record and a defined exam. Huna has lineage and personal testimony. Hermeticism has internal coherence rather than measurement — which is exactly how the tradition frames it, as a mirror and a method.']
     ],
     table: {
       head: ['', 'Huna', 'TCM', 'Hermetic'],
@@ -802,10 +1138,10 @@ window.LA_TRADITIONS = (function () {
         ['Failure mode', 'Spiritual bypassing', 'Treating the sign and missing the life', 'Believing the model instead of testing it']
       ]
     },
-    closing: 'They are not competing answers. TCM says where in the body to look, Huna says who in the person is speaking, and the hermetic principles say what kind of thing the pattern is. The manual uses all three in the same session, in that order.'
+    closing: 'They are not competing answers. TCM says where in the body to look, Huna says who in the person is speaking, and the hermetic principles say what kind of thing the pattern is. Tradition uses all three in the same session, in that order.'
   };
 
-  return { HUNA, TCM, HERMETIC, OVERVIEW };
+  return { HUNA, TCM, HERMETIC, VALUES, OVERVIEW };
 })();
 </script>
 <script>
@@ -867,6 +1203,7 @@ window.LA_TRADITIONS = (function () {
   function boot() {
     if ($('#hunaBody')) $('#hunaBody').innerHTML = outline(T.HUNA.intro, T.HUNA.sections);
     if ($('#tcmBody')) $('#tcmBody').innerHTML = outline(T.TCM.intro, T.TCM.sections);
+    if ($('#valuesBody')) $('#valuesBody').innerHTML = outline(T.VALUES.intro, T.VALUES.sections);
     if ($('#hermeticBody')) $('#hermeticBody').innerHTML = hermetic();
     if ($('#overviewBody')) $('#overviewBody').innerHTML = overview();
 
