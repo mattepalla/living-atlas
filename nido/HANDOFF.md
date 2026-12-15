@@ -3,10 +3,43 @@
 ## Live (GitHub Pages, repo `mattepalla/living-atlas`, branch `main`)
 
 - landing ................ https://mattepalla.github.io/living-atlas/nido/
-- door A ................. /nido/know/
-- door B ................. /nido/show/
-- atlas .................. /nido/atlas/   ← the link to send people
-- resources hub .......... /living-atlas/  (light watercolour set — untouched)
+- door A, i know ......... /nido/know/      the b65 arrival
+- door B, show me ........ /nido/show/      the six-panel deck
+- atlas .................. /nido/atlas/     forwarder → ../../Atlas_Map.html (keeps ?at= and #hash)
+- the Living Atlas ....... /Atlas_Map.html  **6.300**, the newest map and node pages
+- instrument pages ....... /Living_Atlas.html  the ten-page deck (v1, `e23c8b8`)
+- resources hub .......... /living-atlas/   (light watercolour set — untouched)
+
+## Which version is where (tied, 15 Dec 2026)
+
+The two doors open different animals, on purpose:
+
+| door | page | what it is |
+|---|---|---|
+| i Know What i'M lookiNg foR | `nido/know/index.html` | **b65** (`9a77bf5`): *Perfect.* types itself, *Welcome
+traveller.*, the line hinges over on its base (`scaleY(-1)`, `.flip.go` in `door.css`), the chips drop in,
+vertical **Nido de Dragón** + address settle last, contact sheet + web3forms underneath |
+| sHow Me ArouNd FiRsT | `nido/show/index.html` | **f1587f6**: six panels, one vertical deck — arrival, ripple,
+scan, shelves, nodes, the way out |
+
+Both doors live in the landing markup at the end of the scroll (`#know-text`, `#show-text`). The film needs
+**both** elements to exist or its `DOMContentLoaded` handler returns early and the landing is dead — that is
+exactly what happened when `#show-text` was deleted; it is back.
+
+Everything the doors point at is the newest build:
+
+- **Living Atlas** → `../../Atlas_Map.html` — map **6.300** (kit, one door `reindex()`, per-rule undo, zoom
+  speed, breath 0.10, badge `atlas 6.300 · the kit`). It reads `?at=<node title>` and `#<node id>`.
+- **Instruments / the pages** → `../../Living_Atlas.html` — the deck of the ten instrument pages, source of
+  truth `living-atlas/pages/*.html` + `assets/living-atlas.css`, built by `perl build.pl && python3 deck.py`.
+- **/nido/atlas/** — no longer a 5.828 copy. It is a six-line forwarder to `../../Atlas_Map.html`, carrying
+  `?at=` and the hash, so old links and the starter cards still land on the right node.
+  (`atlas_v5.828.html` is the last of the old atlas; it is not linked any more.)
+- The three starter cards on beat 4 still call `at(<title>)` → `Atlas_Map.html?at=<title>`.
+
+Rebuild order: page/CSS edits → `perl build.pl && python3 deck.py`, copy built pages into `site/`, then
+`git add && git commit && git push`. Pages serves the new copy in ~30–50 s and caches HTML ~10 min, so
+verify with `?q=$RANDOM` and a ⌘⇧R.
 
 Deploys are just `git add … && git commit && git push` from
 `DeepSeek/outputs/site`. Pages rebuilds in ~20–30s.
@@ -14,20 +47,13 @@ Cloudroom hosting (`room-cli deploy`) is unavailable: paid plans only.
 
 ## The two doors
 
-`know/index.html` — "I know what I'm looking for": Book a session · Nido de
-Dragón — the room · The Living Atlas · Continue (only if `nido.last` exists) ·
-None of these. Panels open inline; nothing is a dead end.
+`know/index.html` — **b65**, the arrival (see the table above). Six beats reachable by
+scroll or the buttons; ends on the four ways in. Book a session, the room, the
+atlas, the tour.
 
-`show/index.html` — "Show me around first", six beats:
-1. *the void* + `01 / 06` fade in, then **Perfect.** types itself with the typo
-   (`Perfetc` → rub back to `Perfe` → `Perfect.`), the r/f gap is applied from
-   the first keystroke; then *Welcome traveller.* fades.
-2. the invitation hinges down (rotateX 96°, back face hidden) and the four
-   options arrive 130ms apart, single label, 11px, hard left.
-3. sixty-second 4-4-4-4 ring + optional "what are you carrying" line (local only)
-4. three shelves → deep links into the atlas (`?at=<title>`)
-5. optional tap: curious / stuck / training
-6. convergence to the same four doors. Place name fades in last.
+`show/index.html` — the tour as a vertical deck: arrival → atlas intro → breath →
+three shelves → which sounds like you → closing, with the four chips repeated at
+the end.
 
 ## Facts block (fill when real)
 
