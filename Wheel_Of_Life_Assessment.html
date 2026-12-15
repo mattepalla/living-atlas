@@ -709,39 +709,28 @@ h2,.sec-head h2,.sec-head.big h2{font-size:clamp(24px,3vw,32px)}
 
 /* ── the pages of the atlas slide, and the ground drifts under them ──────
    the content is one <div id="page"> that travels; #paper is the sheet it
-   travels over, and the washes inside it are what move, so the ground can
-   shift without ever showing an edge.
+   travels over, and the washes inside it are what drift — sideways when a
+   page changes, up and down as you scroll — so the ground never sits still
+   and never shows an edge.
 
    forward: tab to the right → the page leaves left, the next comes from right.
    back:    tab to the left  → the page leaves right, the next comes from left. */
 
 html { overflow-x: hidden }          /* the travel must not open a scrollbar */
 #page { will-change: transform; backface-visibility: hidden }
+#paper .wash { transition: transform .62s cubic-bezier(.22,.61,.36,1); will-change: transform }
 
 @media (prefers-reduced-motion: no-preference) {
-  #page {
-    animation: page-in .54s cubic-bezier(.22,.61,.36,1) both;
-    animation-delay: 0s;
-  }
-  #paper .wash {
-    animation: ground-in .58s cubic-bezier(.22,.61,.36,1) both;
-  }
+  #page { animation: page-in .5s cubic-bezier(.22,.61,.36,1) both }
 
   html.back #page { animation-name: page-in-back }
-  html.back #paper .wash { animation-name: ground-in-back }
-
-  html.leaving #page { animation: page-out .3s cubic-bezier(.4,0,1,1) both }
+  html.leaving #page { animation: page-out .24s cubic-bezier(.4,0,1,1) both }
   html.leaving.back #page { animation-name: page-out-back }
-
-  html.leaving #paper .wash { transform: translate3d(-40px,10px,0) }
-  html.leaving.back #paper .wash { transform: translate3d(40px,10px,0) }
 
   @keyframes page-in      { from { transform: translate3d(100vw,0,0) } to { transform: none } }
   @keyframes page-in-back { from { transform: translate3d(-100vw,0,0) } to { transform: none } }
   @keyframes page-out      { from { transform: none } to { transform: translate3d(-100vw,0,0) } }
   @keyframes page-out-back { from { transform: none } to { transform: translate3d(100vw,0,0) } }
-  @keyframes ground-in      { from { transform: translate3d(40px,-10px,0) } to { transform: none } }
-  @keyframes ground-in-back { from { transform: translate3d(-40px,-10px,0) } to { transform: none } }
 }
 </style>
 <script>try{if(sessionStorage.getItem("atlasDir")==="back")document.documentElement.className+=" back"}catch(e){}</script>
@@ -1238,6 +1227,29 @@ window.LA_WHEEL = [
     return 1;                       // anything else reads as going forward
   }
 
+  /* the ground: washes drift sideways when a page changes, and up and down as
+     you scroll. one transform channel, so the two never fight. */
+  var washes = [].slice.call(document.querySelectorAll('#paper .wash'));
+  var sx = 0, sy = 0;
+  function paint() {
+    for (var i = 0; i < washes.length; i++) {
+      washes[i].style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
+    }
+  }
+  function scrollY() { return window.pageYOffset || document.documentElement.scrollTop || 0; }
+  function readScroll() {
+    sy = -Math.max(-46, Math.min(46, scrollY() * 0.06));
+  }
+  if (washes.length) {
+    var dir0 = cameBack ? -1 : 1;                 /* the ground comes in with the page */
+    sx = dir0 * 40; readScroll(); sy -= 12;
+    paint();
+    requestAnimationFrame(function () { sx = 0; readScroll(); paint(); });
+    addEventListener('scroll', function () {
+      readScroll(); paint();
+    }, { passive: true });
+  }
+
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
@@ -1255,7 +1267,9 @@ window.LA_WHEEL = [
     try { sessionStorage.setItem('atlasDir', dir < 0 ? 'back' : 'fwd'); } catch (err) {}
     root.classList.toggle('back', dir < 0);
     root.classList.add('leaving');
-    setTimeout(function () { location.href = url.href; }, 300);
+    sx = dir > 0 ? -40 : 40;                      /* the ground gives way first */
+    paint();
+    setTimeout(function () { location.href = url.href; }, 200);
   });
 })();
 </script>
