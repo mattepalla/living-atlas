@@ -135,7 +135,8 @@ body{padding:0;overflow:hidden;height:100%}
 .qpage .qtag em{display:inline-block}
 .qpage .qtag .mir{display:inline-block;transform:scaleX(-1)}
 .qpage[data-key="action"] .qtag em{transform:scale(-1,-1)}
-.qpage .qtag .s90{display:inline-block;font-style:normal;transform:rotate(110deg);margin:0 .2em;vertical-align:middle}
+.qpage .qtag .slot{display:inline-block;position:relative;width:.62em;height:1em;vertical-align:baseline}
+.qpage .qtag .slot i{position:absolute;left:50%;top:calc(50% + .2em);font-style:normal;line-height:1;transform:translate(-50%,-50%) rotate(90deg)}
 .qpage .qtag .dsp{letter-spacing:.07em}
 .qpage .qin{display:flex;flex-direction:column;gap:12px;margin-top:clamp(16px,4.5vh,44px)}
 .qpage #qIn,.qpage #qConfirm{text-align:center}
@@ -248,7 +249,7 @@ const askQ = [
     story: "… and as you pick up your banana phone to answer the call of your soul, you find yourself in strange lands. Lands of wonder and shadow. You haven’t been around these parts of the woods yet. You are standing at the deepest height you have ever felt.\n\nThe abyss devours the still and it calls the brave. There’s no way around it, only through it. You have two options at this moment, start your journey of adventure right now, or take a deep breath, exhale and dive deep." },
   { key: "action", step: "two \u2014 actions",   head: "How are you going about it?",           em: "You do you.",                    ph: "alone, with someone, slowly", confirm: "Beautiful.",
     story: "And so…\n\nYou take your lantern and put one foot in front of the other.\n\nWhat.\nAn.\nAdventure.\n\nAs you read these lines, and continue to breathe, the picture becomes clearer and brighter. You become more and more assured it’s your power, rising from the ground of your soul. It has waited long enough and it is done waiting. Since you are calm and collected already, there is no doubt in your mind that this journey is worth it. Breathe. The abyss is calling. You hear your name. The ground shifts." },
-  { key: "result", step: "three \u2014 results", head: "What are you set out to achieve?",      em: "Your <span class=\"s90\">s</span>oul&#39;<span class=\"s90\">s</span> <span class=\"dsp\">de<span class=\"s90\">s</span>ire</span>.",        ph: "what is different when it is done", confirm: "Wonderful.",
+  { key: "result", step: "three \u2014 results", head: "What are you set out to achieve?",      em: "Your <span class=\"slot\"><i>s</i></span>oul&#39;<span class=\"slot\"><i>s</i></span> <span class=\"dsp\">de<span class=\"slot\"><i>s</i></span>ire</span>.",        ph: "what is different when it is done", confirm: "Wonderful.",
     story: "There is darkness in front, and a faint golden glow somewhere on the other side. Every moment you stay put, the glow dims. You step into the dark. Of course you do. As you go through it, you grow stronger. With every step you take, the glow grows brighter. You were built for this. You hold everything you need inside you. Remember. Notice your breath. It is the key. The dark is the door. Listen. Breathe in. Walk through.\n\nYou’ve come prepared and you hold the map. You decide where it takes you. Why is it so important for you to do it now, you wonder? Feel the answer rise. You can see it clearly in your mind’s eye, you hear the song that’s calling you closer and closer, and you feel your body is warm and electric. It floods through your essence." }
 ];
 
