@@ -15,8 +15,13 @@
 /* the vertical deck: all six pages in one column, moved as one plane */
 html{overflow:hidden;height:100%}
 body{padding:0;overflow:hidden;height:100%}
+:root{--vh-page:100vh}
+@supports (height: 100svh){:root{--vh-page:100svh}}
 #deck{width:100%;display:flex;flex-direction:column;will-change:transform;transition:transform .62s cubic-bezier(.22,.61,.36,1)}
-#deck > .page{flex:0 0 100vh;height:100vh;padding:calc(clamp(20px,5vw,64px) + clamp(24px,5vh,56px)) clamp(20px,5vw,64px) clamp(20px,5vw,64px);display:flex;flex-direction:column;align-items:center}
+/* 100svh = the viewport with Safari's toolbars showing, so the bottom of every
+   page (the questions, the doors) is never parked behind the bar. 100vh stays
+   as the fallback for browsers that do not know svh. */
+#deck > .page{flex:0 0 var(--vh-page);height:var(--vh-page);padding:calc(clamp(20px,5vw,64px) + clamp(24px,5vh,56px)) clamp(20px,5vw,64px) clamp(20px,5vw,64px);padding:calc(clamp(20px,5vw,64px) + clamp(20px,4svh,48px)) clamp(20px,5vw,64px) clamp(18px,4svh,44px);display:flex;flex-direction:column;align-items:center}
 #deck > .page > .wrap{width:100%;max-width:760px}
 @media (prefers-reduced-motion:reduce){#deck{transition:none}}
 /* the big gradient: one tall sky behind everything, travelled at half the pages' speed.
@@ -285,14 +290,22 @@ const matchLex = (hay) => {
 
 /* the movement: one plane, every page already on it */
 let p1run = 0, leftFirst = false, p3run = 0, startP3 = null;
+function placeDeck(noAnim) {
+  // measure the real page, not 100vh: on Safari 100vh is taller than the screen
+  const ph = pages[0].getBoundingClientRect().height || innerHeight;
+  if (noAnim) { track.style.transition = "none"; sky.style.transition = "none"; }
+  track.style.transform = "translate3d(0,-" + ((step - 1) * ph) + "px,0)";
+  sky.style.transform = "translate3d(0,-" + ((step - 1) * ph / 2) + "px,0)";   // the sky travels half as far
+  if (noAnim) requestAnimationFrame(() => { track.style.transition = ""; sky.style.transition = ""; });
+}
+
 function beat(n) {
   n = Math.max(1, Math.min(7, n));
   const was = step;
   if (n === was) return;
   step = n;
   stepNo.textContent = String(n).padStart(2, "0") + " / 07";
-  track.style.transform = "translate3d(0,-" + ((n - 1) * 100) + "vh,0)";
-  sky.style.transform = "translate3d(0,-" + ((n - 1) * 50) + "vh,0)";   // the sky travels half as far
+  placeDeck(false);
   atlasbg.style.opacity = Math.min(1, (n - 1) / 6).toFixed(2);          // the atlas ground dissolves in, done by the gate
   const topbar = document.querySelector(".top");
   if (topbar && n !== 1) topbar.style.opacity = ".55";
@@ -746,7 +759,15 @@ function render(n) {
 }
 
 for (let n = 1; n <= 7; n++) render(n);
+// older Safari (< 15.4) has no svh: use the real innerHeight as the page height
+if (!(window.CSS && CSS.supports && CSS.supports("height", "100svh"))) {
+  const setVh = () => document.documentElement.style.setProperty("--vh-page", innerHeight + "px");
+  setVh();
+  addEventListener("resize", setVh);
+}
 beat(1);
+addEventListener("resize", () => placeDeck(true));
+addEventListener("orientationchange", () => setTimeout(() => placeDeck(true), 120));
 
 /* ---- pages 2-6 are connected again on this branch ---- */
 const WALK_ON = true;
