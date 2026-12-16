@@ -20,8 +20,8 @@ A person who writes their id to us can have their rows deleted.
 | `reason` `action` `result` | the three pooled answers as they stood at that moment |
 | `shown` | technique titles the visitor was given |
 | `choice` | `atlas` or `instruments` |
-| `eval` | the rule output: `{title, modality, rank, weight}` × ≤3 |
-| `rule` | ruleset version that produced `eval` (e.g. `eval-1.0`) |
+| `eval` | the rule output: `{title, modality, rank, weight}` × ≤3 (each pick also knows which answer fed it, `by`: 0 reason · 1 action · 2 result) |
+| `rule` | ruleset version that produced `eval` (e.g. `eval-1.1`) |
 
 Counters: `nido:uids` (distinct visitors), `nido:stats` (per kind), `nido:picks` (how often each technique
 was served), `nido:choices` (which door was taken).

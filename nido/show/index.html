@@ -112,13 +112,21 @@ body{padding:0;overflow:hidden;height:100%}
 .gate{font-family:"Open Sans",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif}
 .gate .welcome em{font-family:Burgundia,Georgia,serif}
 .gate .chips.round.pair{justify-content:center}
+.q3{display:flex;gap:26px;align-items:flex-start;width:100%;text-align:center}
+.qcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center}
+.qcol .echo{margin:0;font-size:clamp(12.5px,1.5vw,15px)}
+.qcol .ans{margin:5px 0 14px;font-size:clamp(12.5px,1.5vw,15px);opacity:.8}
+.qcol .gv-lab{display:block;margin:0 0 4px}
+.qcol .gv-h{margin:0;font-size:clamp(13.5px,1.7vw,17px);line-height:1.35}
+.qcol .do{font-size:clamp(11.5px,1.35vw,13.5px);line-height:1.4;opacity:.75;margin-top:5px}
+@media (max-width:719px){.q3{flex-direction:column;gap:16px}}
 .qpage .step{margin:0;text-align:center}
 .qpage .qhead{font-size:clamp(22px,3.6vw,34px);margin:0;text-align:center}
 .qpage .qtag{font-size:clamp(22px,3.6vw,34px);line-height:1.2;margin:clamp(5px,1.6vh,16px) 0 0;text-align:center}
 .qpage .qtag em{font-family:Burgundia,Georgia,serif}
 .qpage .qtag em{display:inline-block}
-.qpage[data-key="reason"] .qtag em{transform:scaleY(-1)}
-.qpage[data-key="action"] .qtag em{transform:scaleX(-1)}
+.qpage .qtag .mir{display:inline-block;transform:scaleX(-1)}
+.qpage[data-key="action"] .qtag em{transform:scaleY(-1)}
 .qpage .qin{display:flex;flex-direction:column;gap:12px;margin-top:clamp(16px,4.5vh,44px)}
 .qpage #qIn,.qpage #qConfirm{text-align:center}
 @media (max-height:800px){.qpage{gap:0 !important}.qpage{margin-top:clamp(10px,3.5vh,30px)}.qpage .story{font-size:13px;line-height:1.5;margin-bottom:clamp(14px,3.5vh,32px)}.qpage .qtag{margin-top:clamp(4px,1.2vh,10px)}.qpage .qin{margin-top:clamp(12px,3.5vh,30px)}}
@@ -226,7 +234,7 @@ const gifts = [
 ];
 
 const askQ = [
-  { key: "reason", step: "one \u2014 reasons",   head: "Why are you here?",                     em: "Blink it. Don&#39;t think it.", ph: "the reason, in a line", confirm: "That&#39;s right.",
+  { key: "reason", step: "one \u2014 reasons",   head: "Why are you here?",                     em: "Blink it. <span class=\"mir\">Don&#39;t think it.</span>", ph: "the reason, in a line", confirm: "That&#39;s right.",
     story: "… and as you pick up your banana phone to answer the call of your soul, you find yourself in strange lands. Lands of wonder and shadow. You haven’t been around these parts of the woods yet. You are standing at the deepest height you have ever felt.\n\nThe abyss devours the still and it calls the brave. There’s no way around it, only through it. You have two options at this moment, start your journey of adventure right now, or take a deep breath, exhale and dive deep." },
   { key: "action", step: "two \u2014 actions",   head: "How are you going about it?",           em: "You do you.",                    ph: "alone, with someone, slowly", confirm: "Beautiful.",
     story: "And so…\n\nYou take your lantern and put one foot in front of the other.\n\nWhat.\nAn.\nAdventure.\n\nAs you read these lines, and continue to breathe, the picture becomes clearer and brighter. You become more and more assured it’s your power, rising from the ground of your soul. It has waited long enough and it is done waiting. Since you are calm and collected already, there is no doubt in your mind that this journey is worth it. Breathe. The abyss is calling. You hear your name. The ground shifts." },
@@ -670,27 +678,31 @@ function render(n) {
   if (n === 7) {
     const esc = x => x.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const r = esc(get("reason", "")), a = esc(get("action", "")), g = esc(get("result", ""));
-    const echo = [[r, "came for"], [a, "going about it"], [g, "trusting in"]]
-      .filter(x => x[0]).map(x => `<p class="sub echo" style="opacity:.6"><b>${x[1]}</b> <em>${x[0]}</em></p>`).join("");
     const raw = { reason: get("reason", ""), action: get("action", ""), result: get("result", "") };
-    const pooled = (self.NidoEval ? NidoEval.evaluate(raw).picks.map(p => [p.title, p.modality, p.do])
-      : matchLex(words([raw.reason, raw.action, raw.result].join(" "))));
-    const picks = pooled.map(h => [h[1], h]);
-    pool({ kind: "readout", reason: raw.reason, action: raw.action, result: raw.result, shown: pooled.map(h => h[0]) });
+    const ev = self.NidoEval ? NidoEval.evaluate(raw)
+      : { picks: matchLex(words([raw.reason, raw.action, raw.result].join(" "))).map((h, i) => ({ rank: i + 1, title: h[0], modality: h[1], do: h[2], by: i })) };
+    const picks = ev.picks;
+    pool({ kind: "readout", reason: raw.reason, action: raw.action, result: raw.result, shown: picks.map(p => p.title) });
     const link = h => `<a href="${at(h[0])}" style="color:inherit;border-bottom:1px solid rgba(255,255,255,.35)">${esc(h[0])}</a>`;
+    const cols = [0, 1, 2].map(i => picks.find(p => p.by === i) || null);
     const doors = `<div class="chips round pair">
         <a class="chip in" id="gAtlas" href="${ATLAS}"><span>Atlas</span></a>
         <a class="chip in" id="gInstruments" href="${PAGES}"><span>Instruments</span></a>
       </div>`;
     root.innerHTML = `<div class="gate" style="display:flex;flex-direction:column;gap:18px">
       <p class="welcome">… Welcome home.<br><em>You Shining Wonders, You!</em></p>
-      ${echo || ""}
-      ${picks.length ? `
-        <div id="give">
-          ${picks.map(([lab, h]) => `<div class="gv">
-            <p class="sub gv-h"><span class="gv-lab">${esc(lab)}</span>${link(h)}</p>
-            <p class="do">${esc(h[2] || "")}</p></div>`).join("")}
-        </div>` : ""}
+      <div class="q3">
+        ${[["came for", r], ["going about it", a], ["trusting in", g]].map(([lab, ans], i) => {
+          const p = cols[i];
+          return `<div class="qcol">
+            <p class="sub echo"><b>${lab}</b></p>
+            <p class="ans">${ans ? `<em>${ans}</em>` : ""}</p>
+            ${p ? `<p class="gv-lab">${esc(p.modality)}</p>
+              <p class="gv-h">${link([p.title, p.modality, p.do])}</p>
+              <p class="do">${esc(p.do || "")}</p>` : ""}
+          </div>`;
+        }).join("")}
+      </div>
       ${doors}
     </div>`;
     root.querySelectorAll(".chip").forEach(el => {
