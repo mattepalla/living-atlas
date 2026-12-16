@@ -788,6 +788,7 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
   <section class="card">
     <div class="wb-bar">
       <input id="wbSearch" type="search" placeholder="Search a technique, a modality or a word from the steps…" autocomplete="off">
+      <div id="wbResults" hidden></div>
       <label class="wb-only"><input type="checkbox" id="wbOnlySteps"> with steps</label>
     </div>
     <div class="chips" id="wbMods"></div>
@@ -921,6 +922,19 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 .pcchart b{font-family:var(--serif,Georgia,serif);font-weight:500;font-size:15px;line-height:1.25;color:#f0e4c4}
 .pcchart span.cap{font-size:11.6px;line-height:1.45;color:rgba(233,224,205,.58)}
 @media (max-width:700px){.pcgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px;padding:6px 14px 20px}}
+
+/* ---------- search results (same behaviour as the atlas node search) ---------- */
+.wb-bar{position:relative}
+#wbResults{position:absolute;left:0;top:calc(100% + 6px);width:min(560px,100%);z-index:60;
+  background:#111923;border:1px solid rgba(240,216,144,.22);border-radius:12px;padding:5px;
+  box-shadow:0 22px 50px rgba(0,0,0,.65);max-height:min(62vh,420px);overflow:auto}
+#wbResults[hidden]{display:none}
+#wbResults > div{padding:8px 11px;border-radius:8px;cursor:pointer;font-size:13px;line-height:1.35;color:#f2ede2}
+#wbResults > div:hover{background:#1b2734}
+#wbResults > div.on{background:#1b2734}
+#wbResults small{color:#7d8fa1;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;margin-left:6px}
+#wbResults .snip{color:#7d8fa1;font-size:10.8px;line-height:1.45;margin-top:3px}
+#wbResults .none{padding:9px 11px;color:#7d8fa1;font-size:12px;cursor:default}
 </style>
 
 <script>
@@ -2260,14 +2274,11 @@ window.LA_FILL = {
   let query = '';
   let onlySteps = false;
 
-  const hit = t => !query || String(t || '').toLowerCase().indexOf(query) > -1;
   function matches(e) {
     if (onlySteps && !steps(e).length) return false;
-    if (!hit(e.name) && !hit(e.area) && !hit(e.what) && !hit(e.source)) {
-      const body = FIELDS.map(([k]) => FOUND(e, k)).join(' ') + ' ' + steps(e).join(' ');
-      if (!hit(body)) return false;
-    }
-    return true;
+    if (!query) return true;
+    const body = [e.name, e.area, e.what, e.source, FIELDS.map(([k]) => FOUND(e, k)).join(' '), steps(e).join(' ')].join(' ').toLowerCase();
+    return query.split(/\s+/).filter(Boolean).every(w => body.indexOf(w) > -1);
   }
 
   /* ------------------------------------------------------------ catalogue */
@@ -2505,10 +2516,100 @@ window.LA_FILL = {
         render();
       }));
     }
-    const search = $('#wbSearch');
-    if (search) search.addEventListener('input', () => { query = search.value.trim().toLowerCase(); render(); });
+    /* the search: same behaviour as the atlas node search — ranked matches in a
+       dropdown as you type, arrows to move, Enter opens, / focuses. The grid below
+       still filters by the same words. */
+    const search = $('#wbSearch'), results = $('#wbResults');
+    let hits = [], cursor = 0;
+    const hayOf = e => {
+      const body = FIELDS.map(([k]) => FOUND(e, k)).join(' ') + ' ' + steps(e).join(' ');
+      return (e.name + ' ' + e.area + ' ' + (e.what || '') + ' ' + (e.source || '') + ' ' + body).toLowerCase();
+    };
+    const snipOf = (e, terms) => {
+      const src = [FOUND(e, 'what'), steps(e).join(' '), FIELDS.map(([k]) => FOUND(e, k)).join(' '), e.source || ''].join(' ');
+      const low = src.toLowerCase();
+      for (const t of terms) {
+        const at = low.indexOf(t);
+        if (at > -1) {
+          const a = Math.max(0, at - 32), b = Math.min(src.length, at + 72);
+          return (a ? '…' : '') + src.slice(a, b).trim() + (b < src.length ? '…' : '');
+        }
+      }
+      return '';
+    };
+    function searchHits(q) {
+      const terms = [...new Set(String(q || '').toLowerCase().split(/[^a-z0-9']+/).filter(t => t.length >= 2))];
+      if (!terms.length) return [];
+      const qq = q.trim().toLowerCase();
+      return ALL.filter(e => (area === 'all' || e.area === area) && (!onlySteps || steps(e).length))
+        .map(e => {
+          const hay = hayOf(e);
+          if (!terms.every(t => hay.indexOf(t) > -1)) return null;
+          const name = e.name.toLowerCase();
+          let score = 0;
+          if (name === qq) score += 120;
+          else if (new RegExp('(^|[^a-z0-9])' + qq.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(name)) score += 60;
+          else if (name.indexOf(qq) > -1) score += 30;
+          if (name.indexOf(terms[0]) > -1) score += 10;
+          if (e.area === 'Protocols') score += 2;
+          return { e, score, len: e.name.length };
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.score - a.score || a.len - b.len || a.e.name.localeCompare(b.e.name))
+        .slice(0, 12);
+    }
+    function paintResults() {
+      if (!results) return;
+      const q = search ? search.value.trim() : '';
+      hits = searchHits(q);
+      cursor = 0;
+      if (!q) { results.hidden = true; results.innerHTML = ''; return; }
+      results.hidden = false;
+      if (!hits.length) { results.innerHTML = '<div class="none">Nothing matches that search.</div>'; return; }
+      const terms = [...new Set(q.toLowerCase().split(/[^a-z0-9']+/).filter(t => t.length >= 2))];
+      results.innerHTML = hits.map((h, i) => {
+        const snip = snipOf(h.e, terms);
+        return '<div data-i="' + i + '"' + (i === 0 ? ' class="on"' : '') + '>' + esc(h.e.name) + ' <small>' + esc(h.e.area) + '</small>'
+          + (snip ? '<div class="snip">' + esc(snip) + '</div>' : '') + '</div>';
+      }).join('');
+      results.querySelectorAll('[data-i]').forEach(d => d.addEventListener('click', () => {
+        open(hits[+d.dataset.i].e);
+        results.hidden = true;
+      }));
+    }
+    if (search) search.addEventListener('input', () => { query = search.value.trim().toLowerCase(); render(); paintResults(); });
+    if (search && results) {
+      search.addEventListener('keydown', ev => {
+        if (ev.key === 'Escape') { search.blur(); results.hidden = true; return; }
+        if ((ev.key === 'ArrowDown' || ev.key === 'ArrowUp') && hits.length) {
+          ev.preventDefault();
+          cursor = (cursor + (ev.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length;
+          [...results.children].forEach((d, i) => d.classList.toggle('on', i === cursor));
+          const on = results.children[cursor];
+          if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
+        }
+        if (ev.key === 'Enter' && hits[cursor]) {
+          ev.preventDefault();
+          open(hits[cursor].e);
+          results.hidden = true;
+          search.blur();
+        }
+      });
+      document.addEventListener('pointerdown', ev => {
+        if (results.hidden) return;
+        if (results.contains(ev.target) || ev.target === search) return;
+        results.hidden = true;
+      }, true);
+      search.addEventListener('blur', () => { setTimeout(() => { if (document.activeElement !== search) results.hidden = true; }, 140); });
+      document.addEventListener('keydown', ev => {
+        if (ev.key === '/' && document.activeElement !== search && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) {
+          ev.preventDefault();
+          search.focus();
+        }
+      });
+    }
     const only = $('#wbOnlySteps');
-    if (only) only.addEventListener('change', () => { onlySteps = only.checked; render(); });
+    if (only) only.addEventListener('change', () => { onlySteps = only.checked; render(); if (search && search.value.trim()) paintResults(); });
 
     render();
     renderOrder();
