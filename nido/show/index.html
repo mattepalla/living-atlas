@@ -53,14 +53,15 @@ body{padding:0;overflow:hidden;height:100%}
 #bg .w5{width:300px;height:300px;left:6%;top:46%;background:#7fb3a3}
 @media (prefers-reduced-motion:reduce){#bg .sky,#bg .atlas{transition:none}}
 #deck{position:relative;z-index:1;backface-visibility:hidden}
-/* the Nido door opens a round window on Panamá; the picture creeps in to Bocas del Toro */
-#panama{position:fixed;left:50%;top:50%;z-index:3;width:min(62vmin,520px);aspect-ratio:1;border-radius:50%;
-  overflow:hidden;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.88);
+/* the Nido door opens a round window under the two doors; the whole map fits inside it,
+   then it creeps in to Bocas del Toro */
+#panama{position:fixed;left:0;top:0;z-index:3;width:min(31vmin,260px);aspect-ratio:1;border-radius:50%;
+  overflow:hidden;pointer-events:none;opacity:0;transform:scale(.88);transform-origin:0 0;
   transition:opacity .55s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
-#panama.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#panama img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;
+#panama.on{opacity:1;transform:scale(1)}
+#panama img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%;
   transform-origin:0 0;transform:translate(0,0) scale(1);transition:transform .7s ease}
-#panama.on img{transform:translate(-6.7%,-72.2%) scale(3.4);transition:transform 9s linear}
+#panama.on img{transform:translate(-50%,-107.84%) scale(4);transition:transform 9s linear}
 @media (prefers-reduced-motion:reduce){#panama,#panama img{transition:none}}
 /* page 2's two doors: side by side, and twice the size */
 .chips.round.pair{flex-direction:row;gap:14px}
@@ -290,7 +291,15 @@ function render(n) {
     const nidoChip = root.querySelector("#next");
     nidoChip.onclick = () => beat(3);
     const panama = document.getElementById("panama");
-    const openPanama = () => { if (panama) panama.classList.add("on"); };
+    const openPanama = () => {
+      if (!panama) return;
+      const b = nidoChip.parentNode.getBoundingClientRect();     // the row of two doors
+      const size = Math.max(130, Math.min(innerWidth * 0.31, innerHeight * 0.31, 260, innerHeight - b.bottom - 30));
+      panama.style.width = panama.style.height = size + "px";
+      panama.style.left = b.left + "px";
+      panama.style.top = (b.bottom + 14) + "px";
+      panama.classList.add("on");
+    };
     const closePanama = () => { if (panama) panama.classList.remove("on"); };
     nidoChip.addEventListener("pointerenter", openPanama);
     nidoChip.addEventListener("pointerleave", closePanama);
