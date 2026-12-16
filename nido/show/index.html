@@ -759,17 +759,17 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
 </script>
 
 <!-- hand tool: ?move=1 (or #move) — click to pick, shift-click to group.
-     Drag or arrows move (shift = 10px); [ and ] (or the HUD buttons) change line-height for text blocks.
-     It only writes numbers into this browser's localStorage; the file is never touched. -->
+     Drag or arrows move (shift = 10px); [ ] line-height · , . letter-spacing · ; ' word-spacing
+     (or the HUD buttons). It only writes numbers into this browser's localStorage; the file is never touched. -->
 <script>
 (function(){
   if (!new URLSearchParams(location.search).has("move") && location.hash !== "#move") return;
   window.__moveMode = true;
-  const KEY = "nidoMoveV1", LKEY = "nidoLineV1";
+  const KEY = "nidoMoveV1", TKEY = "nidoTypoV2";
   const HAS_TR = !!(window.CSS && CSS.supports && CSS.supports("translate", "1px 1px"));
-  let saved = {}, lines = {};
+  let saved = {}, typo = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
-  try { lines = JSON.parse(localStorage.getItem(LKEY) || "{}") || {}; } catch (e) {}
+  try { typo = JSON.parse(localStorage.getItem(TKEY) || "{}") || {}; } catch (e) {}
   const pathOf = (el) => {
     const bits = [];
     while (el && el.nodeType === 1 && el !== document.body) {
@@ -789,76 +789,100 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
     }
     el.style.transform = (el.dataset.mvBase ? el.dataset.mvBase + " " : "") + (dx || dy ? "translate(" + dx + "px," + dy + "px)" : "");
   };
-  const ratioOf = (el) => {
+  const px = (v) => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
+  const read = (el) => {
     const cs = getComputedStyle(el);
-    const px = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) * 1.2);
-    return px / (parseFloat(cs.fontSize) || 16);
+    const fs = parseFloat(cs.fontSize) || 16;
+    return {
+      lh: (px(cs.lineHeight) || fs * 1.2) / fs,
+      ls: px(cs.letterSpacing),
+      ws: px(cs.wordSpacing)
+    };
   };
-  const setLh = (el, r) => {
-    const cs = getComputedStyle(el);
-    if (r === null) { el.style.lineHeight = ""; return; }
-    el.style.lineHeight = (r * (parseFloat(cs.fontSize) || 16)).toFixed(2) + "px";
+  const write = (el, o) => {
+    const fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+    if (o.lh !== null && o.lh !== undefined) el.style.lineHeight = (o.lh * fs).toFixed(2) + "px";
+    if (o.ls !== null && o.ls !== undefined) el.style.letterSpacing = o.ls.toFixed(2) + "px";
+    if (o.ws !== null && o.ws !== undefined) el.style.wordSpacing = o.ws.toFixed(2) + "px";
   };
-  const sel = new Map();                                // element -> [dx, dy, lhRatio|null]
+  const sel = new Map();                      // element -> {dx, dy, lh, ls, ws}
   Object.keys(saved).forEach(k => {
     let el = null; try { el = document.querySelector(k); } catch (e) {}
     if (el) apply(el, saved[k][0], saved[k][1]);
   });
-  Object.keys(lines).forEach(k => {
+  Object.keys(typo).forEach(k => {
     let el = null; try { el = document.querySelector(k); } catch (e) {}
-    if (el) setLh(el, lines[k]);
+    if (el) write(el, typo[k]);
   });
 
   const hud = document.createElement("div");
   hud.style.cssText = "position:fixed;top:12px;right:12px;z-index:99999;font:11px/1.55 ui-monospace,Menlo,monospace;"
     + "letter-spacing:.04em;background:rgba(0,0,0,.92);border:1px solid rgba(255,255,255,.3);color:#fff;"
-    + "padding:9px 11px;border-radius:6px;max-width:260px;cursor:default";
+    + "padding:9px 11px;border-radius:6px;max-width:280px;cursor:default";
   document.body.appendChild(hud);
   let mark = [];
   const unmark = () => { mark.forEach(el => { el.style.outline = ""; }); mark = []; };
   const remark = () => { unmark(); sel.forEach((o, el) => { el.style.outline = "2px dashed #f0b95a"; el.style.outlineOffset = "3px"; mark.push(el); }); };
   const saveIt = () => {
-    saved = {}; lines = {};
+    saved = {}; typo = {};
     sel.forEach((o, el) => {
       const p = pathOf(el);
-      if (o[0] || o[1]) saved[p] = [Math.round(o[0]), Math.round(o[1])];
-      if (o[2] !== null && o[2] !== undefined) lines[p] = +o[2].toFixed(3);
+      if (o.dx || o.dy) saved[p] = [Math.round(o.dx), Math.round(o.dy)];
+      const t = {};
+      if (o.lh != null) t.lh = +o.lh.toFixed(3);
+      if (o.ls != null) t.ls = +o.ls.toFixed(2);
+      if (o.ws != null) t.ws = +o.ws.toFixed(2);
+      if (Object.keys(t).length) typo[p] = t;
     });
-    try { localStorage.setItem(KEY, JSON.stringify(saved)); localStorage.setItem(LKEY, JSON.stringify(lines)); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); localStorage.setItem(TKEY, JSON.stringify(typo)); } catch (e) {}
     drawHud();
   };
-  const nudgeLh = (d) => {
+  const nudge = (which, d) => {
     sel.forEach((o, el) => {
-      if (o[2] === null || o[2] === undefined) o[2] = ratioOf(el);
-      o[2] = Math.max(0.6, Math.min(3, o[2] + d));
-      setLh(el, o[2]);
+      if (o[which] == null) o[which] = read(el)[which];
+      o[which] = +o[which] + d;
+      if (which === "lh") o[which] = Math.max(0.6, Math.min(3, o[which]));
+      if (which === "ls") o[which] = Math.max(-5, Math.min(40, o[which]));
+      if (which === "ws") o[which] = Math.max(-5, Math.min(60, o[which]));
+      write(el, {[which]: o[which]});
     });
     saveIt();
   };
+  const btn = (id, label) => "<span id='" + id + "' style='display:inline-block;background:rgba(255,255,255,.08);padding:2px 7px;margin:0 3px 3px 0;border-radius:4px;cursor:pointer'>" + label + "</span>";
   const drawHud = () => {
     const rows = [];
     sel.forEach((o, el) => {
-      const lh = (o[2] === null || o[2] === undefined) ? ratioOf(el) : o[2];
-      rows.push(el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + "  " + Math.round(o[0]) + ", " + Math.round(o[1])
-        + "  lh " + lh.toFixed(2));
+      const r = read(el);
+      rows.push(el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + " " + Math.round(o.dx) + "," + Math.round(o.dy)
+        + " lh " + (o.lh == null ? r.lh : o.lh).toFixed(2)
+        + " ls " + (o.ls == null ? r.ls : o.ls).toFixed(1)
+        + " ws " + (o.ws == null ? r.ws : o.ws).toFixed(1));
     });
     hud.innerHTML = "<b>move mode</b><br><span style='opacity:.55'>click: pick · shift-click: add/remove</span><br>"
-      + "<span style='opacity:.55'>drag or arrows (shift = 10px) · [ ] line-height</span>"
+      + "<span style='opacity:.55'>drag/arrows move (shift = 10px)</span><br>"
+      + "<span style='opacity:.55'>[ ] line-height · , . letter · ; ' word</span>"
       + (rows.length ? "<br><br>" + rows.join("<br>") + "<br><br>"
-          + "<span id='lhD' style='display:inline-block;background:rgba(255,255,255,.08);padding:3px 8px;border-radius:4px;cursor:pointer'>lh −</span> "
-          + "<span id='lhU' style='display:inline-block;background:rgba(255,255,255,.08);padding:3px 8px;border-radius:4px;cursor:pointer'>lh +</span>"
+          + btn("lhD", "lh −") + btn("lhU", "lh +") + "<br>"
+          + btn("lsD", "ls −") + btn("lsU", "ls +") + "<br>"
+          + btn("wsD", "ws −") + btn("wsU", "ws +")
         : "<br><br><span style='opacity:.45'>nothing selected</span>")
       + "<br><br><span id='mvCopy' style='display:inline-block;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:4px;cursor:pointer'>copy</span> "
       + "<span id='mvReset' style='display:inline-block;background:rgba(255,255,255,.08);padding:3px 8px;border-radius:4px;cursor:pointer;opacity:.75'>reset</span>";
-    const bd = hud.querySelector("#lhD"), bu = hud.querySelector("#lhU");
-    if (bd) { bd.onclick = () => nudgeLh(-0.02); bu.onclick = () => nudgeLh(0.02); }
+    if (rows.length) {
+      hud.querySelector("#lhD").onclick = () => nudge("lh", -0.02);
+      hud.querySelector("#lhU").onclick = () => nudge("lh", 0.02);
+      hud.querySelector("#lsD").onclick = () => nudge("ls", -0.25);
+      hud.querySelector("#lsU").onclick = () => nudge("ls", 0.25);
+      hud.querySelector("#wsD").onclick = () => nudge("ws", -0.5);
+      hud.querySelector("#wsU").onclick = () => nudge("ws", 0.5);
+    }
     hud.querySelector("#mvCopy").onclick = () => {
-      const txt = JSON.stringify({ move: saved, lineHeight: lines }, null, 1);
+      const txt = JSON.stringify({ move: saved, type: typo }, null, 1);
       if (navigator.clipboard) navigator.clipboard.writeText(txt);
       hud.querySelector("#mvCopy").textContent = "copied";
     };
     hud.querySelector("#mvReset").onclick = () => {
-      try { localStorage.removeItem(KEY); localStorage.removeItem(LKEY); } catch (e) {}
+      try { localStorage.removeItem(KEY); localStorage.removeItem(TKEY); localStorage.removeItem("nidoLineV1"); } catch (e) {}
       location.href = location.pathname + location.search;
     };
   };
@@ -866,22 +890,25 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
 
   const inHud = (el) => el && (el === hud || hud.contains(el));
   addEventListener("click", (e) => { if (!inHud(e.target)) { e.preventDefault(); e.stopPropagation(); } }, true);
+  const pick = (el) => {
+    if (!sel.has(el)) { sel.clear(); sel.set(el, {dx: 0, dy: 0, lh: null, ls: null, ws: null}); }
+  };
   const down = (e) => {
     if (inHud(e.target)) return;
     const el = e.target.closest ? e.target.closest("body *") : null;
     if (!el || el === document.body || el === document.documentElement) return;
     if (e.shiftKey) {
-      if (sel.has(el)) sel.delete(el); else sel.set(el, [0, 0, null]);
+      if (sel.has(el)) sel.delete(el); else sel.set(el, {dx: 0, dy: 0, lh: null, ls: null, ws: null});
       remark(); drawHud();
       e.preventDefault(); e.stopPropagation();
       return;
     }
-    if (!sel.has(el)) { sel.clear(); sel.set(el, [0, 0, null]); }
+    pick(el);
     remark(); drawHud();
     const sx = e.clientX, sy = e.clientY;
-    const base = new Map(); sel.forEach((o, n) => base.set(n, [o[0], o[1]]));
+    const base = new Map(); sel.forEach((o, n) => base.set(n, [o.dx, o.dy]));
     const move = (ev) => {
-      sel.forEach((o, n) => { o[0] = Math.round(base.get(n)[0] + ev.clientX - sx); o[1] = Math.round(base.get(n)[1] + ev.clientY - sy); apply(n, o[0], o[1]); });
+      sel.forEach((o, n) => { o.dx = Math.round(base.get(n)[0] + ev.clientX - sx); o.dy = Math.round(base.get(n)[1] + ev.clientY - sy); apply(n, o.dx, o.dy); });
       drawHud();
     };
     const up = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); saveIt(); };
@@ -893,21 +920,19 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
   addEventListener("keydown", (e) => {
     if (!sel.size) return;
     const big = e.shiftKey ? 10 : 1;
-    let d = null;
-    if (e.key === "ArrowLeft") d = [-big, 0];
-    else if (e.key === "ArrowRight") d = [big, 0];
-    else if (e.key === "ArrowUp") d = [0, -big];
-    else if (e.key === "ArrowDown") d = [0, big];
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") {
+      const dx = (e.key === "ArrowRight" ? big : e.key === "ArrowLeft" ? -big : 0);
+      const dy = (e.key === "ArrowDown" ? big : e.key === "ArrowUp" ? -big : 0);
+      sel.forEach((o, n) => { o.dx += dx; o.dy += dy; apply(n, o.dx, o.dy); });
+      saveIt();
+    } else if (e.key === "[") nudge("lh", e.shiftKey ? -0.1 : -0.02);
+    else if (e.key === "]") nudge("lh", e.shiftKey ? 0.1 : 0.02);
+    else if (e.key === ",") nudge("ls", e.shiftKey ? -1 : -0.25);
+    else if (e.key === ".") nudge("ls", e.shiftKey ? 1 : 0.25);
+    else if (e.key === ";") nudge("ws", e.shiftKey ? -2 : -0.5);
+    else if (e.key === "'") nudge("ws", e.shiftKey ? 2 : 0.5);
     else if (e.key === "Escape") { sel.clear(); unmark(); drawHud(); e.preventDefault(); e.stopPropagation(); return; }
-    else if (e.key === "[" || e.key === "]") {
-      const step = e.shiftKey ? 0.1 : 0.02;
-      nudgeLh(e.key === "[" ? -step : step);
-      e.preventDefault(); e.stopImmediatePropagation();
-      return;
-    }
-    if (!d) return;
-    sel.forEach((o, n) => { o[0] += d[0]; o[1] += d[1]; apply(n, o[0], o[1]); });
-    saveIt();
+    else return;
     e.preventDefault(); e.stopImmediatePropagation();
   }, true);
 })();
