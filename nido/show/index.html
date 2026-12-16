@@ -269,7 +269,10 @@ function render(n) {
       <p class="sub">What follows is The Living Atlas — and it all comes from tuning into frequencies. Wander in any order, observe what moves inside you, then leave when desired.</p>
       <p class="sub" style="opacity:.55">Nido de Dragón is the other half: the physical space, yet to be built, in Cerro Brujo, Bocas del Toro, Panamá. When it's ready, you will also find it here.</p>
       <p class="sub" style="opacity:.55">Shelves are still being filled, when you find one empty, trust that it's under way.</p>
-      <div class="row"><button class="btn" id="next">Nido</button><button class="btn ghost" id="toMap">Atlas</button></div>
+      <div class="chips round">
+        <a class="chip in" id="next"><span>Nido</span></a>
+        <a class="chip in" id="toMap"><span>Atlas</span></a>
+      </div>
     </div>`;
     root.querySelector("#next").onclick = () => beat(3);
     root.querySelector("#toMap").onclick = () => { location.href = MAP; };
