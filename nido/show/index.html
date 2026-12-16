@@ -173,6 +173,7 @@ body{padding:0;overflow:hidden;height:100%}
     <a href="tel:+36307471136">+36307471136</a>
   </div>
 </div>
+<script src="../eval.js"></script>
 <script>
 /* same facts block as the door — keep the two in step */
 const NIDO = { book: "", place: "", contact: "" };
@@ -182,6 +183,24 @@ const PAGES = "../../Living_Atlas.html";    // the newest instrument pages (the 
 const LSK = "nido.";
 const set = (k, v) => { try { localStorage.setItem(LSK + k, v); } catch (e) {} };
 const get = (k, d) => { try { return localStorage.getItem(LSK + k) || d; } catch (e) { return d; } };
+
+/* the answer pool: one visitor id, every field tied to it. Research only, never sold. */
+const uid = () => {
+  let u = get("uid", "");
+  if (!u) {
+    u = (self.crypto && crypto.randomUUID) ? crypto.randomUUID()
+      : "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    set("uid", u);
+  }
+  return u;
+};
+const pool = (o) => {
+  try {
+    const body = JSON.stringify(Object.assign({ uid: uid(), ts: new Date().toISOString(), path: location.pathname }, o));
+    if (navigator.sendBeacon) navigator.sendBeacon("/api/pool", new Blob([body], { type: "application/json" }));
+    else fetch("/api/pool", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
+  } catch (e) {}
+};
 
 /* deep links: the atlas reads ?at=<title> and opens that page */
 const at = t => ATLAS + "?at=" + encodeURIComponent(t);
@@ -571,6 +590,7 @@ function render(n) {
       carryIn.classList.add("sent");
       askEl.classList.add("sent");                    // the question leaves only "miracle"
       carryIn.blur();
+      pool({ kind: "miracle", answer: m, reason: get("reason", ""), action: get("action", ""), result: get("result", "") });
       let ok = true;
       try {
         const r = await fetch("https://api.web3forms.com/submit", {
@@ -620,6 +640,7 @@ function render(n) {
       inp.classList.add("sent");
       inp.blur();
       conf.classList.add("on");                       // the confirmation, same beat as the miracle line
+      pool({ kind: "answer", step: q.key, answer: m, reason: get("reason", ""), action: get("action", ""), result: get("result", "") });
       try {
         await fetch("https://api.web3forms.com/submit", {
           method: "POST",
@@ -646,8 +667,11 @@ function render(n) {
     const r = esc(get("reason", "")), a = esc(get("action", "")), g = esc(get("result", ""));
     const echo = [r && "you came for <b>" + r + "</b>", a && "you will go about it <b>" + a + "</b>", g && "hoping for <b>" + g + "</b>"]
       .filter(Boolean).join(" · ");
-    const pooled = matchLex(words([get("reason", ""), get("action", ""), get("result", "")].join(" ")));
+    const raw = { reason: get("reason", ""), action: get("action", ""), result: get("result", "") };
+    const pooled = (self.NidoEval ? NidoEval.evaluate(raw).picks.map(p => [p.title, p.modality, p.do])
+      : matchLex(words([raw.reason, raw.action, raw.result].join(" "))));
     const picks = pooled.map(h => [h[1], h]);
+    pool({ kind: "readout", reason: raw.reason, action: raw.action, result: raw.result, shown: pooled.map(h => h[0]) });
     const link = h => `<a href="${at(h[0])}" style="color:inherit;border-bottom:1px solid rgba(255,255,255,.35)">${esc(h[0])}</a>`;
     const doors = `<div class="chips round pair">
         <a class="chip in" id="gAtlas" href="${ATLAS}"><span>Atlas</span></a>
@@ -665,7 +689,11 @@ function render(n) {
       ${doors}
     </div>`;
     root.querySelectorAll(".chip").forEach(el => {
-      el.onclick = () => { set("picked", el.id === "gAtlas" ? "atlas" : "instruments"); };
+      el.onclick = () => {
+        const c = el.id === "gAtlas" ? "atlas" : "instruments";
+        set("picked", c);
+        pool({ kind: "choice", choice: c, reason: raw.reason, action: raw.action, result: raw.result, shown: pooled.map(h => h[0]) });
+      };
     });
   }
 }
