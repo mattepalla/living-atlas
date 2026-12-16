@@ -210,7 +210,8 @@ function render(n) {
               };
               const fade = (el, t) => {
                 if (!el) return;
-                setTimeout(() => { el.style.transition = "opacity .7s ease"; el.style.opacity = "0"; }, t);
+                setTimeout(() => { if (!alive() || step !== 1) return;      // only this run, and only on page 1
+                  el.style.transition = "opacity .7s ease"; el.style.opacity = "0"; }, t);
               };
               fire(false);
               fade(document.getElementById("invite"), 1300);   // with the ripple's own fade
