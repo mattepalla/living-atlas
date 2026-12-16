@@ -20,8 +20,9 @@ body{padding:0;overflow:hidden}
 @media (prefers-reduced-motion:reduce){#deck{transition:none}}
 /* the big gradient: one tall sky behind everything, travelled at half the pages' speed.
    it is clear behind page 1 (that page keeps its own black), turns black, climbs over 250vh —
-   half the six pages' travel — and lands in the dark paper of the Living Atlas, which fills
-   the whole window on page 6. */
+   half the six pages' travel — and lands in #080c11.
+   over it, the Living Atlas ground (the same layer the know door dissolves in on hover) is
+   dissolved in by the scroll: 0 on page 1, all of it by page 5. */
 #bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 #bg .sky{position:absolute;left:0;right:0;top:0;height:350vh;background-repeat:no-repeat;
   will-change:transform;transition:transform .62s cubic-bezier(.22,.61,.36,1);
@@ -29,9 +30,10 @@ body{padding:0;overflow:hidden}
       rgba(0,0,0,0) 0vh, rgba(0,0,0,0) 26vh,
       #000 52vh, #04080b 110vh, #0f1620 196vh, #080c11 250vh, #080c11 350vh);
 }
-/* the last viewport is the Living Atlas paper itself — same ground, same washes, same grain */
-#bg .lp{position:absolute;left:0;right:0;bottom:0;height:100vh;overflow:hidden;isolation:isolate;background-color:#080c11}
-#bg .lp::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.055;mix-blend-mode:multiply;
+/* the atlas ground itself — identical to the one on the know door */
+#bg .atlas{position:absolute;inset:0;overflow:hidden;isolation:isolate;background-color:#080c11;
+  opacity:0;transition:opacity .62s ease;will-change:opacity}
+#bg .atlas::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.055;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 #bg .lp-g{position:absolute;inset:0;transform:scale(1.24);transform-origin:50% 50%;
   background-color:#080c11;background-repeat:no-repeat;
@@ -48,7 +50,7 @@ body{padding:0;overflow:hidden}
 #bg .w3{width:560px;height:560px;left:38%;bottom:-260px;background:#0d3550}
 #bg .w4{width:360px;height:360px;right:8%;bottom:6%;background:#c2a06a}
 #bg .w5{width:300px;height:300px;left:6%;top:46%;background:#7fb3a3}
-@media (prefers-reduced-motion:reduce){#bg .sky{transition:none}}
+@media (prefers-reduced-motion:reduce){#bg .sky,#bg .atlas{transition:none}}
 #deck{position:relative;z-index:1}
 </style>
 </head>
@@ -57,7 +59,7 @@ body{padding:0;overflow:hidden}
   <span id="stepNo" style="position:absolute;left:50%;transform:translateX(-50%)">01 / 06</span>
 </div>
 
-<div id="bg" aria-hidden="true"><div class="sky"><div class="lp"><div class="lp-g"><div class="lp-w w1"></div><div class="lp-w w2"></div><div class="lp-w w3"></div><div class="lp-w w4"></div><div class="lp-w w5"></div></div></div></div></div>
+<div id="bg" aria-hidden="true"><div class="sky"></div><div class="atlas"><div class="lp-g"><div class="lp-w w1"></div><div class="lp-w w2"></div><div class="lp-w w3"></div><div class="lp-w w4"></div><div class="lp-w w5"></div></div></div></div>
 <div id="deck">
   <section class="page" data-n="1"><div class="wrap"><div class="root"></div></div></section>
   <section class="page" data-n="2"><div class="wrap"><div class="root"></div></div></section>
@@ -96,6 +98,7 @@ const at = t => ATLAS + "?at=" + encodeURIComponent(t);
 
 const track = document.getElementById("deck");
 const sky = document.querySelector("#bg .sky");
+const atlasbg = document.querySelector("#bg .atlas");
 const pages = [...track.querySelectorAll(".page")];
 const stepNo = document.getElementById("stepNo");
 let root = null, step = 1;
@@ -116,6 +119,7 @@ function beat(n) {
   stepNo.textContent = String(n).padStart(2, "0") + " / 06";
   track.style.transform = "translate3d(0,-" + ((n - 1) * 100) + "vh,0)";
   sky.style.transform = "translate3d(0,-" + ((n - 1) * 50) + "vh,0)";   // the sky travels half as far
+  atlasbg.style.opacity = Math.min(1, (n - 1) / 4).toFixed(2);          // the atlas ground dissolves in, done by page 5
   const topbar = document.querySelector(".top");
   if (topbar && n !== 1) topbar.style.opacity = ".55";
   try { history.replaceState(null, "", "?p=" + n); } catch (e) {}
