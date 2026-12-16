@@ -368,17 +368,19 @@ beat(1);
 const WALK_ON = true;
 
 /* ---- scroll is a way back: up one beat, and off the first beat to the void ---- */
-let scrollLock = 0, acc = 0, lastWheel = 0;
+let scrollLock = 0, acc = 0, lastWheel = 0, spent = false;
 addEventListener("wheel", e => {
   if (document.body.classList.contains("booking")) return;
   const t = Date.now();
-  if (t - lastWheel > 260) acc = 0;          // a trackpad sends many small steps: gather them
+  if (t - lastWheel > 260) { acc = 0; spent = false; }   // a fresh gesture, not the tail of the last one
   lastWheel = t;
+  if (spent) return;                          // one page per gesture: inertia never carries us on
   acc += e.deltaY;
   if (Math.abs(acc) < 40) return;
   const dir = acc < 0 ? -1 : 1;
   acc = 0;
   if (t < scrollLock) return;
+  spent = true;
   scrollLock = t + 800;
   if (dir < 0) {
     if (step > 1) beat(step - 1);
