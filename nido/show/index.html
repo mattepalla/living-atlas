@@ -167,8 +167,7 @@ const gifts = [
   { tag: "the breath",  t: "Four in, hold four",       d: "You already have it. It works in a queue, in a car, before a hard sentence. Nothing to install.", go: () => beat(3) },
   { tag: "the map",     t: "The whole shelf, open",    d: "Every tool page, every instrument \u2014 nothing locked, nothing behind a form. Wander it in any order.", go: () => location.href = MAP },
   { tag: "a human",     t: "Let one of us read it",    d: "You wrote a miracle down. Say what is actually happening and a person answers \u2014 not a bot, not a funnel.", go: () => document.body.classList.add("booking") },
-  { tag: "nido",        t: "A name on the first wall", d: "Nido de Drag\u00f3n is unbuilt, in Cerro Brujo, Panam\u00e1. The first names go on the wall when it stands.", go: () => location.href = "../" },
-  { tag: "nothing",     t: "Leave with nothing",       d: "No email, no follow-up, nothing remembered. The page stays here if you want it again.", go: () => beat(1) }
+  { tag: "nido",        t: "A name on the first wall", d: "Nido de Drag\u00f3n is unbuilt, in Cerro Brujo, Panam\u00e1. The first names go on the wall when it stands.", go: () => location.href = "../" }
 ];
 
 const askQ = [
@@ -563,7 +562,7 @@ function render(n) {
         ${gifts.map((q, i) => `<div class="card" data-i="${i}">
             <i>${q.tag}</i><b>${q.t}</b><p>${q.d}</p></div>`).join("")}
       </div>
-      <p class="sub" style="opacity:.5">Five doors and an exit. None of them ask for a name.</p>
+      <p class="sub" style="opacity:.5">Five doors. None of them ask for a name.</p>
     </div>`;
     root.querySelectorAll("[data-i]").forEach(el => {
       el.onclick = () => gifts[+el.getAttribute("data-i")].go();
