@@ -312,7 +312,9 @@ function render(n) {
       const p = peeks[key];
       if (!p || !p.circle) return;
       const b = p.chip.parentNode.getBoundingClientRect();       // the row of two doors
-      const size = Math.max(130, Math.min(innerWidth * 0.31, innerHeight * 0.31, 260, innerHeight - b.bottom - 30));
+      const pills = p.chip.parentNode.querySelectorAll(".chip");   // the two doors, edge to edge
+      const rw = pills[pills.length - 1].getBoundingClientRect().right - pills[0].getBoundingClientRect().left;
+      const size = Math.max(100, Math.min(rw * 2 / 3, innerWidth * 0.31, innerHeight * 0.31, 260, innerHeight - b.bottom - 30));
       [p.circle, p.rim].forEach(el => {
         if (!el) return;
         el.style.width = el.style.height = size + "px";
