@@ -120,7 +120,10 @@ body{padding:0;overflow:hidden;height:100%}
 .qcol .gv-h{margin:0;font-size:clamp(13.5px,1.7vw,17px);line-height:1.35}
 .qcol .do{font-size:clamp(11.5px,1.35vw,13.5px);line-height:1.4;opacity:.75;margin-top:5px}
 @media (max-width:719px){.q3{flex-direction:column;gap:16px}}
-.qpage .step{margin:0;text-align:center}
+.wrap.qfit{height:100%;display:flex;flex-direction:column}
+.wrap.qfit > .root{flex:1 1 auto;display:flex;flex-direction:column}
+.qpage{flex:1 1 auto;width:100%;max-width:760px}
+.qpage .step{margin:auto 0 0;text-align:center}
 .qpage .qhead{font-size:clamp(22px,3.6vw,34px);margin:0;text-align:center}
 .qpage .qtag{font-size:clamp(22px,3.6vw,34px);line-height:1.2;margin:clamp(5px,1.6vh,16px) 0 0;text-align:center}
 .qpage .qtag em{font-family:Burgundia,Georgia,serif}
@@ -628,6 +631,8 @@ function render(n) {
 
   if (n >= 4 && n <= 6) {
     const q = askQ[n - 4];
+    if (root.parentElement && root.parentElement.classList) root.parentElement.classList.add("qfit");
+    root.classList.add("qfit");
     root.innerHTML = `<div class="qpage" data-key="${q.key}" style="display:flex;flex-direction:column;gap:0">
       <p class="sub story">${q.story.replace(/\n\n/g, "<br><br>").replace(/\n/g, "<br>")}</p>
       <span class="step">${q.step}</span>
