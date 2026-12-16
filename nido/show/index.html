@@ -53,6 +53,16 @@ body{padding:0;overflow:hidden;height:100%}
 #bg .w5{width:300px;height:300px;left:6%;top:46%;background:#7fb3a3}
 @media (prefers-reduced-motion:reduce){#bg .sky,#bg .atlas{transition:none}}
 #deck{position:relative;z-index:1;backface-visibility:hidden}
+/* page 3: the question and its line — the line pulls in from both sides, the words go */
+#askWrap{margin-top:clamp(28px,7vh,72px);display:flex;flex-direction:column;gap:10px}
+#ask .q-rest{transition:opacity .9s ease}
+#ask.sent .q-rest{opacity:0}
+#carryBox{position:relative}
+#carry{border-bottom:none;transition:opacity .9s ease}
+#carry.sent{opacity:0}
+#carryLine{position:absolute;left:0;right:0;bottom:0;height:1px;display:block;background:rgba(255,255,255,.28);
+  transform:scaleX(1);transform-origin:50% 50%;transition:transform .7s cubic-bezier(.22,.61,.36,1),opacity .7s ease}
+#carryBox.sent #carryLine{transform:scaleX(0);opacity:0}
 /* page 3: the breath — a small circle, a gentle pulse, then 4-4-4-4 rounds */
 #ring{position:relative}
 #ring .word{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;
@@ -382,8 +392,10 @@ function render(n) {
       <h1 style="font-size:clamp(24px,4.4vw,40px)">Before the map,<br><em>light the lantern.</em></h1>
       <p class="sub">Four in, hold four, out four, hold four.<br>Three rounds.</p>
       <div class="breath" id="ring"></div>
-      <label class="sub" style="opacity:.6" for="carry">What's one thing you're carrying today?</label>
-      <input type="text" id="carry" autocomplete="off">
+      <div id="askWrap">
+        <label class="sub" id="ask" style="opacity:.6" for="carry"><span class="q-rest">What </span><span>miracle</span><span class="q-rest">s have you experienced today?</span></label>
+        <div id="carryBox"><input type="text" id="carry" autocomplete="off"><i id="carryLine"></i></div>
+      </div>
     </div>`;
 
     const ring = root.querySelector("#ring");
@@ -439,8 +451,33 @@ function render(n) {
     };
     if (step === 3) startP3();
     const carryIn = root.querySelector("#carry");
-    const saveCarry = () => { const v = carryIn.value.trim(); if (v) set("carry", v); };
-    if (carryIn) carryIn.addEventListener("blur", saveCarry);
+    const carryBox = root.querySelector("#carryBox");
+    const askEl = root.querySelector("#ask");
+    carryIn.addEventListener("keydown", async (e) => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      const m = carryIn.value.trim();
+      if (!m) return;
+      carryBox.classList.add("sent");                 // the line pulls in from both sides
+      carryIn.classList.add("sent");
+      askEl.classList.add("sent");                    // the question leaves only "miracle"
+      carryIn.blur();
+      let ok = true;
+      try {
+        const r = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({
+            access_key: "20b4b66c-9fb5-4381-a0e8-40f1d3e2af0e",   // same form as the contact sheet
+            subject: "nido — a miracle today",
+            from_name: "nido",
+            message: m
+          })
+        });
+        if (!r.ok) ok = false;
+      } catch (err) { ok = false; }
+      if (!ok) setTimeout(() => { location.href = "mailto:mattepalla@gmail.com?subject=" + encodeURIComponent("nido") + "&body=" + encodeURIComponent(m); }, 900);
+    });
   }
 
   if (n === 4) {
