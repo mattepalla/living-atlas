@@ -53,24 +53,26 @@ body{padding:0;overflow:hidden;height:100%}
 #bg .w5{width:300px;height:300px;left:6%;top:46%;background:#7fb3a3}
 @media (prefers-reduced-motion:reduce){#bg .sky,#bg .atlas{transition:none}}
 #deck{position:relative;z-index:1;backface-visibility:hidden}
-/* the Nido door opens a round window under the two doors; the whole map fits inside it,
-   then it creeps in to Bocas del Toro */
-#panama{position:fixed;left:0;top:0;z-index:3;width:min(31vmin,260px);aspect-ratio:1;border-radius:50%;
+/* the two doors open a round window under them (same circle, two pictures).
+   Nido: the whole map inside, creeping in to Bocas del Toro.
+   Atlas: the graph's outer ring pulls back until it is the circle itself. */
+.peek{position:fixed;left:0;top:0;z-index:0;width:min(31vmin,260px);aspect-ratio:1;border-radius:50%;
   overflow:hidden;pointer-events:none;opacity:0;transform:scale(.88);transform-origin:0 0;
-  z-index:0;
   transition:opacity .55s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
-#panama.on{opacity:1;transform:scale(1);transition:opacity 2s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
-#panama img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%;
-  transform-origin:0 0;transform:translate(-21%,-21%) scale(1.42);transition:transform .7s ease}
-#panama.on img{transform:translate(-100%,-186.76%) scale(6);transition:transform 9s linear}
-/* the rim is its own ring so the blend never touches the colour */
-#panamaRim{position:fixed;left:0;top:0;z-index:0;border:1px solid #7B506F;border-radius:50%;
+.peek.on{opacity:1;transform:scale(1);transition:opacity 2s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
+.peek img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%;
+  transform-origin:0 0;transition:transform .7s ease}
+.peek-rim{position:fixed;left:0;top:0;z-index:0;border:1px solid #7B506F;border-radius:50%;
   pointer-events:none;opacity:0;transform:scale(.88);transform-origin:0 0;
   transition:opacity .55s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
-#panamaRim.on{opacity:1;transform:scale(1);transition:opacity 2s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
-/* the last two seconds of the breath: the picture and the ring go together */
-#panama.fade,#panamaRim.fade{opacity:0;transition:opacity 2s ease}
-@media (prefers-reduced-motion:reduce){#panama,#panama img,#panamaRim{transition:none}}
+.peek-rim.on{opacity:1;transform:scale(1);transition:opacity 2s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
+/* the last two seconds: the picture and the ring go together */
+.peek.fade,.peek-rim.fade{opacity:0;transition:opacity 2s ease}
+#panama img{transform:translate(-21%,-21%) scale(1.42)}
+#panama.on img{transform:translate(-100%,-186.76%) scale(6);transition:transform 9s linear}
+#atlasPeek img{transform:translate(-273.23%,-273.23%) scale(6.4646)}
+#atlasPeek.on img{transform:translate(-30.81%,-30.81%) scale(1.6162);transition:transform 9s linear}
+@media (prefers-reduced-motion:reduce){.peek,.peek img,.peek-rim{transition:none}}
 /* page 2's two doors: side by side, and twice the size */
 .chips.round.pair{flex-direction:row;gap:14px}
 .chips.round.pair .chip{font-size:clamp(22px,3vw,25px);padding:10px 26px}
@@ -83,8 +85,10 @@ body{padding:0;overflow:hidden;height:100%}
 </div>
 
 <div id="bg" aria-hidden="true"><div class="sky"></div><div class="atlas"><div class="lp-g"><div class="lp-w w1"></div><div class="lp-w w2"></div><div class="lp-w w3"></div><div class="lp-w w4"></div><div class="lp-w w5"></div></div></div></div>
-<div id="panama" aria-hidden="true"><img src="panama.png?v=3" alt=""></div>
-<div id="panamaRim" aria-hidden="true"></div>
+<div id="panama" class="peek" aria-hidden="true"><img src="panama.png?v=3" alt=""></div>
+<div id="panamaRim" class="peek-rim" aria-hidden="true"></div>
+<div id="atlasPeek" class="peek" aria-hidden="true"><img src="atlas-nodes.png?v=1" alt=""></div>
+<div id="atlasRim" class="peek-rim" aria-hidden="true"></div>
 <div id="deck">
   <section class="page" data-n="1"><div class="wrap"><div class="root"></div></div></section>
   <section class="page" data-n="2"><div class="wrap"><div class="root"></div></div></section>
@@ -299,14 +303,17 @@ function render(n) {
     </div>`;
     const nidoChip = root.querySelector("#next");
     nidoChip.onclick = () => beat(3);
-    const panama = document.getElementById("panama");
-    const panamaRim = document.getElementById("panamaRim");
-    let panamaOut = 0;
-    const openPanama = () => {
-      if (!panama) return;
-      const b = nidoChip.parentNode.getBoundingClientRect();     // the row of two doors
+    const atlasChip = root.querySelector("#toMap");
+    const peeks = {
+      nido:  { circle: document.getElementById("panama"),    rim: document.getElementById("panamaRim"), chip: nidoChip,  timer: 0 },
+      atlas: { circle: document.getElementById("atlasPeek"), rim: document.getElementById("atlasRim"),  chip: atlasChip, timer: 0 }
+    };
+    const openPeek = (key) => {
+      const p = peeks[key];
+      if (!p || !p.circle) return;
+      const b = p.chip.parentNode.getBoundingClientRect();       // the row of two doors
       const size = Math.max(130, Math.min(innerWidth * 0.31, innerHeight * 0.31, 260, innerHeight - b.bottom - 30));
-      [panama, panamaRim].forEach(el => {
+      [p.circle, p.rim].forEach(el => {
         if (!el) return;
         el.style.width = el.style.height = size + "px";
         el.style.left = b.left + "px";
@@ -314,19 +321,25 @@ function render(n) {
         el.classList.remove("fade");
         el.classList.add("on");
       });
-      clearTimeout(panamaOut);
-      panamaOut = setTimeout(() => {                    // the zoom's last two seconds
-        [panama, panamaRim].forEach(el => el && el.classList.add("fade"));
+      clearTimeout(p.timer);
+      p.timer = setTimeout(() => {                               // the zoom's last two seconds
+        [p.circle, p.rim].forEach(el => el && el.classList.add("fade"));
       }, 7000);
     };
-    const closePanama = () => {
-      clearTimeout(panamaOut);
-      [panama, panamaRim].forEach(el => el && el.classList.remove("on", "fade"));
+    const closePeek = (key) => {
+      const p = peeks[key];
+      if (!p) return;
+      clearTimeout(p.timer);
+      [p.circle, p.rim].forEach(el => el && el.classList.remove("on", "fade"));
     };
-    nidoChip.addEventListener("pointerenter", openPanama);
-    nidoChip.addEventListener("pointerleave", closePanama);
-    nidoChip.addEventListener("focus", openPanama);
-    nidoChip.addEventListener("blur", closePanama);
+    ["nido", "atlas"].forEach(key => {
+      const chip = peeks[key].chip;
+      if (!chip) return;
+      chip.addEventListener("pointerenter", () => openPeek(key));
+      chip.addEventListener("pointerleave", () => closePeek(key));
+      chip.addEventListener("focus", () => openPeek(key));
+      chip.addEventListener("blur", () => closePeek(key));
+    });
     root.querySelector("#toMap").onclick = () => { location.href = MAP; };
   }
 
