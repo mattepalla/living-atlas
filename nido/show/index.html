@@ -116,6 +116,8 @@ body{padding:0;overflow:hidden;height:100%}
 .gate .welcome em{font-family:Burgundia,Georgia,serif}
 .gate .welcome{text-align:center}
 .gate .chips.round.pair{justify-content:center}
+.gate .chip{display:inline-flex;align-items:center;gap:8px}
+.gate .chip svg{width:15px;height:15px;flex:0 0 auto}
 .q3{display:flex;gap:26px;align-items:flex-start;width:100%;text-align:center;margin-top:clamp(20px,5vh,52px)}
 .qcol .arr{font-size:15px;line-height:1;opacity:.35;margin:8px 0 5px}
 .qcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center}
@@ -699,8 +701,8 @@ function render(n) {
     const link = h => `<a href="${at(h[0])}" style="color:inherit;border-bottom:1px solid rgba(255,255,255,.35)">${esc(h[0])}</a>`;
     const cols = [0, 1, 2].map(i => picks.find(p => p.by === i) || null);
     const doors = `<div class="chips round pair">
-        <a class="chip in" id="gAtlas" href="${ATLAS}"><span>Atlas</span></a>
-        <a class="chip in" id="gInstruments" href="${PAGES}"><span>Instruments</span></a>
+        <a class="chip in" id="gAtlas" href="${ATLAS}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.2"/><circle cx="15.4" cy="8.6" r="2" fill="#9fb8a0"/></svg><span>Atlas</span></a>
+        <a class="chip in" id="gInstruments" href="${PAGES}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.2"/><path d="M12 12l4.6-4.6" stroke="#e7c86a" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="1.5" fill="#e7c86a"/><path d="M12 3.5v2M20.5 12h-2M12 20.5v-2M3.5 12h2" stroke="currentColor" stroke-width="1.2"/></svg><span>Instruments</span></a>
       </div>`;
     if (root.parentElement && root.parentElement.classList) root.parentElement.classList.add("qfit");
     root.classList.add("qfit");
