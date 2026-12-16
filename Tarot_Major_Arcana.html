@@ -786,6 +786,7 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
   <div class="tabs" role="tablist" aria-label="Tarot">
     <button class="tab" role="tab" aria-selected="false" data-tab="library">Library</button>
     <button class="tab on" role="tab" aria-selected="true" data-tab="draw">Draw</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="pairs">Two cards</button>
   </div>
 
   <div class="deckbar" id="deckBar" role="group" aria-label="Deck">
@@ -794,6 +795,7 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
   </div>
 
   <div class="tabpane hidden" id="tab-library">
+    <div id="libRead" class="card hidden"></div>
     <section class="card">
       <div class="sec-head">
         <h2 style="margin:0">The cards</h2>
@@ -843,6 +845,22 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
       </div>
       <div class="table-scroll"><div id="table" class="table-area"></div></div>
       <div id="cardRead"></div>
+      <div id="matrix" class="hidden"></div>
+    </section>
+  </div>
+
+  <div class="tabpane hidden" id="tab-pairs">
+    <section class="card">
+      <div class="sec-head">
+        <h2 style="margin:0">Two cards, in relation</h2>
+        <span class="note">type a card, or two, to read what the book says of them together</span>
+      </div>
+      <div class="pairfind">
+        <input id="pairA" list="cardList" placeholder="first card — e.g. The Fool" autocomplete="off" aria-label="First card">
+        <input id="pairB" list="cardList" placeholder="second card — e.g. The World" autocomplete="off" aria-label="Second card">
+        <datalist id="cardList"></datalist>
+      </div>
+      <div id="pairOut" class="pairout"></div>
     </section>
   </div>
   <section class="card">
@@ -998,6 +1016,57 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
   #table .slot.crossed{pointer-events:none}
   #table .slot.crossed .flip{pointer-events:auto}
   @media (max-width:760px){.deckrail{margin:0}}
+
+  /* ── card info (library + draw) ── */
+  #libRead{margin-bottom:16px}
+  #libRead, #cardRead .info{min-width:0}
+  .info h3{margin:0 0 6px;font-family:var(--serif,Georgia,serif);font-size:20px;line-height:1.2}
+  .info .meta{margin:0 0 10px;font:11px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+  .info .kw{margin:7px 0 0;font-size:12.6px;line-height:1.55;color:var(--ink-soft)}
+  .info .kw b{font-weight:600;color:var(--ink)}
+  .info .bookkw{margin:10px 0 0;font-size:11.6px;line-height:1.65;color:var(--mut)}
+  .info .bookkw b{font-weight:600;color:var(--ink-soft)}
+  .libcard{display:flex;gap:18px;align-items:flex-start}
+  .libcard > img{width:132px;height:220px;object-fit:contain;border-radius:0;box-shadow:0 6px 16px rgba(0,0,0,.5);flex:0 0 auto}
+  .relchips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 0}
+  .relchips button{appearance:none;border:1px solid rgba(240,216,144,.22);background:rgba(255,255,255,.03);color:var(--ink-soft);
+    font:inherit;font-size:11px;letter-spacing:.04em;padding:5px 10px;border-radius:999px;cursor:pointer}
+  .relchips button:hover{border-color:rgba(240,216,144,.55);color:#f7e9bd}
+  .relchips button b{color:#e7c86a;font-weight:500;margin-right:5px}
+  @media (max-width:640px){.libcard{flex-direction:column}.libcard > img{width:96px;height:160px}}
+
+  /* ── the matrix (draw tab) ── */
+  #matrix{margin-top:18px;padding-top:16px;border-top:1px solid rgba(240,216,144,.12)}
+  #matrix h3{margin:0 0 4px;font-family:var(--serif,Georgia,serif);font-size:19px}
+  #matrix .subnote{margin:0 0 12px;font-size:12px;color:var(--mut)}
+  .mtxwrap{overflow-x:auto;margin:0 0 16px}
+  .mtx{border-collapse:separate;border-spacing:3px;font-size:10.5px}
+  .mtx th{font:10px ui-monospace,Menlo,monospace;letter-spacing:.04em;color:var(--mut);font-weight:400;padding:3px 5px;white-space:nowrap;max-width:92px;overflow:hidden;text-overflow:ellipsis}
+  .mtx th.rowh{text-align:right}
+  .mtx td{padding:5px 6px;border-radius:6px;background:rgba(255,255,255,.035);border:1px solid rgba(240,216,144,.10);color:var(--ink-soft);text-align:center;white-space:nowrap}
+  .mtx td.self{background:rgba(231,200,106,.10);border-color:rgba(231,200,106,.3);color:#f7e9bd}
+  .mtx td.hit{background:rgba(231,200,106,.12);border-color:rgba(231,200,106,.38);color:#f7e9bd}
+  .mtx td.dim{opacity:.35}
+  .mtxlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:10.5px;color:var(--mut);margin:0 0 14px}
+  .sitcard{padding:10px 12px;border-radius:11px;border:1px solid rgba(240,216,144,.12);background:rgba(255,255,255,.025);margin:0 0 8px}
+  .sitcard .pos{font:10px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(240,216,144,.65)}
+  .sitcard b{display:block;font-family:var(--serif,Georgia,serif);font-weight:500;font-size:15px;color:var(--ink);margin:2px 0 3px}
+  .sitcard span{font-size:12.2px;line-height:1.5;color:var(--ink-soft)}
+  .relblock{padding:11px 13px;border-radius:11px;border:1px solid rgba(240,216,144,.16);background:linear-gradient(180deg,rgba(240,216,144,.05),rgba(255,255,255,.02));margin:0 0 9px}
+  .relblock h4{margin:0 0 5px;font-family:var(--serif,Georgia,serif);font-weight:500;font-size:14.5px;color:var(--ink)}
+  .relblock .lab{display:block;font:10px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(231,200,106,.75);margin:7px 0 2px}
+  .relblock p{margin:0;font-size:12.6px;line-height:1.55;color:var(--ink-soft)}
+  .relblock p.gen{color:var(--mut)}
+
+  /* ── Two cards tab ── */
+  .pairfind{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+  .pairfind input{flex:1 1 220px;min-width:0;padding:11px 13px;border-radius:11px;border:1px solid var(--line);
+    background:rgba(255,255,255,.04);color:var(--ink);font:inherit;font-size:14px}
+  .pairfind input:focus{outline:none;border-color:rgba(240,216,144,.45);box-shadow:0 0 0 3px rgba(231,200,106,.12)}
+  .pairout .hint{font-size:12.4px;color:var(--mut);line-height:1.6}
+  .pairopts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .pairopts button{appearance:none;border:1px solid rgba(240,216,144,.18);background:rgba(255,255,255,.03);color:var(--ink-soft);font:inherit;font-size:11.5px;padding:5px 10px;border-radius:999px;cursor:pointer}
+  .pairopts button:hover{border-color:rgba(240,216,144,.5);color:#f7e9bd}
 </style>
 
 <script>
@@ -1127,6 +1196,1256 @@ MAJOR.forEach(([f,n,r]) => ALL.push({ file: f, name: n, reading: r, suit: 'major
 Object.entries(SUITS).forEach(([key, s]) => s.cards.forEach(([f, n, r]) => {
   ALL.push({ file: key + '-' + f, name: n, reading: r, suit: key });
 }));
+const TAROT_KB = {
+ "info": {
+  "The Fool": {
+   "el": "Air",
+   "astro": "Uranus",
+   "up": "New beginnings, innocence, spontaneity, free spirit",
+   "rev": "Recklessness, fear, risk-taking, holding back",
+   "kw": [
+    "Freedom",
+    "Energy",
+    "Travel",
+    "Seeking",
+    "Origin",
+    "Wandering",
+    "Essence",
+    "Liberating Force",
+    "The Irrational",
+    "Chaos",
+    "Flight",
+    "Madness"
+   ]
+  },
+  "The Magician": {
+   "el": "Air",
+   "astro": "Mercury",
+   "up": "Manifestation, resourcefulness, power, inspired action",
+   "rev": "Manipulation, poor planning, untapped talents",
+   "kw": [
+    "Shrewdness",
+    "Initiation",
+    "Beginning",
+    "Need for Aid",
+    "Dexterity",
+    "Youth",
+    "Potentiality",
+    "Gives Something Concrete Expression",
+    "Disciple",
+    "Malice",
+    "Verve",
+    "Talent",
+    "Trickster (sacred)"
+   ]
+  },
+  "The High Priestess": {
+   "el": "Water",
+   "astro": "Moon",
+   "up": "Intuition, sacred knowledge, divine feminine, the subconscious",
+   "rev": "Secrets, disconnected from intuition, withdrawal",
+   "kw": [
+    "Faith",
+    "Knowledge",
+    "Patience",
+    "Sanctuary",
+    "Fidelity",
+    "Purity",
+    "Solitude",
+    "Silence",
+    "Severity",
+    "Matriarchy",
+    "Rigor",
+    "Gestation",
+    "Virginity",
+    "Cold",
+    "Resignation"
+   ]
+  },
+  "The Empress": {
+   "el": "Earth",
+   "astro": "Venus",
+   "up": "Femininity, beauty, nature, nurturing, abundance",
+   "rev": "Creative block, dependence, emptiness",
+   "kw": [
+    "Fertility",
+    "Creativity",
+    "Seduction",
+    "Desire",
+    "Power",
+    "Feelings",
+    "Enthusiasm",
+    "Nature",
+    "Elegance",
+    "Abundance",
+    "Harvest",
+    "Beauty",
+    "Hatching",
+    "Adolescence"
+   ]
+  },
+  "The Emperor": {
+   "el": "Fire",
+   "astro": "Aries",
+   "up": "Authority, structure, control, fatherhood, stability",
+   "rev": "Tyranny, rigidity, coldness, domination",
+   "kw": [
+    "Stability",
+    "Domination",
+    "Power",
+    "Responsibility",
+    "Rationalism",
+    "Support",
+    "Government",
+    "Matter",
+    "Solidity",
+    "Leader",
+    "Balance",
+    "Order",
+    "Power",
+    "Father"
+   ]
+  },
+  "The Hierophant": {
+   "el": "Earth",
+   "astro": "Taurus",
+   "up": "Spiritual wisdom, tradition, conformity, morality",
+   "rev": "Rebellion, subversiveness, new approaches",
+   "kw": [
+    "Wisdom",
+    "Ideal",
+    "Communication",
+    "Teaching",
+    "Vertically",
+    "Plan",
+    "Mediator",
+    "Faith",
+    "Guide",
+    "Example",
+    "To Marry",
+    "Spiritual Power",
+    "Saintliness Like The High Priestess, The Pope's"
+   ]
+  },
+  "The Lovers": {
+   "el": "Air",
+   "astro": "Gemini",
+   "up": "Love, harmony, relationships, values alignment, choices",
+   "rev": "Self-love, disharmony, imbalance, misalignment",
+   "kw": [
+    "Eros",
+    "Heart",
+    "Choice",
+    "Emotional Domain",
+    "Conflict",
+    "Ambiguity",
+    "Trio",
+    "Social Life",
+    "Community",
+    "Siblings",
+    "Doing What You Love"
+   ]
+  },
+  "The Chariot": {
+   "el": "Water",
+   "astro": "Cancer",
+   "up": "Control, willpower, success, determination, action",
+   "rev": "Self-discipline, opposition, lack of direction",
+   "kw": [
+    "Action",
+    "Lover",
+    "Prince",
+    "Triumph",
+    "Ease",
+    "To Fertilize",
+    "To Colonize",
+    "To Travel",
+    "To Dominate",
+    "Noninterventionism",
+    "Warrior",
+    "Eternity"
+   ]
+  },
+  "Strength": {
+   "el": "Fire",
+   "astro": "Leo",
+   "up": "Strength, courage, persuasion, influence, compassion",
+   "rev": "Inner strength, self-doubt, low energy, raw emotion",
+   "kw": [
+    "Animal Nature",
+    "Wild Beast",
+    "Creativity",
+    "Depth",
+    "Voice",
+    "Puberty",
+    "To Speak",
+    "To Stop Speaking",
+    "Rebirth",
+    "Force",
+    "Beginning",
+    "To Communicate",
+    "To Feel Strength"
+   ]
+  },
+  "The Hermit": {
+   "el": "Earth",
+   "astro": "Virgo",
+   "up": "Soul-searching, introspection, being alone, inner guidance",
+   "rev": "Isolation, loneliness, withdrawal, lost",
+   "kw": [
+    "Solitude",
+    "Wisdom",
+    "Letting Go",
+    "Therapy",
+    "Crisis",
+    "Experience",
+    "Poverty",
+    "Shedding Light",
+    "Ascetic",
+    "Very Old Age",
+    "Walking Backward",
+    "Cold",
+    "Receptive",
+    "Ancient",
+    "Silence"
+   ]
+  },
+  "Wheel of Fortune": {
+   "el": "Fire",
+   "astro": "Jupiter",
+   "up": "Good luck, karma, life cycles, destiny, turning point",
+   "rev": "Bad luck, resistance to change, breaking cycles",
+   "kw": [
+    "Fortune",
+    "Block",
+    "Renewal",
+    "Enigma",
+    "Solution",
+    "Cycle",
+    "Impermanence",
+    "Change",
+    "Eternal Return",
+    "Beginning and End",
+    "Body-Heart-Mind",
+    "Fate",
+    "To Revolve"
+   ]
+  },
+  "Justice": {
+   "el": "Air",
+   "astro": "Libra",
+   "up": "Justice, fairness, truth, cause and effect, law",
+   "rev": "Unfairness, lack of accountability, dishonesty",
+   "kw": [
+    "Woman",
+    "Maternity",
+    "Sovereign",
+    "Balance",
+    "Court",
+    "Completion",
+    "Taking a Stand",
+    "Valor",
+    "Judging",
+    "Perfection",
+    "Presence",
+    "Conning",
+    "Authorizing",
+    "Forbidding",
+    "Balancing Finally"
+   ]
+  },
+  "The Hanged Man": {
+   "el": "Water",
+   "astro": "Neptune",
+   "up": "Pause, surrender, letting go, new perspectives",
+   "rev": "Delays, resistance, stalling, indecision",
+   "kw": [
+    "Sacrifice",
+    "Halt",
+    "Not Choosing",
+    "Gestation",
+    "Fetus",
+    "Meditation",
+    "Gift of the Self",
+    "Depth",
+    "Upside Down",
+    "To Wait",
+    "Delay",
+    "Suspension",
+    "Rest"
+   ]
+  },
+  "Death": {
+   "el": "Water",
+   "astro": "Scorpio",
+   "up": "Endings, change, transformation, transition",
+   "rev": "Resistance to change, personal transformation, inner purging",
+   "kw": [
+    "Change",
+    "Mutation",
+    "Revolution",
+    "Anger",
+    "Transformation",
+    "Cleansing",
+    "Harvest",
+    "Skeleton",
+    "To Cut",
+    "Advance",
+    "To Eliminate",
+    "To Destroy",
+    "Rapidity"
+   ]
+  },
+  "Temperance": {
+   "el": "Fire",
+   "astro": "Sagittarius",
+   "up": "Balance, moderation, patience, purpose",
+   "rev": "Imbalance, excess, self-healing, realignment",
+   "kw": [
+    "Guardian Angel",
+    "Measure",
+    "Blend",
+    "To Circulate",
+    "Harmony",
+    "To Heal",
+    "To Protect",
+    "Benevolence",
+    "Prudence",
+    "To Moderate",
+    "Health",
+    "Even-Tempered"
+   ]
+  },
+  "The Devil": {
+   "el": "Earth",
+   "astro": "Capricorn",
+   "up": "Shadow self, attachment, addiction, restriction",
+   "rev": "Releasing limiting beliefs, exploring dark thoughts, detachment",
+   "kw": [
+    "Temptation",
+    "Passion",
+    "Attachments",
+    "Sequence",
+    "Depth",
+    "Darkness",
+    "Fear",
+    "Taboo",
+    "Subconscious",
+    "Sexuality",
+    "Impulses",
+    "Creativity"
+   ]
+  },
+  "The Tower": {
+   "el": "Fire",
+   "astro": "Mars",
+   "up": "Sudden change, upheaval, chaos, revelation, awakening",
+   "rev": "Personal transformation, fear of change, averting disaster",
+   "kw": [
+    "Temple",
+    "Construction",
+    "Joy",
+    "Overflowing",
+    "Shock",
+    "Expression",
+    "Celebration",
+    "Dancing",
+    "To Uncork",
+    "Opening",
+    "Moving House",
+    "Exploding"
+   ]
+  },
+  "The Star": {
+   "el": "Air",
+   "astro": "Aquarius",
+   "up": "Hope, faith, purpose, renewal, spirituality",
+   "rev": "Lack of faith, despair, self-trust, disconnection",
+   "kw": [
+    "Chance",
+    "To Feed",
+    "To Sanctify",
+    "To Kneel",
+    "Fertility",
+    "Talent",
+    "Inspiration",
+    "Femininity",
+    "Song",
+    "Stellar",
+    "Cosmic",
+    "Ecology",
+    "Irrigate",
+    "Finding One's Place",
+    "Star The Star"
+   ]
+  },
+  "The Moon": {
+   "el": "Water",
+   "astro": "Pisces",
+   "up": "Illusion, fear, anxiety, subconscious, intuition",
+   "rev": "Release of fear, repressed emotion, inner confusion",
+   "kw": [
+    "Night",
+    "Intuition",
+    "Feminine",
+    "Cosmic Mother",
+    "Dream",
+    "Receptivity",
+    "To Reflect",
+    "Mystery",
+    "Attraction",
+    "Imagination",
+    "Magnetic",
+    "Gestation",
+    "Madness",
+    "Poetry",
+    "Uncertainty",
+    "Phases"
+   ]
+  },
+  "The Sun": {
+   "el": "Fire",
+   "astro": "Sun",
+   "up": "Positivity, fun, warmth, success, vitality",
+   "rev": "Inner child, feeling down, overly optimistic",
+   "kw": [
+    "Heat",
+    "Love",
+    "New Life",
+    "Construction",
+    "Passage",
+    "Awareness",
+    "Cosmic Father",
+    "Twinship",
+    "To Radiate",
+    "To Cross",
+    "Childhood",
+    "Success",
+    "Evolution"
+   ]
+  },
+  "Judgement": {
+   "el": "Fire",
+   "astro": "Pluto",
+   "up": "Judgement, rebirth, inner calling, absolution",
+   "rev": "Self-doubt, inner critic, ignoring the call",
+   "kw": [
+    "Vocation",
+    "Call",
+    "Birth",
+    "Renaissance",
+    "Consciousness",
+    "Work",
+    "Union",
+    "Family",
+    "Transcendence",
+    "To Emerge",
+    "Music",
+    "To Prompt"
+   ]
+  },
+  "The World": {
+   "el": "Earth",
+   "astro": "Saturn",
+   "up": "Completion, integration, accomplishment, travel",
+   "rev": "Seeking personal closure, short-cuts, delays",
+   "kw": [
+    "Realization",
+    "Soul",
+    "World",
+    "Fullness",
+    "Success",
+    "Heroism",
+    "Genius",
+    "Holiness",
+    "To Dance",
+    "Ecstasy",
+    "Universal",
+    "Fulfillment",
+    "Totality"
+   ]
+  },
+  "Ace of Wands": {
+   "el": "Fire",
+   "up": "Inspiration, new opportunities, growth, potential"
+  },
+  "Two of Wands": {
+   "el": "Fire",
+   "up": "Future planning, progress, decisions, discovery"
+  },
+  "Three of Wands": {
+   "el": "Fire",
+   "up": "Progress, expansion, foresight, overseas opportunities"
+  },
+  "Four of Wands": {
+   "el": "Fire",
+   "up": "Celebration, joy, harmony, relaxation, homecoming"
+  },
+  "Five of Wands": {
+   "el": "Fire",
+   "up": "Disagreements, competition, tension, conflict"
+  },
+  "Six of Wands": {
+   "el": "Fire",
+   "up": "Public recognition, victory, progress, self-confidence"
+  },
+  "Seven of Wands": {
+   "el": "Fire",
+   "up": "Challenge, competition, protection, perseverance"
+  },
+  "Eight of Wands": {
+   "el": "Fire",
+   "up": "Speed, action, air travel, movement, swift change"
+  },
+  "Nine of Wands": {
+   "el": "Fire",
+   "up": "Resilience, courage, persistence, test of faith"
+  },
+  "Ten of Wands": {
+   "el": "Fire",
+   "up": "Burden, extra responsibility, hard work, completion"
+  },
+  "Page of Wands": {
+   "el": "Fire",
+   "up": "Inspiration, ideas, discovery, limitless potential"
+  },
+  "Knight of Wands": {
+   "el": "Fire",
+   "up": "Energy, passion, inspired action, adventure"
+  },
+  "Queen of Wands": {
+   "el": "Fire",
+   "up": "Courage, confidence, independence, social butterfly"
+  },
+  "King of Wands": {
+   "el": "Fire",
+   "up": "Natural-born leader, vision, entrepreneur, honour"
+  },
+  "Ace of Cups": {
+   "el": "Water",
+   "up": "Love, new relationships, compassion, creativity"
+  },
+  "Two of Cups": {
+   "el": "Water",
+   "up": "Unified love, partnership, mutual attraction"
+  },
+  "Three of Cups": {
+   "el": "Water",
+   "up": "Celebration, friendship, creativity, collaborations"
+  },
+  "Four of Cups": {
+   "el": "Water",
+   "up": "Meditation, contemplation, apathy, reevaluation"
+  },
+  "Five of Cups": {
+   "el": "Water",
+   "up": "Regret, failure, disappointment, pessimism"
+  },
+  "Six of Cups": {
+   "el": "Water",
+   "up": "Revisiting the past, childhood memories, innocence"
+  },
+  "Seven of Cups": {
+   "el": "Water",
+   "up": "Opportunities, choices, wishful thinking, illusion"
+  },
+  "Eight of Cups": {
+   "el": "Water",
+   "up": "Disappointment, abandonment, withdrawal, escapism"
+  },
+  "Nine of Cups": {
+   "el": "Water",
+   "up": "Contentment, satisfaction, gratitude, wish come true"
+  },
+  "Ten of Cups": {
+   "el": "Water",
+   "up": "Divine love, blissful relationships, harmony, alignment"
+  },
+  "Page of Cups": {
+   "el": "Water",
+   "up": "Creative opportunities, intuitive messages, curiosity"
+  },
+  "Knight of Cups": {
+   "el": "Water",
+   "up": "Creativity, romance, charm, imagination, beauty"
+  },
+  "Queen of Cups": {
+   "el": "Water",
+   "up": "Compassion, calm, comfort, emotional security"
+  },
+  "King of Cups": {
+   "el": "Water",
+   "up": "Emotionally balanced, compassionate, diplomatic"
+  },
+  "Ace of Swords": {
+   "el": "Air",
+   "up": "Breakthroughs, new ideas, mental clarity, success"
+  },
+  "Two of Swords": {
+   "el": "Air",
+   "up": "Difficult decisions, weighing options, stalemate"
+  },
+  "Three of Swords": {
+   "el": "Air",
+   "up": "Heartbreak, emotional pain, sorrow, grief"
+  },
+  "Four of Swords": {
+   "el": "Air",
+   "up": "Rest, relaxation, meditation, contemplation"
+  },
+  "Five of Swords": {
+   "el": "Air",
+   "up": "Conflict, disagreements, competition, defeat"
+  },
+  "Six of Swords": {
+   "el": "Air",
+   "up": "Transition, change, rite of passage, releasing baggage"
+  },
+  "Seven of Swords": {
+   "el": "Air",
+   "up": "Betrayal, deception, getting away with something"
+  },
+  "Eight of Swords": {
+   "el": "Air",
+   "up": "Negative thoughts, self-imposed restriction, trapped"
+  },
+  "Nine of Swords": {
+   "el": "Air",
+   "up": "Anxiety, worry, fear, depression, nightmares"
+  },
+  "Ten of Swords": {
+   "el": "Air",
+   "up": "Painful endings, deep wounds, betrayal, loss"
+  },
+  "Page of Swords": {
+   "el": "Air",
+   "up": "New ideas, curiosity, thirst for knowledge"
+  },
+  "Knight of Swords": {
+   "el": "Air",
+   "up": "Ambitious, action-oriented, driven to succeed"
+  },
+  "Queen of Swords": {
+   "el": "Air",
+   "up": "Independent, unbiased judgement, clear boundaries"
+  },
+  "King of Swords": {
+   "el": "Air",
+   "up": "Mental clarity, intellectual power, authority, truth"
+  },
+  "Ace of Pentacles": {
+   "el": "Earth",
+   "up": "A new financial or career opportunity, manifestation"
+  },
+  "Two of Pentacles": {
+   "el": "Earth",
+   "up": "Multiple priorities, time management, adaptability"
+  },
+  "Three of Pentacles": {
+   "el": "Earth",
+   "up": "Teamwork, collaboration, learning, implementation"
+  },
+  "Four of Pentacles": {
+   "el": "Earth",
+   "up": "Saving money, security, conservatism, scarcity"
+  },
+  "Five of Pentacles": {
+   "el": "Earth",
+   "up": "Financial loss, poverty, lack mindset, isolation"
+  },
+  "Six of Pentacles": {
+   "el": "Earth",
+   "up": "Giving, receiving, sharing wealth, generosity"
+  },
+  "Seven of Pentacles": {
+   "el": "Earth",
+   "up": "Long-term view, sustainable results, perseverance"
+  },
+  "Eight of Pentacles": {
+   "el": "Earth",
+   "up": "Apprenticeship, repetitive tasks, mastery, skill"
+  },
+  "Nine of Pentacles": {
+   "el": "Earth",
+   "up": "Abundance, luxury, self-sufficiency, financial security"
+  },
+  "Ten of Pentacles": {
+   "el": "Earth",
+   "up": "Wealth, financial security, family, long-term success"
+  },
+  "Page of Pentacles": {
+   "el": "Earth",
+   "up": "Manifestation, financial opportunity, skill development"
+  },
+  "Knight of Pentacles": {
+   "el": "Earth",
+   "up": "Hard work, productivity, routine, conservatism"
+  },
+  "Queen of Pentacles": {
+   "el": "Earth",
+   "up": "Nurturing, practical, providing financially, security"
+  },
+  "King of Pentacles": {
+   "el": "Earth",
+   "up": "Wealth, business, leadership, security, discipline"
+  }
+ },
+ "duets": [
+  [
+   "The Magician",
+   "Strength",
+   "Two beginnings",
+   "The mind's initiative meets instinctive strength. The Magician brings words, structure and enthusiasm; Strength brings roots, depth and creative force. Idea without instinct grows weak; instinct without a voice stays trapped. Together they are two beginners, balanced."
+  ],
+  [
+   "The High Priestess",
+   "The Hanged Man",
+   "Gestation and not-knowing",
+   "Her accumulated, worded knowledge meets his surrender of all knowledge into silence. Without him she turns dogmatic; without her he drifts into lazy apathy. Together: study and meditation."
+  ],
+  [
+   "The Empress",
+   "Death",
+   "Creative or destructive explosion",
+   "Life bursts endlessly in her; Death clears the ground and harvests. Without Death she chokes on overproduction; without her Death sterilises. Together they are the cycle of seed, growth and harvest."
+  ],
+  [
+   "The Emperor",
+   "Temperance",
+   "Security on heaven and earth",
+   "His material order meets her inner measure and spiritual protection. Without her he turns harsh and tyrannical; without him she dreams without ground. Together: outer structure and inner balance."
+  ],
+  [
+   "The Hierophant",
+   "The Devil",
+   "Temptation in every guise",
+   "The teaching bridge meets the shadow's appetite; the lotus flowers out of the mire. Without the Devil the teaching is disembodied; without the Hierophant passion exceeds every limit. Together: consciousness rooted in desire."
+  ],
+  [
+   "The Lovers",
+   "The Tower",
+   "The appearance of pleasure",
+   "The chosen bond meets the freeing shock that breaks the closed couple open. Without the Tower love fuses into narcissism; without the Lovers the Tower isolates. Together: intimacy and freedom."
+  ],
+  [
+   "The Chariot",
+   "The Star",
+   "Action in the world",
+   "Conquest meets the rooted gift; holy war meets building Eden. Without her his conquest is sterile; without him her gift pools and floods. Together: the campaign outside and the sanctifying inside."
+  ],
+  [
+   "Justice",
+   "The Moon",
+   "Faces of perfection",
+   "Immutable law meets receptive, changing reflection. Without the Moon Justice turns intolerant; without Justice the Moon loses itself in the dark. Together: exactness with mutability."
+  ],
+  [
+   "The Hermit",
+   "The Sun",
+   "Crisis and regeneration",
+   "The individual lamp meets the collective gift. Without the Sun he hoards wisdom in solitude; without the Hermit the Sun spreads without discernment. Together: experience and renewal, wisdom handed to all."
+  ],
+  [
+   "Wheel of Fortune",
+   "Judgement",
+   "What begins comes to an end",
+   "The repeating cycle meets the call that opens a new one. Without Judgement the wheel is a vicious loop; without the Wheel Judgement flees the world. Together: every ending is a birth."
+  ]
+ ],
+ "couples": [
+  [
+   "The Fool",
+   "The World",
+   "Boundless energy moving toward full realisation: a plan meets success, a concretisation.",
+   "The energy walks away from its realisation: what was built is left behind, a project abandoned, emptiness where completion was."
+  ],
+  [
+   "The Magician",
+   "Strength",
+   "A balanced pair of two aptitudes, each happy in its own field, both at the beginning of something. The sum of the two points to The Hanged Man: self-knowledge and depth.",
+   "A crisis that leads to immobility: each interferes in the other's domain, the intellect tries to tame instinct and instinct floods the mind."
+  ],
+  [
+   "The High Priestess",
+   "The Hierophant",
+   "Back to back, mutual support, no need to look at each other: two who have sublimated passion and transmit what they know together.",
+   "Looking at each other, absorbed by the relationship, they forget the world; the couple turns egotistical and stops being a bridge."
+  ],
+  [
+   "The Empress",
+   "The Emperor",
+   "Looking at each other and completing each other; material and spiritual power joined, each bearing the other's eagle.",
+   "Not looking at each other: bound by propriety or family, each imprisoned in their own world; the union runs from more to less."
+  ],
+  [
+   "The Chariot",
+   "The Star",
+   "Conquest carries her gift outward; with his nomadic nature he helps her leave her fixed ground, and she gives his advance a place to prosper.",
+   "Both fixed: his movement is halted by her rootedness; the values stay the same but the union loses its expansion."
+  ],
+  [
+   "Justice",
+   "The Hermit",
+   "A good meeting: the Hermit's new point of view frees Justice from perfection and from death — the perfect mother beside the wise father.",
+   "Conflict: Justice cuts away compassion and becomes absolutist; the Hermit's distance turns cold and judgmental."
+  ],
+  [
+   "The Moon",
+   "The Sun",
+   "Advancing from night to day, ignorance to wisdom, me to we: the subconscious moves toward the light of consciousness.",
+   "Day into night, joy into sorrow, dynamic realisation into stagnation: receptivity and activity are reversed."
+  ]
+ ],
+ "path21": [
+  [
+   "The Fool",
+   "The World",
+   "Alpha meets omega: pure active energy meets the whole that inhales it; the fundamental force seeks form and form needs the force to live."
+  ],
+  [
+   "The Magician",
+   "Judgement",
+   "The seeker meets supreme consciousness: quest becomes transformation; the coin in his hand answers the angel's golden halo."
+  ],
+  [
+   "The High Priestess",
+   "The Sun",
+   "The cloister opens: light and freedom of movement let her hatch her egg and give the word to the whole world."
+  ],
+  [
+   "The Empress",
+   "Moon",
+   "Boundless creation meets limitless reception: lit fuse and explosive powder, her fertility received by the cosmic night."
+  ],
+  [
+   "The Emperor",
+   "Star",
+   "Rule meets gift: she pours the universe's generosity into his order, and he gives her endless river a course and a home."
+  ],
+  [
+   "The Hierophant",
+   "The Tower",
+   "Teaching meets awakening: the tower frees the lesson from its walls so teacher and student both live the divine directly."
+  ],
+  [
+   "The Lovers",
+   "Devil",
+   "The freely chosen bond meets the compulsion of passion: light and dark together make the amorous life possible."
+  ],
+  [
+   "The Chariot",
+   "Temperance",
+   "Outer conquest meets inner moderation: her presence blesses and calms his aggressiveness; his action gives her harmony a shape in the world."
+  ],
+  [
+   "Justice",
+   "Death",
+   "Exact balance accepts transformation: order feeds on chaos, chaos needs order to take form; the only way to feel right is to accept change."
+  ],
+  [
+   "The Hermit",
+   "The Hanged Man",
+   "The lamp and the suspension: what the Hanged Man finds in deep meditation is what the Hermit transmits. Dry path and wet path — master and disciple, doctor and patient."
+  ],
+  [
+   "Wheel of Fortune",
+   "Strength",
+   "The closed wheel meets the new impulse that turns circle into spiral: every block becomes the launch pad for a new creative solution."
+  ]
+ ],
+ "echoes": [
+  [
+   "Strength",
+   "The World",
+   "The tamed lion appears in both: wild force brought into the whole."
+  ],
+  [
+   "The Hanged Man",
+   "The World",
+   "The crossed leg: chosen suspension mirrored in the dance of completion."
+  ],
+  [
+   "The Fool",
+   "Death",
+   "The same way of walking: the step forward into the unknown is also the step into transformation."
+  ],
+  [
+   "The Lovers",
+   "Judgement",
+   "Three figures and an angel above them: the choice below and the call from above."
+  ],
+  [
+   "Wheel of Fortune",
+   "The Devil",
+   "One figure dominating two immobilised ones: the captives of fortune and the chains of desire."
+  ],
+  [
+   "Temperance",
+   "The Star",
+   "Both carry amphorae: what Temperance blends within, the Star pours onto the ground."
+  ],
+  [
+   "The Chariot",
+   "The Tower",
+   "Triumph and explosion: the conqueror's tower is also what falls."
+  ],
+  [
+   "The Tower",
+   "The Hanged Man",
+   "Figures upside down: the forced reversal of the tower and the chosen suspension of the hanged man."
+  ],
+  [
+   "The Hanged Man",
+   "The Devil",
+   "Hands hidden behind the back: secret bondage between the suspended and the bound."
+  ]
+ ],
+ "more": [
+  [
+   "The Magician",
+   "The High Priestess",
+   "Young self-centred skill finds support from a mature woman whose stored wisdom had no hands; each completes the other, he manifests her in the world.",
+   "She turns her ego into an idol and plays initiator; the Magician becomes obsessed and treats her as a mother — fusion, not partnership."
+  ],
+  [
+   "The Magician",
+   "The Empress",
+   "She admires his poetic consciousness and gives him security; he gives her beauty by staying free and asking nothing.",
+   "He surrenders to her fuller power: she is already in full creative action, he is still only a beginner."
+  ],
+  [
+   "The Magician",
+   "Justice",
+   "She is the perfect mother to him; he becomes her disciple, not her lover — her sword keeps them apart: 'you are you, I am me.'",
+   "He sees his total realisation in her and the couple fuses into one; she becomes the womb that carries him."
+  ],
+  [
+   "The Magician",
+   "The Star",
+   "He receives her generous cosmic gift and becomes a giver in turn; a spokesman or agent who carries her message.",
+   "He believes he gives her his own force — imprisoned in spiritual illusion; she receives from the cosmos, not from him."
+  ],
+  [
+   "The Magician",
+   "The Moon",
+   "With his wand he receives the strength and mystery of the Moon and becomes whole, opening the subconscious.",
+   "The Moon is madness or anguish; the inexperienced Magician risks drowning in her erratic psychic forces."
+  ],
+  [
+   "The Magician",
+   "The World",
+   "He has found everything he sought in himself; the coin and the flask echo, the wands mirror — a couple with his realised soul.",
+   "He feels incapable of realisation: impossible love, the woman too far above him, or both imprisoned in the same difficulty."
+  ],
+  [
+   "The Emperor",
+   "Strength",
+   "Security and creative energy rely on each other: his material and social support lets her projects land; she enriches him with new vital interests.",
+   "Explosive power struggle: each tries to sway the other, endless taking stock of power — a duel more than a couple."
+  ],
+  [
+   "The Hierophant",
+   "Strength",
+   "He meets a virginal, untamed nature he cannot master; he respects it, needs it, subtly passes on his knowledge; she finds in him a support.",
+   "The animal is inhibited: libido is forced into sublimation and becomes one more disciple of the Pope."
+  ],
+  [
+   "The Chariot",
+   "Strength",
+   "Both self-sufficient and full of energy; her vertical inner taming and his horizontal conquest complete each other.",
+   "Animal nature prevails over the mind: strong sexual attraction but no direction, an unsupervised force."
+  ],
+  [
+   "The Hermit",
+   "Strength",
+   "The old sage at the height of his spiritual search meets the young certainty of the subconscious — exalted, complementary extremes.",
+   "Each interferes with the other: she asserts her shadows before his light, he sows doubt where darkness should remain."
+  ],
+  [
+   "Strength",
+   "The Sun",
+   "Her animal/kundalini force meets the Cosmic Father and becomes a sun: solitary work fulfilled, a new life.",
+   "She doubts the Sun, withholds her creative energy, and feels alone before a love she believes is not hers."
+  ],
+  [
+   "The High Priestess",
+   "The Emperor",
+   "She needs his material protection to continue her work; he sees his highest realisation in her — the eagle's egg can hatch.",
+   "He takes command and the vessel of wisdom is put to the service of power; her cloister becomes an office."
+  ],
+  [
+   "The High Priestess",
+   "The Chariot",
+   "The prince places himself in her service: a weapon and a burst of enthusiasm for spreading her knowledge in the world.",
+   "The Chariot uses her as a political or religious excuse for his conquests, with her consent."
+  ],
+  [
+   "The High Priestess",
+   "The Hermit",
+   "Soul-to-soul friendship: she moves toward the world, he away from it; impermanent, knowledge is communicated and deployed.",
+   "The Hermit risks abandoning his solitude; walking backward he is absorbed and held at her side."
+  ],
+  [
+   "The High Priestess",
+   "The Sun",
+   "She attains her highest consciousness — daughter to the Cosmic Father, hatching and spreading the word to the world.",
+   "She forgets the world, gaze fixed on the object of her adoration, imprisoned in a trance."
+  ],
+  [
+   "The Emperor",
+   "The Empress",
+   "(See the couple.)",
+   ""
+  ],
+  [
+   "The Hierophant",
+   "The Empress",
+   "She admires him and becomes his student, seeing the world through his eyes; her enthusiasm regenerates him.",
+   "He is seduced by her and sees through her eyes, the spiritual mission dissolving into fascination."
+  ],
+  [
+   "The Hierophant",
+   "Justice",
+   "He becomes son and servant before perfection; she finds her ideal emissary who lets her truth reach the world.",
+   "He takes the principal role and keeps her perfection in the background; she balances and carries him."
+  ],
+  [
+   "The Hierophant",
+   "The Star",
+   "Great communication: experience meets eternal youth, each offering what they receive — nature and the sacred together.",
+   "They turn their backs: she in Nature, he in the temple, each in their own place, the union unspoken."
+  ],
+  [
+   "The Hierophant",
+   "The Moon",
+   "He becomes the loyal servant and therapist of the Cosmic Mother and lets himself be absorbed with joy; she attains peace.",
+   "He reveals and rationalises her secrets, exposing the subconscious to the light of day."
+  ],
+  [
+   "The Empress",
+   "The Chariot",
+   "An extremely energetic pair overflowing with action and conquest; the nomad must set roots to win her.",
+   "They do not look at each other: he searches new horizons, she creates and declares her own empire."
+  ],
+  [
+   "The Empress",
+   "The Hermit",
+   "A difference of age or experience: she gives company, beauty and vitality; he gives wisdom and a benevolent gaze. She feels accompanied and free.",
+   "The Hermit's retreat takes him away; she is left inspired but alone."
+  ],
+  [
+   "The Emperor",
+   "Justice",
+   "Power completed by spiritual strength: she is more developed, becomes his ally, and he humbly applies her vision. United more by power than by love.",
+   "The Emperor degenerates and dominates the partner he knows is superior — crisis, destruction or a new balance."
+  ],
+  [
+   "The Emperor",
+   "The Star",
+   "He channels her endless river into bridges, ports and works; her gift gains a course and she extends over the whole earth.",
+   "He claims to direct her activity and rationalise the untamable — the gift is constrained and dries."
+  ],
+  [
+   "The Chariot",
+   "Justice",
+   "She judges and balances every action of the Chariot, putting a brake on his spontaneity; he admires her and obeys.",
+   "He finds a partner who justifies him completely; his conquests are validated by her."
+  ],
+  [
+   "The Chariot",
+   "The Moon",
+   "He loses interest in the world and wants to win the Cosmic Mother; he risks madness or holiness, she devours him as one more food.",
+   "The Moon is counselled to resist her fascination and give him a finite objective to pursue."
+  ],
+  [
+   "The Hermit",
+   "The Star",
+   "He retires into Nature and finds in her the pure bond with the cosmos; her generosity lets his wisdom reach the world.",
+   "His extreme rationality disturbs her natural gift: doubt enters, her water is disturbed."
+  ],
+  [
+   "The Star",
+   "The Sun",
+   "Her nostalgia for the higher spheres dissolves; she meets a man of her level and the river of life becomes a living stream.",
+   "She turns back to the stars instead of giving herself to humanity — the black bird wins."
+  ],
+  [
+   "Justice",
+   "The Sun",
+   "Judgement receives absolute certainty; the Sun becomes her guide and she puts sword and scales in his hands.",
+   "The Sun takes centre stage and Justice recedes; conflict, her action reduced and depreciated."
+  ],
+  [
+   "The Hermit",
+   "The Moon",
+   "One lamp in the night illuminates the whole world: the sage meets the intuitive one and becomes its luminous heart.",
+   "Night has the upper hand: the lantern fails, madness exceeds the therapist, the sage turns jealous lover."
+  ]
+ ],
+ "rules": {
+  "...": ""
+ }
+};
+
+/* ── the knowledge base ─────────────────────────────────────────────────
+   Card info: Deckaura Tarot Card Database (deckaura.com, CC BY 4.0) — element,
+   planet/zodiac, upright & reversed keywords. Book key words: Jodorowsky & Costa.
+   Meanings, duets, couples, paths-to-21, echoes and pair readings below are a
+   condensed paraphrase of Alejandro Jodorowsky & Marianne Costa, The Way of Tarot. */
+const KB = TAROT_KB;
+const MC_NUM = { 'The Fool':0,'The Magician':1,'The High Priestess':2,'The Empress':3,'The Emperor':4,'The Hierophant':5,'The Lovers':6,'The Chariot':7,'Justice':8,'The Hermit':9,'Wheel of Fortune':10,'Strength':11,'The Hanged Man':12,'Death':13,'Temperance':14,'The Devil':15,'The Tower':16,'The Star':17,'The Moon':18,'The Sun':19,'Judgement':20,'The World':21 };
+const DEG = [null,
+  'the seed / beginning — pure potential, initiative',
+  'the meeting / accumulation — incubation, choice, balance between two',
+  'the first growth — explosion, fertility, first form',
+  'the structure — stability, law, order, possession',
+  'the crisis — conflict, temptation, loss, friction',
+  'the harmony — exchange, pleasure, healing',
+  'the test / movement — action, risk, momentum',
+  'the mastery — perfection, skill, movement into form',
+  'the culmination — independence, intensity, nearing completion',
+  'the end — totality, burden, the cycle closes'];
+const COURT = { page: 'Page — the learner: a message, curiosity, the beginner who hesitates between two sides', knight: 'Knight — the messenger in motion: energy carried outward, action in the world', queen: 'Queen — identification with the suit: it is contained, embodied, matured', king: 'King — detachment and rule: the suit is mastered and given law' };
+const EL_NOTES = {
+  'Air+Fire': 'air feeds fire — thought gives the will its reason and the flame its oxygen',
+  'Fire+Water': 'fire and water — steam or quenching: desire against feeling, neither converts easily',
+  'Earth+Fire': 'earth and fire — fuel and hearth: will gives form, matter feeds the flame',
+  'Air+Water': 'air and water — wind over water: thought ripples feeling, feeling clouds thought',
+  'Air+Earth': 'air and earth — measure and ground: thought takes weight, matter is surveyed',
+  'Earth+Water': 'earth and water — soil and rain: feeling nourishes matter, matter holds feeling'
+};
+
+const cardInfo = c => KB.info[c.name] || {};
+const cardByName = n => ALL.find(c => c.name.toLowerCase() === String(n || '').trim().toLowerCase());
+function minorPart(c) { return c.suit === 'major' ? '' : (c.file.split('-')[1] || ''); }
+function minorDegreeKey(c) {
+  const p = minorPart(c);
+  if (!p || p === '01' || p === 'ace') return p === '01' || p === 'ace' ? 'the Ace' : '';
+  const n = parseInt(p, 10);
+  if (n >= 1 && n <= 10) return DEG[n].split(' — ')[0];
+  return ({ 11: 'the Page', 12: 'the Knight', 13: 'the Queen', 14: 'the King' })[n] || '';
+}
+function minorDegree(c) {
+  const p = minorPart(c);
+  if (!p) return '';
+  if (p === '01' || p === 'ace') return DEG[1];
+  const n = parseInt(p, 10);
+  if (n >= 1 && n <= 10) return DEG[n];
+  return COURT[({ 11: 'page', 12: 'knight', 13: 'queen', 14: 'king' })[n]] || '';
+}
+function circuit(generic) { /* kept for clarity of returned arrays */ return generic; }
+
+function namedRelations(a, b) {
+  const out = [];
+  for (const [x, y, f, r] of KB.couples) {
+    if (a === x && b === y) out.push({ kind: 'couple', label: 'A principal couple — ' + x + ' → ' + y, text: f });
+    else if (a === y && b === x) out.push({ kind: 'couple', label: 'A principal couple — ' + y + ' → ' + x + ' (reversed)', text: r || f });
+  }
+  for (const [x, y, name, text] of KB.duets) {
+    if ((a === x && b === y) || (a === y && b === x)) out.push({ kind: 'duet', label: 'Duet of the two decimal series — ' + name, text });
+  }
+  for (const [x, y, text] of KB.path21) {
+    if ((a === x && b === y) || (a === y && b === x)) out.push({ kind: 'path21', label: 'A path to 21 — ' + x + ' + ' + y, text });
+  }
+  for (const [x, y, text] of KB.more) {
+    if (x === 'The Emperor' && y === 'The Empress') continue;
+    if (a === x && b === y) out.push({ kind: 'pair', label: x + ' → ' + y, text: f2s(x, y, true) });
+    else if (a === y && b === x) out.push({ kind: 'pair', label: x + ' → ' + y + ', reversed', text: f2s(x, y, false) });
+  }
+  for (const [x, y, text] of KB.echoes) {
+    if ((a === x && b === y) || (a === y && b === x)) out.push({ kind: 'echo', label: 'Symbol echo — ' + x + ' / ' + y, text });
+  }
+  return out;
+}
+function f2s(x, y, fwd) {
+  const e = KB.more.find(p => p[0] === x && p[1] === y);
+  if (!e) return '';
+  return fwd ? e[2] : (e[3] || '');
+}
+function generalRelations(ca, cb) {
+  const out = [];
+  const A = ca.name, B = cb.name;
+  const ma = ca.suit === 'major', mb = cb.suit === 'major';
+  const na = MC_NUM[A], nb = MC_NUM[B];
+  if (ma && mb) {
+    if (na + nb === 21) out.push('Sums to 21 — together they make a world, a path of realisation.');
+    if (Math.abs(na - nb) === 10) out.push('Same degree in the two decimal series — light and shadow of one energy; each echoes and reinforces the other.');
+    if (Math.abs(na - nb) === 1) out.push(na < nb
+      ? 'Succession — ' + A + ' then ' + B + ': the path steps forward, from what is prepared into what follows.'
+      : 'Succession reversed — ' + A + ' then ' + B + ': the energy runs backward; blockage, frustration, what will not advance.');
+    if ((na % 2 === 0) !== (nb % 2 === 0)) out.push(na % 2 === 0
+      ? 'Even → odd — receptive turns active: what is held becomes action.'
+      : 'Odd → even — active turns receptive: movement goes inward to incubate.');
+    out.push('Two Major forces — ' + A + ' (' + na + ') first, ' + B + ' (' + nb + ') second: read the order as the direction, the higher card as where the journey is heading.');
+  } else if (ma !== mb) {
+    const M = ma ? ca : cb, N = ma ? cb : ca;
+    const i = cardInfo(N), el = i.el || '';
+    out.push('Major + Minor — ' + M.name + ' names the force at work; ' + N.name + ' names the ground it lands on (' + el + (minorPart(N) ? ', ' + minorDegree(N) : '') + '). '
+      + (ma ? 'The major comes first: the force enters the field and takes that shape.' : 'The minor comes first: the situation calls the archetype up.'));
+  } else {
+    const sameSuit = ca.suit === cb.suit;
+    const ea = cardInfo(ca).el || '', eb = cardInfo(cb).el || '';
+    if (sameSuit) out.push('Same suit — ' + ea + ' doubled: the same element in two degrees. Direction gains, nuance narrows; add another suit for the counterweight.');
+    const da = minorDegreeKey(ca), db = minorDegreeKey(cb);
+    if (da && da === db && !sameSuit) out.push('Same degree, two elements — ' + da + ': one stage lived through ' + ea + ' and ' + eb + '.');
+    if (!sameSuit && ea && eb) out.push('Two elements — ' + ea + ' with ' + eb + ': ' + (EL_NOTES[[ea, eb].sort().join('+')] || 'two elements meeting.'));
+    if (minorPart(ca) && minorPart(cb)) out.push('Minor order — ' + A + ' before ' + B + ': the first is the ground, the second what it moves toward.');
+  }
+  return out;
+}
+function relationLines(ca, cb) {
+  const named = namedRelations(ca.name, cb.name);
+  const gen = generalRelations(ca, cb).filter(g => !named.some(n => (g.includes('Sums to 21') && n.kind === 'path21') || (g.includes('Same degree in the two decimal') && n.kind === 'duet')));
+  return { named, gen };
+}
+function relTags(a, b) {
+  const t = [];
+  for (const [x, y] of KB.couples) if ((a === x && b === y) || (a === y && b === x)) t.push('couple');
+  for (const [x, y] of KB.duets) if ((a === x && b === y) || (a === y && b === x)) t.push('duet');
+  for (const [x, y] of KB.path21) if ((a === x && b === y) || (a === y && b === x)) t.push('path');
+  for (const [x, y] of KB.more) {
+    if (x === 'The Emperor' && y === 'The Empress') continue;
+    if ((a === x && b === y) || (a === y && b === x)) { t.push('pair'); break; }
+  }
+  for (const [x, y] of KB.echoes) if ((a === x && b === y) || (a === y && b === x)) t.push('echo');
+  const ca = cardByName(a), cb = cardByName(b);
+  if (ca && cb) {
+    if (ca.suit === 'major' && cb.suit === 'major') {
+      const na = MC_NUM[a], nb = MC_NUM[b];
+      if (na + nb === 21) t.push('→21');
+      if (Math.abs(na - nb) === 10) t.push('duet');
+      if (Math.abs(na - nb) === 1) t.push(na < nb ? 'step up' : 'step down');
+    } else if (ca.suit !== 'major' && cb.suit !== 'major') {
+      if (ca.suit === cb.suit) t.push('suit');
+      else if (minorDegreeKey(ca) && minorDegreeKey(ca) === minorDegreeKey(cb)) t.push('degree');
+      else t.push('element');
+    } else t.push('major+minor');
+  }
+  return [...new Set(t)];
+}
+
+function infoHTML(card) {
+  const i = cardInfo(card);
+  const kw = (i.kw && i.kw.length) ? '<p class="bookkw"><b>Key words in the book</b> · ' + i.kw.map(esc).join(' · ') + '</p>' : '';
+  return '<div class="info"><h3>' + esc(cardLabel(card)) + '</h3>'
+    + '<p class="small" style="margin:0 0 8px">' + esc(card.reading) + '</p>'
+    + '<p class="meta">' + esc(suitLabel(card.suit)) + (i.el ? ' · ' + esc(i.el) : '') + (i.astro ? ' · ' + esc(i.astro) : '') + '</p>'
+    + (i.up ? '<p class="kw"><b>Upright</b> ' + esc(i.up) + '</p>' : '')
+    + (i.rev ? '<p class="kw"><b>Reversed</b> ' + esc(i.rev) + '</p>' : '')
+    + kw + '</div>';
+}
+
+function namedPartners(name) {
+  const out = [], seen = new Set();
+  const add = (other, label) => { if (!other || other === name || seen.has(other + label)) return; seen.add(other + label); out.push({ other, label }); };
+  const pair = (x, y, lab) => { if (x === name) add(y, lab); else if (y === name) add(x, lab); };
+  KB.couples.forEach(([x, y]) => pair(x, y, 'couple'));
+  KB.duets.forEach(([x, y, nm]) => pair(x, y, 'duet · ' + nm));
+  KB.path21.forEach(([x, y]) => pair(x, y, 'path to 21'));
+  KB.more.forEach(([x, y]) => { if (!(x === 'The Emperor' && y === 'The Empress')) pair(x, y, 'pair'); });
+  KB.echoes.forEach(([x, y]) => pair(x, y, 'echo'));
+  return out;
+}
 
 /* spreads: name, and every card placed on its own cell — icon and table share the same shape */
 const SPREADS = [
@@ -1192,18 +2511,27 @@ function library() {
     const item = e.target.closest('.carditem');
     if (!item) return;
     const card = ALL.find(c => c.file === item.dataset.file);
-    if (card) showCard(card, item.dataset.file);
-    switchTab('draw');
+    if (card) showLib(card);
   });
 }
 
 function showCard(card, file) {
   const box = $('#cardRead');
   box.classList.remove('hidden');
-  box.innerHTML = `<img src="${F(file)}" alt="${esc(card.name)}">
-    <div><h3>${esc(cardLabel(card))}</h3>
-      <p class="small" style="margin:0 0 8px">${esc(card.reading)}</p>
-      <p class="small" style="margin:0;color:var(--mut)">${esc(suitLabel(card.suit))}</p></div>`;
+  box.innerHTML = `<img src="${F(file)}" alt="${esc(card.name)}">` + infoHTML(card);
+}
+
+/* the library: general info for every card — book meaning, deckaura keywords,
+   element, astro, and the cards it is named with in the book */
+function showLib(card) {
+  const box = $('#libRead');
+  if (!box) return;
+  box.classList.remove('hidden');
+  const partners = namedPartners(card.name);
+  box.innerHTML = `<div class="libcard"><img src="${F(card.file)}" alt="${esc(card.name)}">` + infoHTML(card) + `</div>`
+    + (partners.length ? `<div class="relchips">` + partners.map(pt => `<button type="button" data-other="${esc(pt.other)}"><b>${esc(pt.label)}</b>${esc(pt.other)}</button>`).join('') + `</div>` : '');
+  box.querySelectorAll('.relchips button').forEach(b => b.onclick = () => openPair(card.name, b.dataset.other));
+  if (box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 function suitLabel(k) {
@@ -1285,6 +2613,7 @@ function resetDeal() {
       </button></div>${rot ? `<div class="sidecap"><button class="pos posbtn" type="button" title="View the ${esc(label)} card">${esc(label)}</button></div>` : ''}</div>`;
   }).join('');
   $('#cardRead').innerHTML = '<p class="small" style="margin:0;color:var(--mut)">Turn a card and the reading appears here.</p>';
+  const mx = $('#matrix'); if (mx) { mx.classList.add('hidden'); mx.innerHTML = ''; }
   deckLeft();
   rail();
 }
@@ -1374,6 +2703,7 @@ function dealFrom(origin) {
     slot.classList.remove('empty');
     slot.classList.add('dealt');
     deckLeft();
+    paintMatrix();
     setTimeout(() => fly.remove(), 260);
   }, 500);
 
@@ -1386,14 +2716,142 @@ function wireSlot(slot, c) {
   if (pb) pb.onclick = () => {
     slot.classList.add('up');
     showCard(c, c.file);
+    paintMatrix();
   };
   const btn = slot.querySelector('.flip');
   btn.onclick = () => {
     const up = slot.classList.toggle('up');
     btn.setAttribute('aria-pressed', up ? 'true' : 'false');
     if (up) showCard(c, c.file);
+    paintMatrix();
   };
 }
+
+/* the matrix: every dealt card in its place, then every pair read through the book */
+function shortName(n) { return n.replace('The ', '').replace('Wheel of Fortune', 'Wheel').replace('High Priestess', 'Priestess').replace('Hanged Man', 'Hanged'); }
+function dealtList() {
+  const slots = [...document.querySelectorAll('#table .slot.dealt')];
+  return slots.map(sl => {
+    const c = ALL.find(x => x.file === sl.dataset.file);
+    if (!c) return null;
+    const p = sl.querySelector('.pos');
+    return { card: c, pos: p ? p.textContent.trim() : '' };
+  }).filter(Boolean);
+}
+function paintMatrix() {
+  const box = $('#matrix');
+  if (!box) return;
+  const list = dealtList();
+  if (!list.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  box.classList.remove('hidden');
+  let html = '<h3>The situation, read card by card</h3><p class="subnote">Each card in its place, then every relation between them — what the book says when they meet.</p>';
+  html += list.map(({ card, pos }) => {
+    const i = cardInfo(card);
+    const el = [i.el || '', minorPart(card) ? minorDegree(card) : ''].filter(Boolean).join(' · ');
+    return '<div class="sitcard">' + (pos ? '<span class="pos">' + esc(pos) + '</span>' : '')
+      + '<b>' + esc(card.name) + '</b><span>' + esc(el) + (i.up ? ' — ' + esc(i.up) : '') + '</span></div>';
+  }).join('');
+  if (list.length > 1) {
+    html += '<div class="mtxwrap"><table class="mtx"><thead><tr><th></th>'
+      + list.map(x => '<th>' + esc(shortName(x.card.name)) + '</th>').join('') + '</tr></thead><tbody>';
+    list.forEach((ri, i) => {
+      html += '<tr><th class="rowh">' + esc(shortName(ri.card.name)) + '</th>';
+      list.forEach((cj, j) => {
+        if (i === j) { html += '<td class="self">itself</td>'; return; }
+        const t = relTags(ri.card.name, cj.card.name);
+        html += '<td class="' + (t.length ? 'hit' : 'dim') + '" title="' + esc(ri.card.name + ' then ' + cj.card.name) + '">' + esc(t.join(' · ') || '—') + '</td>';
+      });
+      html += '</tr>';
+    });
+    html += '</tbody></table></div><div class="mtxlegend"><span>couple · principal couple</span><span>duet · shadow pair (same degree ±10)</span><span>path / →21 · adds to 21</span><span>pair · named pair in the book</span><span>echo · shared symbol</span><span>step up/down · consecutive numbers</span><span>major+minor · force &amp; ground</span><span>suit / degree / element · minors meeting</span></div>';
+    html += '<h3 style="margin-top:6px">What they say together</h3>';
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        const A = list[i], B = list[j];
+        const { named, gen } = relationLines(A.card, B.card);
+        html += '<div class="relblock"><h4>' + esc(shortName(A.card.name)) + ' → ' + esc(shortName(B.card.name))
+          + (A.pos || B.pos ? ' <span style="font:10px ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--mut)">' + esc([A.pos, B.pos].filter(Boolean).join(' · ')) + '</span>' : '') + '</h4>';
+        named.forEach(n => { html += '<span class="lab">' + esc(n.label) + '</span><p>' + esc(n.text) + '</p>'; });
+        gen.forEach(g => { html += '<span class="lab">structure</span><p class="gen">' + esc(g) + '</p>'; });
+        html += '</div>';
+      }
+    }
+  }
+  box.innerHTML = html;
+}
+
+/* ── Two cards tab ───────────────────────────────────────────────────── */
+function fillCardList() {
+  const dl = $('#cardList');
+  if (!dl || dl.dataset.ready) return;
+  dl.dataset.ready = '1';
+  dl.innerHTML = ALL.map(c => '<option value="' + esc(c.name) + '"></option>').join('');
+}
+function resolveCard(str) {
+  const t = String(str || '').trim().toLowerCase();
+  if (!t) return null;
+  let c = ALL.find(x => x.name.toLowerCase() === t);
+  if (c) return c;
+  const hits = ALL.filter(x => x.name.toLowerCase().startsWith(t));
+  return hits.length === 1 ? hits[0] : null;
+}
+function pairResults(str) {
+  const t = String(str || '').trim().toLowerCase();
+  return ALL.filter(x => x.name.toLowerCase().includes(t)).slice(0, 8);
+}
+function openPair(aName, bName) {
+  const a = $('#pairA'), b = $('#pairB');
+  if (a) a.value = aName || '';
+  if (b) b.value = bName || '';
+  switchTab('pairs');
+  renderPairs();
+}
+function renderPairs() {
+  const out = $('#pairOut');
+  if (!out) return;
+  const aStr = $('#pairA') ? $('#pairA').value : '';
+  const bStr = $('#pairB') ? $('#pairB').value : '';
+  const ca = resolveCard(aStr), cb = resolveCard(bStr);
+  if (!aStr.trim() && !bStr.trim()) {
+    out.innerHTML = '<p class="hint">Type a card in the first field to see its general reading and every card the book names it with. Add a second card to read that relation in full — for example <b>The Fool</b> and <b>The World</b>.</p>';
+    return;
+  }
+  if (!ca && aStr.trim()) {
+    const hits = pairResults(aStr);
+    out.innerHTML = '<p class="hint">No card called “' + esc(aStr) + '”.</p>' + (hits.length ? '<div class="pairopts">' + hits.map(h => '<button type="button" data-pick="' + esc(h.name) + '">' + esc(h.name) + '</button>').join('') + '</div>' : '');
+    out.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { $('#pairA').value = b.dataset.pick; renderPairs(); });
+    return;
+  }
+  if (!cb && bStr.trim()) {
+    const hits = pairResults(bStr);
+    out.innerHTML = '<p class="hint">No card called “' + esc(bStr) + '”.</p>' + (hits.length ? '<div class="pairopts">' + hits.map(h => '<button type="button" data-pick="' + esc(h.name) + '">' + esc(h.name) + '</button>').join('') + '</div>' : '');
+    out.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { $('#pairB').value = b.dataset.pick; renderPairs(); });
+    return;
+  }
+  if (ca && !cb) {
+    const partners = namedPartners(ca.name);
+    out.innerHTML = '<div class="relblock"><h4>' + esc(ca.name) + '</h4><p>' + esc(caInfoLine(ca)) + '</p></div>'
+      + (partners.length ? '<div class="relchips">' + partners.map(pt => '<button type="button" data-other="' + esc(pt.other) + '"><b>' + esc(pt.label) + '</b>' + esc(pt.other) + '</button>').join('') + '</div>'
+        : '<p class="hint">This card has no named pair in the book; add a second card and the structure will read it.</p>');
+    out.querySelectorAll('.relchips button').forEach(b => b.onclick = () => { $('#pairB').value = b.dataset.other; renderPairs(); });
+    return;
+  }
+  const { named, gen } = relationLines(ca, cb);
+  let html = '<div class="relblock"><h4>' + esc(ca.name) + ' → ' + esc(cb.name) + '</h4>'
+    + '<p class="gen">' + esc(caInfoLine(ca)) + '</p><p class="gen">' + esc(caInfoLine(cb)) + '</p></div>';
+  if (named.length) {
+    named.forEach(n => { html += '<div class="relblock"><span class="lab">' + esc(n.label) + '</span><p>' + esc(n.text) + '</p></div>'; });
+  } else {
+    html += '<p class="hint" style="margin-bottom:10px">Not a pair the book names outright — read it by structure:</p>';
+  }
+  gen.forEach(g => { html += '<div class="relblock"><span class="lab">' + (ca.name && cb.name ? 'structure' : '') + '</span><p class="gen">' + esc(g) + '</p></div>'; });
+  out.innerHTML = html;
+}
+function caInfoLine(c) {
+  const i = cardInfo(c);
+  return c.name + (i.el ? ' — ' + i.el : '') + (i.up ? ': ' + i.up : '') + '.';
+}
+
 
 function dealAll() {
   const left = current.slots.length - dealt;
@@ -1409,6 +2867,7 @@ function switchTab(id) {
   });
   document.querySelectorAll('.tabpane').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + id));
   if (id === 'draw') requestAnimationFrame(rail);
+  if (id === 'pairs') { fillCardList(); renderPairs(); }
 }
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => switchTab(t.dataset.tab));
 
@@ -1428,6 +2887,7 @@ document.querySelectorAll('.deckchip').forEach(b => {
     deckSurface();
     library();
     resetDeal();
+    const lr = $('#libRead'); if (lr) { lr.classList.add('hidden'); lr.innerHTML = ''; }
     const read = document.querySelector('#cardRead img');
     if (read) { const f = read.src.split('/').pop().replace(/\.jpg$/, ''); read.src = F(f); }
   };
@@ -1439,6 +2899,8 @@ let railTimer;
 window.addEventListener('resize', () => { clearTimeout(railTimer); railTimer = setTimeout(rail, 120); });
 
 library(); picker(); resetDeal();
+['pairA','pairB'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', renderPairs); });
+fillCardList(); renderPairs();
 </script>
 </div>
 

@@ -810,14 +810,18 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 <!-- the pendulum chart catalogue -->
 <div class="pcwrap" id="pcOverlay" hidden>
   <div class="pcbar">
-    <div class="pchead"><span class="pckick">CMA Pendulum Charts</span><span class="pctitle" id="pcTitle">—</span></div>
-    <button class="pcx" id="pcClose" type="button" aria-label="Close">Close ✕</button>
+    <div class="pchead"><span class="pckick">CMA Pendulum Charts</span><span class="pctitle" id="pcTitle">The twelve charts</span></div>
+    <div class="pcbar-actions">
+      <button class="pcx" id="pcBack" type="button" hidden>← All charts</button>
+      <button class="pcx" id="pcClose" type="button" aria-label="Close">Close ✕</button>
+    </div>
   </div>
-  <div class="pcstage" id="pcStage">
+  <div class="pcgrid" id="pcGrid" aria-label="Pendulum chart catalogue"></div>
+  <div class="pcstage" id="pcStage" hidden>
     <img id="pcImg" alt="" draggable="false">
     <div class="pchint" id="pcHint">swipe or use ← →</div>
   </div>
-  <div class="pcfoot">
+  <div class="pcfoot" id="pcFoot" hidden>
     <button class="pcnav" id="pcPrev" type="button" aria-label="Previous chart">←</button>
     <div class="pcdots" id="pcDots"></div>
     <button class="pcnav" id="pcNext" type="button" aria-label="Next chart">→</button>
@@ -899,6 +903,24 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
   .pctitle{font-size:15px}
   .pcdots{max-width:44vw}
 }
+
+/* ---------- pendulum charts: the catalogue ---------- */
+.pcwrap.mode-grid .pcstage,.pcwrap.mode-grid .pcfoot,.pcwrap.mode-grid .pccap{display:none}
+.pcwrap:not(.mode-grid) .pcgrid{display:none}
+.pcbar-actions{display:flex;gap:8px;align-items:center;flex:0 0 auto}
+.pcgrid{flex:1 1 auto;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;
+  padding:8px 22px 26px;align-content:start;-webkit-overflow-scrolling:touch}
+.pcwrap.mode-grid .pcgrid{display:grid}
+.pcchart{appearance:none;border:1px solid rgba(240,216,144,.16);background:linear-gradient(180deg,rgba(240,216,144,.05),rgba(255,255,255,.02));
+  border-radius:14px;padding:12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:9px;color:#e9e0cd;font:inherit;
+  transition:transform .18s,border-color .18s,box-shadow .18s}
+.pcchart:hover,.pcchart:focus-visible{transform:translateY(-2px);border-color:rgba(231,200,106,.5);box-shadow:0 14px 34px rgba(0,0,0,.5);outline:none}
+.pcchart .thumb{display:grid;place-items:center;background:#f6f2e8;border-radius:9px;aspect-ratio:4/3;overflow:hidden;padding:7px}
+.pcchart .thumb img{max-width:100%;max-height:100%;width:auto;height:auto;display:block;border-radius:3px}
+.pcchart .num{font:10px ui-monospace,Menlo,monospace;letter-spacing:.12em;color:rgba(143,182,216,.75)}
+.pcchart b{font-family:var(--serif,Georgia,serif);font-weight:500;font-size:15px;line-height:1.25;color:#f0e4c4}
+.pcchart span.cap{font-size:11.6px;line-height:1.45;color:rgba(233,224,205,.58)}
+@media (max-width:700px){.pcgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px;padding:6px 14px 20px}}
 </style>
 
 <script>
@@ -2345,8 +2367,21 @@ window.LA_FILL = {
     ['12-time-line-therapy', 'Time Line Therapy', 'The line by year and trimester, for a date.'],
   ];
 
-  let pcAt = 0, pcOpenFlag = false;
+  let pcAt = 0, pcOpenFlag = false, pcMode = 'grid';
   const pcImg = () => $('#pcImg');
+
+  function paintGrid() {
+    const g = $('#pcGrid');
+    if (!g || g.dataset.built) return;
+    g.dataset.built = '1';
+    g.innerHTML = CHARTS.map(([file, title, cap], i) =>
+      '<button class="pcchart" type="button" data-pc="' + i + '">' +
+        '<span class="thumb"><img src="pendulum/' + file + '.jpg" alt="' + esc(title) + ' — pendulum chart" loading="lazy"></span>' +
+        '<span class="num">' + String(i + 1).padStart(2, '0') + ' / 12</span>' +
+        '<b>' + esc(title) + '</b><span class="cap">' + esc(cap) + '</span>' +
+      '</button>').join('');
+    g.querySelectorAll('[data-pc]').forEach(b => b.addEventListener('click', () => openChart(Number(b.dataset.pc))));
+  }
 
   function paintChart() {
     const [file, title, cap] = CHARTS[pcAt];
@@ -2355,27 +2390,44 @@ window.LA_FILL = {
       img.src = 'pendulum/' + file + '.jpg';
       img.alt = title + ' — pendulum chart';
     }
-    const t = $('#pcTitle'); if (t) t.textContent = title;
     const c = $('#pcCap'); if (c) c.innerHTML = '<b>' + esc(title) + '</b> · ' + esc(cap);
     const dots = $('#pcDots');
     if (dots) {
       dots.innerHTML = CHARTS.map((_, i) => '<button data-pc="' + i + '" class="' + (i === pcAt ? 'on' : '') + '" aria-label="Chart ' + (i + 1) + '"></button>').join('');
       dots.querySelectorAll('[data-pc]').forEach(b => b.addEventListener('click', () => { pcAt = Number(b.dataset.pc); paintChart(); }));
     }
-    // preload the neighbours so a swipe is instant
     [pcAt + 1, pcAt - 1].forEach(i => {
       if (i >= 0 && i < CHARTS.length) { const p = new Image(); p.src = 'pendulum/' + CHARTS[i][0] + '.jpg'; }
     });
   }
 
-  function openCharts(at) {
-    pcAt = at || 0;
+  function setChartMode(mode) {
+    pcMode = mode;
+    const o = $('#pcOverlay');
+    if (o) o.classList.toggle('mode-grid', mode === 'grid');
+    const st = $('#pcStage'), ft = $('#pcFoot'), bk = $('#pcBack'), t = $('#pcTitle'), cap = $('#pcCap');
+    if (st) st.hidden = mode === 'grid';
+    if (ft) ft.hidden = mode === 'grid';
+    if (cap) cap.style.display = mode === 'grid' ? 'none' : '';
+    if (bk) bk.hidden = mode === 'grid';
+    if (t) t.textContent = mode === 'grid' ? 'The twelve charts' : CHARTS[pcAt][1];
+    if (st) st.classList.remove('zoomed');
+  }
+
+  function openCharts() {
     const o = $('#pcOverlay');
     if (!o) return;
+    paintGrid();
+    setChartMode('grid');
     o.hidden = false;
     pcOpenFlag = true;
     document.documentElement.style.overflow = 'hidden';
+  }
+
+  function openChart(i) {
+    pcAt = i;
     paintChart();
+    setChartMode('detail');
   }
 
   function closeCharts() {
@@ -2388,15 +2440,17 @@ window.LA_FILL = {
   }
 
   function stepChart(d) {
+    if (pcMode !== 'detail') return;
     pcAt = (pcAt + d + CHARTS.length) % CHARTS.length;
-    const st = $('#pcStage'); if (st) st.classList.remove('zoomed');
     paintChart();
+    const st = $('#pcStage'); if (st) st.classList.remove('zoomed');
   }
 
   function wireCharts() {
     const o = $('#pcOverlay');
     if (!o) return;
     $('#pcClose').addEventListener('click', closeCharts);
+    const bk = $('#pcBack'); if (bk) bk.addEventListener('click', () => setChartMode('grid'));
     $('#pcPrev').addEventListener('click', () => stepChart(-1));
     $('#pcNext').addEventListener('click', () => stepChart(1));
     const st = $('#pcStage');
@@ -2415,12 +2469,12 @@ window.LA_FILL = {
     });
     document.addEventListener('keydown', ev => {
       if (!pcOpenFlag) return;
-      if (ev.key === 'Escape') { closeCharts(); }
+      if (ev.key === 'Escape') { if (pcMode === 'detail') setChartMode('grid'); else closeCharts(); }
       else if (ev.key === 'ArrowRight') { stepChart(1); }
       else if (ev.key === 'ArrowLeft') { stepChart(-1); }
     });
     const pco = $('#pcOpen');
-    if (pco) pco.addEventListener('click', () => openCharts(0));
+    if (pco) pco.addEventListener('click', () => openCharts());
   }
 
   /* ---------------------------------------------------------------- order */
