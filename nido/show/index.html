@@ -925,14 +925,22 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
       const dy = (e.key === "ArrowDown" ? big : e.key === "ArrowUp" ? -big : 0);
       sel.forEach((o, n) => { o.dx += dx; o.dy += dy; apply(n, o.dx, o.dy); });
       saveIt();
-    } else if (e.key === "[") nudge("lh", e.shiftKey ? -0.1 : -0.02);
-    else if (e.key === "]") nudge("lh", e.shiftKey ? 0.1 : 0.02);
-    else if (e.key === ",") nudge("ls", e.shiftKey ? -1 : -0.25);
-    else if (e.key === ".") nudge("ls", e.shiftKey ? 1 : 0.25);
-    else if (e.key === ";") nudge("ws", e.shiftKey ? -2 : -0.5);
-    else if (e.key === "'") nudge("ws", e.shiftKey ? 2 : 0.5);
-    else if (e.key === "Escape") { sel.clear(); unmark(); drawHud(); e.preventDefault(); e.stopPropagation(); return; }
-    else return;
+    } else if (e.key === "Escape") { sel.clear(); unmark(); drawHud(); e.preventDefault(); e.stopPropagation(); return;
+    } else {
+      const K = e.code || "", Y = e.key || "";
+      const isL = K === "BracketLeft" || Y === "[", isR = K === "BracketRight" || Y === "]";
+      const isCL = K === "Comma" || Y === ",", isCR = K === "Period" || Y === ".";
+      const isSL = K === "Semicolon" || Y === ";", isSR = K === "Quote" || Y === "'";
+      if (isL) nudge("lh", e.shiftKey ? -0.1 : -0.02);
+      else if (isR) nudge("lh", e.shiftKey ? 0.1 : 0.02);
+      else if (K === "Minus" || Y === "-") nudge("lh", e.shiftKey ? -0.1 : -0.02);
+      else if (K === "Equal" || Y === "+" || Y === "=") nudge("lh", e.shiftKey ? 0.1 : 0.02);
+      else if (isCL) nudge("ls", e.shiftKey ? -1 : -0.25);
+      else if (isCR) nudge("ls", e.shiftKey ? 1 : 0.25);
+      else if (isSL) nudge("ws", e.shiftKey ? -2 : -0.5);
+      else if (isSR) nudge("ws", e.shiftKey ? 2 : 0.5);
+      else { return; }
+    }
     e.preventDefault(); e.stopImmediatePropagation();
   }, true);
 })();
