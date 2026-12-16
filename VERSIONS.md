@@ -52,3 +52,13 @@ Locked at `c9b8c0c` (show) + `8edc508` (know). Only what changed since the previ
 - the wheel handler is the plain one from that version (no `spent`, no reversal or decay rules — those came after and are reverted)
 
 **Not changed since the last lock:** `nido/know/`, the map, the library pages, the landing.
+
+## Best overall — 15 December 2026, third lock
+
+Locked at `25b1701` (`nido/show/index.html`). Only what changed since the second lock (`25737fb`):
+
+- **page-1 fades belong to their run** — `fade()` now checks `alive() && step === 1` inside its timer. Before, a previous run's pending timers fired on the freshly re-rendered arrival after scrolling away and back, fading the words at random moments ("scrambled"). The worded order and gaps are unchanged: ripple +5.89s, invite +7.17, welcome +7.49, perfect +7.81, page number +8.06.
+- **`html{overflow:hidden;height:100%}`** — Safari does not propagate `body{overflow:hidden}` to the viewport, so the document itself stayed scrollable (4560px) and Safari's native scroll tangled with the deck's own travel. Now `document.scrollHeight` is 760 and only the deck moves.
+- **layer hints** — `#bg`, `#bg .atlas`, `#bg .lp-g` (`translateZ(0) scale(1.24)`), the five blurred washes get their own layers; `#deck` and `.page` get `backface-visibility:hidden`. Safari was repainting the ground each frame; no visual change.
+
+**Not changed since the second lock:** the wheel handler (still the plain `c9b8c0c` one), the atlas dissolve ramp, `nido/know/`, the map, the library pages, the landing.
