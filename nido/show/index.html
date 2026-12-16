@@ -103,6 +103,8 @@ body{padding:0;overflow:hidden;height:100%}
 .chips.round.pair{flex-direction:row;gap:14px}
 .chips.round.pair .chip{font-size:clamp(14.67px,2vw,16.67px);padding:6.67px 17.33px}
 #deck > .page{backface-visibility:hidden}
+.cards .card{padding:13px 2px}
+@media (max-width:719px){.cards .card{padding:7px 2px;gap:2px}.cards b{font-size:16px}.cards p{font-size:12.5px;line-height:1.35}.cards i{font-size:10.5px}}
 </style>
 </head>
 <body>
@@ -158,10 +160,13 @@ const pages = [...track.querySelectorAll(".page")];
 const stepNo = document.getElementById("stepNo");
 let root = null, step = 1;
 
-const starters = [
-  { t: "Where it started", d: "A feeling that keeps returning was created once, at a first event. Go there instead of to the latest instance, and it stops repeating.", tag: "time line therapy", node: "Time Line Therapy — negative emotions" },
-  { t: "State before story", d: "No technique lands in a nervous system that doesn't feel safe. Breath first, story second — that order is the whole of it.", tag: "nervous system", node: "Breathwork" },
-  { t: "What you already do well", d: "You are already good at something. The work is to name it and use more of it, not to repair what is wrong with you.", tag: "positive psychology", node: "VIA Character Strengths" }
+const gifts = [
+  { tag: "the card",    t: "An answer in a minute",    d: "Tarot, numerology, the wheel of life. Pick the form, ask your question, get something specific back.", go: () => location.href = PAGES },
+  { tag: "the breath",  t: "Four in, hold four",       d: "You already have it. It works in a queue, in a car, before a hard sentence. Nothing to install.", go: () => beat(3) },
+  { tag: "the map",     t: "The whole shelf, open",    d: "Every tool page, every instrument \u2014 nothing locked, nothing behind a form. Wander it in any order.", go: () => location.href = MAP },
+  { tag: "a human",     t: "Let one of us read it",    d: "You wrote a miracle down. Say what is actually happening and a person answers \u2014 not a bot, not a funnel.", go: () => beat(5) },
+  { tag: "nido",        t: "A name on the first wall", d: "Nido de Drag\u00f3n is unbuilt, in Cerro Brujo, Panam\u00e1. The first names go on the wall when it stands.", go: () => location.href = "../" },
+  { tag: "nothing",     t: "Leave with nothing",       d: "No email, no follow-up, nothing remembered. The page stays here if you want it again.", go: () => beat(6) }
 ];
 
 /* the movement: one plane, every page already on it */
@@ -519,16 +524,16 @@ function render(n) {
 
   if (n === 4) {
     root.innerHTML = `<div style="display:flex;flex-direction:column;gap:24px">
-      <span class="step">three places people start</span>
-      <h1 style="font-size:clamp(24px,4.4vw,40px)">Pick a shelf.<br><em>Any shelf.</em></h1>
+      <span class="step">what you can take \u2014 free, right now</span>
+      <h1 style="font-size:clamp(24px,4.4vw,40px)">Take something.<br><em>It's already yours.</em></h1>
       <div class="cards">
-        ${starters.map((s, i) => `<div class="card" data-i="${i}">
-            <i>${s.tag}</i><b>${s.t}</b><p>${s.d}</p></div>`).join("")}
+        ${gifts.map((g, i) => `<div class="card" data-i="${i}">
+            <i>${g.tag}</i><b>${g.t}</b><p>${g.d}</p></div>`).join("")}
       </div>
-      <p class="sub" style="opacity:.5">Each one opens in the library, on the page that explains it. The back button brings you here.</p>
+      <p class="sub" style="opacity:.5">Five doors and an exit. None of them ask for a name.</p>
     </div>`;
     root.querySelectorAll("[data-i]").forEach(el => {
-      el.onclick = () => { location.href = at(starters[+el.getAttribute("data-i")].node); };
+      el.onclick = () => gifts[+el.getAttribute("data-i")].go();
     });
   }
 
@@ -541,7 +546,7 @@ function render(n) {
         <div class="chip" data-tap="stuck"><span>Something isn't moving</span><span class="k">a feeling, a decision</span></div>
         <div class="chip" data-tap="training"><span>I want to learn this properly</span><span class="k">training</span></div>
       </div>
-      <div class="row"><button class="btn ghost" id="again">back to the three shelves</button></div>
+      <div class="row"><button class="btn ghost" id="again">back to what you can take</button></div>
     </div>`;
     root.querySelectorAll("[data-tap]").forEach(el => {
       el.onclick = () => { set("who", el.getAttribute("data-tap")); beat(6); };
