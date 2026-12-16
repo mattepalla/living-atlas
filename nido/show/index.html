@@ -691,7 +691,6 @@ function render(n) {
       } catch (err) {}
       setTimeout(() => { if (step === n) beat(n + 1); }, 1700);
     });
-    if (matchMedia("(pointer:fine)").matches) setTimeout(() => { if (step === n) inp.focus({preventScroll:true}); }, 750);
   }
 
   if (n === 7) {
