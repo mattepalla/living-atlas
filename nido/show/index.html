@@ -646,7 +646,10 @@ function render(n) {
     const pooled = matchLex(words([get("reason", ""), get("action", ""), get("result", "")].join(" ")));
     const picks = pooled.map(h => [h[1], h]);
     const link = h => `<a href="${at(h[0])}" style="color:inherit;border-bottom:1px solid rgba(255,255,255,.35)">${esc(h[0])}</a>`;
-    const doors = gifts.map((q, i) => `<div class="chip" data-i="${i}"><span>${q.t}</span><span class="k">${q.tag}</span></div>`).join("");
+    const doors = `<div class="chips round pair">
+        <a class="chip in" id="gAtlas" href="${ATLAS}"><span>Atlas</span></a>
+        <a class="chip in" id="gInstruments" href="${PAGES}"><span>Instruments</span></a>
+      </div>`;
     root.innerHTML = `<div class="gate" style="display:flex;flex-direction:column;gap:18px">
       <p class="welcome">… Welcome home.<br><em>You Shining Wonders, You!</em></p>
       ${echo ? `<p class="sub echo" style="opacity:.55">${echo}.</p>` : ""}
@@ -655,16 +658,11 @@ function render(n) {
           ${picks.map(([lab, h]) => `<div class="gv">
             <p class="sub gv-h"><span class="gv-lab">${esc(lab)}</span>${link(h)}</p>
             <p class="do">${esc(h[2] || "")}</p></div>`).join("")}
-        </div>
-        <div class="chips">${doors}</div>` : `
-        <div class="cards">
-          ${gifts.map((q, i) => `<div class="card" data-i="${i}">
-              <i>${q.tag}</i><b>${q.t}</b><p>${q.d}</p></div>`).join("")}
-        </div>
-        <p class="sub" style="opacity:.5">Five doors. None of them ask for a name.</p>`}
+        </div>` : ""}
+      ${doors}
     </div>`;
-    root.querySelectorAll("[data-i]").forEach(el => {
-      el.onclick = () => { const g = gifts[+el.getAttribute("data-i")]; set("picked", g.tag + " — " + g.t); g.go(); };
+    root.querySelectorAll(".chip").forEach(el => {
+      el.onclick = () => { set("picked", el.id === "gAtlas" ? "atlas" : "instruments"); };
     });
   }
 }
