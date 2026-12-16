@@ -103,7 +103,10 @@ body{padding:0;overflow:hidden;height:100%}
 .chips.round.pair{flex-direction:row;gap:14px}
 .chips.round.pair .chip{font-size:clamp(14.67px,2vw,16.67px);padding:6.67px 17.33px}
 #deck > .page{backface-visibility:hidden}
+.welcome{font-size:clamp(19px,2.4vw,24px);line-height:1.45;opacity:.92}
+.welcome em{font-family:Burgundia,Georgia,serif}
 .story{opacity:.5;line-height:1.6;font-size:14.5px}
+@media (max-height:800px){.qpage{gap:12px !important}.story{font-size:13px;line-height:1.5}}
 @media (max-width:719px) and (max-height:760px){.story{font-size:12.5px;line-height:1.45}}
 #qBox{position:relative}
 #qIn{border-bottom:none;transition:opacity .9s ease}
@@ -190,11 +193,11 @@ const gifts = [
 
 const askQ = [
   { key: "reason", step: "one \u2014 reasons",   head: "Why are you here?",                     em: "Blink it. Don&#39;t think it.", ph: "the reason, in a line", confirm: "That&#39;s right.",
-    story: "… and as you pick up your banana phone to answer the call of your soul, you find yourself in strange lands. Lands of wonder and shadow. You haven’t been around these parts of the woods yet. You are standing at the deepest height you have ever felt.\n\nYou’ve come prepared and you hold the map. You decide where it takes you. Why is it so important for you to do it now, you wonder? Feel the answer rise. You can see it clearly in your mind’s eye, you hear the song that’s calling you closer and closer, and you feel your body is warm and electric. It floods through your essence." },
+    story: "… and as you pick up your banana phone to answer the call of your soul, you find yourself in strange lands. Lands of wonder and shadow. You haven’t been around these parts of the woods yet. You are standing at the deepest height you have ever felt.\n\nThe abyss devours the still and it calls the brave. There’s no way around it, only through it. You have two options at this moment, start your journey of adventure right now, or take a deep breath, exhale and dive deep.\n\nAs you read these lines, and continue to breathe, the picture becomes clearer and brighter. You become more and more assured it’s your power, rising from the ground of your soul. It has waited long enough and it is done waiting. Since you are calm and collected already, there is no doubt in your mind that this journey is worth it. Breathe. The abyss is calling. You hear your name. The ground shifts." },
   { key: "action", step: "two \u2014 actions",   head: "How are you going about it?",           em: "You do you.",                    ph: "alone, with someone, slowly", confirm: "Beautiful.",
-    story: "The abyss devours the still and it calls the brave. There’s no way around it, only through it. You have two options at this moment, start your journey of adventure right now, or take a deep breath, exhale and dive deep.\n\nAs you read these lines, and continue to breathe, the picture becomes clearer and brighter. You become more and more assured it’s your power, rising from the ground of your soul. It has waited long enough and it is done waiting. Since you are calm and collected already, there is no doubt in your mind that this journey is worth it. Breathe. The abyss is calling. You hear your name. The ground shifts.\n\nAnd so… You take your lantern and put one foot in front of the other. What. An. Adventure." },
+    story: "And so…\n\nYou take your lantern and put one foot in front of the other.\n\nWhat.\nAn.\nAdventure.\n\nYou’ve come prepared and you hold the map. You decide where it takes you. Why is it so important for you to do it now, you wonder? Feel the answer rise. You can see it clearly in your mind’s eye, you hear the song that’s calling you closer and closer, and you feel your body is warm and electric. It floods through your essence." },
   { key: "result", step: "three \u2014 results", head: "What are you set out to achieve?",      em: "Your soul&#39;s desire.",        ph: "what is different when it is done", confirm: "Wonderful.",
-    story: "There is darkness in front, and a faint golden glow somewhere on the other side. Every moment you stay put, the glow dims. You step into the dark. Of course you do. As you go through it, you grow stronger. With every step you take, the glow grows brighter. You were built for this. You hold everything you need inside you. Remember. Notice your breath. It is the key. The dark is the door. Listen. Breathe in. Walk through.\n\n… Welcome home. You Shining Wonders, You!" }
+    story: "There is darkness in front, and a faint golden glow somewhere on the other side. Every moment you stay put, the glow dims. You step into the dark. Of course you do. As you go through it, you grow stronger. With every step you take, the glow grows brighter. You were built for this. You hold everything you need inside you. Remember. Notice your breath. It is the key. The dark is the door. Listen. Breathe in. Walk through." }
 ];
 
 /* the lexicon: the words people type \u2192 the techniques and processes that answer them */
@@ -582,15 +585,15 @@ function render(n) {
 
   if (n >= 4 && n <= 6) {
     const q = askQ[n - 4];
-    root.innerHTML = `<div style="display:flex;flex-direction:column;gap:22px">
+    root.innerHTML = `<div class="qpage" style="display:flex;flex-direction:column;gap:18px">
+      <p class="sub story">${q.story.replace(/\n\n/g, "<br><br>").replace(/\n/g, "<br>")}</p>
       <span class="step">${q.step}</span>
-      <h1 style="font-size:clamp(24px,4.4vw,40px)">${q.head}<br><em>${q.em}</em></h1>
-      <div style="display:flex;flex-direction:column;gap:16px;margin-top:clamp(12px,4vh,44px)">
+      <h1 style="font-size:clamp(22px,3.6vw,34px)">${q.head}<br><em>${q.em}</em></h1>
+      <div style="display:flex;flex-direction:column;gap:12px">
         <div id="qBox"><input type="text" id="qIn" autocomplete="off" placeholder="${q.ph}"><i id="qLine"></i></div>
         <p id="qConfirm">${q.confirm}</p>
         <div class="row"><button class="btn ghost" id="qNext" type="button">next</button></div>
       </div>
-      <p class="sub story">${q.story.replace(/\n\n/g, "<br><br>")}</p>
     </div>`;
     const inp = root.querySelector("#qIn");
     const box = root.querySelector("#qBox");
@@ -641,8 +644,7 @@ function render(n) {
     const link = h => `<a href="${at(h[0])}" style="color:inherit;border-bottom:1px solid rgba(255,255,255,.35)">${esc(h[0])}</a>${h[1] && h[1] !== h[0] ? `<span style="opacity:.5"> · ${esc(h[1])}</span>` : ""}`;
     const doors = gifts.map((q, i) => `<div class="chip" data-i="${i}"><span>${q.t}</span><span class="k">${q.tag}</span></div>`).join("");
     root.innerHTML = `<div class="gate" style="display:flex;flex-direction:column;gap:18px">
-      <span class="step">the gate — what you can take, free, right now</span>
-      <h1 style="font-size:clamp(24px,4.4vw,40px)">Take something.<br><em>It's already yours.</em></h1>
+      <p class="welcome">… Welcome home.<br><em>You Shining Wonders, You!</em></p>
       ${echo ? `<p class="sub echo" style="opacity:.55">${echo}.</p>` : ""}
       ${picks.length ? `
         <div id="give">
