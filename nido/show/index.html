@@ -456,8 +456,7 @@ function render(n) {
       const T0 = nextTrough();
       const plan = [];
       plan.push([T0 + 3000, () => say("ready", "ready")]);            // fades with the last pulse, peak +3.75s
-      plan.push([T0 + 5000, () => { hush(); ring.className = "breath low"; }]);  // 5s of pulse, 1s of nothing
-      let t = T0 + 6000;
+      let t = T0 + 5000;                                             // 5s of pulse, and the pulse flows straight into the breath
       for (let r = 0; r < 3; r++) {
         plan.push([t,         () => { ring.className = "breath in";      say("breathe in"); }]);
         plan.push([t + 4000,  () => { ring.className = "breath holdTop"; say("hold"); }]);
