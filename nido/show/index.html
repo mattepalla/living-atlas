@@ -103,6 +103,8 @@ body{padding:0;overflow:hidden;height:100%}
 .chips.round.pair{flex-direction:row;gap:14px}
 .chips.round.pair .chip{font-size:clamp(14.67px,2vw,16.67px);padding:6.67px 17.33px}
 #deck > .page{backface-visibility:hidden}
+.story{opacity:.5;line-height:1.6;font-size:14.5px}
+@media (max-width:719px) and (max-height:760px){.story{font-size:12.5px;line-height:1.45}}
 #give{border-left:2px solid rgba(255,255,255,.35);padding:2px 0 2px 16px}
 #give .do{font-size:clamp(15px,1.9vw,18px);line-height:1.5;opacity:.9;margin-top:8px}
 .cards .card{padding:9px 2px}
@@ -175,9 +177,12 @@ const gifts = [
 ];
 
 const askQ = [
-  { key: "reason", step: "one \u2014 reasons",               head: "Why are you here?",                   em: "Blink it. Don&#39;t think it.",        ph: "the reason, in a line" },
-  { key: "action", step: "two \u2014 actions",   head: "How are you going about it?",        em: "You do you.",    ph: "alone, with someone, slowly" },
-  { key: "result", step: "three \u2014 results", head: "What are you set out to achieve?", em: "Your soul&#39;s desire.",       ph: "what is different when it is done" }
+  { key: "reason", step: "one \u2014 reasons",   head: "Why are you here?",                     em: "Blink it. Don&#39;t think it.", ph: "the reason, in a line",
+    story: "… and as you pick up your banana phone to answer the call of your soul, you find yourself in strange lands. Lands of wonder and shadow. You haven’t been around these parts of the woods yet. You are standing at the deepest height you have ever felt.\n\nYou’ve come prepared and you hold the map. You decide where it takes you. Why is it so important for you to do it now, you wonder? Feel the answer rise. You can see it clearly in your mind’s eye, you hear the song that’s calling you closer and closer, and you feel your body is warm and electric. It floods through your essence." },
+  { key: "action", step: "two \u2014 actions",   head: "How are you going about it?",           em: "You do you.",                    ph: "alone, with someone, slowly",
+    story: "The abyss devours the still and it calls the brave. There’s no way around it, only through it. You have two options at this moment, start your journey of adventure right now, or take a deep breath, exhale and dive deep.\n\nAs you read these lines, and continue to breathe, the picture becomes clearer and brighter. You become more and more assured it’s your power, rising from the ground of your soul. It has waited long enough and it is done waiting. Since you are calm and collected already, there is no doubt in your mind that this journey is worth it. Breathe. The abyss is calling. You hear your name. The ground shifts.\n\nAnd so… You take your lantern and put one foot in front of the other. What. An. Adventure." },
+  { key: "result", step: "three \u2014 results", head: "What are you set out to achieve?",      em: "Your soul&#39;s desire.",        ph: "what is different when it is done",
+    story: "There is darkness in front, and a faint golden glow somewhere on the other side. Every moment you stay put, the glow dims. You step into the dark. Of course you do. As you go through it, you grow stronger. With every step you take, the glow grows brighter. You were built for this. You hold everything you need inside you. Remember. Notice your breath. It is the key. The dark is the door. Listen. Breathe in. Walk through.\n\n… Welcome home. You Shining Wonders, You!" }
 ];
 
 /* the lexicon: the words people type \u2192 the techniques and processes that answer them */
@@ -567,6 +572,7 @@ function render(n) {
         <input type="text" id="qIn" autocomplete="off" placeholder="${q.ph}">
         <div class="row"><button class="btn ghost" id="qNext" type="button">next</button></div>
       </div>
+      <p class="sub story">${q.story.replace(/\n\n/g, "<br><br>")}</p>
     </div>`;
     const inp = root.querySelector("#qIn");
     inp.value = get(q.key, "");
