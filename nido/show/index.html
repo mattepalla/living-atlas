@@ -709,6 +709,7 @@ function render(n) {
     const cols = [0, 1, 2].map(i => picks.find(p => p.by === i) || null);
     const doors = `<div class="chips round pair">
         <a id="gAtlas" class="mapchip" href="${ATLAS}" aria-label="Atlas"><img src="atlas-nodes.png?v=1" alt=""></a>
+        <a class="chip in" id="gInstruments" href="${PAGES}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.2"/><path d="M12 12l4.6-4.6" stroke="#e7c86a" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="1.5" fill="#e7c86a"/><path d="M12 3.5v2M20.5 12h-2M12 20.5v-2M3.5 12h2" stroke="currentColor" stroke-width="1.2"/></svg><span>Instruments</span></a>
       </div>`;
     if (root.parentElement && root.parentElement.classList) root.parentElement.classList.add("qfit");
     root.classList.add("qfit");
