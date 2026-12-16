@@ -24,7 +24,7 @@ body{padding:0;overflow:hidden;height:100%}
    half the six pages' travel — and lands in #080c11.
    over it, the Living Atlas ground (the same layer the know door dissolves in on hover) is
    dissolved in by the scroll: 0 on page 1, all of it by page 5. */
-#bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;transform:translateZ(0)}
 #bg .sky{position:absolute;left:0;right:0;top:0;height:350vh;background-repeat:no-repeat;
   will-change:transform;transition:transform .62s cubic-bezier(.22,.61,.36,1);
   background-image:linear-gradient(180deg,
@@ -33,10 +33,10 @@ body{padding:0;overflow:hidden;height:100%}
 }
 /* the atlas ground itself — identical to the one on the know door */
 #bg .atlas{position:absolute;inset:0;overflow:hidden;isolation:isolate;background-color:#080c11;
-  opacity:0;transition:opacity .62s ease;will-change:opacity}
+  opacity:0;transition:opacity .62s ease;will-change:opacity;transform:translateZ(0)}
 #bg .atlas::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.055;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
-#bg .lp-g{position:absolute;inset:0;transform:scale(1.24);transform-origin:50% 50%;
+#bg .lp-g{position:absolute;inset:0;transform:translateZ(0) scale(1.24);transform-origin:50% 50%;will-change:transform;
   background-color:#080c11;background-repeat:no-repeat;
   background-image:
     radial-gradient(1100px 780px at 6% -10%, rgba(0,24,48,.85), transparent 60%),
@@ -45,14 +45,15 @@ body{padding:0;overflow:hidden;height:100%}
     radial-gradient(880px 760px at 8% 82%,   rgba(240,192,120,.07), transparent 60%),
     linear-gradient(180deg, #080c11 0%, #0f1620 46%, #080c11 100%);
 }
-#bg .lp-w{position:absolute;mix-blend-mode:screen;opacity:.16;filter:blur(90px)}
+#bg .lp-w{position:absolute;mix-blend-mode:screen;opacity:.16;filter:blur(90px);will-change:transform}
 #bg .w1{width:520px;height:520px;left:-140px;top:-120px;background:#0a2b34}
 #bg .w2{width:460px;height:460px;right:-120px;top:80px;background:#e7c86a}
 #bg .w3{width:560px;height:560px;left:38%;bottom:-260px;background:#0d3550}
 #bg .w4{width:360px;height:360px;right:8%;bottom:6%;background:#c2a06a}
 #bg .w5{width:300px;height:300px;left:6%;top:46%;background:#7fb3a3}
 @media (prefers-reduced-motion:reduce){#bg .sky,#bg .atlas{transition:none}}
-#deck{position:relative;z-index:1}
+#deck{position:relative;z-index:1;backface-visibility:hidden}
+#deck > .page{backface-visibility:hidden}
 </style>
 </head>
 <body>
