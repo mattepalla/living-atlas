@@ -458,7 +458,7 @@ function render(n) {
       plan.push([T0 + 3000, () => say("ready", "ready")]);            // fades with the last pulse, peak +3.75s
       let t = T0 + 5000;                                             // 5s of pulse, and the pulse flows straight into the breath
       for (let r = 0; r < 3; r++) {
-        plan.push([t,         () => { ring.className = "breath in";      say("breathe in"); }]);
+        plan.push([t,         () => { settle(); say("breathe in");       requestAnimationFrame(() => { if (live()) ring.className = "breath in"; }); }]);
         plan.push([t + 4000,  () => { ring.className = "breath holdTop"; say("hold"); }]);
         plan.push([t + 8000,  () => { ring.className = "breath out";     say("breathe out"); }]);
         plan.push([t + 12000, () => { ring.className = "breath holdLow"; say("hold"); }]);
