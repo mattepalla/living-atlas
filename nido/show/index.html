@@ -59,15 +59,15 @@ body{padding:0;overflow:hidden;height:100%}
 .peek{position:fixed;left:0;top:0;z-index:0;width:min(31vmin,260px);aspect-ratio:1;border-radius:50%;
   overflow:hidden;pointer-events:none;opacity:0;transform:scale(.88);transform-origin:0 0;
   transition:opacity .55s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
-.peek.on{opacity:1;transform:scale(1);transition:opacity 2s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
+.peek.on{opacity:1;transform:scale(1);transition:opacity 1s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
 .peek img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%;
   transform-origin:0 0;transition:transform .7s ease}
 .peek-rim{position:fixed;left:0;top:0;z-index:0;border:1px solid #7B506F;border-radius:50%;
   pointer-events:none;opacity:0;transform:scale(.88);transform-origin:0 0;
   transition:opacity .55s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
-.peek-rim.on{opacity:1;transform:scale(1);transition:opacity 2s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
+.peek-rim.on{opacity:1;transform:scale(1);transition:opacity 1s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
 /* the last two seconds: the picture and the ring go together */
-.peek.fade,.peek-rim.fade{opacity:0;transition:opacity 2s ease}
+.peek.fade,.peek-rim.fade{opacity:0;transition:opacity 1s ease}
 #panama img{transform:translate(-21%,-21%) scale(1.42)}
 #panama.on img{transform:translate(-100%,-186.76%) scale(6);transition:transform 9s linear}
 #atlasPeek img{transform:translate(-273.23%,-273.23%) scale(6.4646)}
@@ -85,7 +85,7 @@ body{padding:0;overflow:hidden;height:100%}
 </div>
 
 <div id="bg" aria-hidden="true"><div class="sky"></div><div class="atlas"><div class="lp-g"><div class="lp-w w1"></div><div class="lp-w w2"></div><div class="lp-w w3"></div><div class="lp-w w4"></div><div class="lp-w w5"></div></div></div></div>
-<div id="panama" class="peek" aria-hidden="true"><img src="panama.png?v=3" alt=""></div>
+<div id="panama" class="peek" aria-hidden="true"><img src="panama.png?v=4" alt=""></div>
 <div id="panamaRim" class="peek-rim" aria-hidden="true"></div>
 <div id="atlasPeek" class="peek" aria-hidden="true"><img src="atlas-nodes.png?v=1" alt=""></div>
 <div id="atlasRim" class="peek-rim" aria-hidden="true"></div>
@@ -324,7 +324,7 @@ function render(n) {
       clearTimeout(p.timer);
       p.timer = setTimeout(() => {                               // the zoom's last two seconds
         [p.circle, p.rim].forEach(el => el && el.classList.add("fade"));
-      }, 7000);
+      }, 8000);   // 9s zoom: the last second fades out
     };
     const closePeek = (key) => {
       const p = peeks[key];
