@@ -345,13 +345,11 @@ function render(n) {
 
   if (n === 3) {
     root.innerHTML = `<div style="display:flex;flex-direction:column;gap:22px">
-      <span class="step">one minute, if you want it</span>
       <h1 style="font-size:clamp(24px,4.4vw,40px)">Before the map,<br><em>your own state.</em></h1>
       <p class="sub">Four in, hold four, out four, hold four. Three rounds. You can just read it and skip — but this is the method, not the trailer.</p>
       <div class="breath" id="ring">ready</div>
       <label class="sub" style="opacity:.6" for="carry">What's one thing you're carrying today?</label>
-      <input type="text" id="carry" placeholder="one line is enough — it stays on this device" autocomplete="off">
-      <div class="row"><button class="btn" id="next">done</button><button class="btn ghost" id="skipBreath">skip the breath</button></div>
+      <input type="text" id="carry" autocomplete="off">
     </div>`;
 
     const ring = root.querySelector("#ring");
@@ -369,12 +367,9 @@ function render(n) {
       setTimeout(tick, 4000);
     };
     setTimeout(tick, 400);
-    root.querySelector("#skipBreath").onclick = () => { ring.textContent = "skipped"; ring.className = "breath"; };
-    root.querySelector("#next").onclick = () => {
-      const v = root.querySelector("#carry").value.trim();
-      if (v) set("carry", v);
-      beat(4);
-    };
+    const carryIn = root.querySelector("#carry");
+    const saveCarry = () => { const v = carryIn.value.trim(); if (v) set("carry", v); };
+    if (carryIn) carryIn.addEventListener("blur", saveCarry);
   }
 
   if (n === 4) {
