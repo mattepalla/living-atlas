@@ -72,6 +72,8 @@ body{padding:0;overflow:hidden;height:100%}
 #ring .word.on{opacity:.85}
 #ring .word.ready{animation:readyFade 2s ease-in-out both}
 @keyframes readyFade{0%{opacity:0}37.5%{opacity:1}100%{opacity:0}}    /* peak on the pulse at 3.75s */
+#ring{cursor:pointer}
+#ring:not(.pulse){cursor:default}
 #ring.low{transform:scale(.9)}
 #ring.holdTop{transform:scale(1.16)}
 #ring.holdLow{transform:scale(.9)}
@@ -398,8 +400,11 @@ function render(n) {
       </div>
     </div>`;
 
+    const carryIn = root.querySelector("#carry");
+    const carryBox = root.querySelector("#carryBox");
+    const askEl = root.querySelector("#ask");
     const ring = root.querySelector("#ring");
-    let t3 = 0, liveWords = [];
+    let t3 = 0, liveWords = [], p3idle = true;
     const hush = () => {
       liveWords.forEach(w => {
         w.classList.remove("on");
@@ -418,21 +423,31 @@ function render(n) {
       else requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
       return el;
     };
-    startP3 = () => {
+    const settle = () => {                               // back to the resting scale without a 4s slide
+      ring.style.transition = "none";
+      ring.className = "breath low";
+      void ring.offsetWidth;
+      ring.style.transition = "";
+    };
+    const idleP3 = () => {                               // the beginning: a gentle pulse with "click" in it
+      p3idle = true;
+      settle();
+      hush();
+      ring.className = "breath pulse";
+      say("click");
+    };
+    const startBreath = () => {                          // the click: 5s of pulse (last 2s ready), 1s gap, rounds
+      p3idle = false;
       const mine = ++p3run;
       const live = () => mine === p3run && step === 3;
       clearTimeout(t3);
-      ring.style.transition = "none";                    // back to the start without a 4s slide
-      ring.className = "breath low";
+      settle();
       hush();
-      void ring.offsetWidth;
-      ring.style.transition = "";
-      const T0 = 620;                                    // the deck's slide takes .62s: the breath starts on arrival
       const plan = [];
-      plan.push([T0, () => { ring.className = "breath pulse"; }]);
-      plan.push([T0 + 3000, () => say("ready", "ready")]);            // fades with the last pulse, peak +3.75s
-      plan.push([T0 + 5000, () => { hush(); ring.className = "breath low"; }]);  // 5s of pulse, 1s of nothing
-      let t = T0 + 6000;
+      plan.push([0, () => { ring.className = "breath pulse"; }]);
+      plan.push([3000, () => say("ready", "ready")]);                 // fades with the last pulse, peak +3.75s
+      plan.push([5000, () => { hush(); ring.className = "breath low"; }]);   // 5s of pulse, 1s of nothing
+      let t = 6000;
       for (let r = 0; r < 3; r++) {
         plan.push([t,         () => { ring.className = "breath in";      say("breathe in"); }]);
         plan.push([t + 4000,  () => { ring.className = "breath holdTop"; say("hold"); }]);
@@ -440,7 +455,7 @@ function render(n) {
         plan.push([t + 12000, () => { ring.className = "breath holdLow"; say("hold"); }]);
         t += 16000;
       }
-      plan.push([t, () => { ring.className = "breath pulse"; hush(); }]);
+      plan.push([t, () => idleP3()]);                                 // and back to the same gentle pulse
       let i = 0, prev = 0;
       const run = () => {
         if (!live() || i >= plan.length) return;
@@ -451,10 +466,21 @@ function render(n) {
       };
       run();
     };
+    ring.addEventListener("click", () => {
+      if (!p3idle || step !== 3) return;
+      startBreath();
+    });
+    startP3 = () => {                                    // arriving (or coming back): reset everything
+      p3run++;
+      clearTimeout(t3);
+      idleP3();
+      carryIn.value = "";
+      carryIn.style.pointerEvents = "";
+      carryIn.classList.remove("sent");
+      carryBox.classList.remove("sent");
+      askEl.classList.remove("sent");
+    };
     if (step === 3) startP3();
-    const carryIn = root.querySelector("#carry");
-    const carryBox = root.querySelector("#carryBox");
-    const askEl = root.querySelector("#ask");
     carryIn.addEventListener("keydown", async (e) => {
       if (e.key !== "Enter") return;
       e.preventDefault();
