@@ -103,9 +103,11 @@ body{padding:0;overflow:hidden;height:100%}
 .chips.round.pair{flex-direction:row;gap:14px}
 .chips.round.pair .chip{font-size:clamp(14.67px,2vw,16.67px);padding:6.67px 17.33px}
 #deck > .page{backface-visibility:hidden}
-.cards .card{padding:11px 2px}
-@media (max-height:740px){.cards .card{padding:8px 2px}}
+.cards .card{padding:9px 2px}
+@media (max-height:740px){.gate{gap:10px !important}.cards .card{padding:6px 2px}}
+@media (max-height:740px){.cards .card{padding:7px 2px}}
 @media (max-width:719px){.cards .card{padding:6px 2px;gap:2px}.cards b{font-size:16px}.cards p{font-size:12.5px;line-height:1.35}.cards i{font-size:10.5px}}
+@media (max-width:719px) and (max-height:760px){.gate{gap:8px !important}.gate > .sub:last-child{display:none}.cards .card{padding:4px 2px}.cards p{font-size:11.5px;line-height:1.3}}
 </style>
 </head>
 <body>
@@ -175,6 +177,30 @@ const askQ = [
   { key: "action", step: "two \u2014 how you want to go about it",   head: "How do you want to go about it?",    em: "Your way, not ours.",    ph: "alone, with someone, slowly" },
   { key: "result", step: "three \u2014 what you're hoping to achieve", head: "What are you hoping to achieve?", em: "The thing after.",       ph: "what is different when it is done" }
 ];
+
+/* the lexicon: the words people type \u2192 the techniques and processes that answer them */
+const LEX=[["anxiety anxious panic worry worrying worried nervous fear afraid scared phobia",[["Time Line Therapy — anxiety","TLT"],["Fast Phobia Model","NLP"],["Breathwork","Nervous System"]]],["procrastinat delay delaying postpone",[["Swish Pattern","NLP"],["Creating Your Future (CYF)","TLT"],["Keys to Achievable Outcome","NLP"]]],["sleep insomnia tired rest restless awake waking night",[["4-7-8 Breathing","Breathwork"],["Hypnosis","Hypnosis"],["Coherent Breathing","Breathwork"]]],["grief loss lost death died mourning breakup divorce heartbreak abandoned",[["Time Line Therapy — negative emotions","TLT"],["Huna forgiveness — the four phrases","NSD"],["Ho'oponopono","Huna"]]],["anger angry rage resentment irritat frustrat",[["Time Line Therapy — negative emotions","TLT"],["Huna forgiveness — the four phrases","NSD"],["Breathwork","Nervous System"]]],["confidence confident self-esteem worth self-worth shy insecurity worthless unworthy",[["Resource Anchor (Ring of Power)","NLP"],["Values Elicitation","NLP"],["Your Speaking Voice","Business"]]],["stuck plateau blocked block direction progress stagnant stall",[["Pendulation and titration","NSD"],["Somatic inquiry — \"where is this in your body?\"","NSD"],["Creating Your Future (CYF)","TLT"]]],["trauma ptsd abuse triggered trigger flashback",[["The 7 Stages of the Trauma Cycle","NSD"],["Grounding and stabilising breath","NSD"],["Pendulation and titration","NSD"]]],["habit addiction smoking drink drinking alcohol compulsion willpower weight overeating",[["Swish Pattern","NLP"],["Compulsion Blowout","NLP"],["Classical EFT — the Basic Recipe","Energy Psychology"]]],["focus concentrat distract distraction attention study exam learn learning memory",[["Sitting Practice","Meditation"],["Silva's Active Meditation","Meditation"],["Box Breathing","Breathwork"]]],["decision decide choice choices indecisive",[["Values Elicitation","NLP"],["Hierarchy of Ideas","NLP"],["Keys to Achievable Outcome","NLP"]]],["goal goals achieve achievement outcome plan future purpose meaning direction",[["Creating Your Future (CYF)","TLT"],["Keys to Achievable Outcome","NLP"],["GROW Model","Coaching"],["Values alignment","NSD"]]],["motivation motivated drive lazy",[["Swish Pattern","NLP"],["Chaining Anchors","NLP"],["Values Elicitation","NLP"]]],["relationship relationships partner marriage couple boyfriend girlfriend family parents friend",[["Relationships","PERMA Model"],["Time Line Therapy — negative emotions","TLT"],["Reframing — Context & Meaning","NLP"]]],["money finances financial debt business sell selling marketing clients sales",[["Abundance & Success Script","Scripts"],["Marketing Mastery","Business"],["Selling Mastery","Business"]]],["sabotage sabotage inner critic conflict torn part parts",[["Parts Integration","NLP"],["Identifying internal conflicts","NSD"],["The Three Voices journal","NSD"]]],["speak speaking presentation public voice meeting meetings",[["Performance Enhancement Process","Scripts"],["Your Speaking Voice","Business"],["Resource Anchor (Ring of Power)","NLP"]]],["pain body chronic illness health energy fatigue exhausted",[["Body scanning for fragmentation","NSD"],["Pendulation and titration","NSD"],["Balancing Procedure","Specialised Kinesiology"]]],["change pattern old past history repeating",[["Change Personal History","NLP"],["Time Line Therapy — limiting decision","TLT"]]],["relax calm stress stressed overwhelm overwhelmed burnout anxious",[["Breathwork","Nervous System"],["Box Breathing","Breathwork"],["4-7-8 Breathing","Breathwork"],["Grounding and stabilising breath","NSD"]]],["confusion clarity unclear decide",[["Hierarchy of Ideas","NLP"],["The Meta Model","NLP"],["Sitting Practice","Meditation"]]],["forgive forgiveness guilt shame blame regret",[["Ho'oponopono","Huna"],["Huna forgiveness — the four phrases","NSD"],["Time Line Therapy — limiting decision","TLT"]]],["jealous jealousy envy comparison compare",[["Time Line Therapy — negative emotions","TLT"],["Values Elicitation","NLP"]]],["creative creativity idea ideas inspiration writing art",[["Engagement & Flow","PERMA Model"],["Meaning","PERMA Model"],["Silva's Active Meditation","Meditation"]]],["spiritual soul identity purpose who",[["Purpose and soul-path exploration","NSD"],["Higher Self perspective inquiry","NSD"],["Four Bodies","Principles"]]],["children child kids kid parenting",[["Time Line Therapy — negative emotions","TLT"],["Time Line Therapy — limiting decision","TLT"]]],["self hold ground grounding present body safe",[["Hand on heart, self-holding for unity","NSD"],["Grounding and stabilising breath","NSD"],["Body scanning for fragmentation","NSD"]]],["energised energetic vital vitality life",[["Chi Kung","Movement Arts"],["Breathwork","Nervous System"],["Heart–Brain Coherence","Nervous System"]]],["balance centre center centred harmony",[["Balancing Procedure","Specialised Kinesiology"],["Values alignment","NSD"],["Meridian Maintenance","Specialised Kinesiology"]]]];
+const STOP = new Set("a an the to of and or in on at is are be am was were it its this that these those for with from by as my me i im you your we our they their he she him her his not no but so if then than do does did have has had can could would should will want wants wanted like more some any about into out up down over under just really very too also get got getting make makes making being been there here what when where which who how why all one every off now day days feel feels feeling thing things something anything myself yourself life way ways someone step little".split(" "));
+const words = str => (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/[a-z][a-z'-]{2,}/g) || [];
+const matchLex = (hay) => {
+  const scored = [];
+  for (const [ws, ts] of LEX) {
+    let n = 0;
+    for (const p of ws.split(" ")) if (hay.some(w => w.startsWith(p))) n++;
+    if (n) scored.push([n, ts]);
+  }
+  scored.sort((a, b) => b[0] - a[0]);
+  const out = [], used = new Set(), per = {};
+  for (const [n, ts] of scored) {
+    for (const [t, m] of ts) {
+      if (used.has(t) || (per[m] || 0) >= 2) continue;
+      used.add(t); per[m] = (per[m] || 0) + 1;
+      out.push([t, m]);
+      if (out.length === 3) return out;
+    }
+  }
+  return out;
+};
 
 /* the movement: one plane, every page already on it */
 let p1run = 0, leftFirst = false, p3run = 0, startP3 = null;
@@ -554,10 +580,13 @@ function render(n) {
     const r = esc(get("reason", "")), a = esc(get("action", "")), g = esc(get("result", ""));
     const echo = [r && "you came for <b>" + r + "</b>", a && "you will go about it <b>" + a + "</b>", g && "hoping for <b>" + g + "</b>"]
       .filter(Boolean).join(" · ");
-    root.innerHTML = `<div style="display:flex;flex-direction:column;gap:18px">
+    const hay = words(get("reason", "") + " " + get("action", "") + " " + get("result", ""));
+    const hits = matchLex(hay);
+    root.innerHTML = `<div class="gate" style="display:flex;flex-direction:column;gap:18px">
       <span class="step">the gate — what you can take, free, right now</span>
       <h1 style="font-size:clamp(24px,4.4vw,40px)">Take something.<br><em>It's already yours.</em></h1>
       ${echo ? `<p class="sub" style="opacity:.55">${echo}.</p>` : ""}
+      ${hits.length ? `<p class="sub" style="opacity:.75">Your words point at ${hits.map(h => `<a href="${at(h[0])}" style="color:inherit;border-bottom:1px solid rgba(255,255,255,.35)">${esc(h[0])}</a>${h[1] && h[1] !== h[0] ? `<span style="opacity:.5"> · ${esc(h[1])}</span>` : ""}`).join(" &nbsp; ")}</p>` : ""}
       <div class="cards">
         ${gifts.map((q, i) => `<div class="card" data-i="${i}">
             <i>${q.tag}</i><b>${q.t}</b><p>${q.d}</p></div>`).join("")}
