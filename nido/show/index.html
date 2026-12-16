@@ -62,6 +62,9 @@ body{padding:0;overflow:hidden;height:100%}
   transform-origin:0 0;transform:translate(0,0) scale(1);transition:transform .7s ease}
 #panama.on img{transform:translate(-6.7%,-72.2%) scale(3.4);transition:transform 9s linear}
 @media (prefers-reduced-motion:reduce){#panama,#panama img{transition:none}}
+/* page 2's two doors: side by side, and twice the size */
+.chips.round.pair{flex-direction:row;gap:14px}
+.chips.round.pair .chip{font-size:clamp(22px,3vw,25px);padding:10px 26px}
 #deck > .page{backface-visibility:hidden}
 </style>
 </head>
@@ -279,7 +282,7 @@ function render(n) {
       <p class="sub">What follows is The Living Atlas — and it all comes from tuning into frequencies. Wander in any order, observe what moves inside you, then leave when desired.</p>
       <p class="sub" style="opacity:.55">Nido de Dragón is the other half: the physical space, yet to be built, in Cerro Brujo, Bocas del Toro, Panamá. When it's ready, you will also find it here.</p>
       <p class="sub" style="opacity:.55">Shelves are still being filled, when you find one empty, trust that it's under way.</p>
-      <div class="chips round">
+      <div class="chips round pair">
         <a class="chip in" id="next"><span>Nido</span></a>
         <a class="chip in" id="toMap"><span>Atlas</span></a>
       </div>
