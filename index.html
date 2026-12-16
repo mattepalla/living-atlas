@@ -196,6 +196,29 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   watchStart(video, () => { vidStarted = true; });
   watchStart(white, () => { whiteStarted = true; });
+
+  // ?debug — a tiny readout for a phone where the film still looks stuck.
+  // Open https://www.iamnido.love/?debug=1, scroll to the middle, read the box.
+  if (/[?&]debug\b/.test(location.search)) {
+    const box = document.createElement('pre');
+    box.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483647;margin:0;padding:10px 12px;background:rgba(0,0,0,.84);color:#9f9;font:11px/1.45 ui-monospace,Menlo,monospace;pointer-events:none;white-space:pre-wrap;word-break:break-word';
+    document.body.appendChild(box);
+    let scrolls = 0, plays = 0, touches = 0;
+    window.addEventListener('scroll', () => scrolls++, { passive: true });
+    window.addEventListener('touchstart', () => touches++, { passive: true, capture: true });
+    video.addEventListener('playing', () => plays++);
+    white.addEventListener('playing', () => plays++);
+    const endOf = (b) => b.length ? b.end(b.length - 1).toFixed(2) : '-';
+    setInterval(() => {
+      const dur1 = isFinite(video.duration) ? video.duration.toFixed(2) : 'NaN';
+      const dur2 = isFinite(white.duration) ? white.duration.toFixed(2) : 'NaN';
+      box.textContent =
+        `kind ${deviceKind} | ${innerWidth}x${innerHeight} | y ${Math.round(window.scrollY)}/${Math.round(scroll.scrollHeight - innerHeight)} | UA ${(navigator.userAgent || '').slice(0, 70)}\n` +
+        `spark t ${video.currentTime.toFixed(2)}/${dur1} rs ${video.readyState} paused ${video.paused ? 1 : 0} seek ${endOf(video.seekable)} buf ${endOf(video.buffered)} err ${video.error ? video.error.code : '-'}\n` +
+        `white t ${white.currentTime.toFixed(2)}/${dur2} rs ${white.readyState} paused ${white.paused ? 1 : 0} seek ${endOf(white.seekable)} buf ${endOf(white.buffered)} err ${white.error ? white.error.code : '-'}\n` +
+        `started v${vidStarted ? 1 : 0} w${whiteStarted ? 1 : 0} | ev scroll ${scrolls} touch ${touches} playing ${plays} | shown ${shown.toFixed(3)} | op v${video.style.opacity || '-'} w${white.style.opacity || '-'}`;
+    }, 200);
+  }
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TRAIL = 0.14;                   // how loosely it follows while scrolling
   const SETTLE = 0.085;                 // how it closes the last gap when you stop
