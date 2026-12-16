@@ -659,7 +659,8 @@ function render(n) {
     const inp = root.querySelector("#qIn");
     const box = root.querySelector("#qBox");
     const conf = root.querySelector("#qConfirm");
-    inp.value = get(q.key, "");
+    inp.value = "";                                 // the field starts empty, every arrival
+    set(q.key, "");
     inp.addEventListener("input", () => set(q.key, inp.value.trim()));
     inp.addEventListener("keydown", async (e) => {
       if (e.key !== "Enter") return;
