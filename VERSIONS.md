@@ -39,3 +39,16 @@ nido/atlas/ ──▶ forwards to Atlas_Map.html (search + hash kept)
 - verify live with `?q=$RANDOM`, then ⌘⇧R (Pages caches HTML ~10 min)
 - the landing's door handover hides the films, never removes them: destroying them breaks the film animation for the rest of the session
 - the door zoom / veil / still is one IIFE at the end of `nido/index.html`; the still is an `<img>` made from a canvas so Chromium can't redraw it from a video surface
+
+## Best overall — 15 December 2026, second lock
+
+Locked at `c9b8c0c` (show) + `8edc508` (know). Only what changed since the previous lock (`a0bd6bf`) is listed here.
+
+**`nido/show/index.html`** — the atlas ground now *dissolves in by the scroll*, the same layer the know door dissolves in on hover:
+
+- the `.lp` panel baked into the bottom of `#bg .sky` is gone; `#bg .atlas` is a fixed full-window copy of that ground (`#080c11`, the dark radials, the five blurred screen washes, grain, `scale(1.24)`), `opacity:0`, `transition:opacity .62s ease`
+- `beat(n)` sets its opacity to `(n-1)/4` → page 1 **0**, p2 **.25**, p3 **.50**, p4 **.75**, p5 **1**, p6 **1** — starts after page 1, done before page 6
+- the sky ramp is unchanged and still travels at half the pages' speed
+- the wheel handler is the plain one from that version (no `spent`, no reversal or decay rules — those came after and are reverted)
+
+**Not changed since the last lock:** `nido/know/`, the map, the library pages, the landing.
