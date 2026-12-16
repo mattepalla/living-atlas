@@ -209,3 +209,8 @@ Locked at `68723a4` (`nido/show/index.html`, `nido/eval.js`, `api/pool.js`, `nid
 - `GET /api/report?k=<POOL_TOKEN>` returns a standalone HTML report of the whole pool, grouped by unique visitor, question type (reason/action/result/miracle), readouts, technique served, door choice, day (UTC), and diagnostics. No link from the site, 404 on wrong/missing key, `noindex`, `no-store`, `no-referrer`, CSP locked down; the key and data are not in the repo. Not linked anywhere; keep the URL private.
 - `api/pool.js`: miracle records now store their text in `answer` (previously dropped for non-`answer` kinds).
 - `POOL.md`: documents the report endpoint and the miracle field.
+
+**Atlas search on top, click-through blocked, manual pages hosted (16 December)**
+- `#search` z-index 10001, `#results` 10000, plus a `#searchShield` backdrop (9998) while results are open: events on the box don't reach the map, and any click outside closes the dropdown without selecting a node underneath. The arrange handler ignores the search box/results/shield too.
+- Every search hit is a real link: technique/modality hits select the node (`#id`), `page` hits go straight to that page (`Tarot_Major_Arcana.html`, …), and "in the manual" doc hits open the hosted PDF at `#page=N`.
+- All cited PDF manuals (66 files) are copied into `site/manuals/` with slug names and a `MANUAL_FILES` map in `Atlas_Map.html`; every `file://` citation (node panel, citations, corpus refs, library list, assessments, search doc hits) now uses `manualUrl()` and works on the website.
