@@ -66,7 +66,7 @@ body{padding:0;overflow:hidden;height:100%}
 /* page 3: the breath — a small circle, a gentle pulse, then 4-4-4-4 rounds */
 #ring{position:relative}
 #ring .word{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;
-  opacity:0;transition:opacity .9s ease;pointer-events:none;
+  opacity:0;transition:opacity .22s ease;pointer-events:none;
   font-family:"Open Sans",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
   font-size:12px;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap}
 #ring .word.on{opacity:.85}
@@ -408,20 +408,25 @@ function render(n) {
     const hush = () => {
       liveWords.forEach(w => {
         w.classList.remove("on");
-        setTimeout(() => w.remove(), 1000);
+        setTimeout(() => w.remove(), 400);
       });
       liveWords = [];
     };
     const say = (text, extra) => {
+      const had = liveWords.length > 0;                  // out first, then in: no crossfade
       hush();
-      const el = document.createElement("span");
-      el.className = "word" + (extra ? " " + extra : "");
-      el.textContent = text;
-      ring.appendChild(el);
-      liveWords.push(el);
-      if (!extra) requestAnimationFrame(() => el.classList.add("on"));
-      else requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
-      return el;
+      const add = () => {
+        if (step !== 3) return;
+        const el = document.createElement("span");
+        el.className = "word" + (extra ? " " + extra : "");
+        el.textContent = text;
+        ring.appendChild(el);
+        liveWords.push(el);
+        if (!extra) requestAnimationFrame(() => el.classList.add("on"));
+        else requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+      };
+      if (had) setTimeout(add, 240);
+      else add();
     };
     const settle = () => {                               // back to the resting scale without a 4s slide
       ring.style.transition = "none";
