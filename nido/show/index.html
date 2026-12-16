@@ -110,6 +110,8 @@ body{padding:0;overflow:hidden;height:100%}
 .qpage .story{margin:0 auto clamp(18px,4.5vh,46px);max-width:min(100%,440px);text-align:center}
 /* Burgundia has no digits: the generated readout stays in Open Sans; the input goes back to Burgundia */
 .gate{font-family:"Open Sans",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif}
+.gate{flex:1 1 auto;width:100%;display:flex;flex-direction:column;gap:clamp(24px,5.5vh,44px);margin-top:clamp(20px,7vh,72px)}
+.gate .chips{margin-top:auto}
 .gate .welcome em{font-family:Burgundia,Georgia,serif}
 .gate .welcome{text-align:center}
 .gate .chips.round.pair{justify-content:center}
@@ -696,7 +698,9 @@ function render(n) {
         <a class="chip in" id="gAtlas" href="${ATLAS}"><span>Atlas</span></a>
         <a class="chip in" id="gInstruments" href="${PAGES}"><span>Instruments</span></a>
       </div>`;
-    root.innerHTML = `<div class="gate" style="display:flex;flex-direction:column;gap:18px">
+    if (root.parentElement && root.parentElement.classList) root.parentElement.classList.add("qfit");
+    root.classList.add("qfit");
+    root.innerHTML = `<div class="gate">
       <p class="welcome">… Welcome home.<br><em>You Shining Wonders, You!</em></p>
       <div class="q3">
         ${[["came for", r], ["going about it", a], ["trusting in", g]].map(([lab, ans], i) => {
