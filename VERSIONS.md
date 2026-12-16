@@ -201,3 +201,11 @@ Locked at `68723a4` (`nido/show/index.html`, `nido/eval.js`, `api/pool.js`, `nid
 **Show questions on short Safari screens (16 December)**
 - `.qpage .step` had `margin:auto 0 0`, which pushed the heading/tag/input to the very bottom of the page; on Safari (toolbars, small phone viewports) the question inputs were cut off or under the bar, so answers could never be entered (the pool showed readout/choice records with no answers). On narrow screens the auto margin is gone; a `short-page` class (page height < 640px) compacts paddings, story text and gate spacing, and inputs now sit well above the bottom at 375×553 and 390×664.
 - The answer inputs (pages 4–6) and the miracle input (page 3) are now real `<form>`s with a visible `→` submit button and `enterkeyhint="done"`, so iOS Safari's Go/Return key and a plain tap both submit (previously only a `keydown` Enter listener). Submitting is guarded against double-send, and the Web3Forms email request is raced with a 1.5s timeout so it can never block advancing to the next page.
+
+**Instrument masthead tags off (16 December)**
+- Removed the `.tag` pill rows under the headlines in the instrument pages (chart, flows, tarot, VAKAd, Life Wheel, Element Wheel, Workbench; the Workbench keeps its "twelve pendulum charts" button). Rebuilt from `living-atlas/pages/*` with `perl build.pl && python3 deck.py`; copied into `site/`.
+
+**Private link-only answers report (16 December)**
+- `GET /api/report?k=<POOL_TOKEN>` returns a standalone HTML report of the whole pool, grouped by unique visitor, question type (reason/action/result/miracle), readouts, technique served, door choice, day (UTC), and diagnostics. No link from the site, 404 on wrong/missing key, `noindex`, `no-store`, `no-referrer`, CSP locked down; the key and data are not in the repo. Not linked anywhere; keep the URL private.
+- `api/pool.js`: miracle records now store their text in `answer` (previously dropped for non-`answer` kinds).
+- `POOL.md`: documents the report endpoint and the miracle field.

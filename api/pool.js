@@ -88,7 +88,7 @@ module.exports = async function handler(req, res) {
     kind,
     ts: new Date().toISOString(),
     step: clean(b.step, 16) || null,
-    answer: kind === "answer" ? clean(b.answer, 4000) : null,
+    answer: (kind === "answer" || kind === "miracle") ? clean(b.answer, 4000) : null,
     reason: reason || null,
     action: action || null,
     result: result || null,

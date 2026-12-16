@@ -13,10 +13,10 @@ A person who writes their id to us can have their rows deleted.
 | field | meaning |
 |---|---|
 | `uid` | visitor id |
-| `kind` | `answer` · `readout` · `choice` · `miracle` |
+| `kind` | `answer` · `readout` · `choice` · `miracle` · `diag` |
 | `ts` | ISO time |
 | `step` | `reason` / `action` / `result` (for `answer`) |
-| `answer` | that field's text, full (for `answer`) |
+| `answer` | that field's text, full (for `answer`, and `miracle` records since 16 Dec) |
 | `reason` `action` `result` | the three pooled answers as they stood at that moment |
 | `shown` | technique titles the visitor was given |
 | `choice` | `atlas` or `instruments` |
@@ -55,6 +55,7 @@ Version history lives at the top of `nido/eval.js` (`VERSION`).
 
 - `POST /api/pool` — body is the JSON record above (client: `pool()` in `nido/show/index.html`, beacon on page unload-safe fire-and-forget). Returns `{ok, stored, eval}`. Without a store configured it returns `ok:true, stored:false` — the site keeps working.
 - `GET /api/pool` — header `x-pool-token: <POOL_TOKEN>` (or `?token=`). Returns record count, distinct visitors, per-kind counters, technique counts, door counts, and the last 50 records.
+- `GET /api/report?k=<POOL_TOKEN>` — the private, link-only HTML report (all records, grouped by visitor, question type, technique, door, day, diagnostics). Not linked from the site; any missing/wrong key and any other path returns 404. `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store`, `Referrer-Policy: no-referrer`. The report template has no secret or data in the repo; the key is the env `POOL_TOKEN` and lives only in the link.
 - Env (Vercel project → Settings → Environment Variables):
   - `KV_REST_API_URL`, `KV_REST_API_TOKEN` — attach a KV / Upstash Redis store to the project (Vercel injects these).
   - `POOL_TOKEN` — any long random string, for reading the stats.
