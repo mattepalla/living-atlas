@@ -197,9 +197,71 @@ window.addEventListener('DOMContentLoaded', () => {
   watchStart(video, () => { vidStarted = true; });
   watchStart(white, () => { whiteStarted = true; });
 
+  // ── diagnostics ────────────────────────────────────────────────────────
+  // If the film is still frozen on a phone, the page reports its own state
+  // to the answer pool (kind "diag": device + video state, no personal data).
+  // Opening ?debug=1 posts the same payload and shows the green readout.
+  const DEBUG = /[?&]debug\b/.test(location.search);
+  let diagCount = 0;
+  function sendDiag(tag) {
+    if (diagCount >= 8) return;
+    diagCount++;
+    try {
+      const se = (v) => { try { return v.seekable.length ? +v.seekable.end(v.seekable.length - 1).toFixed(2) : -1; } catch (e) { return -1; } };
+      const st = (v) => v ? {
+        t: +(v.currentTime || 0).toFixed(2),
+        dur: isFinite(v.duration) ? +v.duration.toFixed(2) : String(v.duration),
+        rs: v.readyState, ns: v.networkState, paused: v.paused ? 1 : 0, seek: se(v),
+        buf: (() => { try { return v.buffered.length ? +v.buffered.end(v.buffered.length - 1).toFixed(2) : -1; } catch (e) { return -1; } })(),
+        err: v.error ? (v.error.code + ':' + (v.error.message || '')) : null,
+        src: (v.currentSrc || '').split('/').pop(), vw: v.videoWidth, vh: v.videoHeight,
+        op: getComputedStyle(v).opacity, vis: getComputedStyle(v).visibility,
+        tr: v.style.transform || ''
+      } : null;
+      let u = 'diag-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      try { u = localStorage.getItem('nido.diaguid') || u; localStorage.setItem('nido.diaguid', u); } catch (e) {}
+      const info = {
+        tag, ua: navigator.userAgent, kind: deviceKind,
+        iw: innerWidth, ih: innerHeight,
+        vv: window.visualViewport ? [Math.round(visualViewport.width), Math.round(visualViewport.height), +visualViewport.scale.toFixed(2)] : null,
+        dpr: devicePixelRatio, sw: (screen && screen.width) || 0, sh: (screen && screen.height) || 0,
+        y: Math.round(window.scrollY), max: Math.round(scroll.scrollHeight - innerHeight),
+        shown: +shown.toFixed(3), pct: +targetPct().toFixed(3),
+        flags: [vidStarted ? 1 : 0, whiteStarted ? 1 : 0, whiteLoaded ? 1 : 0, fadedIn ? 1 : 0],
+        spark: st(video), white: st(white), fill: st(whiteFill),
+        body: [document.body.dataset.device, document.body.dataset.kind],
+        vis: document.visibilityState, now: Math.round(performance.now())
+      };
+      fetch('/api/pool', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: u, kind: 'diag', diag: JSON.stringify(info) }),
+        keepalive: true
+      }).catch(() => {});
+    } catch (e) {}
+  }
+
+  // Silent freeze detector: if the visitor has scrolled 6% or more and the
+  // first film still has not moved after a second and a half, report once.
+  let firstScrollAt = 0, freezeChecked = false, debugScrollAt = 0;
+  window.addEventListener('scroll', () => {
+    if (!firstScrollAt) firstScrollAt = performance.now();
+    if (DEBUG && performance.now() - debugScrollAt > 1500) {
+      debugScrollAt = performance.now();
+      sendDiag('scroll');
+    }
+  }, { passive: true });
+  setInterval(() => {
+    if (freezeChecked || !firstScrollAt) return;
+    if (performance.now() - firstScrollAt < 1500) return;
+    if (targetPct() < 0.06) return;
+    freezeChecked = true;
+    if (Math.abs(video.currentTime) < 0.03) sendDiag('frozen');
+  }, 400);
+  if (DEBUG) setTimeout(() => sendDiag('load'), 1200);
+
   // ?debug — a tiny readout for a phone where the film still looks stuck.
   // Open https://www.iamnido.love/?debug=1, scroll to the middle, read the box.
-  if (/[?&]debug\b/.test(location.search)) {
+  if (DEBUG) {
     const box = document.createElement('pre');
     box.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483647;margin:0;padding:10px 12px;background:rgba(0,0,0,.84);color:#9f9;font:11px/1.45 ui-monospace,Menlo,monospace;pointer-events:none;white-space:pre-wrap;word-break:break-word';
     document.body.appendChild(box);

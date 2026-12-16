@@ -77,7 +77,7 @@ module.exports = async function handler(req, res) {
   const uid = clean(b.uid, 64);
   if (!UID_RE.test(uid)) return res.status(400).json({ ok: false, error: "uid" });
   const kind = clean(b.kind, 16);
-  if (!/^(answer|readout|choice|miracle)$/.test(kind)) return res.status(400).json({ ok: false, error: "kind" });
+  if (!/^(answer|readout|choice|miracle|diag)$/.test(kind)) return res.status(400).json({ ok: false, error: "kind" });
 
   const reason = clean(b.reason), action = clean(b.action), result = clean(b.result);
   const shown = Array.isArray(b.shown) ? b.shown.slice(0, 3).map(x => clean(x, 80)) : [];
@@ -94,6 +94,7 @@ module.exports = async function handler(req, res) {
     result: result || null,
     shown: shown.length ? shown : null,
     choice: kind === "choice" ? clean(b.choice, 24) : null,
+    diag: kind === "diag" ? clean(typeof b.diag === "string" ? b.diag : JSON.stringify(b.diag || ""), 6000) : null,
     eval: ev.picks.map(p => ({ title: p.title, modality: p.modality, rank: p.rank, weight: p.weight })),
     rule: EV.VERSION
   };
