@@ -62,3 +62,24 @@ Locked at `25b1701` (`nido/show/index.html`). Only what changed since the second
 - **layer hints** — `#bg`, `#bg .atlas`, `#bg .lp-g` (`translateZ(0) scale(1.24)`), the five blurred washes get their own layers; `#deck` and `.page` get `backface-visibility:hidden`. Safari was repainting the ground each frame; no visual change.
 
 **Not changed since the second lock:** the wheel handler (still the plain `c9b8c0c` one), the atlas dissolve ramp, `nido/know/`, the map, the library pages, the landing.
+
+## Best overall — 15 December 2026, fourth lock
+
+Locked at `d91feb1` + the ease-out commit after it (`nido/show/index.html`, `nido/show/panama.png`,
+`nido/show/atlas-nodes.png`). Only what changed since the third lock (`25737fb`):
+
+**`nido/show/index.html` — page 2's two doors now open the same round window**
+
+- **one circle, two pictures**: `#panama` + `#panamaRim` and `#atlasPeek` + `#atlasRim` share `.peek` / `.peek-rim` (fixed, `z-index:0`, under `#deck`, over `#bg`, `pointer-events:none`, `#7B506F` rim as its own unblended ring)
+- size and place: under the two pills (`left = row.left`, `top = row.bottom + 14`), `max(130, min(31vw, 31vh, 260, room below))` — 202 px at 1200×760
+- **fades 1 s in / 1 s out** (`opacity 1s ease`), rim fades with its picture; the fade-out timer sits at **8000 ms**, i.e. the last second of the 9 s zoom
+- **both travel the same 4.225× in the same 9 s**:
+  - Nido (map zooms **in**): `scale(1.42) translate(-21%,-21%)` → `scale(6) translate(-100%,-186.76%)`, `9s linear` — on Bocas del Toro
+  - Atlas (graph pulls **out**): `scale(6.8288) translate(-291.44%,-291.44%)` → `scale(1.6162) translate(-30.81%,-30.81%)`, `9s ease-out` (fast start, slow settle, like the Nido zoom). The end value is exact: the atlas graph's outer ring (`mod.nsd`, r 595) lands on the circle's rim, so the two circles become one
+- the Atlas picture is `atlas-nodes.png` — the live map canvas re-drawn at `cam = 0,0,0.840336` with `fillText`/`strokeText` suppressed (no labels), 1600×1000 RGBA, sea transparent, ring centre (800, 500) r 495
+
+**`nido/show/panama.png`**
+
+- a **small green ring, `#9fb8a0`** (the atlas graph's modality green), r 5 px, stroke ~1.6 px, full ink — around **Cerro Brujo**, at image (230, 258) on the 920×690 map (one diameter below the zoom point, so it slides in just off-centre)
+
+**Not changed since the third lock:** the deck, the sky ramp, the atlas dissolve (`(n-1)/4`), the wheel handler, page 1's choreography, `nido/know/`, the map, the library pages, the landing.
