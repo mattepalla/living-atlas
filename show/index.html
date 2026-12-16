@@ -730,7 +730,7 @@ function render(n) {
       el.onclick = () => {
         const c = el.id === "gAtlas" ? "atlas" : "instruments";
         set("picked", c);
-        pool({ kind: "choice", choice: c, reason: raw.reason, action: raw.action, result: raw.result, shown: pooled.map(h => h[0]) });
+        pool({ kind: "choice", choice: c, reason: raw.reason, action: raw.action, result: raw.result, shown: picks.map(p => p.title) });
       };
     });
   }
