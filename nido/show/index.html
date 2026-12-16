@@ -54,15 +54,19 @@ body{padding:0;overflow:hidden;height:100%}
 @media (prefers-reduced-motion:reduce){#bg .sky,#bg .atlas{transition:none}}
 #deck{position:relative;z-index:1;backface-visibility:hidden}
 /* page 3: the breath — a small circle, a gentle pulse, then 4-4-4-4 rounds */
-#ringWord{opacity:0;transition:opacity .7s ease}
-#ring.in #ringWord,#ring.out #ringWord,#ring.holdTop #ringWord,#ring.holdLow #ringWord{opacity:.85}
+#ring{position:relative}
+#ring .word{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;
+  opacity:0;transition:opacity .9s ease;pointer-events:none;
+  font-family:"Open Sans",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  font-size:12px;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap}
+#ring .word.on{opacity:.85}
+#ring .word.ready{animation:readyFade 2s ease-in-out both}
+@keyframes readyFade{0%{opacity:0}37.5%{opacity:1}100%{opacity:0}}    /* peak on the pulse at 3.75s */
 #ring.low{transform:scale(.9)}
 #ring.holdTop{transform:scale(1.16)}
 #ring.holdLow{transform:scale(.9)}
 #ring.pulse{animation:gentlePulse 2.5s ease-in-out infinite}
-@keyframes gentlePulse{0%,100%{transform:scale(.9)}50%{transform:scale(.94)}}
-#ring.ready #ringWord{animation:readyFade 2s ease-in-out both}
-@keyframes readyFade{0%,100%{opacity:0}50%{opacity:1}}
+@keyframes gentlePulse{0%,100%{transform:scale(.9)}50%{transform:scale(.915)}}
 /* the two doors open a round window under them (same circle, two pictures).
    Nido: the whole map inside, creeping in to Bocas del Toro.
    Atlas: the graph's outer ring pulls back until it is the circle itself. */
@@ -347,13 +351,18 @@ function render(n) {
     };
     const pairRow = nidoChip.parentNode;
     const circleSize = () => {
+      const pg = pairRow.closest(".page").getBoundingClientRect();
       const br = pairRow.getBoundingClientRect();
-      return Math.max(130, Math.min(innerWidth * 0.31, innerHeight * 0.31, 260, innerHeight - br.bottom - 30));
+      const bottom = br.bottom - pg.top;                          // where the row sits inside its page
+      return Math.max(130, Math.min(innerWidth * 0.31, innerHeight * 0.31, 260, innerHeight - bottom - 30));
     };
     const balance = (size) => {                                  // the pair straddles the circle's axis
       const nr = nidoChip.getBoundingClientRect(), ar = atlasChip.getBoundingClientRect();
       const w = size || circleSize();
-      atlasChip.style.marginLeft = Math.max(0, w - ar.width - nr.width - 14) + "px";
+      const gap = 14 + Math.max(0, w - ar.width - nr.width - 14) * 0.5;   // half the spread
+      const span = nr.width + gap + ar.width;
+      nidoChip.style.marginLeft = Math.max(0, (w - span) / 2) + "px";
+      atlasChip.style.marginLeft = Math.max(0, gap - 14) + "px";
     };
     balance();
     addEventListener("resize", () => balance());
@@ -372,35 +381,52 @@ function render(n) {
     root.innerHTML = `<div style="display:flex;flex-direction:column;gap:22px">
       <h1 style="font-size:clamp(24px,4.4vw,40px)">Before the map,<br><em>light the lantern.</em></h1>
       <p class="sub">Four in, hold four, out four, hold four.<br>Three rounds.</p>
-      <div class="breath" id="ring"><span id="ringWord">ready</span></div>
+      <div class="breath" id="ring"></div>
       <label class="sub" style="opacity:.6" for="carry">What's one thing you're carrying today?</label>
       <input type="text" id="carry" autocomplete="off">
     </div>`;
 
     const ring = root.querySelector("#ring");
-    const ringWord = root.querySelector("#ringWord");
-    let t3 = 0;
+    let t3 = 0, liveWords = [];
+    const hush = () => {
+      liveWords.forEach(w => {
+        w.classList.remove("on");
+        setTimeout(() => w.remove(), 1000);
+      });
+      liveWords = [];
+    };
+    const say = (text, extra) => {
+      hush();
+      const el = document.createElement("span");
+      el.className = "word" + (extra ? " " + extra : "");
+      el.textContent = text;
+      ring.appendChild(el);
+      liveWords.push(el);
+      if (!extra) requestAnimationFrame(() => el.classList.add("on"));
+      else requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+      return el;
+    };
     startP3 = () => {
       const mine = ++p3run;
       const live = () => mine === p3run && step === 3;
       clearTimeout(t3);
       ring.style.transition = "none";                    // back to the start without a 4s slide
       ring.className = "breath pulse";
-      ringWord.textContent = "ready";
+      hush();
       void ring.offsetWidth;
       ring.style.transition = "";
       const plan = [];
-      plan.push([3000, () => ring.classList.add("ready")]);           // ready fades with the last pulse
-      plan.push([5000, () => { ring.className = "breath low"; }]);    // 5s of gentle pulse, then 1s of nothing
+      plan.push([3000, () => say("ready", "ready")]);                  // fades with the last pulse, peak 3.75s
+      plan.push([5000, () => { hush(); ring.className = "breath low"; }]);   // 5s of gentle pulse, 1s of nothing
       let t = 6000;
       for (let r = 0; r < 3; r++) {
-        plan.push([t,         () => { ring.className = "breath in";      ringWord.textContent = "breathe in"; }]);
-        plan.push([t + 4000,  () => { ring.className = "breath holdTop"; ringWord.textContent = "hold"; }]);
-        plan.push([t + 8000,  () => { ring.className = "breath out";     ringWord.textContent = "breathe out"; }]);
-        plan.push([t + 12000, () => { ring.className = "breath holdLow"; ringWord.textContent = "hold"; }]);
+        plan.push([t,         () => { ring.className = "breath in";      say("breathe in"); }]);
+        plan.push([t + 4000,  () => { ring.className = "breath holdTop"; say("hold"); }]);
+        plan.push([t + 8000,  () => { ring.className = "breath out";     say("breathe out"); }]);
+        plan.push([t + 12000, () => { ring.className = "breath holdLow"; say("hold"); }]);
         t += 16000;
       }
-      plan.push([t, () => { ring.className = "breath pulse"; ringWord.textContent = "ready"; }]);
+      plan.push([t, () => { ring.className = "breath pulse"; hush(); }]);
       let i = 0, prev = 0;
       const run = () => {
         if (!live() || i >= plan.length) return;
