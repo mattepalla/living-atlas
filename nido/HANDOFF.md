@@ -14,7 +14,7 @@
 Deploy = `git add … && git commit && git push`. Pages rebuilds in ~20–30 s, HTML+CSS cached ~10 min;
 verify live with `?q=$RANDOM` + ⌘⇧R, CSS URLs must be versioned. Cloudroom hosting is paid-only.
 
-**Still to deploy:** `site/` to iamnido.love on Vercel + KV store + `POOL_TOKEN` (see POOL.md).
+**Live on own domain (16 Dec):** https://www.iamnido.love — Vercel project `iamnido`, connected to `mattepalla/living-atlas` main (auto-deploy on push). Upstash Redis `nido-pool` connected to the project (KV_REST_API_URL / KV_REST_API_TOKEN); `POOL_TOKEN` in Production env (value kept at `~/.config/nido/pool-token`, not in repo). `/api/pool` verified: POST stored:true, GET with token returns record, no token → 401. Pushing `main` redeploys.
 
 ## The two doors
 
