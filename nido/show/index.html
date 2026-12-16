@@ -265,10 +265,10 @@ function render(n) {
 
   if (n === 2) {
     root.innerHTML = `<div style="display:flex;flex-direction:column;gap:26px">
-      <h1 style="font-size:clamp(26px,4.6vw,42px)">The Living Atlas.<br><em>And a room in Panama.</em></h1>
-      <p class="sub">What follows is the Living Atlas — everything we teach, page by page, each one tied to the manual it came from. Wander it in any order, talk to no one, leave whenever you like.</p>
-      <p class="sub" style="opacity:.55">Nido de Dragón is the other half: the physical space, not built yet, in Cerro Brujo, Bocas del Toro, Panamá. When it exists, you will find it here.</p>
-      <p class="sub" style="opacity:.55">Some shelves are still being written. Where a page says <b>to come</b>, it means the manual isn't in the library yet — we would rather say that than make it up.</p>
+      <h1 style="font-size:clamp(34px,6vw,54px)">The Living Atlas<br><em>And a space in Panamá.</em></h1>
+      <p class="sub">What follows is The Living Atlas — and it all comes from tuning into frequencies. Wander in any order, observe what moves inside you, then leave when desired.</p>
+      <p class="sub" style="opacity:.55">Nido de Dragón is the other half: the physical space, yet to be built, in Cerro Brujo, Bocas del Toro, Panamá. When it's ready, you will find it here.</p>
+      <p class="sub" style="opacity:.55">Shelves are still being filled, when you find one empty, trust that it's under way.</p>
       <div class="row"><button class="btn" id="next">show me</button><button class="btn ghost" id="toMap">just the map</button></div>
     </div>`;
     root.querySelector("#next").onclick = () => beat(3);
