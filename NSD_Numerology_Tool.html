@@ -985,29 +985,13 @@ function debtFor(key,r){
   }
   const o=pick(r,key);return o?debtKey(o):"";
 }
-let unlocked=false;
 function extendedHtml(key,num,debt){
   const full=FULL[key]&&FULL[key][String(num)];
   const dk=debt?String(parseInt(debt,10)):"";
   const df=dk&&FULL.debt?FULL.debt[dk]:"";
   if(!full&&!df)return "";
   const body=`${full||""}${df?`<div class="debtnote">${df}</div>`:""}`;
-  if(unlocked)return `<div class="fulltext">${body}</div>`;
-  return `<div class="lock" id="lock">
-    <div class="lockhead"><span class="lk">🔒</span><div><b>Full notes</b><div class="hint">Everything written about this number. Password required.</div></div></div>
-    <div class="lockform"><input id="pw" type="password" inputmode="numeric" maxlength="8" placeholder="Password" autocomplete="off" aria-label="Password"><button class="btn" id="unlock">Unlock</button><span class="err" id="pwerr"></span></div>
-  </div>`;
-}
-function wireLock(){
-  if(unlocked)return;
-  const btn=document.getElementById("unlock");if(!btn)return;
-  const pw=document.getElementById("pw"),err=document.getElementById("pwerr");
-  const go=()=>{
-    if(pw.value.trim()==="369"){unlocked=true;render();}
-    else{if(err)err.textContent="Wrong password";pw.value="";pw.focus();}
-  };
-  btn.addEventListener("click",go);
-  pw.addEventListener("keydown",e=>{if(e.key==="Enter")go();});
+  return `<div class="fulltext">${body}</div>`;
 }
 function render(){
   const r=analyse();
@@ -1047,7 +1031,6 @@ function render(){
       ${dinfo?`<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
         <div class="theme">Karmic debt ${debt} — ${dinfo[0]}</div><p>${dinfo[1]}</p></div>`:""}
       ${extendedHtml(key,o.value,debt)}`;
-    wireLock();
   } else {
     detailEl.innerHTML='<h3>Not calculated</h3><p class="src">This category needs the date of birth.</p>';
   }

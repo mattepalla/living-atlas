@@ -833,21 +833,7 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
       <h2 style="margin:0">The four systems</h2>
 
     </div>
-    <div class="lock" id="vk-lockBox">
-      <div class="lockhead">
-        <div class="lk">🔒</div>
-        <div>
-          <h3 style="margin:0 0 2px">Locked — descriptions, predicates, eye access</h3>
-          <p class="small mut" style="margin:0">Same passphrase as the other tools. Soft gate only: it keeps the page tidy, it is not security.</p>
-        </div>
-      </div>
-      <form class="lockform" id="vk-lockForm">
-        <input type="password" id="vk-pw" inputmode="numeric" autocomplete="off" placeholder="Passphrase" aria-label="Passphrase">
-        <button class="btn sm" type="submit">Unlock</button>
-        <span class="err" id="vk-pwErr"></span>
-      </form>
-    </div>
-    <div id="vk-gated" class="hidden"></div>
+    <div id="vk-gated"></div>
   </section>
 </main>
 
@@ -1051,7 +1037,6 @@ document.getElementById('copyBtn').onclick = async () => {
 };
 
 
-const GATE = '369';
 const REFERENCE = `
   <div style="display:grid;gap:10px">
     <p class="small" style="margin:0"><strong>V: Visual</strong> — People who are visual often stand or sit with their heads and/or bodies erect, with their eyes up. They will be breathing from the top of their lungs. They often sit forward in their chair and tend to be organized, neat, well-groomed and orderly. They are often thin and wiry. They memorize by seeing pictures, and are less distracted by noise. They often have trouble remembering verbal instructions because their minds tend to wander. A visual person will be interested in how your program LOOKS. Appearances are important to them.</p>
@@ -1078,23 +1063,10 @@ const REFERENCE = `
 
 `;
 
-(function gate() {
-  const box = document.getElementById('vk-lockBox');
+(function showReference() {
   const out = document.getElementById('vk-gated');
-  const form = document.getElementById('vk-lockForm');
-  if (!form) return;
-  form.addEventListener('submit', ev => {
-    ev.preventDefault();
-    const v = (document.getElementById('vk-pw').value || '').trim();
-    if (v === GATE) {
-      out.innerHTML = REFERENCE;
-      out.classList.remove('hidden');
-      box.classList.add('hidden');
-    } else {
-      document.getElementById('vk-pwErr').textContent = 'Not that one.';
-      document.getElementById('vk-pw').value = '';
-    }
-  });
+  out.innerHTML = REFERENCE;
+  out.classList.remove('hidden');
 })();
 
 // start clean: nothing restored, nothing kept between visits

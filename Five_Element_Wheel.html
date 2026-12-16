@@ -938,24 +938,10 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
       <div id="as-relations" class="grid g2"></div>
     </div>
 
-    <!-- password-gated dossier -->
+    <!-- dominant element dossier -->
     <div class="card">
       <div class="sec-head"><h2 style="margin:0">Dominant element dossier</h2><span class="note">Everything we work with on this element</span></div>
-      <div class="lock" id="as-lockBox">
-        <div class="lockhead">
-          <div class="lk">🔒</div>
-          <div>
-            <h3 style="margin:0 0 2px">Locked — coaching dossier</h3>
-            <p class="small mut" style="margin:0">Same passphrase as the numerology tool. Soft gate only: it keeps the page tidy, it is not security.</p>
-          </div>
-        </div>
-        <form class="lockform" id="as-lockForm">
-          <input type="password" id="as-pw" inputmode="numeric" autocomplete="off" placeholder="Passphrase" aria-label="Passphrase">
-          <button class="btn sm" type="submit">Unlock</button>
-          <span class="err" id="as-pwErr"></span>
-        </form>
-      </div>
-      <div id="as-dossier" class="hidden"></div>
+      <div id="as-dossier"></div>
     </div>
 
     <div class="card tight">
@@ -1556,49 +1542,17 @@ window.LIVING_ATLAS = (function () {
     ).join('') + '</div>';
   }
 
-  // ---- gate ----------------------------------------------------------
-  let unlocked = false;
-  const GATE = '369';
-
-  function unlockBox() {
-    return '<div class="lock" id="lockBox">' +
-      '<div class="lockhead"><div class="lk">🔒</div><div>' +
-        '<h3 style="margin:0 0 2px">Locked — full element dossier</h3>' +
-        '<p class="small mut" style="margin:0">Full symptom list, meridian and muscle work, soma-talk lines, Huna and Hermetic readings. Same passphrase as the other tools. Soft gate only: it keeps the page tidy, it is not security.</p>' +
-      '</div></div>' +
-      '<form class="lockform" id="lockForm">' +
-        '<input type="password" id="pw" inputmode="numeric" autocomplete="off" placeholder="Passphrase" aria-label="Passphrase">' +
-        '<button class="btn sm" type="submit">Unlock</button>' +
-        '<span class="err" id="pwErr"></span>' +
-      '</form></div>';
-  }
-
-  function wireGate(rerender) {
-    const f = $('#lockForm');
-    if (!f) return;
-    f.addEventListener('submit', ev => {
-      ev.preventDefault();
-      const v = ($('#pw').value || '').trim();
-      if (v === GATE) { unlocked = true; rerender(); }
-      else { const err = $('#pwErr'); if (err) err.textContent = 'Not that one.'; }
-    });
-  }
-
   // ---- sections ------------------------------------------------------
   function list(items, cls) {
     return '<ul class="' + (cls || 'tick') + '">' + items.map(i => '<li>' + esc(i) + '</li>').join('') + '</ul>';
   }
 
   function symptomBars(e, max) {
-    const shown = unlocked ? e.symptoms : e.symptoms.slice(0, 6);
-    const more = e.symptoms.length - shown.length;
-    return '<div class="sym">' + shown.map((s, i) => {
-      const w = 92 - i * (52 / Math.max(shown.length, 1));
+    return '<div class="sym">' + e.symptoms.map((s, i) => {
+      const w = 92 - i * (52 / Math.max(e.symptoms.length, 1));
       return '<div class="sy"><span class="syt">' + esc(s) + '</span>' +
         '<span class="meter"><i style="width:' + w.toFixed(0) + '%;background:' + e.pigment + '"></i></span></div>';
-    }).join('') +
-    (more > 0 && !unlocked ? '<p class="small mut" style="margin:10px 0 0">+' + more + ' more in the dossier.</p>' : '') +
-    '</div>';
+    }).join('') + '</div>';
   }
 
   function workflow(e) {
@@ -1617,19 +1571,18 @@ window.LIVING_ATLAS = (function () {
     if (!e) return;
     highlight(k);
     const box = $('#detail');
-    const deep = unlocked
-      ? '<div class="unlocked el-' + k + '" style="--e:' + e.pigment + ';--ew:' + e.wash + '">' +
-          '<h3 style="margin:22px 0 8px">Symptoms of imbalance</h3>' + symptomBars(e) +
-          '<h3 style="margin:22px 0 8px">What clears it</h3>' + list(e.solutions) +
-          '<h3 style="margin:22px 0 8px">Where it came from</h3>' +
-            '<p class="small"><strong>Wound:</strong> ' + esc(e.wound) + '</p>' +
-            '<p class="small"><strong>Origins:</strong> ' + esc(e.origins) + '</p>' +
-          '<h3 style="margin:22px 0 8px">Soma-talk</h3><p class="small">' + esc(e.somaMessage) + '</p>' +
-          '<h3 style="margin:22px 0 8px">Huna</h3><p class="small">' + esc(e.hunaSelf) + '</p>' +
-          '<h3 style="margin:22px 0 8px">Hermetic principles</h3>' + list(e.hermetic, 'plain') +
-          '<h3 style="margin:22px 0 8px">Coaching questions</h3>' + list(e.keys, 'plain') +
-        '</div>'
-      : unlockBox();
+    const deep =
+      '<div class="unlocked el-' + k + '" style="--e:' + e.pigment + ';--ew:' + e.wash + '">' +
+        '<h3 style="margin:22px 0 8px">Symptoms of imbalance</h3>' + symptomBars(e) +
+        '<h3 style="margin:22px 0 8px">What clears it</h3>' + list(e.solutions) +
+        '<h3 style="margin:22px 0 8px">Where it came from</h3>' +
+          '<p class="small"><strong>Wound:</strong> ' + esc(e.wound) + '</p>' +
+          '<p class="small"><strong>Origins:</strong> ' + esc(e.origins) + '</p>' +
+        '<h3 style="margin:22px 0 8px">Soma-talk</h3><p class="small">' + esc(e.somaMessage) + '</p>' +
+        '<h3 style="margin:22px 0 8px">Huna</h3><p class="small">' + esc(e.hunaSelf) + '</p>' +
+        '<h3 style="margin:22px 0 8px">Hermetic principles</h3>' + list(e.hermetic, 'plain') +
+        '<h3 style="margin:22px 0 8px">Coaching questions</h3>' + list(e.keys, 'plain') +
+      '</div>';
 
     box.innerHTML =
       '<div class="card tinted el-' + k + '" style="--e:' + e.pigment + ';--ew:' + e.wash + '">' +
@@ -1650,7 +1603,6 @@ window.LIVING_ATLAS = (function () {
       '<div class="card" style="--e:' + e.pigment + ';--ew:' + e.wash + '">' + deep + '</div>';
 
     box.classList.remove('hidden');
-    wireGate(() => show(k));
     // only scroll when the reader asked for an element; never on first paint
     if (scroll !== false) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -2033,15 +1985,14 @@ window.LIVING_ATLAS = (function () {
     save();
   }
 
-  /* ---------- dossier (gated) ---------- */
-  let unlocked = false, domKey = null;
+  /* ---------- dossier ---------- */
+  let domKey = null;
 
   function renderDossier(dom) {
     domKey = dom;
     const box = $('#as-dossier');
-    box.innerHTML = unlocked ? dossierHTML(D.BY[dom]) : '';
-    box.classList.toggle('hidden', !unlocked);
-    $('#as-lockBox').classList.toggle('hidden', unlocked);
+    box.innerHTML = dossierHTML(D.BY[dom]);
+    box.classList.remove('hidden');
   }
 
   function li(arr) { return '<ul style="margin:0;padding-left:18px">' + arr.map(x => '<li style="margin-bottom:5px">' + x + '</li>').join('') + '</ul>'; }
@@ -2109,19 +2060,6 @@ window.LIVING_ATLAS = (function () {
   }
   function row(k, v) { return '<tr><th style="width:150px">' + k + '</th><td>' + v + '</td></tr>'; }
 
-  $('#as-lockForm').addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    const val = $('#as-pw').value.trim();
-    if (val === '369') {
-      unlocked = true;
-      $('#as-pwErr').textContent = '';
-      if (!domKey && lastScores) domKey = lastScores.ranked[0];
-      if (domKey) renderDossier(domKey);
-    } else {
-      $('#as-pwErr').textContent = 'Not it.';
-      $('#as-pw').value = '';
-    }
-  });
 
   renderPage();
 })();
@@ -2533,15 +2471,14 @@ window.LIVING_ATLAS = (function () {
     save();
   }
 
-  /* ---------- dossier (gated) ---------- */
-  let unlocked = false, domKey = null;
+  /* ---------- dossier ---------- */
+  let domKey = null;
 
   function renderDossier(dom) {
     domKey = dom;
     const box = $('#as-dossier');
-    box.innerHTML = unlocked ? dossierHTML(D.BY[dom]) : '';
-    box.classList.toggle('hidden', !unlocked);
-    $('#as-lockBox').classList.toggle('hidden', unlocked);
+    box.innerHTML = dossierHTML(D.BY[dom]);
+    box.classList.remove('hidden');
   }
 
   function li(arr) { return '<ul style="margin:0;padding-left:18px">' + arr.map(x => '<li style="margin-bottom:5px">' + x + '</li>').join('') + '</ul>'; }
@@ -2609,19 +2546,6 @@ window.LIVING_ATLAS = (function () {
   }
   function row(k, v) { return '<tr><th style="width:150px">' + k + '</th><td>' + v + '</td></tr>'; }
 
-  $('#as-lockForm').addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    const val = $('#as-pw').value.trim();
-    if (val === '369') {
-      unlocked = true;
-      $('#as-pwErr').textContent = '';
-      if (!domKey && lastScores) domKey = lastScores.ranked[0];
-      if (domKey) renderDossier(domKey);
-    } else {
-      $('#as-pwErr').textContent = 'Not it.';
-      $('#as-pw').value = '';
-    }
-  });
 
   renderPage();
 })();

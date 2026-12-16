@@ -2835,38 +2835,12 @@ window.LA_STARS = {"Aquarius":[[[-48.08,-9.5],[-46.84,-8.98],[-37.11,-5.57],[-28
       '<tr class="angle"><td class="pb">MC Midheaven</td><td>' + signText(c, c.positions.Midheaven) + '</td><td class="num">10</td></tr>';
   }
 
-  // ---- gated: the rest of the chart ------------------------------------
-  let unlocked = false;
-  const GATE = '369';
-
-  function lockBox() {
-    return '<div class="lock" id="chartLock">' +
-      '<div class="lockhead"><div class="lk">🔒</div><div>' +
-        '<h3 style="margin:0 0 2px">Locked — the full chart</h3>' +
-        '<p class="small mut" style="margin:0">Every other planet\'s reading, the angular houses, the aspects and the chart data. Same passphrase as the other tools. Soft gate only: it keeps the page readable, it is not security.</p>' +
-      '</div></div>' +
-      '<form class="lockform" id="chartLockForm">' +
-        '<input type="password" id="chartPw" inputmode="numeric" autocomplete="off" placeholder="Passphrase" aria-label="Passphrase">' +
-        '<button class="btn sm" type="submit">Unlock</button>' +
-        '<span class="err" id="chartPwErr"></span>' +
-      '</form></div>';
-  }
+  // ---- the rest of the chart -------------------------------------------
 
   function renderGated(c, f) {
     const box = $('#chartGated');
     if (!box) return;
     const A = window.LA_ASTRO || { SIGNS: {}, PLANETS: {}, HOUSES: {}, ASPECTS: {} };
-    if (!unlocked) {
-      box.innerHTML = lockBox();
-      const form = $('#chartLockForm');
-      if (form) form.addEventListener('submit', ev => {
-        ev.preventDefault();
-        const v = (($('#chartPw') || {}).value || '').trim();
-        if (v === GATE) { unlocked = true; renderGated(c, f); }
-        else { const err = $('#chartPwErr'); if (err) err.textContent = 'Not that one.'; }
-      });
-      return;
-    }
 
     const cards = bodiesOf(c).filter(b => b !== 'Sun' && b !== 'Moon').map(b => {
       const p = c.positions[b];
