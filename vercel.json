@@ -1,9 +1,14 @@
 {
   "redirects": [
-    { "source": "/", "destination": "/nido/", "permanent": false },
-    { "source": "/show", "destination": "/nido/show/", "permanent": false },
-    { "source": "/show/", "destination": "/nido/show/", "permanent": false },
-    { "source": "/know", "destination": "/nido/know/", "permanent": false },
-    { "source": "/know/", "destination": "/nido/know/", "permanent": false }
+    { "source": "/nido", "destination": "/", "permanent": false },
+    { "source": "/nido/", "destination": "/", "permanent": false },
+    { "source": "/nido/show", "destination": "/show/", "permanent": false },
+    { "source": "/nido/show/", "destination": "/show/", "permanent": false },
+    { "source": "/nido/know", "destination": "/know/", "permanent": false },
+    { "source": "/nido/know/", "destination": "/know/", "permanent": false },
+    { "source": "/nido/answers", "destination": "/answers/", "permanent": false },
+    { "source": "/nido/answers/", "destination": "/answers/", "permanent": false },
+    { "source": "/nido/atlas", "destination": "/atlas/", "permanent": false },
+    { "source": "/nido/atlas/", "destination": "/atlas/", "permanent": false }
   ]
 }

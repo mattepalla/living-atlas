@@ -1,5 +1,8 @@
 # Nido / Living Atlas — state after 2026-12-16
 
+> **16 Dec:** the `nido/` folder moved to the site root. `index.html` is the Nido landing, doors are at `/show/` and `/know/`, answers at `/answers/`, atlas forwarder at `/atlas/`, `eval.js` at root. Paths written `nido/...` below are pre-move (see VERSIONS.md). All tool passphrase locks (`369`) were removed; only the Atlas dev tool lock (`61320`) remains.
+
+
 ## Live (GitHub Pages, repo `mattepalla/living-atlas`, branch `main`, folder `DeepSeek/outputs/site`)
 
 - landing ................ https://mattepalla.github.io/living-atlas/nido/      (`89a4060` + Signatie door labels)

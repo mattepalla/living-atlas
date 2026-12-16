@@ -4,7 +4,7 @@
    Read: GET /api/pool with header x-pool-token: <POOL_TOKEN> (env).
    Research only. Nothing here is sold, and nothing is required to use the site. */
 
-const EV = require("../nido/eval.js");
+const EV = require("../eval.js");
 
 const KV_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "";
 const KV_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
