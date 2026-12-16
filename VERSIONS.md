@@ -110,3 +110,26 @@ Only what changed since the fourth lock (`d91feb1` + the ease-out commit `01ad6f
 - **Enter** sends the answer to the same web3forms endpoint and key as the contact sheet (subject `nido — a miracle today`, mailto fallback), pulls the underline in from both sides (`scaleX(1)→0`, .7 s) and fades it, fades the typed answer, and fades the question away leaving only **miracle**; the old localStorage "carry" is gone
 
 **Not changed since the fourth lock:** page 1 and its choreography, the deck, the sky ramp, the atlas dissolve (`(n-1)/4`), the wheel handler, the panamá map/green ring/zoom, `nido/know/`, the map, the library pages, the landing.
+
+## The best build yet — 16 December 2026, sixth lock
+
+Locked at `99db691` (`nido/show/index.html`), with `nido/eval.js` (eval-1.1), `api/pool.js`, `nido/POOL.md`, `nido/answers/` and the answers corpus in `Atlas_Map.html`. Only what changed since the fifth lock (`0d7abdd`):
+
+**the show branch is a seven-page deck**
+
+- **pages 4–6 ask three questions**: 4 *Why are you here?* (`reason`) · 5 *How are you going about it?* (`action`) · 6 *What are you set out to achieve?* (`result`); step lines `one — reasons` / `two — actions` / `three — results`; inputs `#qIn` saved as `nido.reason|action|result`, Enter → confirmation (*That's right.* / *Beautiful.* / *Wonderful.*) → advance after 1.7 s; submitted to web3forms and to `/api/pool`
+- **his story cut into three passages**, story first, then step, question, tagline, answer field. Three paragraphs centred in a **440 px column**; 4→5 and 5→6 paragraph moves baked in; **question block anchored to the bottom**, identical on all three pages (760 high: step 497, question 511, tagline 553, input 620–700); step/question/tagline/input text all centred; question→tagline gap halfway back to the original (10 px at 760)
+- **fonts**: `#qIn` / `#carry` back to Burgundia (no numbers typed there); the generated readout (`.gate`) in Open Sans because Burgundia has no digits
+- **mirrors**: p4 only *Don't think it.* flipped horizontally (`scaleX(-1)`); p5 *You do you.* flipped both vertically and horizontally (`scale(-1,-1)`)
+- **page 7 — the gate**: *… Welcome home. / You Shining Wonders, You!*; **three columns**, one per question — **came for** / **going about it** / **trusting in** (bold label, answer in italic), each with its suggested modality, technique link and do-this line; the three pooled picks (≤3) are assigned to columns by which answer fed them (`by`); **Atlas** and **Instruments** chips centred beneath. The five doors and cards are gone
+
+**the algorithm + the pool**
+
+- `nido/eval.js` **eval-1.1**: deterministic keyword lexicon (39 groups, 114 techniques), no AI. Reads `reason + action + result` as **one pool**; ≤3 picks, unique titles, ≤2 per modality; no invented fallback; every pick carries `by` (0 reason · 1 action · 2 result). Same file runs in the browser and on the server
+- **visitor id** `nido.uid` (uuid, localStorage); every answer / readout / door choice / miracle line is tied to it
+- `api/pool.js`: `POST /api/pool` → Vercel KV list + counters (`KV_REST_API_URL`, `KV_REST_API_TOKEN`); `GET /api/pool` behind `POOL_TOKEN` → counts, per-technique, doors, last 50; without KV the site works and stores nothing
+- `nido/POOL.md`: schema, protocol, research-only, rule growth; `nido/answers/answers.json` + `index.html` (163 assessment answers from the five papers indexed to nodes); `Atlas_Map.html` corpus holds them
+
+**Not changed since the fifth lock:** page 1 and its choreography, page 2 (both peeks), page 3 (breath + miracle line), the deck, the sky ramp, the atlas dissolve (`(n-1)/6`), the wheel handler, `nido/know/`, `nido/index.html` (landing frozen at `89a4060`), the map's nodes/kit, the library pages.
+
+**Still open:** entry-point font choice for the landing, Vercel project + KV attach (`POOL_TOKEN`), deploy of `site/` to iamnido.love.
