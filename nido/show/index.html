@@ -103,13 +103,14 @@ body{padding:0;overflow:hidden;height:100%}
 .chips.round.pair{flex-direction:row;gap:14px}
 .chips.round.pair .chip{font-size:clamp(14.67px,2vw,16.67px);padding:6.67px 17.33px}
 #deck > .page{backface-visibility:hidden}
-.cards .card{padding:13px 2px}
-@media (max-width:719px){.cards .card{padding:7px 2px;gap:2px}.cards b{font-size:16px}.cards p{font-size:12.5px;line-height:1.35}.cards i{font-size:10.5px}}
+.cards .card{padding:11px 2px}
+@media (max-height:740px){.cards .card{padding:8px 2px}}
+@media (max-width:719px){.cards .card{padding:6px 2px;gap:2px}.cards b{font-size:16px}.cards p{font-size:12.5px;line-height:1.35}.cards i{font-size:10.5px}}
 </style>
 </head>
 <body>
 <div class="top" style="opacity:0;transition:opacity .9s ease;position:fixed;top:0;left:0;right:0;z-index:6;padding:clamp(20px,5vw,64px) clamp(20px,5vw,64px) 0">
-  <span id="stepNo" style="position:absolute;left:50%;transform:translateX(-50%)">01 / 06</span>
+  <span id="stepNo" style="position:absolute;left:50%;transform:translateX(-50%)">01 / 07</span>
 </div>
 
 <div id="bg" aria-hidden="true"><div class="sky"></div><div class="atlas"><div class="lp-g"><div class="lp-w w1"></div><div class="lp-w w2"></div><div class="lp-w w3"></div><div class="lp-w w4"></div><div class="lp-w w5"></div></div></div></div>
@@ -124,6 +125,7 @@ body{padding:0;overflow:hidden;height:100%}
   <section class="page" data-n="4"><div class="wrap"><div class="root"></div></div></section>
   <section class="page" data-n="5"><div class="wrap"><div class="root"></div></div></section>
   <section class="page" data-n="6"><div class="wrap"><div class="root"></div></div></section>
+  <section class="page" data-n="7"><div class="wrap"><div class="root"></div></div></section>
 </div>
 
 <div id="sparkPip" aria-hidden="true"></div>
@@ -164,22 +166,28 @@ const gifts = [
   { tag: "the card",    t: "An answer in a minute",    d: "Tarot, numerology, the wheel of life. Pick the form, ask your question, get something specific back.", go: () => location.href = PAGES },
   { tag: "the breath",  t: "Four in, hold four",       d: "You already have it. It works in a queue, in a car, before a hard sentence. Nothing to install.", go: () => beat(3) },
   { tag: "the map",     t: "The whole shelf, open",    d: "Every tool page, every instrument \u2014 nothing locked, nothing behind a form. Wander it in any order.", go: () => location.href = MAP },
-  { tag: "a human",     t: "Let one of us read it",    d: "You wrote a miracle down. Say what is actually happening and a person answers \u2014 not a bot, not a funnel.", go: () => beat(5) },
+  { tag: "a human",     t: "Let one of us read it",    d: "You wrote a miracle down. Say what is actually happening and a person answers \u2014 not a bot, not a funnel.", go: () => document.body.classList.add("booking") },
   { tag: "nido",        t: "A name on the first wall", d: "Nido de Drag\u00f3n is unbuilt, in Cerro Brujo, Panam\u00e1. The first names go on the wall when it stands.", go: () => location.href = "../" },
-  { tag: "nothing",     t: "Leave with nothing",       d: "No email, no follow-up, nothing remembered. The page stays here if you want it again.", go: () => beat(6) }
+  { tag: "nothing",     t: "Leave with nothing",       d: "No email, no follow-up, nothing remembered. The page stays here if you want it again.", go: () => beat(1) }
+];
+
+const askQ = [
+  { key: "reason", step: "one \u2014 why you're here",               head: "Why are you here?",                   em: "Say it plainly.",        ph: "the reason, in a line" },
+  { key: "action", step: "two \u2014 how you want to go about it",   head: "How do you want to go about it?",    em: "Your way, not ours.",    ph: "alone, with someone, slowly" },
+  { key: "result", step: "three \u2014 what you're hoping to achieve", head: "What are you hoping to achieve?", em: "The thing after.",       ph: "what is different when it is done" }
 ];
 
 /* the movement: one plane, every page already on it */
 let p1run = 0, leftFirst = false, p3run = 0, startP3 = null;
 function beat(n) {
-  n = Math.max(1, Math.min(6, n));
+  n = Math.max(1, Math.min(7, n));
   const was = step;
   if (n === was) return;
   step = n;
-  stepNo.textContent = String(n).padStart(2, "0") + " / 06";
+  stepNo.textContent = String(n).padStart(2, "0") + " / 07";
   track.style.transform = "translate3d(0,-" + ((n - 1) * 100) + "vh,0)";
   sky.style.transform = "translate3d(0,-" + ((n - 1) * 50) + "vh,0)";   // the sky travels half as far
-  atlasbg.style.opacity = Math.min(1, (n - 1) / 4).toFixed(2);          // the atlas ground dissolves in, done by page 5
+  atlasbg.style.opacity = Math.min(1, (n - 1) / 6).toFixed(2);          // the atlas ground dissolves in, done by the gate
   const topbar = document.querySelector(".top");
   if (topbar && n !== 1) topbar.style.opacity = ".55";
   try { history.replaceState(null, "", "?p=" + n + (window.__moveMode ? "&move=1" : "")); } catch (e) {}
@@ -187,6 +195,7 @@ function beat(n) {
   if (was === 3 && n !== 3) p3run++;                            // page 3's breath stops too
   if (n === 3 && startP3) startP3();                            // and starts when the page is on screen
   if (n === 1 && leftFirst) { leftFirst = false; render(1); }  // back to the door: the arrival starts over
+  if (n === 7) render(7);                                       // the gate reads what they just wrote
 }
 
 function render(n) {
@@ -522,13 +531,37 @@ function render(n) {
     });
   }
 
-  if (n === 4) {
-    root.innerHTML = `<div style="display:flex;flex-direction:column;gap:24px">
-      <span class="step">what you can take \u2014 free, right now</span>
+  if (n >= 4 && n <= 6) {
+    const q = askQ[n - 4];
+    root.innerHTML = `<div style="display:flex;flex-direction:column;gap:22px">
+      <span class="step">${q.step}</span>
+      <h1 style="font-size:clamp(24px,4.4vw,40px)">${q.head}<br><em>${q.em}</em></h1>
+      <div style="display:flex;flex-direction:column;gap:16px;margin-top:clamp(12px,4vh,44px)">
+        <input type="text" id="qIn" autocomplete="off" placeholder="${q.ph}">
+        <div class="row"><button class="btn ghost" id="qNext" type="button">next</button></div>
+      </div>
+    </div>`;
+    const inp = root.querySelector("#qIn");
+    inp.value = get(q.key, "");
+    const go = () => { set(q.key, inp.value.trim()); beat(n + 1); };
+    inp.addEventListener("input", () => set(q.key, inp.value.trim()));
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); go(); } });
+    root.querySelector("#qNext").onclick = go;
+    if (matchMedia("(pointer:fine)").matches) setTimeout(() => { if (step === n) inp.focus({preventScroll:true}); }, 750);
+  }
+
+  if (n === 7) {
+    const esc = x => x.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const r = esc(get("reason", "")), a = esc(get("action", "")), g = esc(get("result", ""));
+    const echo = [r && "you came for <b>" + r + "</b>", a && "you will go about it <b>" + a + "</b>", g && "hoping for <b>" + g + "</b>"]
+      .filter(Boolean).join(" · ");
+    root.innerHTML = `<div style="display:flex;flex-direction:column;gap:18px">
+      <span class="step">the gate — what you can take, free, right now</span>
       <h1 style="font-size:clamp(24px,4.4vw,40px)">Take something.<br><em>It's already yours.</em></h1>
+      ${echo ? `<p class="sub" style="opacity:.55">${echo}.</p>` : ""}
       <div class="cards">
-        ${gifts.map((g, i) => `<div class="card" data-i="${i}">
-            <i>${g.tag}</i><b>${g.t}</b><p>${g.d}</p></div>`).join("")}
+        ${gifts.map((q, i) => `<div class="card" data-i="${i}">
+            <i>${q.tag}</i><b>${q.t}</b><p>${q.d}</p></div>`).join("")}
       </div>
       <p class="sub" style="opacity:.5">Five doors and an exit. None of them ask for a name.</p>
     </div>`;
@@ -536,48 +569,9 @@ function render(n) {
       el.onclick = () => gifts[+el.getAttribute("data-i")].go();
     });
   }
-
-  if (n === 5) {
-    root.innerHTML = `<div style="display:flex;flex-direction:column;gap:26px">
-      <span class="step">last thing — optional</span>
-      <h1 style="font-size:clamp(24px,4.4vw,40px)">Which sounds<br><em>most like you?</em></h1>
-      <div class="chips">
-        <div class="chip" data-tap="curious"><span>Just curious</span><span class="k">no reason needed</span></div>
-        <div class="chip" data-tap="stuck"><span>Something isn't moving</span><span class="k">a feeling, a decision</span></div>
-        <div class="chip" data-tap="training"><span>I want to learn this properly</span><span class="k">training</span></div>
-      </div>
-      <div class="row"><button class="btn ghost" id="again">back to what you can take</button></div>
-    </div>`;
-    root.querySelectorAll("[data-tap]").forEach(el => {
-      el.onclick = () => { set("who", el.getAttribute("data-tap")); beat(6); };
-    });
-    root.querySelector("#again").onclick = () => beat(4);
-  }
-
-  if (n === 6) {
-    const who = get("who", "curious");
-    const line = who === "stuck"
-      ? "Then start with the first event, not with the last time it happened."
-      : who === "training"
-        ? "Then the Living Atlas is yours — read it in any order, and check the sources at the bottom of every page."
-        : "Then wander. There is no order, and nothing here is behind a form.";
-    root.innerHTML = `<div style="display:flex;flex-direction:column;gap:26px">
-      <h1 style="font-size:clamp(24px,4.4vw,40px)">That's the tour.<br><em>${line}</em></h1>
-      <p class="sub">Four ways in, same as the front door. All of them work without a name.</p>
-      <div class="chips">
-        <a class="chip" href="${NIDO.book || "../show/"}"><span>Book a session</span><span class="k">${NIDO.book ? "the diary" : "opening shortly"}</span></a>
-        <a class="chip" href="${ATLAS}"><span>The atlas</span><span class="k">the library</span></a>
-        <a class="chip" href="${PAGES}"><span>Instruments</span><span class="k">the pages</span></a>
-        <a class="chip" href="${MAP}"><span>Mind map</span><span class="k">the whole shelf</span></a>
-        <a class="chip" href="../show/"><span>Show me around</span><span class="k">what we use</span></a>
-        <a class="chip" href="../"><span>Back to the void</span><span class="k">leave</span></a>
-      </div>
-      ${get("carry", "") ? `<p class="sub" style="opacity:.5">You wrote down: <b>${get("carry", "")}</b>. It never left your device.</p>` : ""}
-    </div>`;
-  }
 }
 
-for (let n = 1; n <= 6; n++) render(n);
+for (let n = 1; n <= 7; n++) render(n);
 beat(1);
 
 /* ---- pages 2-6 are connected again on this branch ---- */
@@ -598,7 +592,7 @@ addEventListener("wheel", e => {
   scrollLock = t + 800;
   if (dir < 0) {
     if (step > 1) beat(step - 1);
-  } else if (WALK_ON && step < 6) beat(step + 1);
+  } else if (WALK_ON && step < 7) beat(step + 1);
 }, { passive: true });
 
 addEventListener("keydown", e => {
