@@ -66,7 +66,7 @@ body{padding:0;overflow:hidden;height:100%}
 /* page 3: the breath — a small circle, a gentle pulse, then 4-4-4-4 rounds */
 #ring{position:relative}
 #ring .word{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;
-  opacity:0;transition:opacity .22s ease;pointer-events:none;
+  opacity:0;transition:opacity .66s ease;pointer-events:none;
   font-family:"Open Sans",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
   font-size:12px;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap}
 #ring .word.on{opacity:.85}
@@ -391,7 +391,7 @@ function render(n) {
 
   if (n === 3) {
     root.innerHTML = `<div style="display:flex;flex-direction:column;gap:22px">
-      <h1 style="font-size:clamp(24px,4.4vw,40px)">Before the map,<br><em>light the lantern.</em></h1>
+      <h1 style="font-size:clamp(24px,4.4vw,40px);margin-top:10px">Before the map,<br><em>light the lantern.</em></h1>
       <p class="sub">Four in, hold four, out four, hold four.<br>Three rounds.</p>
       <div class="breath" id="ring"></div>
       <div id="askWrap">
@@ -408,7 +408,7 @@ function render(n) {
     const hush = () => {
       liveWords.forEach(w => {
         w.classList.remove("on");
-        setTimeout(() => w.remove(), 400);
+        setTimeout(() => w.remove(), 900);
       });
       liveWords = [];
     };
@@ -425,7 +425,7 @@ function render(n) {
         if (!extra) requestAnimationFrame(() => el.classList.add("on"));
         else requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
       };
-      if (had) setTimeout(add, 240);
+      if (had) setTimeout(add, 720);
       else add();
     };
     const settle = () => {                               // back to the resting scale without a 4s slide
