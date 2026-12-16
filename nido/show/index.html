@@ -810,6 +810,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
     let el = null; try { el = document.querySelector(k); } catch (e) {}
     if (el) apply(el, saved[k][0], saved[k][1]);
   });
+  window.__mvState = () => ({saved: saved, typo: typo});
   Object.keys(typo).forEach(k => {
     let el = null; try { el = document.querySelector(k); } catch (e) {}
     if (el) write(el, typo[k]);
@@ -824,15 +825,14 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
   const unmark = () => { mark.forEach(el => { el.style.outline = ""; }); mark = []; };
   const remark = () => { unmark(); sel.forEach((o, el) => { el.style.outline = "2px dashed #f0b95a"; el.style.outlineOffset = "3px"; mark.push(el); }); };
   const saveIt = () => {
-    saved = {}; typo = {};
     sel.forEach((o, el) => {
       const p = pathOf(el);
-      if (o.dx || o.dy) saved[p] = [Math.round(o.dx), Math.round(o.dy)];
+      if (o.dx || o.dy) saved[p] = [Math.round(o.dx), Math.round(o.dy)]; else delete saved[p];
       const t = {};
       if (o.lh != null) t.lh = +o.lh.toFixed(3);
       if (o.ls != null) t.ls = +o.ls.toFixed(2);
       if (o.ws != null) t.ws = +o.ws.toFixed(2);
-      if (Object.keys(t).length) typo[p] = t;
+      if (Object.keys(t).length) typo[p] = t; else delete typo[p];
     });
     try { localStorage.setItem(KEY, JSON.stringify(saved)); localStorage.setItem(TKEY, JSON.stringify(typo)); } catch (e) {}
     drawHud();
@@ -890,15 +890,20 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
 
   const inHud = (el) => el && (el === hud || hud.contains(el));
   addEventListener("click", (e) => { if (!inHud(e.target)) { e.preventDefault(); e.stopPropagation(); } }, true);
+  const fresh = (el) => {
+    const p = pathOf(el);
+    const m = saved[p] || [0, 0], t = typo[p] || {};
+    return {dx: m[0] || 0, dy: m[1] || 0, lh: t.lh == null ? null : t.lh, ls: t.ls == null ? null : t.ls, ws: t.ws == null ? null : t.ws};
+  };
   const pick = (el) => {
-    if (!sel.has(el)) { sel.clear(); sel.set(el, {dx: 0, dy: 0, lh: null, ls: null, ws: null}); }
+    if (!sel.has(el)) { sel.clear(); sel.set(el, fresh(el)); }
   };
   const down = (e) => {
     if (inHud(e.target)) return;
     const el = e.target.closest ? e.target.closest("body *") : null;
     if (!el || el === document.body || el === document.documentElement) return;
     if (e.shiftKey) {
-      if (sel.has(el)) sel.delete(el); else sel.set(el, {dx: 0, dy: 0, lh: null, ls: null, ws: null});
+      if (sel.has(el)) sel.delete(el); else sel.set(el, fresh(el));
       remark(); drawHud();
       e.preventDefault(); e.stopPropagation();
       return;
