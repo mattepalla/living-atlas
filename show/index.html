@@ -223,6 +223,7 @@ const uid = () => {
   }
   return u;
 };
+let readoutSig = "";
 const pool = (o) => {
   try {
     const body = JSON.stringify(Object.assign({ uid: uid(), ts: new Date().toISOString(), path: location.pathname }, o));
@@ -700,7 +701,15 @@ function render(n) {
     const ev = self.NidoEval ? NidoEval.evaluate(raw)
       : { picks: matchLex(words([raw.reason, raw.action, raw.result].join(" "))).map((h, i) => ({ rank: i + 1, title: h[0], modality: h[1], do: h[2], by: i })) };
     const picks = ev.picks;
-    pool({ kind: "readout", reason: raw.reason, action: raw.action, result: raw.result, shown: picks.map(p => p.title) });
+    // the seven pages are all built once at load; only post the readout when
+    // the visitor actually lands on this page, and only once per answer set
+    if (step === 7) {
+      const sig = raw.reason + "\u0001" + raw.action + "\u0001" + raw.result;
+      if (sig !== readoutSig) {
+        readoutSig = sig;
+        pool({ kind: "readout", reason: raw.reason, action: raw.action, result: raw.result, shown: picks.map(p => p.title) });
+      }
+    }
     const link = h => `<a href="${at(h[0])}" style="color:inherit;border-bottom:1px solid rgba(255,255,255,.35)">${esc(h[0])}</a>`;
     const cols = [0, 1, 2].map(i => picks.find(p => p.by === i) || null);
     const doors = `<div class="chips round pair">
