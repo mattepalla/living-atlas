@@ -1,94 +1,72 @@
-# Nido / Living Atlas — state after 2026-12-14
+# Nido / Living Atlas — state after 2026-12-16
 
-## Live (GitHub Pages, repo `mattepalla/living-atlas`, branch `main`)
+## Live (GitHub Pages, repo `mattepalla/living-atlas`, branch `main`, folder `DeepSeek/outputs/site`)
 
-- landing ................ https://mattepalla.github.io/living-atlas/nido/
-- door A, i know ......... /nido/know/      the b65 arrival
-- door B, show me ........ /nido/show/      the six-panel deck
+- landing ................ https://mattepalla.github.io/living-atlas/nido/      (`89a4060` + Signatie door labels)
+- door A, i know ......... /nido/know/      b65 arrival
+- door B, show me ........ /nido/show/      the seven-beat deck (`68723a4`)
 - atlas .................. /nido/atlas/     forwarder → ../../Atlas_Map.html (keeps ?at= and #hash)
-- the Living Atlas ....... /Atlas_Map.html  **6.300**, the newest map and node pages
+- the Living Atlas ....... /Atlas_Map.html  **6.300**, the map and node pages (+ G.corpus answers)
 - instrument pages ....... /Living_Atlas.html  the ten-page deck (v1, `e23c8b8`)
+- answers ................ /nido/answers/   163 answers, searchable viewer
 - resources hub .......... /living-atlas/   (light watercolour set — untouched)
 
-## Which version is where (tied, 15 Dec 2026)
+Deploy = `git add … && git commit && git push`. Pages rebuilds in ~20–30 s, HTML+CSS cached ~10 min;
+verify live with `?q=$RANDOM` + ⌘⇧R, CSS URLs must be versioned. Cloudroom hosting is paid-only.
 
-The two doors open different animals, on purpose:
-
-| door | page | what it is |
-|---|---|---|
-| i Know What i'M lookiNg foR | `nido/know/index.html` | **b65** (`9a77bf5`): *Perfect.* types itself, *Welcome
-traveller.*, the line hinges over on its base (`scaleY(-1)`, `.flip.go` in `door.css`), the chips drop in,
-vertical **Nido de Dragón** + address settle last, contact sheet + web3forms underneath |
-| sHow Me ArouNd FiRsT | `nido/show/index.html` | **f1587f6**: six panels, one vertical deck — arrival, ripple,
-scan, shelves, nodes, the way out |
-
-Both doors live in the landing markup at the end of the scroll (`#know-text`, `#show-text`). The film needs
-**both** elements to exist or its `DOMContentLoaded` handler returns early and the landing is dead — that is
-exactly what happened when `#show-text` was deleted; it is back.
-
-Everything the doors point at is the newest build:
-
-- **Living Atlas** → `../../Atlas_Map.html` — map **6.300** (kit, one door `reindex()`, per-rule undo, zoom
-  speed, breath 0.10, badge `atlas 6.300 · the kit`). It reads `?at=<node title>` and `#<node id>`.
-- **Instruments / the pages** → `../../Living_Atlas.html` — the deck of the ten instrument pages, source of
-  truth `living-atlas/pages/*.html` + `assets/living-atlas.css`, built by `perl build.pl && python3 deck.py`.
-- **/nido/atlas/** — no longer a 5.828 copy. It is a six-line forwarder to `../../Atlas_Map.html`, carrying
-  `?at=` and the hash, so old links and the starter cards still land on the right node.
-  (`atlas_v5.828.html` is the last of the old atlas; it is not linked any more.)
-- The three starter cards on beat 4 still call `at(<title>)` → `Atlas_Map.html?at=<title>`.
-
-Rebuild order: page/CSS edits → `perl build.pl && python3 deck.py`, copy built pages into `site/`, then
-`git add && git commit && git push`. Pages serves the new copy in ~30–50 s and caches HTML ~10 min, so
-verify with `?q=$RANDOM` and a ⌘⇧R.
-
-Deploys are just `git add … && git commit && git push` from
-`DeepSeek/outputs/site`. Pages rebuilds in ~20–30s.
-Cloudroom hosting (`room-cli deploy`) is unavailable: paid plans only.
+**Still to deploy:** `site/` to iamnido.love on Vercel + KV store + `POOL_TOKEN` (see POOL.md).
 
 ## The two doors
 
-`know/index.html` — **b65**, the arrival page: *Perfect.* → *Welcome traveller.* →
-the line hinges over → the chips (Living Atlas, Nido de Dragón, Instruments,
-Show me around first, Contact), vertical place mark last, contact sheet under it.
+| door | page | what it is |
+|---|---|---|
+| i Know What i'M lookiNg foR | `nido/know/index.html` | **b65** (`9a77bf5`): *Perfect.* types itself, *Welcome traveller.*, the line hinges over (`scaleY(-1)`, `.flip.go` in `door.css`), chips, vertical **Nido de Dragón** + address, contact sheet + web3forms |
+| sHow Me ArouNd FiRsT | `nido/show/index.html` | **`68723a4`**: seven-beat vertical deck — 1 arrive (*Perfect.*) · 2 *The Living Atlas* (Nido/Atlas chips, hover = centred zoom circle) · 3 breath + miracle line · 4 reason · 5 action · 6 result · 7 the gate (three columns + eval-1.1 readout, then the two marks: Atlas meridian → `../../Atlas_Map.html`, Instruments square → `../../Living_Atlas.html`) |
 
-`show/index.html` — the tour as a vertical deck: arrival → atlas intro → breath →
-three shelves → which sounds like you → closing, with the four chips repeated at
-the end.
+Both doors live in the landing markup (`#know-text`, `#show-text`); the film needs **both** or its
+`DOMContentLoaded` handler returns early and the landing is dead. The landing is frozen at `89a4060`
+apart from the Signatie labels (`nido/fonts/`, `index.D4ZxLSDX.css?v=51`).
 
-## Facts block (fill when real)
+## Everything the doors point at is the newest build
 
-At the top of both doors and the show script:
+- **Living Atlas** → `../../Atlas_Map.html` — **6.300** (`window.__v`, badge `atlas 6.300 · the kit`),
+  reads `?at=<node title>` and `#<node id>`. `G.corpus` holds 158 assessment answers across 41 nodes.
+  Known bug: the "In the material" block does not render in the node panel (`renderSide` wrap).
+- **Instruments / the pages** → `../../Living_Atlas.html` — deck of the ten instrument pages; source
+  `living-atlas/pages/*.html` + `assets/living-atlas.css`, built by `perl build.pl && python3 deck.py`.
+  Never edit the built HTML by hand.
+- **/nido/atlas/** — six-line forwarder to `../../Atlas_Map.html` (`?at=` and hash kept).
+- **Answers** — `nido/answers/answers.json` + `index.html` (163 answers, 134 rule-mapped, 29 `pack-default`).
+
+## The pool + evaluator
+
+- `nido/eval.js` **eval-1.1** — deterministic keyword lexicon (39 groups / 114 techniques), shared by
+  browser and server; reads reason+action+result as one pool, ≤3 picks, unique titles, ≤2 per modality,
+  `by` = 0/1/2; no invented fallback.
+- `api/pool.js` — `POST /api/pool` → KV list `nido:pool` + counters; `GET /api/pool` needs `POOL_TOKEN`.
+  Without `KV_REST_API_URL`/`KV_REST_API_TOKEN`: `{ok:true, stored:false}` (site works, stores nothing).
+- `nido/POOL.md` — schema, protocol, checklist. `nido.uid` uuid in localStorage ties all records.
+
+## Fonts
+
+- **Signatie** — the two landing door labels only (plain black, weight 400, `nido/fonts/Signatie.*`).
+- **Burgundia** — passages and typed inputs (no digits).
+- **Open Sans** — generated readout text (`.gate`), digits, labels.
+
+## Facts block
 
 ```js
 const NIDO = { book: "", place: "", contact: "" };
 ```
 
-Empty values degrade to honest copy ("the diary is still being wired").
-Nido de Dragón = the physical space, not built yet, **Cerro Brujo, Bocas del
-Toro, Panamá**. The atlas is the work, not the building.
-
-## Atlas chrome
-
-`nido/atlas/index.html` is atlas 5.828 + a door layer script:
-- `nido.last` saved on every page open
-- `?at=<Node title>` opens that page on arrival
-- two pills top right: `nido` (→ `../`) then `resources ↗` (→ `../../`)
-
-## Two looks, one commit apart
-
-- **current** (`2440594`, and `b4c2038`): dark series — `#0b1016` ground,
-  gold `#e7c86a` monospace, cards with gold left border. Modelled on the
-  `DeepSeek/outputs/nighShift/*.html` pages.
-- **previous** (`2d73e8b`): black ground, Open Sans display word in white,
-  Burgundia options, pulsing gradient.
-
-Switch with `git checkout <sha> -- nido/door.css nido/show/index.html nido/know/index.html`
-then commit and push.
+Empty values degrade to honest copy. Nido de Dragón = the physical space, not built yet,
+**Cerro Brujo, Bocas del Toro, Panamá**. The atlas is the work, not the building.
 
 ## Open items
 
-- booking URL, room page, contact — for `NIDO`
-- city + one sentence for what Nido is (the copy currently works without it)
-- whether the resource hub should also move onto the dark palette
-- `atlas_v5.828.html` is the canonical build; `nido/atlas/index.html` is a copy
-  with the door layer. Re-copy it after any new atlas build.
+- Vercel deploy of `site/` to iamnido.love + KV + `POOL_TOKEN`, then prove `/api/pool` round-trip.
+- "In the material" corpus block in the atlas node panel doesn't render.
+- 29 `pack-default` answers need rules / hand review; grow LEX from real pool answers (`eval-1.2`).
+- Page-3 copy *"It never left your device."* needs rewording once the pool is public.
+- Decide whether `?move=1` stays in the shipped show page.
+- The `nido/_handoff/*.md` files are historical (14 Dec) — superseded by this note.

@@ -1,7 +1,7 @@
 # Living Atlas / Nido — versions, all tied, all current
 
-**State: the best version to date — good, latest, all tied.** Best overall (15 Dec): know b65 + the atlas-ground hover, show `742f06a`. 15 December 2026. Working branch for the landing journey: **`nido/show/`** — best to date: vertical deck of six pages, sky lands on the Living Atlas paper. Every page points at the newest
-build of everything else; nothing points at a retired copy.
+**State: the best version to date — good, latest, all tied.** Best overall (16 Dec): know b65 + the atlas-ground hover, show `68723a4` (seven-beat deck, eval-1.1, the two marks at the gate). Working branch: **`nido/show/`** — vertical deck 1 arrive → 2 what this is → 3 breath + miracle → 4 reason → 5 action → 6 result → 7 the gate. 16 December 2026.
+Everything points at this build of everything else; nothing points at a retired copy. Deploy of `site/` to iamnido.love (Vercel + KV) is the one thing still open.
 
 | what | where | version | notes |
 |---|---|---|---|
@@ -10,9 +10,11 @@ build of everything else; nothing points at a retired copy.
 | **instrument pages** | `Living_Atlas.html` (also `Living_Atlas_Deck.html`, `Living_Atlas_Home.html`) | deck **v1** | ten pages in one sliding deck, commit `e23c8b8`. Built from `living-atlas/pages/*.html` + `assets/living-atlas.css` by `perl build.pl && python3 deck.py`. Note: `DECK.md` |
 | **the landing** | `nido/index.html` | current (`89a4060`) | both doors at the end of the scroll: `#know-text` (*i Know What i'M lookiNg foR* → `./know/`) and `#show-text` (*sHow Me ArouNd FiRsT* → `./show/`). Both must exist or the film's script early-returns. The film holds its last frame on a door click, zooms into the crown of her head (alpha-mask of the frame, aim 15% down the head band → ~50.9% × 60.6%), a black veil carries it into the next page's black, jump at 490 ms. Known Brave-only artifact: Chromium can bleed the film's first frame for a moment before the jump. Safari is clean. This is the finished animation build: every Brave workaround tried after it (img still, display:none, full-screen iframe, destroying the films) was worse and is reverted. Do NOT destroy the video elements (that killed the film for the whole session) |
 | **the i-know door** | `nido/know/index.html` | **b65** (`9a77bf5`) | *Perfect.* types → *Welcome traveller.* → line hinges over → four chips (Living Atlas, Nido de Dragón, Instruments, Contact) → vertical place mark + contact sheet. Page count and `b65` marker removed. `WALK_ON = false`: page 1 stands alone, pages 2–6 stay in the file. Four chips: Living Atlas, Nido de Dragón, Instruments, Contact. The full stop after *Perfect* is Burgundia's dot, 20% smaller, 6px off the t; the r–f gap is `.068em + 3px`; vertical Nido 10px down and address 10px lower, both 18px right with the rest of the block under *Welcome traveller.* (which sits 9px right; the block 18px right; options arrive 1120ms after the swing starts). Living Atlas → 6.300 map, Instruments → the deck · **best overall**: a fixed `#atlasbg` holds the Living Atlas ground (`#080c11` radials + five blurred screen washes + grain, `scale(1.24)`, `opacity:0`, `transition:opacity .65s ease`); pointing at **The Living Atlas** or **Instruments** dissolves the void into it and away brings the void back (also on keyboard focus) |
-| **the show door** | `nido/show/index.html` | **best to date** — `742f06a` (vertical deck + sky), working branch | **the vertical deck**: all six pages sit in one column (`#deck > .page` ×6, one `.root` each, rendered once at boot — `render(n)` fills, `beat(n)` moves). `beat(n)` translates the track `translate3d(0,-(n-1)*100vh,0)` over `.62s cubic-bezier(.22,.61,.36,1)`, sets `#stepNo`, `?p=N`, and the fixed `.top`. Triggers: wheel (40px gather, 800ms lock) and ↑ / ↓ (ignored while typing or with the sheet open). **Page 1 is untouched and is the baseline**: geometry measured identical to the pre-deck build — *Perfect.* 212,98 · *Welcome home.* 229,254 · *You've arrived.* 246,324 at 1200×760. *.page* reproduces the old body box: `padding: calc(clamp(20px,5vw,64px) + clamp(24px,5vh,56px)) clamp(20px,5vw,64px) clamp(20px,5vw,64px)`, flex column, `align-items:center`. **Page 1 runs, not the page**: a run token `p1run` — leaving page 1 kills its timers (`alive()` guards every step), returning re-renders page 1 and the arrival starts over. **One ripple only.** The ripple fires only while page 1 is on screen (`step !== 1` → nothing). Fade-out after it: *You've arrived.* (with the ripple's fade, 1300ms) → *Welcome home.* (1600) → *Perfect.* (1900) → page number `.top` (2100), all `.7s ease`. No second ripple. **The sky** (`#bg .sky`, fixed behind, pointer-events none, 350vh): clear behind page 1 (page 1 keeps its own black + glow), then `linear-gradient(180deg, rgba(0,0,0,0) 0vh, rgba(0,0,0,0) 26vh, #000 52vh, #04080b 110vh, #0f1620 196vh, #080c11 250vh, #080c11 350vh)` — **do not flatten this to an even ramp, he reverted that**. It moves at **half the pages' speed**: `translate3d(0,-(n-1)*50vh,0)`. The last viewport is `#bg .lp`: a copy of the Living Atlas `#paper` — `#080c11`, the dark `--paper-bg` radials + `linear-gradient(180deg,#080c11,#0f1620 46%,#080c11)`, `scale(1.24)`, the five blurred `screen` washes (`#0a2b34 #e7c86a #0d3550 #c2a06a #7fb3a3`, opacity .16, blur 90px), grain `.055`. Gone: the *you know the drill* / *scroll on* lines, the second ripple, the `← the void` link, both vertical texts, the chips row. Do not touch `nido/know/` on this branch |
+| **the show door** | `nido/show/index.html` | **best to date** — `68723a4` (seven-beat deck) | **the vertical deck**: 7 `.page`s in one column (`#deck > .page` ×7, one `.root` each), `beat(n)` translates 100vh per beat, sky at half speed, `#bg .atlas` opacity `(n-1)/6`. 1 *Perfect.* (centred, pushed down) · 2 *The Living Atlas* + Nido/Atlas chips, hover opens the centred zoom circle (Panamá / atlas nodes) · 3 breath (click) + miracle line right-aligned · 4 reason · 5 action · 6 result (stories in a 440 px column, question block bottom-anchored, fields empty every arrival — no placeholder, no auto-focus) · 7 the gate: three columns (came for / going about it / trusting in) with the eval-1.1 readout (`by`), then the two marks as the forks — **Atlas meridian** → `../../Atlas_Map.html`, **Instruments square** → `../../Living_Atlas.html` (96 px each, gap 44, centred). `?move=1` hand-typography tool still in the file. |
+| **the answer pool** | `api/pool.js` + `nido/eval.js` + `nido/POOL.md` | eval **1.1** | `POST /api/pool` → KV (`KV_REST_API_URL`/`KV_REST_API_TOKEN`), `GET /api/pool` behind `POOL_TOKEN`. Without KV: `ok:true, stored:false`. One shared deterministic ruleset (39 groups / 114 techniques) browser + server; `nido.uid` uuid. Not yet attached to a live KV store. |
+| **the answers** | `nido/answers/answers.json` + `index.html` | 163 answers | four packs (NLP Practitioner 57 · EP&SK 38 · Hypnosis 28 · NLP Master Prac 40) indexed to nodes; 134 mapped by rule, 29 `pack-default`; viewer links to `Atlas_Map.html?at=<node>`. Corpus in `Atlas_Map.html` `G.corpus` (158 entries / 41 nodes). |
 | **the old atlas address** | `nido/atlas/index.html` | forwarder | six lines: `location.replace("../../Atlas_Map.html" + search + hash)`, so `?at=` and `#` survive. The 5.828 copy is retired |
-| stylesheet | `nido/door.css` | `?v=73` | doors, chips, place marks, contact sheet, and the 3D hinge |
+| stylesheet | `nido/door.css` | `?v=74` | doors, chips, place marks, contact sheet, and the 3D hinge. The landing's Astro css is `index.D4ZxLSDX.css?v=51` (Signatie, plain black) |
 | the swing | `.flip.go` → `@keyframes hinge` | 3.6 s, `ease-in-out`, .25 s delay, origin bottom center | `rotateX`: 0% 0deg · 30% **200** · 46% **160** · 62% **190** · 78% **170** · 100% **180** (overshoots past the flip and rocks to rest) |
 | handoff note | `nido/HANDOFF.md` | current | which version is where, the two doors, rebuild order, cache rules |
 
@@ -132,4 +134,43 @@ Locked at `99db691` (`nido/show/index.html`), with `nido/eval.js` (eval-1.1), `a
 
 **Not changed since the fifth lock:** page 1 and its choreography, page 2 (both peeks), page 3 (breath + miracle line), the deck, the sky ramp, the atlas dissolve (`(n-1)/6`), the wheel handler, `nido/know/`, `nido/index.html` (landing frozen at `89a4060`), the map's nodes/kit, the library pages.
 
-**Still open:** entry-point font choice for the landing, Vercel project + KV attach (`POOL_TOKEN`), deploy of `site/` to iamnido.love.
+**Still open at the sixth lock:** entry-point font choice, Vercel + KV.
+
+## The best build yet — 16 December 2026, seventh lock
+
+Locked at `68723a4` (`nido/show/index.html`, `nido/eval.js`, `api/pool.js`, `nido/POOL.md`, `nido/answers/`, `nido/fonts/`, `nido/index.html`, `Atlas_Map.html`). Only what changed since the sixth lock (`99db691`):
+
+**the entry font — Signatie**
+
+- `nido/fonts/Signatie.woff2` + `.ttf` added; `@font-face` in the landing; `.font-heading` → Signatie for the two door labels only; plain black, weight 400, stroke 0 (the `mix-blend-difference` override made `normal !important` + `#000`); words spelled normally (*I Know What / I'm Looking For*, *Show Me / Around First*); landing stylesheet versioned `index.D4ZxLSDX.css?v=51`
+
+**show — pages 1–3**
+
+- page 1 centred and pushed down (`166–422` at 760), ripple down to mid 585; page 2 pushed down (`166–576`), Nido/Atlas chips centred; the zoom circle (both peeks) now opens **in the middle of the page** — `left = (innerWidth − size) / 2`
+- page 3 miracle question right-aligned
+
+**show — pages 4–6**
+
+- story paragraphs moved 4→5 and 5→6; passages centred in a **440 px column**; question block bottom-anchored (step 497 / head 511 / tag 553 / input 620–700 at 760); mirrors: p4 *Don't think it.* flipped horizontally, p5 *You do you.* flipped both; gate/input fonts: `#qIn` Burgundia, readout Open Sans
+- **the answer fields start empty on every arrival** — `inp.value = ""`, stored `nido.reason|action|result` cleared with it; **no placeholder hints**; **no auto-focus** (no blinking cursor until clicked)
+- the s-rotation: *soul's desire* rebuilt with empty `.slot` boxes and a rotated `i` (`width:.62em`, `font-style:normal`, `top:calc(50% + .2em)`, `rotate(90deg)`, `.dsp` letter-spacing `.07em`) — Burgundia's italic s has a ~24° natural slant, so the word is spelled without its s's
+
+**show — page 7, the gate**
+
+- three columns, pooled readout from `eval-1.1` with `by` (0/1/2), arrow between answer and practice; modality, technique link, do-line; collision spills handled
+- chips: four doors/cards → two (Atlas + Instruments), then icon experiments → **the two marks**: **Atlas — the meridian** (circle + equator + meridian) and **Instruments — the square on its corner** (plumb line, gold hand), 96 px each, gap 44 px, centred, bottom-anchored. The Atlas map picture (`atlas-nodes.png`) was on the gate for a few commits and is gone from it (the file stays)
+- gate spacing: no compression needed any more; welcome top 151 at 760
+
+**the answers**
+
+- 163 assessment answers parsed from the five papers (`parse_std`/`parse_hyp`), indexed to nodes, published at `nido/answers/answers.json` + viewer `nido/answers/index.html` (search, links `../../Atlas_Map.html?at=<node>`); report `DeepSeek/outputs/ANSWERS_WHERE.md` (136 KB)
+- `Atlas_Map.html` `G.corpus`: 158 entries across 41 nodes (133 nodes / 586 entries total)
+
+**the pool**
+
+- `nido/eval.js` eval-1.1 shared browser + server; visitor uuid `nido.uid`; every answer / readout / choice / miracle line posted via `sendBeacon` — verified locally: uuid created, picks by `by`, bad uid → 400, no token → 401, no-store → 200 `ok:true, stored:false`
+- **not yet proven against a live KV store** — that's the Vercel deploy
+
+**Not changed since the sixth lock:** page 1's typing choreography, the breath timing, the sky ramp, the atlas dissolve `(n-1)/6`, the wheel handler, `nido/know/` (b65), `Atlas_Map.html` v6.300 (only corpus), the library deck.
+
+**Still open:** deploy `site/` to iamnido.love (Vercel project + KV store + `POOL_TOKEN`) and prove `/api/pool` end-to-end; the "In the material" corpus block in `Atlas_Map.html`'s node panel is not rendering; 29 `pack-default` answers need rules/hand review; page-3 copy *"It never left your device."* needs rewording once the pool is public; decide whether `?move=1` ships.
