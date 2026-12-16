@@ -177,7 +177,7 @@ function beat(n) {
   atlasbg.style.opacity = Math.min(1, (n - 1) / 4).toFixed(2);          // the atlas ground dissolves in, done by page 5
   const topbar = document.querySelector(".top");
   if (topbar && n !== 1) topbar.style.opacity = ".55";
-  try { history.replaceState(null, "", "?p=" + n); } catch (e) {}
+  try { history.replaceState(null, "", "?p=" + n + (window.__moveMode ? "&move=1" : "")); } catch (e) {}
   if (was === 1 && n !== 1) { p1run++; leftFirst = true; }    // page 1 stops where it is; its timers die
   if (was === 3 && n !== 3) p3run++;                            // page 3's breath stops too
   if (n === 3 && startP3) startP3();                            // and starts when the page is on screen
@@ -762,7 +762,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
      It only writes numbers into this browser's localStorage; the file is never touched. -->
 <script>
 (function(){
-  if (!new URLSearchParams(location.search).has("move")) return;
+  if (!new URLSearchParams(location.search).has("move") && location.hash !== "#move") return;
+  window.__moveMode = true;
   const KEY = "nidoMoveV1";
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
