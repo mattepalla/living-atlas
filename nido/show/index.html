@@ -441,18 +441,23 @@ function render(n) {
       ring.className = "breath pulse";
       say("click");
     };
-    const startBreath = () => {                          // the click: 5s of pulse (last 2s ready), 1s gap, rounds
+    const nextTrough = () => {                           // ms until the running pulse is back at its smallest
+      const a = ring.getAnimations ? ring.getAnimations()[0] : null;
+      if (!a || a.currentTime == null) return 0;
+      const p = a.currentTime % 2500;
+      return p === 0 ? 0 : 2500 - p;
+    };
+    const startBreath = () => {                          // the click: let the pulse finish, then 5s, gap, rounds
       p3idle = false;
       const mine = ++p3run;
       const live = () => mine === p3run && step === 3;
       clearTimeout(t3);
-      settle();
-      hush();
+      hush();                                            // "click" leaves; the pulse itself is not touched
+      const T0 = nextTrough();
       const plan = [];
-      plan.push([0, () => { ring.className = "breath pulse"; }]);
-      plan.push([3000, () => say("ready", "ready")]);                 // fades with the last pulse, peak +3.75s
-      plan.push([5000, () => { hush(); ring.className = "breath low"; }]);   // 5s of pulse, 1s of nothing
-      let t = 6000;
+      plan.push([T0 + 3000, () => say("ready", "ready")]);            // fades with the last pulse, peak +3.75s
+      plan.push([T0 + 5000, () => { hush(); ring.className = "breath low"; }]);  // 5s of pulse, 1s of nothing
+      let t = T0 + 6000;
       for (let r = 0; r < 3; r++) {
         plan.push([t,         () => { ring.className = "breath in";      say("breathe in"); }]);
         plan.push([t + 4000,  () => { ring.className = "breath holdTop"; say("hold"); }]);
