@@ -118,10 +118,14 @@ body{padding:0;overflow:hidden;height:100%}
 .gate .chips.round.pair{justify-content:center;align-items:center}
 .gate .chip{display:inline-flex;align-items:center;gap:8px}
 .gate .mapchip{display:inline-flex;align-items:center}
-.gate .mapchip img{display:block;height:115px;width:auto;opacity:.9;transition:opacity .2s ease}
+.gate .mapchip img{display:block;height:196px;width:auto;opacity:.9;transition:opacity .2s ease}
 .gate .mapchip:hover img{opacity:1}
 .gate .chip svg{width:15px;height:15px;flex:0 0 auto}
 .q3{display:flex;gap:26px;align-items:flex-start;width:100%;text-align:center;margin-top:clamp(20px,5vh,52px)}
+@media (max-height:860px){
+  .gate{gap:clamp(12px,2.8vh,26px);margin-top:clamp(10px,3.6vh,34px)}
+  .q3{margin-top:clamp(8px,2.2vh,24px)}
+}
 .qcol .arr{font-size:15px;line-height:1;opacity:.35;margin:8px 0 5px}
 .qcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center}
 .qcol .echo{margin:0;font-size:clamp(12.5px,1.5vw,15px)}
