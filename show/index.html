@@ -767,6 +767,33 @@ addEventListener("keydown", e => {
   else if (e.key === "ArrowUp") { e.preventDefault(); beat(step - 1); }
 });
 
+/* ---- touch: swipe up for the next beat, down for the previous ---- */
+let tStartX = 0, tStartY = 0, tTrack = false, tId = null;
+addEventListener("touchstart", e => {
+  if (e.touches.length !== 1) { tTrack = false; return; }
+  const el = e.target;
+  if (el && el.closest && el.closest("input,textarea,select,button,a[href],#placeFoot")) { tTrack = false; return; }
+  if (document.body.classList.contains("booking")) { tTrack = false; return; }
+  const t = e.touches[0];
+  tStartX = t.clientX; tStartY = t.clientY; tId = t.identifier; tTrack = true;
+}, { passive: true });
+addEventListener("touchend", e => {
+  if (!tTrack) return;
+  tTrack = false;
+  let t = null;
+  for (const x of e.changedTouches) if (x.identifier === tId) t = x;
+  if (!t) t = e.changedTouches[0];
+  if (!t) return;
+  const dx = t.clientX - tStartX, dy = t.clientY - tStartY;
+  if (Math.abs(dy) < 46 || Math.abs(dy) < Math.abs(dx) * 1.15) return;
+  const now = Date.now();
+  if (now < scrollLock) return;
+  scrollLock = now + 700;
+  if (dy < 0) { if (step < 7) beat(step + 1); }
+  else if (step > 1) beat(step - 1);
+}, { passive: true });
+addEventListener("touchcancel", () => { tTrack = false; }, { passive: true });
+
 /* ---- the placement tool: drag it, save it, it stays. HUD in the far corner. ---- */
 (function(){
   const el = document.getElementById("placeFoot");
