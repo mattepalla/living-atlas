@@ -106,7 +106,14 @@ body{padding:0;overflow:hidden;height:100%}
 .welcome{font-size:clamp(19px,2.4vw,24px);line-height:1.45;opacity:.92}
 .welcome em{font-family:Burgundia,Georgia,serif}
 .story{opacity:.5;line-height:1.6;font-size:14.5px}
-@media (max-height:800px){.qpage{gap:12px !important}.story{font-size:13px;line-height:1.5}}
+.qpage{margin-top:clamp(14px,4.5vh,52px)}
+.qpage .story{margin:0 0 clamp(18px,4.5vh,46px)}
+.qpage .step{margin:0}
+.qpage .qhead{font-size:clamp(22px,3.6vw,34px);margin:0}
+.qpage .qtag{font-size:clamp(22px,3.6vw,34px);line-height:1.2;margin:clamp(10px,3.2vh,32px) 0 0}
+.qpage .qtag em{font-family:Burgundia,Georgia,serif}
+.qpage .qin{display:flex;flex-direction:column;gap:12px;margin-top:clamp(16px,4.5vh,44px)}
+@media (max-height:800px){.qpage{gap:0 !important}.qpage{margin-top:clamp(10px,3.5vh,30px)}.qpage .story{font-size:13px;line-height:1.5;margin-bottom:clamp(14px,3.5vh,32px)}.qpage .qtag{margin-top:clamp(8px,2.4vh,20px)}.qpage .qin{margin-top:clamp(12px,3.5vh,30px)}}
 @media (max-width:719px) and (max-height:760px){.story{font-size:12.5px;line-height:1.45}}
 #qBox{position:relative}
 #qIn{border-bottom:none;transition:opacity .9s ease}
@@ -585,21 +592,20 @@ function render(n) {
 
   if (n >= 4 && n <= 6) {
     const q = askQ[n - 4];
-    root.innerHTML = `<div class="qpage" style="display:flex;flex-direction:column;gap:18px">
+    root.innerHTML = `<div class="qpage" style="display:flex;flex-direction:column;gap:0">
       <p class="sub story">${q.story.replace(/\n\n/g, "<br><br>").replace(/\n/g, "<br>")}</p>
       <span class="step">${q.step}</span>
-      <h1 style="font-size:clamp(22px,3.6vw,34px)">${q.head}<br><em>${q.em}</em></h1>
-      <div style="display:flex;flex-direction:column;gap:12px">
+      <h1 class="qhead">${q.head}</h1>
+      <p class="qtag"><em>${q.em}</em></p>
+      <div class="qin">
         <div id="qBox"><input type="text" id="qIn" autocomplete="off" placeholder="${q.ph}"><i id="qLine"></i></div>
         <p id="qConfirm">${q.confirm}</p>
-        <div class="row"><button class="btn ghost" id="qNext" type="button">next</button></div>
       </div>
     </div>`;
     const inp = root.querySelector("#qIn");
     const box = root.querySelector("#qBox");
     const conf = root.querySelector("#qConfirm");
     inp.value = get(q.key, "");
-    const go = () => { set(q.key, inp.value.trim()); beat(n + 1); };
     inp.addEventListener("input", () => set(q.key, inp.value.trim()));
     inp.addEventListener("keydown", async (e) => {
       if (e.key !== "Enter") return;
@@ -629,7 +635,6 @@ function render(n) {
       } catch (err) {}
       setTimeout(() => { if (step === n) beat(n + 1); }, 1700);
     });
-    root.querySelector("#qNext").onclick = go;
     if (matchMedia("(pointer:fine)").matches) setTimeout(() => { if (step === n) inp.focus({preventScroll:true}); }, 750);
   }
 
@@ -638,10 +643,9 @@ function render(n) {
     const r = esc(get("reason", "")), a = esc(get("action", "")), g = esc(get("result", ""));
     const echo = [r && "you came for <b>" + r + "</b>", a && "you will go about it <b>" + a + "</b>", g && "hoping for <b>" + g + "</b>"]
       .filter(Boolean).join(" · ");
-    const pick = (txt) => matchLex(words(txt))[0] || null;
-    const picks = [["reasons", pick(get("reason", ""))], ["actions", pick(get("action", ""))], ["results", pick(get("result", ""))]]
-      .filter(x => x[1]);
-    const link = h => `<a href="${at(h[0])}" style="color:inherit;border-bottom:1px solid rgba(255,255,255,.35)">${esc(h[0])}</a>${h[1] && h[1] !== h[0] ? `<span style="opacity:.5"> · ${esc(h[1])}</span>` : ""}`;
+    const pooled = matchLex(words([get("reason", ""), get("action", ""), get("result", "")].join(" ")));
+    const picks = pooled.map(h => [h[1], h]);
+    const link = h => `<a href="${at(h[0])}" style="color:inherit;border-bottom:1px solid rgba(255,255,255,.35)">${esc(h[0])}</a>`;
     const doors = gifts.map((q, i) => `<div class="chip" data-i="${i}"><span>${q.t}</span><span class="k">${q.tag}</span></div>`).join("");
     root.innerHTML = `<div class="gate" style="display:flex;flex-direction:column;gap:18px">
       <p class="welcome">… Welcome home.<br><em>You Shining Wonders, You!</em></p>
@@ -649,7 +653,7 @@ function render(n) {
       ${picks.length ? `
         <div id="give">
           ${picks.map(([lab, h]) => `<div class="gv">
-            <p class="sub gv-h"><span class="gv-lab">${lab}</span>${link(h)}</p>
+            <p class="sub gv-h"><span class="gv-lab">${esc(lab)}</span>${link(h)}</p>
             <p class="do">${esc(h[2] || "")}</p></div>`).join("")}
         </div>
         <div class="chips">${doors}</div>` : `
