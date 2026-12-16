@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Living Atlas — the three planes (V6.300)</title>
 <style>
   :root { color-scheme: dark; }
@@ -18,7 +19,7 @@
     background-attachment: fixed;
   }
   body { font: 13px/1.55 ui-monospace, "SF Mono", Menlo, monospace; color: #e7ecf2; }
-  canvas { display: block; cursor: grab; }
+  canvas { display: block; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   canvas.drag { cursor: grabbing; }
 
   body::after { content:""; position:fixed; inset:0; pointer-events:none; z-index:3; opacity:.16;
@@ -48,9 +49,9 @@
   #crumb .beta { font-style: normal; font-size: 10.5px; color: #86d3c6; margin-left: 6px; vertical-align: 2px; }
 
   #search { position: fixed; top: 42px; left: 16px; transform: none; z-index: 96;
-            width: 300px; padding: 9px 12px; border-radius: 8px; border: 1px solid #22303f;
+            width: min(300px, calc(100vw - 32px)); padding: 9px 12px; border-radius: 8px; border: 1px solid #22303f;
             background: #131b26; color: #e7ecf2; font: inherit; outline: none; }
-  #results { position: fixed; top: 84px; left: 16px; transform: none; width: 300px; z-index: 95;
+  #results { position: fixed; top: 84px; left: 16px; transform: none; width: min(300px, calc(100vw - 32px)); z-index: 95;
              padding: 0; background: #101822; border: 1px solid #26333f; border-radius: 8px;
              box-shadow: 0 14px 34px rgba(0,0,0,.62), 0 2px 0 rgba(255,255,255,.03) inset;
              max-height: 62vh; overflow-y: auto; }
@@ -59,7 +60,7 @@
   #results div:hover { background: #1b2734; }
   #results small { color: #6f8090; }
 
-  #panel, #side { position: fixed; top: 0; right: 0; width: 400px; height: 100%; overflow-y: auto;
+  #panel, #side { position: fixed; top: 0; right: 0; width: min(400px, 100vw); height: 100%; overflow-y: auto;
            background: #0c131b; border-left: 1px solid #22303f; padding: 22px 20px 60px;
            transform: translateX(100%); transition: transform .22s cubic-bezier(.4,0,.2,1); }
   #panel.open, #side.open { transform: none; }
@@ -136,6 +137,17 @@
   #mPair input:checked + .track, #mLockSw input:checked + .track { background: rgba(231,200,106,.22); border-color: rgba(231,200,106,.55); }
   #mPair input:checked + .track .dot, #mLockSw input:checked + .track .dot { left: 13px; background: #e7c86a; }
   #mPair input:checked ~ .tx, #mLockSw input:checked ~ .tx { color: #e7c86a; }
+  /* phone: the canvas owns every touch, the panels fill the screen */
+  @media (max-width: 600px) {
+    #panel, #side { padding: 26px 16px 70px; }
+    #crumb { top: 84px; left: 16px; right: 16px; max-width: none; line-height: 1.4; }
+    #vbadge { display: none; }
+    #hint { left: 16px; right: 16px; font-size: 10px; line-height: 1.35; }
+    #brandinfo { display: none; }
+    #sitebrand { top: 12px; left: 16px; }
+    #search { top: 40px; }
+    #results { top: 80px; max-height: 48vh; }
+  }
 </style>
 </head>
 <body>
@@ -947,22 +959,98 @@ function jump(n) {                        // search: go there, close enough to r
 function flyTo(n, z) { goal.x = n.x; goal.y = n.y; goal.z = z || goal.z; start(); }
 
 let dragging = false, moved = false, last = null;
-canvas.addEventListener('pointerdown', e => { dragging = true; moved = false; last = { x: e.clientX, y: e.clientY }; canvas.classList.add('drag'); });
-addEventListener('pointerup', () => {
+/* Pointer coordinates are checked against the canvas' real box, not window.innerWidth:
+   on a phone without a viewport meta (or with browser zoom / a URL bar halfway down)
+   the visual viewport and the layout viewport disagree, so clientX lands somewhere
+   else on the canvas than the spot the finger touched. */
+function canvasPos(e) {
+  const r = canvas.getBoundingClientRect();
+  const sx = r.width ? W / r.width : 1, sy = r.height ? H / r.height : 1;
+  return { x: (e.clientX - r.left) * sx, y: (e.clientY - r.top) * sy };
+}
+const pointers = new Map();
+let down = null, pinch = null;
+
+canvas.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  const p = canvasPos(e);
+  pointers.set(e.pointerId, p);
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  if (pointers.size === 1) {
+    dragging = true; moved = false;
+    down = { x: p.x, y: p.y, touch: e.pointerType !== 'mouse' };
+    last = { x: p.x, y: p.y };
+    canvas.classList.add('drag');
+  } else if (pointers.size === 2) {
+    moved = true;                       // two fingers are never a tap
+    const [a, b] = [...pointers.values()];
+    pinch = {
+      d: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+      cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2,
+      z: cam.z, camx: cam.x, camy: cam.y
+    };
+    tween = null; zoomAnchor = null;
+  }
+});
+
+function endPointer(e, cancelled) {
+  if (!pointers.has(e.pointerId)) return;
+  try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) pinch = null;
+  if (pointers.size === 1) {
+    // one finger left after a pinch: keep panning from where it is, never treat it as a tap
+    const p = [...pointers.values()][0];
+    last = { x: p.x, y: p.y };
+    moved = true;
+    return;
+  }
+  if (pointers.size > 0) return;
   // only the map resolves a click. A click in the panel is the panel's business: this handler used to run
   // pick() at the last map coordinate for every pointer-up anywhere, so pressing a tab re-selected the node
   // and pressing it after the camera had eased re-selected nothing, which closed the panel.
   const startedOnMap = dragging;
-  dragging = false; canvas.classList.remove('drag');
-  if (startedOnMap && !moved && last) pick(last.x, last.y);
-});
+  const wasTouch = !!(down && down.touch);
+  dragging = false; down = null; canvas.classList.remove('drag');
+  if (startedOnMap && !moved && last && !cancelled) pick(last.x, last.y, wasTouch);
+}
+addEventListener('pointerup', e => endPointer(e, false));
+addEventListener('pointercancel', e => endPointer(e, true));
+
 addEventListener('pointermove', e => {
-  if (!dragging) return;
-  const dx = e.clientX - last.x, dy = e.clientY - last.y;
-  if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+  if (!pointers.has(e.pointerId)) return;
+  const p = canvasPos(e);
+  pointers.set(e.pointerId, p);
+
+  // two fingers: pinch to zoom around the midpoint, and pan with it
+  if (pointers.size >= 2 && pinch) {
+    const [a, b] = [...pointers.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+    const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+    const MAXZ = ZFIT * 8, MINZ = Math.max(0.16, ZFIT * 0.35);
+    const nz = Math.min(MAXZ, Math.max(MINZ, pinch.z * d / pinch.d));
+    const wx = (pinch.cx - W / 2) / pinch.z + pinch.camx;
+    const wy = (pinch.cy - H / 2) / pinch.z + pinch.camy;
+    goal.z = cam.z = nz;
+    goal.x = cam.x = wx - (cx - W / 2) / nz;
+    goal.y = cam.y = wy - (cy - H / 2) / nz;
+    last = { x: cx, y: cy };
+    start();
+    return;
+  }
+  if (!dragging || pointers.size !== 1) return;
+
+  if (!moved) {
+    const th = down && down.touch ? 10 : 3;      // a fingertip rolls a little; a tap is not a drag
+    if (Math.hypot(p.x - down.x, p.y - down.y) <= th) return;
+    moved = true;
+    last = { x: down.x, y: down.y };
+    tween = null; zoomAnchor = null;          // the hand takes over from a camera move
+  }
+  const dx = p.x - last.x, dy = p.y - last.y;
   goal.x -= dx / cam.z; goal.y -= dy / cam.z;
   cam.x = goal.x; cam.y = goal.y;
-  last = { x: e.clientX, y: e.clientY };
+  last = { x: p.x, y: p.y };
   start();
 });
 canvas.addEventListener('wheel', e => {
@@ -981,7 +1069,7 @@ canvas.addEventListener('wheel', e => {
   start();
 }, { passive: false });
 
-function pick(sx, sy) {
+function pick(sx, sy, coarse) {
   // A container (NSD, "the material") is the backdrop the whole figure stands on: it is drawn as a
   // disc of radius ~430 screen px at the fit view, so it used to win every click in the middle of the
   // map — you would aim at NLP and get "CONTAINER" instead. Labels are not stops: skip them here.
@@ -991,7 +1079,7 @@ function pick(sx, sy) {
     if (n.kind === 'container') continue;
     if (n.kind === 'step' && (!openSteps.has(n.id) || cam.z < 0.55)) continue;
     const p = toScreen(n), d = Math.hypot(p.x - sx, p.y - sy);
-    const r = Math.max(18, vis(n) + 8);       // a little more room, so a near miss still counts
+    const r = Math.max(coarse ? 26 : 18, vis(n) + 8);       // a little more room, so a near miss still counts
     if (d < r && d < bestd) { best = n; bestd = d; }
   }
   if (best) {
@@ -1285,7 +1373,8 @@ function renderSide(n) {
       </div>
       ${treeConnections(n)}
       ${others.length ? `<div class="row" style="margin-top:16px"><b>the ${numWord(others.length + 1)} instruments</b>
-        <div style="margin-top:6px;line-height:1.9">${others.map(o => `<a data-go="${attr(o.id)}">${esc(o.title)}</a>`).join(' · ')}</div></div>` : ''}`
+        <div style="margin-top:6px;line-height:1.9">${others.map(o => `<a data-go="${attr(o.id)}">${esc(o.title)}</a>`).join(' · ')}</div></div>` : ''}`;
+    if (typeof hideBtn !== 'undefined' && !side.contains(hideBtn)) side.appendChild(hideBtn);
     return;
   }
 
@@ -1828,7 +1917,11 @@ function docRows(list) {
   function scootForPanel() {
     const panel = document.getElementById('panel');
     if (!panel) return;
-    const want = panel.classList.contains('open') ? 200 : 0;
+    // on a phone the panel is the whole screen: there is no map left to centre,
+    // and scooted by 200px the camera would jump and every tap after closing
+    // the panel would land somewhere else
+    const pw = panel.getBoundingClientRect().width || 400;
+    const want = (panel.classList.contains('open') && pw < innerWidth - 1) ? pw / 2 : 0;
     const delta = want - panelScoot;
     if (!delta) return;
     panelScoot = want;
