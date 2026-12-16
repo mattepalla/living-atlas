@@ -1,27 +1,22 @@
-/* password gate for resource PDFs — one code per browser session (cookie).
-   Links in the atlas use opaque ?d=<id>; direct /manuals/* is blocked by middleware.js. */
+/* password gate for resource PDFs — every reference open asks for the code.
+   Links in the atlas use opaque ?d=<id>; direct /manuals/* is blocked by middleware.js.
+   The unlock cookie is scoped to the single PDF path, so another reference asks again. */
 const crypto = require("crypto");
 const MAP = require("./manuals-map.json");
 
-const COOKIE = "nido_manual";
+const COOKIE = "nido_manual_v2";
 const CODE = process.env.MANUAL_CODE || "";
 const SLUGS = new Map(Object.entries(MAP).map(([id, r]) => [r.slug.replace(/^\/+/, ""), { id, ...r }]));
 
-function sessionToken() {
+function sessionToken(path) {
   if (!CODE) return "";
-  return crypto.createHmac("sha256", CODE).update("nido-manual-session-v1").digest("hex");
+  return crypto.createHmac("sha256", CODE).update("nido-manual-session-v2:" + path).digest("hex");
 }
 
 function same(a, b) {
   const ha = crypto.createHash("sha256").update(String(a || "")).digest();
   const hb = crypto.createHash("sha256").update(String(b || "")).digest();
   return crypto.timingSafeEqual(ha, hb);
-}
-
-function cookieFrom(header) {
-  const m = String(header || "").match(/(?:^|;\s*)nido_manual=([^;]+)/);
-  if (!m) return "";
-  try { return decodeURIComponent(m[1]); } catch (e) { return ""; }
 }
 
 function targetOf(params) {
@@ -81,7 +76,7 @@ letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
 .err{color:#ff9aa5;font-size:12.5px;margin:12px 0 0}
 @media (max-width:767.98px){input[type=password]{font-size:16px}button{min-height:44px}}
 </style></head><body><main><small>Living Atlas · resources</small><h1>Manual pages</h1>
-<p>Enter the code to open the resource material. It is asked once per session.</p>
+<p>Enter the code to open this reference file. Every reference file asks again.</p>
 <form method="post" action="/api/manual">${hidden}
 <input type="password" name="code" autocomplete="current-password" autofocus required aria-label="Code">
 <button type="submit">Open</button></form>
@@ -104,13 +99,15 @@ module.exports = async function handler(req, res) {
     const b = await readForm(req);
     params = new URLSearchParams();
     for (const k of ["d", "p", "next"]) if (b[k]) params.set(k, String(b[k]));
+    const t = targetOf(params);
+    if (!t) return res.status(404).send("Not found");
     if (!same(b.code, CODE)) {
       res.setHeader("Content-Type", "text/html; charset=utf-8");
-      return res.status(401).send(gateHtml(targetOf(params), true));
+      return res.status(401).send(gateHtml(t, true));
     }
-    res.setHeader("Set-Cookie", `${COOKIE}=${sessionToken()}; Path=/; HttpOnly; Secure; SameSite=Lax`);
-    const t = targetOf(params);
-    const loc = t ? "/" + t.rec.slug.replace(/^\/+/, "") + (t.page ? "#page=" + t.page : "") : "/";
+    const slug = "/" + t.rec.slug.replace(/^\/+/, "");
+    res.setHeader("Set-Cookie", `${COOKIE}=${sessionToken(slug)}; Path=${slug}; HttpOnly; Secure; SameSite=Lax`);
+    const loc = slug + (t.page ? "#page=" + t.page : "");
     res.statusCode = 302;
     res.setHeader("Location", loc);
     return res.end();
@@ -118,11 +115,6 @@ module.exports = async function handler(req, res) {
 
   if (req.method !== "GET" && req.method !== "HEAD") return res.status(405).send("Not found");
   const t = targetOf(params);
-  if (t && cookieFrom(req.headers.cookie) === sessionToken()) {
-    res.statusCode = 302;
-    res.setHeader("Location", "/" + t.rec.slug.replace(/^\/+/, "") + (t.page ? "#page=" + t.page : ""));
-    return res.end();
-  }
   if (!t) {
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     return res.status(404).send("Not found");

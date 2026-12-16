@@ -252,3 +252,10 @@ number`), shows “Copied email + number”; closes after 10s, outside click or 
 - `scripts/device-setup.js`: debounced search capture (1.1s idle, Enter/blur/change, >=2 chars, deduped per page, skips `/report` and `/api`) and `window.NidoPool.contact()` hooked into Show/Know contact sheet send.
 - `api/report.js`: collects search/contact per visitor/day; analytics now returns `pools` = all + question (answer/miracle/choice), search, comment, contact, each with own word/topic metrics; texts include category; JSON/HTML visitor data includes searches/contacts.
 - `report/index.html` Words & topics: pool tabs (All together · Question fields · Search inputs · Comments · Contact messages) with counts and separate cloud/ranked/topics; All comments & input shows 5 latest by default, search filters every input across all categories, Browse-all dropdown scrolls all inputs in a max 15-row-height list with detail panel. People cards show Search inputs and Contact messages too.
+
+## Reference password gate: per-open enforcement + Atlas search category break
+- Reference links (`/api/manual?d=...`) now always show the code page when opened; removed the auto-redirect that skipped the prompt when an old session cookie existed.
+- Unlock cookie renamed to `nido_manual_v2`, token bound to the single PDF path (`HMAC(code, "nido-manual-session-v2:" + path)`), and cookie **Path scoped to** `/manuals/<slug>.pdf` so each different reference file asks for the code again; old `nido_manual` cookies are ignored.
+- `middleware.js` validates the path-scoped v2 cookie; `/api/manual` POST rejects missing target before setting a cookie (404). Gate copy now says every reference file asks again.
+- Atlas search results (node hits and manual/doc hits): `.snip` is now block with a small top gap, so snippets break onto a new line after the category label.
+- Note: the static GitHub Pages mirror (`mattepalla.github.io/living-atlas/manuals/...`) cannot run middleware and still serves direct PDF URLs unprotected unless Pages is disabled or manuals are moved out of its branch.
