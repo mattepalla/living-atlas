@@ -709,9 +709,9 @@ function render(n) {
           const p = cols[i];
           return `<div class="qcol">
             <p class="sub echo"><b>${lab}</b></p>
-            <p class="arr" aria-hidden="true">↓</p>
             <p class="ans">${ans ? `<em>${ans}</em>` : ""}</p>
-            ${p ? `<p class="gv-lab">${esc(p.modality)}</p>
+            ${p ? `<p class="arr" aria-hidden="true">↓</p>
+              <p class="gv-lab">${esc(p.modality)}</p>
               <p class="gv-h">${link([p.title, p.modality, p.do])}</p>
               <p class="do">${esc(p.do || "")}</p>` : ""}
           </div>`;
