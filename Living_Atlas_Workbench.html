@@ -808,27 +808,6 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
   </footer>
 </main>
 
-<!-- the pendulum chart catalogue -->
-<div class="pcwrap" id="pcOverlay" hidden>
-  <div class="pcbar">
-    <div class="pchead"><span class="pckick">CMA Pendulum Charts</span><span class="pctitle" id="pcTitle">The twelve charts</span></div>
-    <div class="pcbar-actions">
-      <button class="pcx" id="pcBack" type="button" hidden>← All charts</button>
-      <button class="pcx" id="pcClose" type="button" aria-label="Close">Close ✕</button>
-    </div>
-  </div>
-  <div class="pcgrid" id="pcGrid" aria-label="Pendulum chart catalogue"></div>
-  <div class="pcstage" id="pcStage" hidden>
-    <img id="pcImg" alt="" draggable="false">
-    <div class="pchint" id="pcHint">swipe or use ← →</div>
-  </div>
-  <div class="pcfoot" id="pcFoot" hidden>
-    <button class="pcnav" id="pcPrev" type="button" aria-label="Previous chart">←</button>
-    <div class="pcdots" id="pcDots"></div>
-    <button class="pcnav" id="pcNext" type="button" aria-label="Next chart">→</button>
-  </div>
-  <div class="pccap" id="pcCap"></div>
-</div>
 
 <style>
 /* ---------- masthead tags ---------- */
@@ -2623,6 +2602,28 @@ window.LA_FILL = {
   window.LA_WB = { open: open, render: render, charts: openCharts };
 })();
 </script>
+</div>
+
+<!-- the pendulum chart catalogue -->
+<div class="pcwrap" id="pcOverlay" hidden>
+  <div class="pcbar">
+    <div class="pchead"><span class="pckick">CMA Pendulum Charts</span><span class="pctitle" id="pcTitle">The twelve charts</span></div>
+    <div class="pcbar-actions">
+      <button class="pcx" id="pcBack" type="button" hidden>← All charts</button>
+      <button class="pcx" id="pcClose" type="button" aria-label="Close">Close ✕</button>
+    </div>
+  </div>
+  <div class="pcgrid" id="pcGrid" aria-label="Pendulum chart catalogue"></div>
+  <div class="pcstage" id="pcStage" hidden>
+    <img id="pcImg" alt="" draggable="false">
+    <div class="pchint" id="pcHint">swipe or use ← →</div>
+  </div>
+  <div class="pcfoot" id="pcFoot" hidden>
+    <button class="pcnav" id="pcPrev" type="button" aria-label="Previous chart">←</button>
+    <div class="pcdots" id="pcDots"></div>
+    <button class="pcnav" id="pcNext" type="button" aria-label="Next chart">→</button>
+  </div>
+  <div class="pccap" id="pcCap"></div>
 </div>
 
 <script>
