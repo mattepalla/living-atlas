@@ -465,7 +465,7 @@ function render(n) {
       [p.circle, p.rim].forEach(el => {
         if (!el) return;
         el.style.width = el.style.height = size + "px";
-        el.style.left = b.left + "px";
+        el.style.left = ((innerWidth - size) / 2) + "px";       // the circle sits in the middle of the page
         el.style.top = (b.bottom + 14) + "px";
         el.classList.remove("fade");
         el.classList.add("on");
