@@ -312,7 +312,8 @@ function render(n) {
       const p = peeks[key];
       if (!p || !p.circle) return;
       const b = p.chip.parentNode.getBoundingClientRect();       // the row of two doors
-      const size = Math.max(130, Math.min(innerWidth * 0.31, innerHeight * 0.31, 260, innerHeight - b.bottom - 30));
+      const size = circleSize();
+      balance(size);
       [p.circle, p.rim].forEach(el => {
         if (!el) return;
         el.style.width = el.style.height = size + "px";
@@ -332,6 +333,18 @@ function render(n) {
       clearTimeout(p.timer);
       [p.circle, p.rim].forEach(el => el && el.classList.remove("on", "fade"));
     };
+    const pairRow = nidoChip.parentNode;
+    const circleSize = () => {
+      const br = pairRow.getBoundingClientRect();
+      return Math.max(130, Math.min(innerWidth * 0.31, innerHeight * 0.31, 260, innerHeight - br.bottom - 30));
+    };
+    const balance = (size) => {                                  // the pair straddles the circle's axis
+      const nr = nidoChip.getBoundingClientRect(), ar = atlasChip.getBoundingClientRect();
+      const w = size || circleSize();
+      atlasChip.style.marginLeft = Math.max(0, w - ar.width - nr.width - 14) + "px";
+    };
+    balance();
+    addEventListener("resize", () => balance());
     ["nido", "atlas"].forEach(key => {
       const chip = peeks[key].chip;
       if (!chip) return;
