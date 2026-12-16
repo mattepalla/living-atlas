@@ -53,6 +53,16 @@ body{padding:0;overflow:hidden;height:100%}
 #bg .w5{width:300px;height:300px;left:6%;top:46%;background:#7fb3a3}
 @media (prefers-reduced-motion:reduce){#bg .sky,#bg .atlas{transition:none}}
 #deck{position:relative;z-index:1;backface-visibility:hidden}
+/* page 3: the breath — a small circle, a gentle pulse, then 4-4-4-4 rounds */
+#ringWord{opacity:0;transition:opacity .7s ease}
+#ring.in #ringWord,#ring.out #ringWord,#ring.holdTop #ringWord,#ring.holdLow #ringWord{opacity:.85}
+#ring.low{transform:scale(.9)}
+#ring.holdTop{transform:scale(1.16)}
+#ring.holdLow{transform:scale(.9)}
+#ring.pulse{animation:gentlePulse 2.5s ease-in-out infinite}
+@keyframes gentlePulse{0%,100%{transform:scale(.9)}50%{transform:scale(.94)}}
+#ring.ready #ringWord{animation:readyFade 2s ease-in-out both}
+@keyframes readyFade{0%,100%{opacity:0}50%{opacity:1}}
 /* the two doors open a round window under them (same circle, two pictures).
    Nido: the whole map inside, creeping in to Bocas del Toro.
    Atlas: the graph's outer ring pulls back until it is the circle itself. */
@@ -139,7 +149,7 @@ const starters = [
 ];
 
 /* the movement: one plane, every page already on it */
-let p1run = 0, leftFirst = false;
+let p1run = 0, leftFirst = false, p3run = 0, startP3 = null;
 function beat(n) {
   n = Math.max(1, Math.min(6, n));
   const was = step;
@@ -153,6 +163,8 @@ function beat(n) {
   if (topbar && n !== 1) topbar.style.opacity = ".55";
   try { history.replaceState(null, "", "?p=" + n); } catch (e) {}
   if (was === 1 && n !== 1) { p1run++; leftFirst = true; }    // page 1 stops where it is; its timers die
+  if (was === 3 && n !== 3) p3run++;                            // page 3's breath stops too
+  if (n === 3 && startP3) startP3();                            // and starts when the page is on screen
   if (n === 1 && leftFirst) { leftFirst = false; render(1); }  // back to the door: the arrival starts over
 }
 
@@ -360,26 +372,46 @@ function render(n) {
     root.innerHTML = `<div style="display:flex;flex-direction:column;gap:22px">
       <h1 style="font-size:clamp(24px,4.4vw,40px)">Before the map,<br><em>light the lantern.</em></h1>
       <p class="sub">Four in, hold four, out four, hold four.<br>Three rounds.</p>
-      <div class="breath" id="ring">ready</div>
+      <div class="breath" id="ring"><span id="ringWord">ready</span></div>
       <label class="sub" style="opacity:.6" for="carry">What's one thing you're carrying today?</label>
       <input type="text" id="carry" autocomplete="off">
     </div>`;
 
     const ring = root.querySelector("#ring");
-    const words = { in: "breathe in", hold: "hold", out: "breathe out", rest: "hold" };
-    let round = 0, phase = 0;
-    const phases = ["in", "hold", "out", "rest"];
-    const tick = () => {
-      if (step !== 3) { setTimeout(tick, 800); return; }   // wait until page 3 is on screen
-      if (phase === 0 && round >= 3) { ring.textContent = "done"; ring.className = "breath"; return; }
-      const p = phases[phase];
-      ring.textContent = words[p];
-      ring.className = "breath " + (p === "rest" ? "hold" : p);
-      phase++;
-      if (phase === 4) { phase = 0; round++; }
-      setTimeout(tick, 4000);
+    const ringWord = root.querySelector("#ringWord");
+    let t3 = 0;
+    startP3 = () => {
+      const mine = ++p3run;
+      const live = () => mine === p3run && step === 3;
+      clearTimeout(t3);
+      ring.style.transition = "none";                    // back to the start without a 4s slide
+      ring.className = "breath pulse";
+      ringWord.textContent = "ready";
+      void ring.offsetWidth;
+      ring.style.transition = "";
+      const plan = [];
+      plan.push([3000, () => ring.classList.add("ready")]);           // ready fades with the last pulse
+      plan.push([5000, () => { ring.className = "breath low"; }]);    // 5s of gentle pulse, then 1s of nothing
+      let t = 6000;
+      for (let r = 0; r < 3; r++) {
+        plan.push([t,         () => { ring.className = "breath in";      ringWord.textContent = "breathe in"; }]);
+        plan.push([t + 4000,  () => { ring.className = "breath holdTop"; ringWord.textContent = "hold"; }]);
+        plan.push([t + 8000,  () => { ring.className = "breath out";     ringWord.textContent = "breathe out"; }]);
+        plan.push([t + 12000, () => { ring.className = "breath holdLow"; ringWord.textContent = "hold"; }]);
+        t += 16000;
+      }
+      plan.push([t, () => { ring.className = "breath pulse"; ringWord.textContent = "ready"; }]);
+      let i = 0, prev = 0;
+      const run = () => {
+        if (!live() || i >= plan.length) return;
+        const item = plan[i++];
+        const delay = Math.max(0, item[0] - prev);
+        prev = item[0];
+        t3 = setTimeout(() => { if (!live()) return; item[1](); run(); }, delay);
+      };
+      run();
     };
-    setTimeout(tick, 400);
+    if (step === 3) startP3();
     const carryIn = root.querySelector("#carry");
     const saveCarry = () => { const v = carryIn.value.trim(); if (v) set("carry", v); };
     if (carryIn) carryIn.addEventListener("blur", saveCarry);
