@@ -57,6 +57,7 @@ body{padding:0;overflow:hidden;height:100%}
    then it creeps in to Bocas del Toro */
 #panama{position:fixed;left:0;top:0;z-index:3;width:min(31vmin,260px);aspect-ratio:1;border-radius:50%;
   overflow:hidden;pointer-events:none;opacity:0;transform:scale(.88);transform-origin:0 0;
+  mix-blend-mode:difference;border:1px solid #7B506F;
   transition:opacity .55s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
 #panama.on{opacity:1;transform:scale(1)}
 #panama img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%;
