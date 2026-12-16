@@ -83,3 +83,30 @@ Locked at `d91feb1` + the ease-out commit after it (`nido/show/index.html`, `nid
 - a **small green ring, `#9fb8a0`** (the atlas graph's modality green), r 5 px, stroke ~1.6 px, full ink — around **Cerro Brujo**, at image (230, 258) on the 920×690 map (one diameter below the zoom point, so it slides in just off-centre)
 
 **Not changed since the third lock:** the deck, the sky ramp, the atlas dissolve (`(n-1)/4`), the wheel handler, page 1's choreography, `nido/know/`, the map, the library pages, the landing.
+
+## Best in business — 15 December 2026, fifth lock
+
+Locked at `0d7abdd` (`nido/show/index.html`, `nido/show/panama.png`, `nido/show/atlas-nodes.png`).
+Only what changed since the fourth lock (`d91feb1` + the ease-out commit `01ad6f2`):
+
+**page 2 — the two doors**
+
+- the circles are back to their own size rule (`130 … min(31vw,31vh,260, room below)`), the **buttons are 2/3** of what they were: `font-size:clamp(14.67px,2vw,16.67px); padding:6.67px 17.33px` → 74×36 and 78×36
+- the pair straddles the circle's axis: half the old spread (gap 67.4 → 40.7 px), `balance(size)` sets both margins so nido left = circle left, atlas right = circle right (pair mid = circle mid)
+- both zooms travel the same 4.225× in 9 s and **both use the atlas' `ease-out`**, but the zoom *in* is fitted to the atlas' relative zoom rate: `#panama.on img` runs `9s cubic-bezier(.60,.12,.80,1)` (measured: same log-scale distance at +4.5 s), the atlas keeps `9s ease-out` (its outer ring lands on the rim)
+- `circleSize()` measures the door row inside its own page, so it no longer depends on the deck's translation
+
+**page 3 — the breath**
+
+- no step line, no buttons, no placeholder hint. Heading: **"Before the map, *light the lantern.*"** (`margin-top:10px`). Copy: "Four in, hold four, out four, hold four. / Three rounds."
+- the breath is **click activated**: arriving (or coming back) the circle sits at its smallest with a **gentle pulse `.9 ⇄ .915`** (2.5 s cycle) and the word *click* in it
+- **on click**: *click* leaves; the running pulse is **not restarted** — the breath waits for the next trough (`nextTrough()` from the animation's `currentTime`), then: 5 s of pulse with *ready* fading in and out over the last 2 s (peaks at +3.75 s on the crest), then **straight into** the 4-4-4-4 rounds ×3 (in 4 s / hold 4 s / out 4 s / hold 4 s) with words cross-fading in sequence (*out* .66 s, 720 ms gap, *in* .66 s), then back to the same pulse with *click*
+- no pause between pulse and inhale and none at the end; the inhale **settles the base `.9` before applying `in`** so the 4 s growth really runs (before the fix it snapped to 1.16)
+- timers belong to the page: leaving kills the breath, returning resets everything (pulse + *click*, cleared answer field, restored question/line)
+
+**page 3 — the miracle line**
+
+- question: **"What miracles have you experienced today?"** and both the question and its field sit further down (`#askWrap{margin-top:clamp(28px,7vh,72px)}`)
+- **Enter** sends the answer to the same web3forms endpoint and key as the contact sheet (subject `nido — a miracle today`, mailto fallback), pulls the underline in from both sides (`scaleX(1)→0`, .7 s) and fades it, fades the typed answer, and fades the question away leaving only **miracle**; the old localStorage "carry" is gone
+
+**Not changed since the fourth lock:** page 1 and its choreography, the deck, the sky ramp, the atlas dissolve (`(n-1)/4`), the wheel handler, the panamá map/green ring/zoom, `nido/know/`, the map, the library pages, the landing.
