@@ -368,22 +368,17 @@ beat(1);
 const WALK_ON = true;
 
 /* ---- scroll is a way back: up one beat, and off the first beat to the void ---- */
-let scrollLock = 0, acc = 0, lastWheel = 0, prevMag = 0, spent = false, lastDir = 0;
+let scrollLock = 0, acc = 0, lastWheel = 0;
 addEventListener("wheel", e => {
   if (document.body.classList.contains("booking")) return;
-  const t = Date.now(), dy = e.deltaY, mag = Math.abs(dy);
-  // a new gesture is a pause, or a push that comes on stronger than the last event
-  // (inertia only ever decays, so the tail of a flick never counts as a new gesture)
-  if (t - lastWheel > 120 || mag > prevMag * 1.6 + 2) { acc = 0; spent = false; }
-  if (spent && dy && lastDir && Math.sign(dy) !== lastDir) { acc = 0; spent = false; }  // turning round is a new gesture
-  lastWheel = t; prevMag = mag;
-  if (spent) return;                          // one page per gesture: inertia never carries us on
-  acc += dy;
+  const t = Date.now();
+  if (t - lastWheel > 260) acc = 0;          // a trackpad sends many small steps: gather them
+  lastWheel = t;
+  acc += e.deltaY;
   if (Math.abs(acc) < 40) return;
   const dir = acc < 0 ? -1 : 1;
   acc = 0;
-  if (t < scrollLock && dir === lastDir) return;   // a reversal is never made to wait
-  spent = true; lastDir = dir;
+  if (t < scrollLock) return;
   scrollLock = t + 800;
   if (dir < 0) {
     if (step > 1) beat(step - 1);
