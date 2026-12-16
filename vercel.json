@@ -1,0 +1,9 @@
+{
+  "redirects": [
+    { "source": "/", "destination": "/nido/", "permanent": false },
+    { "source": "/show", "destination": "/nido/show/", "permanent": false },
+    { "source": "/show/:path*", "destination": "/nido/show/:path*", "permanent": false },
+    { "source": "/know", "destination": "/nido/know/", "permanent": false },
+    { "source": "/know/:path*", "destination": "/nido/know/:path*", "permanent": false }
+  ]
+}
