@@ -53,6 +53,15 @@ body{padding:0;overflow:hidden;height:100%}
 #bg .w5{width:300px;height:300px;left:6%;top:46%;background:#7fb3a3}
 @media (prefers-reduced-motion:reduce){#bg .sky,#bg .atlas{transition:none}}
 #deck{position:relative;z-index:1;backface-visibility:hidden}
+/* the Nido door opens a round window on Panamá; the picture creeps in to Bocas del Toro */
+#panama{position:fixed;left:50%;top:50%;z-index:3;width:min(62vmin,520px);aspect-ratio:1;border-radius:50%;
+  overflow:hidden;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.88);
+  transition:opacity .55s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
+#panama.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#panama img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;
+  transform-origin:0 0;transform:translate(0,0) scale(1);transition:transform .7s ease}
+#panama.on img{transform:translate(-6.7%,-72.2%) scale(3.4);transition:transform 9s linear}
+@media (prefers-reduced-motion:reduce){#panama,#panama img{transition:none}}
 #deck > .page{backface-visibility:hidden}
 </style>
 </head>
@@ -61,6 +70,7 @@ body{padding:0;overflow:hidden;height:100%}
   <span id="stepNo" style="position:absolute;left:50%;transform:translateX(-50%)">01 / 06</span>
 </div>
 
+<div id="panama" aria-hidden="true"><img src="panama.png" alt=""></div>
 <div id="bg" aria-hidden="true"><div class="sky"></div><div class="atlas"><div class="lp-g"><div class="lp-w w1"></div><div class="lp-w w2"></div><div class="lp-w w3"></div><div class="lp-w w4"></div><div class="lp-w w5"></div></div></div></div>
 <div id="deck">
   <section class="page" data-n="1"><div class="wrap"><div class="root"></div></div></section>
@@ -274,7 +284,15 @@ function render(n) {
         <a class="chip in" id="toMap"><span>Atlas</span></a>
       </div>
     </div>`;
-    root.querySelector("#next").onclick = () => beat(3);
+    const nidoChip = root.querySelector("#next");
+    nidoChip.onclick = () => beat(3);
+    const panama = document.getElementById("panama");
+    const openPanama = () => { if (panama) panama.classList.add("on"); };
+    const closePanama = () => { if (panama) panama.classList.remove("on"); };
+    nidoChip.addEventListener("pointerenter", openPanama);
+    nidoChip.addEventListener("pointerleave", closePanama);
+    nidoChip.addEventListener("focus", openPanama);
+    nidoChip.addEventListener("blur", closePanama);
     root.querySelector("#toMap").onclick = () => { location.href = MAP; };
   }
 
