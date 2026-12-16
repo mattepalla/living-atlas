@@ -1,12 +1,14 @@
 import { next } from '@vercel/functions';
-import { createHmac } from 'node:crypto';
 
 const COOKIE = 'nido_manual';
+const enc = new TextEncoder();
 
-function sessionToken() {
+async function sessionToken() {
   const code = process.env.MANUAL_CODE || '';
   if (!code) return '';
-  return createHmac('sha256', code).update('nido-manual-session-v1').digest('hex');
+  const key = await crypto.subtle.importKey('raw', enc.encode(code), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode('nido-manual-session-v1'));
+  return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
 function cookieFrom(header) {
@@ -15,8 +17,8 @@ function cookieFrom(header) {
   try { return decodeURIComponent(m[1]); } catch (e) { return ''; }
 }
 
-export default function middleware(request) {
-  const want = sessionToken();
+export default async function middleware(request) {
+  const want = await sessionToken();
   if (!want) return new Response('Not found', { status: 404 });
   if (cookieFrom(request.headers.get('cookie')) === want) return next();
   const url = new URL(request.url);
