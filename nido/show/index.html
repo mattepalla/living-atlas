@@ -75,7 +75,7 @@ body{padding:0;overflow:hidden;height:100%}
 @media (prefers-reduced-motion:reduce){.peek,.peek img,.peek-rim{transition:none}}
 /* page 2's two doors: side by side, and twice the size */
 .chips.round.pair{flex-direction:row;gap:14px}
-.chips.round.pair .chip{font-size:clamp(22px,3vw,25px);padding:10px 26px}
+.chips.round.pair .chip{font-size:clamp(14.67px,2vw,16.67px);padding:6.67px 17.33px}
 #deck > .page{backface-visibility:hidden}
 </style>
 </head>
@@ -312,9 +312,7 @@ function render(n) {
       const p = peeks[key];
       if (!p || !p.circle) return;
       const b = p.chip.parentNode.getBoundingClientRect();       // the row of two doors
-      const pills = p.chip.parentNode.querySelectorAll(".chip");   // the two doors, edge to edge
-      const rw = pills[pills.length - 1].getBoundingClientRect().right - pills[0].getBoundingClientRect().left;
-      const size = Math.max(100, Math.min(rw * 2 / 3, innerWidth * 0.31, innerHeight * 0.31, 260, innerHeight - b.bottom - 30));
+      const size = Math.max(130, Math.min(innerWidth * 0.31, innerHeight * 0.31, 260, innerHeight - b.bottom - 30));
       [p.circle, p.rim].forEach(el => {
         if (!el) return;
         el.style.width = el.style.height = size + "px";
