@@ -69,9 +69,9 @@ body{padding:0;overflow:hidden;height:100%}
 /* the last two seconds: the picture and the ring go together */
 .peek.fade,.peek-rim.fade{opacity:0;transition:opacity 1s ease}
 #panama img{transform:translate(-21%,-21%) scale(1.42)}
-#panama.on img{transform:translate(-100%,-186.76%) scale(6);transition:transform 9s linear}
+#panama.on img{transform:translate(-100%,-186.76%) scale(6);transition:transform 9s ease-out}
 #atlasPeek img{transform:translate(-291.44%,-291.44%) scale(6.8288)}
-#atlasPeek.on img{transform:translate(-30.81%,-30.81%) scale(1.6162);transition:transform 9s cubic-bezier(.10,.40,.25,.85)}
+#atlasPeek.on img{transform:translate(-30.81%,-30.81%) scale(1.6162);transition:transform 9s ease-out}
 @media (prefers-reduced-motion:reduce){.peek,.peek img,.peek-rim{transition:none}}
 /* page 2's two doors: side by side, and twice the size */
 .chips.round.pair{flex-direction:row;gap:14px}
