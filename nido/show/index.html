@@ -758,13 +758,14 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
 })();
 </script>
 
-<!-- hand reposition: ?move=1 — click to pick, shift-click to group, drag or arrows (shift = 10px).
-     It only writes numbers into this browser's localStorage; the file is never touched. -->
+<!-- hand reposition: ?move=1 (or #move) — click to pick, shift-click to group, drag or arrows
+     (shift = 10px). It only writes numbers into this browser's localStorage; the file is never touched. -->
 <script>
 (function(){
   if (!new URLSearchParams(location.search).has("move") && location.hash !== "#move") return;
   window.__moveMode = true;
   const KEY = "nidoMoveV1";
+  const HAS_TR = !!(window.CSS && CSS.supports && CSS.supports("translate", "1px 1px"));
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
   const pathOf = (el) => {
@@ -778,28 +779,18 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
     }
     return bits.join(">");
   };
-  const sel = new Map();                       // element -> [dx, dy]
-  const parse = (el) => {
-    const t = (el.style.translate || "").split(/\s+/);
-    const x = parseFloat(t[0]) || 0, y = parseFloat(t[1]) || 0;
-    return [x, y];
+  const apply = (el, dx, dy) => {                       // translate where supported, transform elsewhere
+    if (HAS_TR) { el.style.translate = (dx || dy) ? dx + "px " + dy + "px" : ""; return; }
+    if (el.dataset.mvBase === undefined) {
+      const t = getComputedStyle(el).transform;
+      el.dataset.mvBase = (t && t !== "none") ? t : "";
+    }
+    el.style.transform = (el.dataset.mvBase ? el.dataset.mvBase + " " : "") + (dx || dy ? "translate(" + dx + "px," + dy + "px)" : "");
   };
-  const apply = (el) => {
-    const o = sel.get(el) || parse(el);
-    el.style.translate = (o[0] || o[1]) ? o[0] + "px " + o[1] + "px" : "";
-  };
-  const saveIt = () => {
-    Object.keys(saved).forEach(k => { const el = document.querySelector(k); if (el && !sel.has(el)) el.style.translate = ""; });
-    saved = {};
-    sel.forEach((o, el) => {
-      if (o[0] || o[1]) { saved[pathOf(el)] = [Math.round(o[0]), Math.round(o[1])]; el.style.translate = o[0] + "px " + o[1] + "px"; }
-    });
-    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
-    drawHud();
-  };
+  const sel = new Map();                                // element -> [dx, dy]
   Object.keys(saved).forEach(k => {
     let el = null; try { el = document.querySelector(k); } catch (e) {}
-    if (el) el.style.translate = saved[k][0] + "px " + saved[k][1] + "px";
+    if (el) apply(el, saved[k][0], saved[k][1]);
   });
 
   const hud = document.createElement("div");
@@ -807,10 +798,15 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
     + "letter-spacing:.04em;background:rgba(0,0,0,.92);border:1px solid rgba(255,255,255,.3);color:#fff;"
     + "padding:9px 11px;border-radius:6px;max-width:250px;cursor:default";
   document.body.appendChild(hud);
-  const outline = "2px dashed #f0b95a";
   let mark = [];
   const unmark = () => { mark.forEach(el => { el.style.outline = ""; }); mark = []; };
-  const remark = () => { unmark(); sel.forEach((o, el) => { el.style.outline = outline; el.style.outlineOffset = "3px"; mark.push(el); }); };
+  const remark = () => { unmark(); sel.forEach((o, el) => { el.style.outline = "2px dashed #f0b95a"; el.style.outlineOffset = "3px"; mark.push(el); }); };
+  const saveIt = () => {
+    saved = {};
+    sel.forEach((o, el) => { if (o[0] || o[1]) saved[pathOf(el)] = [Math.round(o[0]), Math.round(o[1])]; });
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+    drawHud();
+  };
   const drawHud = () => {
     const rows = [];
     sel.forEach((o, el) => rows.push(el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + "  " + Math.round(o[0]) + ", " + Math.round(o[1])));
@@ -821,37 +817,39 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
       + "<span id='mvReset' style='display:inline-block;background:rgba(255,255,255,.08);padding:3px 8px;border-radius:4px;cursor:pointer;opacity:.75'>reset</span>";
     hud.querySelector("#mvCopy").onclick = () => {
       const txt = JSON.stringify(saved, null, 1);
-      navigator.clipboard && navigator.clipboard.writeText(txt);
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
       hud.querySelector("#mvCopy").textContent = "copied";
     };
     hud.querySelector("#mvReset").onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} location.href = location.pathname + location.search; };
   };
   drawHud();
 
-  const insideHud = (el) => el && (el === hud || hud.contains(el));
-  addEventListener("click", (e) => { if (!insideHud(e.target)) { e.preventDefault(); e.stopPropagation(); } }, true);
-  addEventListener("pointerdown", (e) => {
-    if (insideHud(e.target)) return;
-    const el = e.target.closest("body *");
+  const inHud = (el) => el && (el === hud || hud.contains(el));
+  addEventListener("click", (e) => { if (!inHud(e.target)) { e.preventDefault(); e.stopPropagation(); } }, true);
+  const down = (e) => {
+    if (inHud(e.target)) return;
+    const el = e.target.closest ? e.target.closest("body *") : null;
     if (!el || el === document.body || el === document.documentElement) return;
-    if (e.shiftKey) {                                  // group: add or remove
-      if (sel.has(el)) sel.delete(el); else sel.set(el, parse(el));
+    if (e.shiftKey) {
+      if (sel.has(el)) sel.delete(el); else sel.set(el, [0, 0]);
       remark(); drawHud();
       e.preventDefault(); e.stopPropagation();
       return;
     }
-    if (!sel.has(el)) { sel.clear(); sel.set(el, parse(el)); }
+    if (!sel.has(el)) { sel.clear(); sel.set(el, [0, 0]); }
     remark(); drawHud();
-    const start = {x: e.clientX, y: e.clientY};
+    const sx = e.clientX, sy = e.clientY;
     const base = new Map(); sel.forEach((o, n) => base.set(n, [o[0], o[1]]));
     const move = (ev) => {
-      sel.forEach((o, n) => { o[0] = base.get(n)[0] + (ev.clientX - start.x); o[1] = base.get(n)[1] + (ev.clientY - start.y); apply(n); });
+      sel.forEach((o, n) => { o[0] = Math.round(base.get(n)[0] + ev.clientX - sx); o[1] = Math.round(base.get(n)[1] + ev.clientY - sy); apply(n, o[0], o[1]); });
       drawHud();
     };
     const up = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); saveIt(); };
     addEventListener("pointermove", move); addEventListener("pointerup", up);
     e.preventDefault(); e.stopPropagation();
-  }, true);
+  };
+  addEventListener("pointerdown", down, true);
+  if (!window.PointerEvent) addEventListener("mousedown", down, true);
   addEventListener("keydown", (e) => {
     if (!sel.size) return;
     const big = e.shiftKey ? 10 : 1;
@@ -862,7 +860,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") document.bod
     else if (e.key === "ArrowDown") d = [0, big];
     else if (e.key === "Escape") { sel.clear(); unmark(); drawHud(); e.preventDefault(); e.stopPropagation(); return; }
     if (!d) return;
-    sel.forEach((o, n) => { o[0] += d[0]; o[1] += d[1]; apply(n); });
+    sel.forEach((o, n) => { o[0] += d[0]; o[1] += d[1]; apply(n, o[0], o[1]); });
     saveIt();
     e.preventDefault(); e.stopImmediatePropagation();
   }, true);
