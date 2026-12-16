@@ -59,7 +59,7 @@ body{padding:0;overflow:hidden;height:100%}
   overflow:hidden;pointer-events:none;opacity:0;transform:scale(.88);transform-origin:0 0;
   z-index:0;
   transition:opacity .55s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
-#panama.on{opacity:1;transform:scale(1)}
+#panama.on{opacity:1;transform:scale(1);transition:opacity 2s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
 #panama img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%;
   transform-origin:0 0;transform:translate(-21%,-21%) scale(1.42);transition:transform .7s ease}
 #panama.on img{transform:translate(-100%,-186.76%) scale(6);transition:transform 9s linear}
@@ -67,7 +67,7 @@ body{padding:0;overflow:hidden;height:100%}
 #panamaRim{position:fixed;left:0;top:0;z-index:0;border:1px solid #7B506F;border-radius:50%;
   pointer-events:none;opacity:0;transform:scale(.88);transform-origin:0 0;
   transition:opacity .55s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
-#panamaRim.on{opacity:1;transform:scale(1)}
+#panamaRim.on{opacity:1;transform:scale(1);transition:opacity 2s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
 /* the last two seconds of the breath: the picture and the ring go together */
 #panama.fade,#panamaRim.fade{opacity:0;transition:opacity 2s ease}
 @media (prefers-reduced-motion:reduce){#panama,#panama img,#panamaRim{transition:none}}
