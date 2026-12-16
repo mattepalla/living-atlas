@@ -117,6 +117,9 @@ body{padding:0;overflow:hidden;height:100%}
 .gate .welcome{text-align:center}
 .gate .chips.round.pair{justify-content:center}
 .gate .chip{display:inline-flex;align-items:center;gap:8px}
+.gate .mapchip{display:inline-flex;align-items:center}
+.gate .mapchip img{display:block;height:46px;width:auto;opacity:.9;transition:opacity .2s ease}
+.gate .mapchip:hover img{opacity:1}
 .gate .chip svg{width:15px;height:15px;flex:0 0 auto}
 .q3{display:flex;gap:26px;align-items:flex-start;width:100%;text-align:center;margin-top:clamp(20px,5vh,52px)}
 .qcol .arr{font-size:15px;line-height:1;opacity:.35;margin:8px 0 5px}
@@ -701,7 +704,7 @@ function render(n) {
     const link = h => `<a href="${at(h[0])}" style="color:inherit;border-bottom:1px solid rgba(255,255,255,.35)">${esc(h[0])}</a>`;
     const cols = [0, 1, 2].map(i => picks.find(p => p.by === i) || null);
     const doors = `<div class="chips round pair">
-        <a class="chip in" id="gAtlas" href="${ATLAS}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8.6" r="5.6" stroke="#8fb6d8" stroke-width="1.1"/><circle cx="8.4" cy="14.6" r="5.6" stroke="#9fb8a0" stroke-width="1.1"/><circle cx="15.6" cy="14.6" r="5.6" stroke="#e7c86a" stroke-width="1.1"/><circle cx="12" cy="12.8" r="1.3" fill="currentColor"/></svg><span>Atlas</span></a>
+        <a id="gAtlas" class="mapchip" href="${ATLAS}" aria-label="Atlas"><img src="atlas-nodes.png?v=1" alt=""></a>
         <a class="chip in" id="gInstruments" href="${PAGES}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.2"/><path d="M12 12l4.6-4.6" stroke="#e7c86a" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="1.5" fill="#e7c86a"/><path d="M12 3.5v2M20.5 12h-2M12 20.5v-2M3.5 12h2" stroke="currentColor" stroke-width="1.2"/></svg><span>Instruments</span></a>
       </div>`;
     if (root.parentElement && root.parentElement.classList) root.parentElement.classList.add("qfit");
@@ -723,7 +726,7 @@ function render(n) {
       </div>
       ${doors}
     </div>`;
-    root.querySelectorAll(".chip").forEach(el => {
+    root.querySelectorAll("#gAtlas,.chip").forEach(el => {
       el.onclick = () => {
         const c = el.id === "gAtlas" ? "atlas" : "instruments";
         set("picked", c);
