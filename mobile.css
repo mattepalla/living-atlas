@@ -1,0 +1,186 @@
+/* Nido mobile setup — phone/tablet only. Desktop (>1024px pointer:fine) is untouched. */
+@media (max-width: 767.98px), (max-width: 1024px) and (pointer: coarse) {
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overflow-x: clip;
+  }
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  /* watercolour washes must never widen the Android layout viewport */
+  #paper {
+    overflow: clip !important;
+    contain: paint;
+  }
+  #paper .ground { overflow: hidden; }
+
+  /* touch behaviour */
+  a, button, [role="button"], summary, input, select, textarea {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* 16px stops iOS/Android focus zoom; keep controls from overflowing cards */
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* top nav: one scrollable row instead of 4–5 stacked lines */
+  .topnav { padding-top: 10px; }
+  .topnav .wrap {
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  .topnav .row {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    gap: 3px;
+    padding: 2px 0 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .topnav .row::-webkit-scrollbar { display: none; }
+  .topnav .row > * { flex: 0 0 auto; }
+  .topnav .brand, .navlink, .contact-toggle, .comments-toggle {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  /* tap targets */
+  .btn, .tab, .chip, .contact-row {
+    min-height: 42px;
+  }
+  .btn { display: inline-flex; align-items: center; justify-content: center; }
+  .chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .tab { display: inline-flex; align-items: center; }
+  .contact-row { padding: 11px 10px; }
+  .comments-send {
+    min-height: 40px;
+    padding: 9px 16px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .contact-drop textarea, .comments-drop textarea { font-size: 16px !important; }
+  .contact-v { font-size: 14px; }
+
+  /* footer safe area */
+  .foot { padding-bottom: max(46px, calc(30px + env(safe-area-inset-bottom))); }
+}
+
+/* Know / Show doors + booking sheet */
+@media (max-width: 767.98px), (max-width: 1024px) and (pointer: coarse) {
+  .chips .chip {
+    min-height: 44px;
+    padding: 11px 14px;
+  }
+  .sheet-foot {
+    bottom: max(clamp(20px, 4vh, 48px), calc(14px + env(safe-area-inset-bottom)));
+  }
+  #sendBtn {
+    min-height: 40px;
+    min-width: 84px;
+    padding: 10px 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+  }
+  .sheet-foot a {
+    display: inline-block;
+    padding: 6px 4px;
+  }
+}
+
+/* Answers index: collapsed rows on phones */
+@media (max-width: 767.98px) {
+  #m details.item summary {
+    list-style: none;
+    cursor: pointer;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #m details.item summary::-webkit-details-marker { display: none; }
+  #m details.item summary::after {
+    content: "+";
+    margin-left: auto;
+    flex: 0 0 auto;
+    font-size: 18px;
+    opacity: .55;
+  }
+  #m details.item[open] summary::after { content: "−"; }
+  #m details.item summary .q { margin: 0; font-size: 15px; line-height: 1.35; }
+  #m .item { padding: 12px 0; }
+  #m .meta a { display: inline-block; padding: 6px 2px; }
+}
+
+/* Deck: keep the horizontal track from widening the Android layout viewport */
+@media (max-width: 767.98px), (max-width: 1024px) and (pointer: coarse) {
+  #deckclip {
+    display: block !important;
+    position: relative !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  #deck { height: 100vh !important; height: 100dvh !important; }
+  #deck > .slide { height: 100vh !important; height: 100dvh !important; }
+
+  /* Nido films follow the real visible viewport, not the browser chrome height */
+  #white-video, #spark-video, #white-fill {
+    height: 100vh;
+    height: 100dvh;
+    height: var(--nido-vh, 100dvh);
+  }
+}
+
+/* Atlas map + VAKAd + Life Wheel small controls */
+@media (max-width: 767.98px), (max-width: 1024px) and (pointer: coarse) {
+  #sideTab { padding: 16px 11px !important; font-size: 11px !important; }
+  #sideHide { width: 40px !important; height: 40px !important; font-size: 16px !important; line-height: 1 !important; }
+  #motionPill { min-height: 40px !important; padding: 10px 12px !important; }
+  #questions .chip { min-width: 44px; min-height: 44px; }
+  .wl-dot { width: 36px; height: 36px; min-width: 36px; min-height: 36px; }
+  .wl-scale { gap: 4px; flex-wrap: wrap; }
+}
+
+/* iOS safe areas on the fixed door sheets */
+@media (max-width: 767.98px) {
+  html[data-setup^="ios"] .sheet-in {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
+/* remaining small tap targets */
+@media (max-width: 767.98px), (max-width: 1024px) and (pointer: coarse) {
+  .sheet-foot a {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 6px;
+  }
+  #m .meta a { padding: 9px 4px; }
+  .small.mut a[href*="/api/manual"] { display: inline-block; padding: 8px 2px; }
+  a[title="The atlas pages"] {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 6px;
+  }
+}

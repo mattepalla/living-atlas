@@ -1,14 +1,106 @@
 {
   "redirects": [
-    { "source": "/nido", "destination": "/", "permanent": false },
-    { "source": "/nido/", "destination": "/", "permanent": false },
-    { "source": "/nido/show", "destination": "/show/", "permanent": false },
-    { "source": "/nido/show/", "destination": "/show/", "permanent": false },
-    { "source": "/nido/know", "destination": "/know/", "permanent": false },
-    { "source": "/nido/know/", "destination": "/know/", "permanent": false },
-    { "source": "/nido/answers", "destination": "/answers/", "permanent": false },
-    { "source": "/nido/answers/", "destination": "/answers/", "permanent": false },
-    { "source": "/nido/atlas", "destination": "/atlas/", "permanent": false },
-    { "source": "/nido/atlas/", "destination": "/atlas/", "permanent": false }
+    {
+      "source": "/nido",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/nido/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/nido/show",
+      "destination": "/show/",
+      "permanent": false
+    },
+    {
+      "source": "/nido/show/",
+      "destination": "/show/",
+      "permanent": false
+    },
+    {
+      "source": "/nido/know",
+      "destination": "/know/",
+      "permanent": false
+    },
+    {
+      "source": "/nido/know/",
+      "destination": "/know/",
+      "permanent": false
+    },
+    {
+      "source": "/nido/answers",
+      "destination": "/answers/",
+      "permanent": false
+    },
+    {
+      "source": "/nido/answers/",
+      "destination": "/answers/",
+      "permanent": false
+    },
+    {
+      "source": "/nido/atlas",
+      "destination": "/atlas/",
+      "permanent": false
+    },
+    {
+      "source": "/nido/atlas/",
+      "destination": "/atlas/",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/report",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive, nosnippet"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'"
+        }
+      ]
+    },
+    {
+      "source": "/report/",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive, nosnippet"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'"
+        }
+      ]
+    }
   ]
 }

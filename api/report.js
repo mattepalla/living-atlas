@@ -43,6 +43,33 @@ const QUESTIONS = {
   result: "Three — results · What are you set out to achieve?"
 };
 
+function deviceFromDiag(r) {
+  let p = null;
+  try { p = JSON.parse(r.diag || ""); } catch (e) {}
+  if (!p || typeof p !== "object") return null;
+  const ua = String(p.ua || "");
+  let os = p.os || "", osName = p.osName || "", osVersion = p.osVersion || "";
+  let kind = p.deviceType || p.kind || "", brand = p.brand || "", model = p.model || "";
+  let browser = p.browser || "", browserVersion = p.browserVersion || "", setup = p.setup || "";
+  if (!os) {
+    const m = ua.match(/Android\s*([\d.]+)?/);
+    if (m) { os = "android"; osName = "Android"; osVersion = (m[1] || "").replace(/_/g, "."); }
+    else if (/iPhone|iPod/.test(ua)) { os = "ios"; osName = "iOS"; model = model || "iPhone"; }
+    else if (/iPad/.test(ua)) { os = "ios"; osName = "iPadOS"; model = model || "iPad"; }
+    else if (/Macintosh/.test(ua)) { os = "macos"; osName = "macOS"; }
+    else if (/Windows/.test(ua)) { os = "windows"; osName = "Windows"; }
+  }
+  if (!browser) {
+    if (/SamsungBrowser\//.test(ua)) browser = "Samsung Internet";
+    else if (/Chrome\//.test(ua)) browser = "Chrome";
+    else if (/Firefox\//.test(ua)) browser = "Firefox";
+    else if (/Safari\//.test(ua)) browser = "Safari";
+  }
+  if (!os && !kind && !model && !browser && !setup) return null;
+  return { os, osName, osVersion, kind, deviceType: kind, brand, model, browser, browserVersion, setup,
+    screen: Array.isArray(p.screen) ? p.screen : null, viewport: Array.isArray(p.viewport) ? p.viewport : null };
+}
+
 function build(records) {
   const vis = new Map();
   const days = new Map();
@@ -51,7 +78,7 @@ function build(records) {
     if (!vis.has(uid)) vis.set(uid, {
       uid, first: r.ts, last: r.ts, records: [],
       answers: { reason: [], action: [], result: [] },
-      miracles: [], readouts: [], choices: [], diags: []
+      miracles: [], comments: [], searches: [], contacts: [], readouts: [], choices: [], diags: []
     });
     const v = vis.get(uid);
     v.records.push(r);
@@ -59,25 +86,42 @@ function build(records) {
     if (r.ts && r.ts > v.last) v.last = r.ts;
     if (r.kind === "answer" && STEPS.includes(r.step) && r.answer != null) v.answers[r.step].push(r);
     else if (r.kind === "miracle") v.miracles.push(r);
+    else if (r.kind === "comment") v.comments.push(r);
+    else if (r.kind === "search") v.searches.push(r);
+    else if (r.kind === "contact") v.contacts.push(r);
     else if (r.kind === "readout") v.readouts.push(r);
     else if (r.kind === "choice") v.choices.push(r);
     else if (r.kind === "diag") v.diags.push(r);
 
     const day = (r.ts || "").slice(0, 10) || "unknown";
-    if (!days.has(day)) days.set(day, { day, n: 0, uids: new Set(), answers: 0, miracles: 0, readouts: 0, choices: 0, diags: 0 });
+    if (!days.has(day)) days.set(day, { day, n: 0, uids: new Set(), answers: 0, miracles: 0, comments: 0, searches: 0, contacts: 0, readouts: 0, choices: 0, diags: 0 });
     const d = days.get(day);
     d.n++; d.uids.add(uid);
     if (r.kind === "answer") d.answers++;
     else if (r.kind === "miracle") d.miracles++;
+    else if (r.kind === "comment") d.comments++;
+    else if (r.kind === "search") d.searches++;
+    else if (r.kind === "contact") d.contacts++;
     else if (r.kind === "readout") d.readouts++;
     else if (r.kind === "choice") d.choices++;
     else if (r.kind === "diag") d.diags++;
   }
   const visitors = [...vis.values()].sort((a, b) => String(b.last).localeCompare(String(a.last)));
   visitors.forEach((v, i) => { v.id = "v" + (i + 1); v.n = i + 1; });
+  for (const v of visitors) {
+    let chosen = null;
+    for (const r of v.diags) {
+      const d = deviceFromDiag(r);
+      if (!d) continue;
+      let tag = "";
+      try { tag = JSON.parse(r.diag || "").tag || ""; } catch (e) {}
+      if (tag === "device" || !chosen) chosen = d;
+    }
+    v.device = chosen;
+  }
   const index = new Map(visitors.map(v => [v.uid, v]));
 
-  const kinds = { answer: 0, miracle: 0, readout: 0, choice: 0, diag: 0 };
+  const kinds = { answer: 0, miracle: 0, comment: 0, search: 0, contact: 0, readout: 0, choice: 0, diag: 0 };
   const stepCounts = { reason: 0, action: 0, result: 0 };
   const choiceCounts = {};
   const tech = new Map();
@@ -168,6 +212,7 @@ function headerHtml(d, records) {
   <div class="card"><b>${d.complete}</b><span>answered all 3</span></div>
   <div class="card"><b>${d.stepCounts.reason + d.stepCounts.action + d.stepCounts.result}</b><span>answers</span></div>
   <div class="card"><b>${d.kinds.miracle}</b><span>miracles</span></div>
+  <div class="card"><b>${d.kinds.comment}</b><span>comments</span></div>
   <div class="card"><b>${d.kinds.readout}</b><span>readouts</span></div>
   <div class="card"><b>${d.kinds.choice}</b><span>door picks</span></div>
   <div class="card"><b>${d.kinds.diag}</b><span>diagnostics</span></div>
@@ -211,6 +256,12 @@ function pickChips(r) {
   return out.length ? `<span class="chips">${out.join("")}</span>` : `<span class="note">no match — nothing served</span>`;
 }
 
+function deviceLabel(d) {
+  if (!d) return "";
+  const os = [d.osName || d.os, d.osVersion].filter(Boolean).join(" ");
+  return [d.model || d.kind || d.deviceType || "", os, d.browser].filter(Boolean).join(" · ");
+}
+
 function visitorHtml(d) {
   const cards = d.visitors.map(v => {
     const complete = STEPS.every(s => v.answers[s].length);
@@ -223,6 +274,7 @@ function visitorHtml(d) {
     if (v.miracles.length) badges.push(`<span class="badge">miracle × ${v.miracles.length}</span>`);
     if (v.readouts.length) badges.push(`<span class="badge">readout × ${v.readouts.length}</span>`);
     if (v.diags.length) badges.push(`<span class="badge">diag × ${v.diags.length}</span>`);
+    if (v.device) badges.push(`<span class="badge">${esc(deviceLabel(v.device))}</span>`);
 
     const ro = v.readouts[v.readouts.length - 1];
     const readout = ro ? `${pickChips(ro)}<br><span class="note">${when(ro.ts)}${v.readouts.length > 1 ? " · " + v.readouts.length + " readout records" : ""}</span>` : `<span class="note">—</span>`;
@@ -247,8 +299,12 @@ function visitorHtml(d) {
   <dt>Action</dt><dd>${entries(v.answers.action)}</dd>
   <dt>Result</dt><dd>${entries(v.answers.result)}</dd>
   <dt>Miracle</dt><dd>${entries(v.miracles)}</dd>
+  <dt>Comments</dt><dd>${entries(v.comments)}</dd>
+  <dt>Search inputs</dt><dd>${entries(v.searches)}</dd>
+  <dt>Contact messages</dt><dd>${entries(v.contacts)}</dd>
   <dt>Readout</dt><dd>${readout}</dd>
   <dt>Door</dt><dd>${doorLine}</dd>
+  <dt>Device & OS</dt><dd>${v.device ? esc(deviceLabel(v.device)) + (v.device.setup ? ` · <span class="note">${esc(v.device.setup)}</span>` : "") : `<span class="note">—</span>`}</dd>
   <dt>Diagnostics</dt><dd>${diags}</dd>
 </dl>
 </article>`;
@@ -333,6 +389,171 @@ function daysHtml(d) {
 </section>`;
 }
 
+
+/* ── word frequency + topic analysis over all written input ─────────────── */
+const STOP = new Set(("a an and are as at be been being but by can could did do does doing for from had has have having he her here hers herself him himself his how i if in into is it its itself just me more most my myself no nor not now of off on once only or other our ours ourselves out over own same she should so some such than that the their theirs them themselves then there these they this those through to too under until up very was we were what when where which while who whom why will with would you your yours yourself yourselves " +
+  "hogy nem egy van az es a is de meg csak mar meg mint vagy ha ez azt ezt en te o mi ti ok vagyok nincs volt lesz nagyon sok minden sem itt ott ugy igy amit aki ami mert pedig utan elott kozott alatt felett nal nel ban ben ba be bol bol rol rol tol tol hoz hez hoz val vel nek nak " +
+  "about above across again against along among around because before behind below beside between both during each few further inside outside since through toward upon within without even still yet ever never always often").split(/\s+/));
+const TOPIC_LEX = [
+  ["Money & Security", ["money","financ","income","salary","debt","bill","rent","afford","wealth","abund","pénz","pénzügy","fizetés","tartoz","számla","anyagi"]],
+  ["Anxiety & Fear", ["anxi","fear","afraid","scared","panic","worry","worri","nervous","stress","overwhelm","freez","szorong","félelem","fél","pánik","aggód","stressz","fagy","retteg"]],
+  ["Relationships & Family", ["relationship","partner","marri","husband","wife","boyfriend","girlfriend","family","mother","father","parent","child","children","friend","kapcsolat","pár","férj","feleség","család","anya","apa","gyerek","barát"]],
+  ["Work & Career", ["work","job","career","business","boss","team","colleague","presentation","performance","product","client","customer","company","office","munka","karrier","üzlet","főnök","csapat","előadás","ügyfél","cég"]],
+  ["Health & Body", ["health","body","pain","sick","illness","doctor","sleep","energy","tired","exhaust","breath","chest","heart","stomach","physical","test","egészség","fáj","beteg","orvos","alvás","energia","fáradt","légzés","mellkas","szív","gyomor"]],
+  ["Purpose & Identity", ["purpose","identity","meaning","who","future","vision","mission","direction","identit","cél","értelem","jövő","élet","irány"]],
+  ["Confidence & Self-Worth", ["confidence","confident","worth","enough","value","capable","strength","weak","failure","fail","success","shame","guilt","önbizalom","érték","elég","képes","erő","gyenge","kudarc","siker","szégyen","bűntudat"]],
+  ["Calm & Regulation", ["calm","clear","peace","relax","ground","safe","safety","stable","balance","settle","presence","nyugodt","tiszt","béke","laz","biztons","egyensúly","jelen"]],
+  ["Avoidance & Action", ["avoid","procrastin","delay","stuck","hide","run","start","action","move","change","elkerül","halaszt","beragad","menekül","cselek","mozd","változ"]],
+  ["Emotions & Inner Conflict", ["angry","anger","sad","sadness","grief","loss","hurt","shame","guilt","resent","conflict","fight","cry","emotion","feel","düh","harag","szomorú","bánat","veszteség","fáj","szégyen","konfliktus","harc","sír","érzelem","érzés"]],
+  ["Change & Growth", ["change","growth","learn","practice","develop","evolve","transform","recalibr","heal","változás","növekedés","tanul","gyakorlat","fejlőd","átalakul","gyógyul"]]
+];
+function tokensOf(text) {
+  return String(text || "").toLowerCase().split(/[^\p{L}\p{N}']+/u)
+    .map(w => w.replace(/^'+|'+$/g, "")).filter(Boolean);
+}
+function analyzeTexts(texts) {
+  const words = new Map();
+  for (const item of texts) {
+    for (const w of tokensOf(item.text)) {
+      if (w.length < 3 || /^[0-9]+$/.test(w) || STOP.has(w)) continue;
+      words.set(w, (words.get(w) || 0) + 1);
+    }
+  }
+  const topWords = [...words.entries()].map(([word, count]) => ({ word, count }))
+    .sort((a, b) => b.count - a.count || a.word.localeCompare(b.word)).slice(0, 80);
+  const topics = TOPIC_LEX.map(([name, stems]) => {
+    const hitTexts = new Set(), hitUids = new Set(), found = new Map();
+    for (const item of texts) {
+      const toks = tokensOf(item.text);
+      let matched = false;
+      for (const t of toks) {
+        for (const stem of stems) {
+          if (t === stem || t.startsWith(stem) || (stem.length >= 4 && t.includes(stem))) {
+            matched = true;
+            found.set(stem, (found.get(stem) || 0) + 1);
+          }
+        }
+      }
+      if (matched) { hitTexts.add(item); hitUids.add(item.uid); }
+    }
+    return {
+      name,
+      mentions: hitTexts.size,
+      visitors: hitUids.size,
+      words: [...found.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([w, c]) => ({ word: w, count: c })),
+      examples: [...hitTexts].slice(0, 3).map(x => ({ uid: x.uid, kind: x.kind, text: x.text.slice(0, 160) }))
+    };
+  }).filter(t => t.mentions > 0).sort((a, b) => b.mentions - a.mentions || b.visitors - a.visitors || a.name.localeCompare(b.name));
+  return {
+    textCount: texts.length,
+    visitorCount: new Set(texts.map(t => t.uid)).size,
+    wordCount: [...words.values()].reduce((a, b) => a + b, 0),
+    uniqueWords: words.size,
+    topWords,
+    topics
+  };
+}
+
+function analytics(records) {
+  const texts = [];
+  for (const r of records) {
+    const kind = r.kind;
+    if ((kind === "answer" || kind === "miracle" || kind === "comment" || kind === "search" || kind === "contact") && r.answer && String(r.answer).trim()) {
+      texts.push({
+        uid: r.uid || "?", kind, step: r.step || null, ts: r.ts || "", text: String(r.answer).trim(),
+        category: kind === "search" ? "search" : kind === "comment" ? "comment" : kind === "contact" ? "contact" : "question"
+      });
+    } else if (kind === "choice" && r.choice) {
+      texts.push({ uid: r.uid || "?", kind: "choice", step: null, ts: r.ts || "", text: String(r.choice).trim(), category: "question" });
+    }
+  }
+  const all = analyzeTexts(texts);
+  const pools = { all };
+  for (const key of ["question", "search", "comment", "contact"]) {
+    pools[key] = analyzeTexts(texts.filter(t => t.category === key));
+  }
+  return Object.assign({}, all, {
+    pools,
+    texts: texts.map(t => ({ uid: t.uid, kind: t.kind, step: t.step, ts: t.ts, text: t.text, category: t.category }))
+  });
+}
+
+function pickTitles(r) {
+  const out = [], used = new Set();
+  for (const p of (r.eval || [])) {
+    if (!p || !p.title || used.has(p.title)) continue;
+    used.add(p.title); out.push({ title: p.title, modality: p.modality || "" });
+  }
+  for (const t of (Array.isArray(r.shown) ? r.shown : [])) {
+    if (used.has(t)) continue;
+    used.add(t); out.push({ title: t, modality: "" });
+  }
+  return out;
+}
+
+function jsonReport(d, records) {
+  const visitors = d.visitors.map(v => {
+    const ro = v.readouts[v.readouts.length - 1] || null;
+    return {
+      id: v.id, n: v.n, uid: v.uid, first: v.first, last: v.last, records: v.records.length,
+      complete: STEPS.every(s => v.answers[s].length),
+      answers: {
+        reason: v.answers.reason.map(r => ({ ts: r.ts, text: r.answer })),
+        action: v.answers.action.map(r => ({ ts: r.ts, text: r.answer })),
+        result: v.answers.result.map(r => ({ ts: r.ts, text: r.answer }))
+      },
+      miracles: v.miracles.map(r => ({ ts: r.ts, text: r.answer })),
+      comments: v.comments.map(r => ({ ts: r.ts, text: r.answer })),
+      searches: v.searches.map(r => ({ ts: r.ts, text: r.answer })),
+      contacts: v.contacts.map(r => ({ ts: r.ts, text: r.answer })),
+      choices: v.choices.map(r => ({ ts: r.ts, choice: r.choice })),
+      readouts: v.readouts.length,
+      latestReadout: ro ? { ts: ro.ts, picks: pickTitles(ro), raw: ro } : null,
+      device: v.device || null,
+      diags: v.diags.map(r => {
+        let parsed = null; try { parsed = JSON.parse(r.diag || ""); } catch (e) {}
+        return { ts: r.ts, tag: parsed && parsed.tag ? parsed.tag : "diag", parsed, raw: r.diag || "" };
+      })
+    };
+  });
+  const days = [...d.days.values()].map(x => ({
+    day: x.day, visitors: x.uids.size, records: x.n, answers: x.answers,
+    miracles: x.miracles, comments: x.comments || 0, searches: x.searches || 0, contacts: x.contacts || 0, readouts: x.readouts, choices: x.choices, diags: x.diags
+  })).sort((a, b) => b.day.localeCompare(a.day));
+  const diag = records.filter(r => r.kind === "diag").slice().reverse().map(r => {
+    let parsed = null; try { parsed = JSON.parse(r.diag || ""); } catch (e) {}
+    return { ts: r.ts, uid: r.uid, tag: parsed && parsed.tag ? parsed.tag : "diag", parsed, raw: r.diag || "" };
+  });
+  const pickCounts = Object.entries(d.choiceCounts).sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ name, count }));
+  const wins = records.map(r => {
+    const list = [];
+    if (r.kind === "answer" && r.answer) list.push({ step: r.step, text: r.answer });
+    if (r.kind === "miracle" && r.answer) list.push({ step: "miracle", text: r.answer });
+    if (r.kind === "comment" && r.answer) list.push({ step: "comment", text: r.answer });
+    if (r.kind === "choice" && r.choice) list.push({ step: "door", text: r.choice });
+    return list.map(x => Object.assign({ ts: r.ts, uid: r.uid }, x));
+  }).flat();
+  return {
+    generated: new Date().toISOString(),
+    records: records.length,
+    visitors: visitors.length,
+    complete: visitors.filter(v => v.complete).length,
+    kinds: d.kinds,
+    stepCounts: d.stepCounts,
+    choiceCounts: d.choiceCounts,
+    doors: pickCounts,
+    readouts: d.readouts,
+    matchedReadouts: d.matchedReadouts,
+    unansweredReadouts: d.unansweredReadouts,
+    techniques: [...d.tech.values()].sort((a, b) => b.n - a.n || a.title.localeCompare(b.title)),
+    visitorData: visitors,
+    days,
+    diagnostics: diag,
+    entries: wins.reverse(),
+    analytics: analytics(records)
+  };
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store, max-age=0");
   res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive, nosnippet");
@@ -342,15 +563,24 @@ module.exports = async function handler(req, res) {
   res.setHeader("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
 
   if (req.method !== "GET" && req.method !== "HEAD") return res.status(405).send("Not found");
-  let key = "";
-  try { key = new URL(req.url || "/", "https://x").searchParams.get("k") || ""; } catch (e) {}
+  let key = "", fmt = "", params = null;
+  try { params = new URL(req.url || "/", "https://x").searchParams; key = params.get("k") || ""; fmt = params.get("format") || ""; } catch (e) {}
   if (!ADMIN || !KV_URL || !KV_TOKEN || !same(key, ADMIN)) {
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
     return res.status(404).send("Not found");
   }
+  const wantsJson = fmt === "json" || (req.headers && String(req.headers.accept || "").indexOf("application/json") === 0);
+  if (!wantsJson && req.headers && String(req.headers.accept || "").includes("text/html") && fmt !== "html") {
+    res.setHeader("Location", "/report/?k=" + encodeURIComponent(key));
+    return res.status(302).end();
+  }
   try {
     const records = await fetchRecords();
     const d = build(records);
+    if (wantsJson) {
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      return res.status(200).send(JSON.stringify(jsonReport(d, records)));
+    }
     const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

@@ -4,8 +4,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Models — Huna, TCM and the Hermetic principles</title>
-<meta name="description" content="Three models side by side: Huna, the Five Elements of TCM, and the seven Hermetic principles — what each says, what they share and where they differ.">
+<title>Models — Huna, TCM, Hermetic, NSD and the rest of the work</title>
+<meta name="description" content="The models the work runs on: Huna, the Five Elements of TCM, the seven Hermetic principles, Values levels, the NSD models (R3, Human Recalibration, Trauma Cycle, Matrix, Two Paths of Becoming and more), NLP, TLT, Hypnosis, Energy Psychology, Coaching and Meta-Genetics.">
 <style>
 /* ============================================================
    Living Atlas — shared watercolour design system
@@ -750,8 +750,102 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
   @keyframes page-out      { from { transform: none } to { transform: translate3d(-100vw,0,0) } }
   @keyframes page-out-back { from { transform: none } to { transform: translate3d(100vw,0,0) } }
 }
+
+/* ── contact dropdown: hover highlight only, no active state ───────────── */
+.contact-wrap{position:relative;display:inline-block}
+.contact-toggle{
+  font-family:var(--sans);font-size:12.4px;font-weight:600;line-height:normal;
+  padding:4px 10px;border:1px solid transparent;border-radius:99px;
+  background:transparent;color:var(--mut);cursor:pointer;-webkit-tap-highlight-color:transparent
+}
+.contact-toggle:hover{color:#f7e9bd !important;background:rgba(231,200,106,.10) !important;border-color:rgba(240,216,144,.34) !important}
+.contact-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.contact-caret{font-size:9px;opacity:.75;margin-left:2px;display:inline-block;transition:transform .18s}
+.contact-toggle[aria-expanded="true"] .contact-caret{transform:rotate(180deg)}
+.contact-drop{
+  position:absolute;right:0;top:calc(100% + 8px);z-index:30;min-width:260px;padding:8px;
+  display:flex;flex-direction:column;gap:4px;border-radius:14px;
+  border:1px solid rgba(240,216,144,.26);background:rgba(10,16,23,.97);
+  box-shadow:0 22px 48px -20px rgba(0,0,0,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)
+}
+.contact-drop[hidden]{display:none}
+.contact-row{
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;
+  padding:9px 10px;border-radius:9px;border:1px solid transparent;background:transparent;
+  color:var(--ink);cursor:pointer;text-align:left;font-family:var(--sans)
+}
+.contact-row:hover{background:rgba(231,200,106,.10);border-color:rgba(240,216,144,.26)}
+.contact-k{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.contact-v{font-size:13px;color:var(--ink);word-break:break-all}
+.contact-copied{font-size:11px;line-height:1.3;color:var(--teal);padding:2px 10px 0;min-height:0}
+.contact-copied:empty{display:none}
+@media (max-width:640px){.contact-drop{min-width:0}}
+
+
+/* search target ripple */
+@keyframes searchPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.70);background:rgba(255,255,255,.20)}100%{box-shadow:0 0 0 16px rgba(255,255,255,0);background:transparent}}
+@keyframes searchRing{0%{transform:scale(.97);opacity:.95}100%{transform:scale(1.035);opacity:0}}
+.search-ripple{position:relative;border-radius:7px;animation:searchPulse 1.7s ease-out 1}
+.search-ripple::after{content:"";position:absolute;inset:-5px;border:2px solid rgba(255,255,255,.9);border-radius:11px;animation:searchRing 1.4s ease-out 1;pointer-events:none}
+
+/* ── comments dropdown: ideas, improvements, fixes; stays until Send ─────── */
+.comments-wrap{position:relative;display:inline-block}
+.comments-toggle{
+  font-family:var(--sans);font-size:12.4px;font-weight:600;line-height:normal;
+  padding:4px 10px;border:1px solid transparent;border-radius:99px;
+  background:transparent;color:var(--mut);cursor:pointer;-webkit-tap-highlight-color:transparent
+}
+.comments-toggle:hover{color:#f7e9bd !important;background:rgba(231,200,106,.10) !important;border-color:rgba(240,216,144,.34) !important}
+.comments-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.comments-caret{font-size:9px;opacity:.75;margin-left:2px;display:inline-block;transition:transform .18s}
+.comments-toggle[aria-expanded="true"] .comments-caret{transform:rotate(180deg)}
+.comments-drop{
+  position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:300px;max-width:calc(100vw - 24px);padding:10px;
+  display:flex;flex-direction:column;gap:8px;border-radius:14px;
+  border:1px solid rgba(240,216,144,.26);background:rgba(10,16,23,.97);
+  box-shadow:0 22px 48px -20px rgba(0,0,0,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)
+}
+.comments-drop[hidden]{display:none}
+.comments-title{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.comments-drop textarea{
+  width:100%;min-height:96px;resize:vertical;border-radius:10px;padding:9px 10px;
+  border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);
+  font:13px/1.45 var(--sans);outline:none
+}
+.comments-drop textarea:focus{border-color:rgba(240,216,144,.5)}
+.comments-drop textarea::placeholder{color:var(--mut)}
+.comments-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.comments-note{font-size:11px;color:var(--mut)}
+.comments-send{
+  border:1px solid rgba(240,216,144,.45);border-radius:999px;padding:7px 14px;
+  background:rgba(231,200,106,.14);color:#f7e9bd;font:600 12px var(--sans);cursor:pointer
+}
+.comments-send:hover{background:rgba(231,200,106,.24);border-color:rgba(240,216,144,.7)}
+.comments-send:disabled{opacity:.55;cursor:default}
+@media (max-width:640px){.comments-drop{width:auto;min-width:0}}
+
+/* contact copy confirmation popup + pull-up close */
+.contact-toast{
+  position:fixed;left:0;top:0;z-index:9999;pointer-events:none;
+  display:inline-flex;align-items:center;gap:7px;
+  transform:translateY(10px);opacity:0;padding:9px 14px;border-radius:999px;
+  border:1px solid rgba(127,179,163,.45);background:rgba(10,16,23,.97);
+  box-shadow:0 18px 42px -18px rgba(0,0,0,.9);color:#d8efe8;
+  font:600 12px/1.2 var(--sans);letter-spacing:.02em;
+  transition:opacity .18s ease,transform .18s ease;white-space:nowrap
+}
+.contact-toast.show{opacity:1;transform:translateY(0)}
+.contact-tick{
+  display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;
+  border-radius:50%;background:rgba(127,179,163,.18);border:1px solid rgba(127,179,163,.55);
+  color:#8ee0c5;font:700 10px/1 var(--sans)
+}
+@keyframes contactPullUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-16px)}}
+.contact-drop.closing{animation:contactPullUp .22s ease-in forwards;pointer-events:none}
 </style>
 <script>try{if(sessionStorage.getItem("atlasDir")==="back")document.documentElement.className+=" back"}catch(e){}</script>
+<link rel="stylesheet" href="./mobile.css?v=1">
+<script src="./scripts/device-setup.js"></script>
 <script>try{if(/[?&]deck=1/.test(location.search))document.documentElement.className+=" deck"}catch(e){}</script>
 </head>
 <body>
@@ -770,13 +864,33 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
   <a class="navlink" href="NSD_Tool_Flows.html">Tool flows</a>
   <a class="navlink" href="Living_Atlas_Workbench.html">Workbench</a>
   <a class="navlink here" href="Huna_TCM_Hermetic.html">Models</a>
+  <div class="contact-wrap">
+    <button class="navlink contact-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="contactDrop">Contact <span class="contact-caret" aria-hidden="true">▾</span></button>
+    <div class="contact-drop" id="contactDrop" hidden role="dialog" aria-label="Contact">
+      <button class="contact-row" type="button" data-copy="mattepalla@gmail.com" data-label="email" title="Click to copy email">
+        <span class="contact-k">Email</span><span class="contact-v">mattepalla@gmail.com</span>
+      </button>
+      <button class="contact-row" type="button" data-copy="+36307471136" data-label="number" title="Click to copy phone number">
+        <span class="contact-k">Phone</span><span class="contact-v">+36307471136</span>
+      </button>
+      <span class="contact-copied" aria-live="polite"></span>
+    </div>
+  </div>
+  <div class="comments-wrap">
+    <button class="navlink comments-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="commentsDrop">Comments <span class="comments-caret" aria-hidden="true">▾</span></button>
+    <div class="comments-drop" id="commentsDrop" hidden role="dialog" aria-label="Comments">
+      <span class="comments-title">Comments</span>
+      <textarea id="commentsText" placeholder="Ideas, improvements, fixes, or any other…" aria-label="Ideas, improvements, fixes, or any other"></textarea>
+      <div class="comments-foot"><span class="comments-note" aria-live="polite"></span><button class="comments-send" type="button">Send</button></div>
+    </div>
+  </div>
 </div></div></header>
 
 <main class="wrap">
   <section class="masthead">
-    <div class="kicker">Models · Huna · TCM · Hermetic</div>
-    <h1>Three maps, <em>one session</em></h1>
-    <p class="lede">The systems the work runs on, each outlined on its own tab, and one that puts the first three next to each other: what they share, where they genuinely differ, and which one answers which question in the room.</p>
+    <div class="kicker">Models · Huna · TCM · Hermetic · NSD · the modalities</div>
+    <h1>Every map, <em>one session</em></h1>
+    <p class="lede">The systems the work runs on, each outlined on its own tab: Huna, TCM, the Hermetic principles, Values levels, the full set of NSD models, then the models inside NLP, TLT, Hypnosis, Energy Psychology, Coaching and Meta-Genetics — with an overview that puts the main maps side by side.</p>
   </section>
 
   <div class="tabs" role="tablist" aria-label="Models">
@@ -784,6 +898,13 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
     <button class="tab" role="tab" aria-selected="false" data-tab="tcm">TCM</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="hermetic">Hermetic</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="values">Values levels</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="nsd">NSD Models</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="nlp">NLP</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="tlt">TLT</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="hypnosis">Hypnosis</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="energy">Energy Psychology</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="coaching">Coaching &amp; PP</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="metagenetics">Meta-Genetics</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="overview">Overview</button>
   </div>
 
@@ -791,6 +912,13 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
   <div class="tabpane hidden" id="tab-tcm"><div class="card" id="tcmBody"></div></div>
   <div class="tabpane hidden" id="tab-hermetic"><div class="card" id="hermeticBody"></div></div>
   <div class="tabpane hidden" id="tab-values"><div class="card" id="valuesBody"></div></div>
+  <div class="tabpane hidden" id="tab-nsd"><div class="card" id="nsdBody"></div></div>
+  <div class="tabpane hidden" id="tab-nlp"><div class="card" id="nlpBody"></div></div>
+  <div class="tabpane hidden" id="tab-tlt"><div class="card" id="tltBody"></div></div>
+  <div class="tabpane hidden" id="tab-hypnosis"><div class="card" id="hypnosisBody"></div></div>
+  <div class="tabpane hidden" id="tab-energy"><div class="card" id="energyBody"></div></div>
+  <div class="tabpane hidden" id="tab-coaching"><div class="card" id="coachingBody"></div></div>
+  <div class="tabpane hidden" id="tab-metagenetics"><div class="card" id="metaBody"></div></div>
   <div class="tabpane hidden" id="tab-overview"><div class="card" id="overviewBody"></div></div>
 
   <footer class="foot">
@@ -814,6 +942,29 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 .tr-p{padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.6);border:1px solid rgba(70,58,44,.1);margin:0 0 12px}
 .tr-p h4{margin:0 0 6px;font-family:var(--serif,Georgia,serif);font-size:15.5px}
 .tr-p p{margin:0 0 6px;font-size:12.9px;line-height:1.5}
+.subtabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.subtab{font-family:inherit;font-size:11px;letter-spacing:.035em;padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--mut);cursor:pointer;transition:background .18s,color .18s,border-color .18s}
+.subtab:hover{background:rgba(231,200,106,.10);border-color:rgba(240,216,144,.34);color:#f7e9bd}
+.subtab.on{background:linear-gradient(180deg,rgba(231,200,106,.24),rgba(231,200,106,.09));border-color:rgba(240,216,144,.48);color:#f7e9bd;font-weight:600;box-shadow:0 8px 22px -14px rgba(231,200,106,.75),inset 0 1px 0 rgba(255,255,255,.08)}
+.tr-status{display:inline-block;margin:0 0 10px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(160,48,48,.1);border:1px solid rgba(160,48,48,.28);color:#8c3a2c}
+.tr-src{font-size:11px;letter-spacing:.03em;color:rgba(70,58,44,.62);margin-top:4px}
+.tr-creator{font-size:12.5px;line-height:1.45;color:var(--ink-soft,inherit);margin:0 0 12px;padding:8px 11px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(240,216,144,.16)}
+.tr-creator b{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent,inherit);margin-right:6px}
+.tr-smallhead{font-family:var(--serif,Georgia,serif);font-size:clamp(14.5px,1.35vw,17.5px);font-weight:500;line-height:1.35;letter-spacing:.01em;color:var(--ink);margin:0 0 12px;padding:0 0 0 11px;border-left:2px solid var(--accent);max-width:none;text-wrap:pretty}
+.tr-nav{position:relative;display:inline-block;margin:0 0 16px}
+.tr-nav-toggle{font:600 11.5px/1.2 var(--sans);letter-spacing:.04em;padding:7px 11px;border-radius:999px;border:1px solid rgba(240,216,144,.32);background:rgba(231,200,106,.08);color:#f7e9bd;cursor:pointer}
+.tr-nav-toggle:hover{background:rgba(231,200,106,.16);border-color:rgba(240,216,144,.55)}
+.tr-nav-caret{font-size:9px;margin-left:3px;display:inline-block;opacity:.8}
+.tr-nav-menu{position:absolute;left:0;top:calc(100% + 6px);z-index:40;min-width:240px;max-width:min(340px,calc(100vw - 44px));max-height:min(320px,60vh);overflow-y:auto;padding:7px;border-radius:13px;border:1px solid rgba(240,216,144,.28);background:rgba(10,16,23,.98);box-shadow:0 22px 46px -20px rgba(0,0,0,.9);display:flex;flex-direction:column;gap:3px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.tr-nav-menu[hidden]{display:none}
+.tr-nav-choice{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:9px;color:var(--ink-soft);font-size:12.5px;text-decoration:none;line-height:1.3}
+.tr-nav-choice:hover{background:rgba(231,200,106,.12);color:#f7e9bd}
+.tr-nav-kind{font:9px/1 ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;padding:3px 5px;border-radius:5px;border:1px solid rgba(240,216,144,.24);color:var(--accent);flex:0 0 auto}
+
+#page .tabs{display:flex;flex-wrap:wrap;width:auto;max-width:100%;overflow:visible;gap:4px;padding:5px;border-radius:12px}
+#page .tabs .tab{flex:0 1 auto;white-space:nowrap;padding:6px 8px;font-size:clamp(8.5px,.8vw,10.5px);letter-spacing:.035em;line-height:1.2}
+#page .subtabs{flex-wrap:wrap;overflow:visible;gap:5px;padding-bottom:2px}
+#page .subtab{flex:0 1 auto;white-space:nowrap}
 </style>
 
 <script>
@@ -1115,6 +1266,8 @@ window.LIVING_ATLAS = (function () {
    Five-Element Somatic Map. Quoted where the tradition is quoted. */
 window.LA_TRADITIONS = (function () {
   const VALUES = {
+    creator: 'Clare W. Graves — levels of human existence; later adapted as Spiral Dynamics by Don Beck & Christopher Cowan.',
+    links: [{kind:"site",label:"Workbench",href:"Living_Atlas_Workbench.html"},{kind:"site",label:"Wheel of Life",href:"Wheel_Of_Life_Assessment.html"},{kind:"atlas",label:"Values Elicitation",href:"Atlas_Map.html?at=Values%20Elicitation"},{kind:"atlas",label:"Coaching",href:"Atlas_Map.html?at=Coaching"}],
     intro: 'The values levels describe development as a sequence of stages, each with its own way of deciding what matters. The sequence is not a ladder of better and worse: each level solves the problem the previous one left open.',
     sections: [
       { title: 'The levels, in order', items: [
@@ -1137,6 +1290,8 @@ window.LA_TRADITIONS = (function () {
 
 
   const HUNA = {
+    creator: 'Traditional Hawaiian system — no single creator.',
+    links: [{kind:"site",label:"Element Wheel",href:"Five_Element_Wheel.html"},{kind:"site",label:"Workbench",href:"Living_Atlas_Workbench.html"},{kind:"atlas",label:"Huna",href:"Atlas_Map.html?at=Huna"},{kind:"atlas",label:"Three Selves",href:"Atlas_Map.html?at=Three%20Selves"}],
     intro: 'Huna is a traditional Hawaiian system of knowledge and spirituality — “secret” or “hidden wisdom” — that treats body, mind and spirit as one field. Tradition uses it as the energetic layer under the coaching work, approached through seven principles and a set of practices that sit outside them.',
     sections: [
       { title: 'The three selves', items: [
@@ -1174,6 +1329,8 @@ window.LA_TRADITIONS = (function () {
   };
 
   const TCM = {
+    creator: 'Traditional Chinese medicine — no single creator.',
+    links: [{kind:"site",label:"Element Wheel",href:"Five_Element_Wheel.html"},{kind:"site",label:"Workbench",href:"Living_Atlas_Workbench.html"},{kind:"atlas",label:"TCM",href:"Atlas_Map.html?at=TCM"},{kind:"atlas",label:"Five Elements",href:"Atlas_Map.html?at=Five%20Elements"}],
     intro: 'The Law of Five Elements: five phases, each governing an organ pair, a season, a climate, a sound, an emotion and a body zone — held in place by two cycles that run between them.',
     sections: [
       { title: 'The five phases', items: [
@@ -1198,45 +1355,432 @@ window.LA_TRADITIONS = (function () {
   };
 
   const HERMETIC = {
+    creator: 'Hermetic tradition — attributed to Hermes Trismegistus; modern presentation The Kybalion by the Three Initiates.',
+    links: [{kind:"site",label:"Workbench",href:"Living_Atlas_Workbench.html"},{kind:"site",label:"Models",href:"Huna_TCM_Hermetic.html#hermetic"},{kind:"atlas",label:"Hermetic Principles",href:"Atlas_Map.html?at=Hermetic%20Principles"}],
     intro: 'The seven principles, as the tradition presents them — each paired with its reading in quantum energetics and the practical instruction that follows.',
     principles: null
   };
 
-  // shared ground and the honest differences
-  const OVERVIEW = {
-    shared: [
-      ['Everything is one field', 'Huna: interconnectedness, a tug on one string is felt everywhere. TCM: the five phases are one cycle, not five separate organs. Hermetic: “the All is Mind”, correspondence above and below.'],
-      ['Polarity', 'Huna: ku and aumakua are not opponents but ends of one axis. TCM: yin and yang, the same organ in two states. Hermetic: principle four, opposites identical in nature and different in degree.'],
-      ['Rhythm', 'Huna: aloha and mana flow with attention. TCM: the seasons and the horary clock. Hermetic: principle five, everything flows out and in.'],
-      ['Mind shapes the body', 'Huna: makia — attention directs energy. TCM: the emotion belongs to the organ and the organ expresses the emotion. Hermetic: mentalism and correspondence.'],
-      ['The practitioner works on themselves first', 'Huna: pono begins with self-reflection. TCM: the element you cannot hold is the one you will over-treat. Hermetic: know the law, then use it.']
-    ],
-    differ: [
-      ['What it is a model of', 'Huna is a tradition about self and relationship. TCM is a clinical observation system about the body. Hermeticism is a metaphysical scheme about causation.'],
-      ['Unit of analysis', 'Huna: the three selves. TCM: the phase and its organ pair. Hermetic: the principle that governs the event.'],
-      ['How you know something', 'Huna: through relationship, forgiveness and lived practice. TCM: through signs — pulse, tongue, hour, emotion, tissue. Hermetic: through correspondence and analogy.'],
-      ['Where the coach stands', 'Huna makes the coach a participant in an energetic exchange. TCM makes the coach a reader of signs. Hermetic makes the coach a user of law.'],
-      ['The two sets of seven', 'Huna\u2019s seven principles are behavioural \u2014 how to be (aware, free, focused, here, loving, strong, healed). The seven hermetic principles are laws of causation \u2014 how things work (mentalism, correspondence, vibration, polarity, rhythm, cause and effect, gender). Same count, different job; they are often confused.'],
-      ['Evidence', 'TCM has centuries of clinical record and a defined exam. Huna has lineage and personal testimony. Hermeticism has internal coherence rather than measurement — which is exactly how the tradition frames it, as a mirror and a method.']
-    ],
-    table: {
-      head: ['', 'Huna', 'TCM', 'Hermetic'],
-      rows: [
-        ['View of the person', 'Three selves and four bodies', 'Five phases in one body', 'A mind in a field of mind'],
-        ['View of the cause', 'Attention, memory and intention', 'Phase, season and organ', 'Correspondence and polarity'],
-        ['Main tool', 'Ho’oponopono, makia, pono', 'Horary clock, meridian tests, five-element map', 'The seven principles as questions'],
-        ['How it is used here', 'The spiritual layer of a session', 'The assessment and diagnosis layer', 'The frame that keeps the other two honest'],
-        ['Failure mode', 'Spiritual bypassing', 'Treating the sign and missing the life', 'Believing the model instead of testing it']
-      ]
-    },
-    closing: 'They are not competing answers. TCM says where in the body to look, Huna says who in the person is speaking, and the hermetic principles say what kind of thing the pattern is. Tradition uses all three in the same session, in that order.'
+  const NSD = {
+    creator: 'Arthur Bablis / Conscious Mastery Academy (NSD™); traditional roots noted inside each model.',
+    links: [{kind:"site",label:"NSD Tool Flows",href:"NSD_Tool_Flows.html"},{kind:"site",label:"Workbench",href:"Living_Atlas_Workbench.html"},{kind:"atlas",label:"NSD",href:"Atlas_Map.html?at=NSD"},{kind:"atlas",label:"The 7 Stages of the Trauma Cycle",href:"Atlas_Map.html?at=The%207%20Stages%20of%20the%20Trauma%20Cycle"}],
+    intro: 'The models that belong to Neuro-Somatic Dynamics™ itself. They sit inside the study guide’s “NSD™ Models and Human Recalibration” area and are the working spine of the method — cognitive, somatic and spiritual at once.',
+    sub: [
+      {
+        id: 'r3', title: 'R3 Protocol™ · Triad of Transformation',
+        creator: 'Arthur Bablis / Conscious Mastery Academy (NSD™).',
+        links: [{kind:"site",label:"NSD Tool Flows",href:"NSD_Tool_Flows.html"},{kind:"site",label:"Workbench",href:"Living_Atlas_Workbench.html"},{kind:"atlas",label:"NSD",href:"Atlas_Map.html?at=NSD"},{kind:"atlas",label:"Three Selves",href:"Atlas_Map.html?at=Three%20Selves"}],
+        intro: 'The core protocol: one transformation triad (Cognitive / Somatic / Spiritual) and three movements — Rewire the mind, Regulate the body, Redefine the self.',
+        sections: [
+          { title: 'The triad', items: [
+            ['Cognitive (Mind)', 'Language, perception and thought structures — mental clarity, new meaning and reframed narratives.'],
+            ['Somatic (Body)', 'Physiology, felt sense, movement and breath — regulation, embodiment and presence.'],
+            ['Spiritual (Field)', 'Purpose, intuition and energetic resonance — connection, coherence and alignment.']
+          ] },
+          { title: 'The three R’s', items: [
+            ['Rewire', 'Shift from unconscious reactivity to resourcefulness through cognitive reframing and conscious regulation.'],
+            ['Regulate', 'Release stored tension, balance energy and restore nervous-system rhythm through breath, movement and grounding.'],
+            ['Redefine', 'Unify the bodies and align identity, purpose and self-concept with the upgraded state.']          ] }
+        ]
+      },
+      {
+        id: 'human', title: 'Human Recalibration Method™',
+        creator: 'Arthur Bablis / Conscious Mastery Academy (NSD™); also presented as the 5 Steps of the NSD Transformation Process™.',
+        links: [{kind:"site",label:"NSD Tool Flows",href:"NSD_Tool_Flows.html"},{kind:"site",label:"Workbench",href:"Living_Atlas_Workbench.html"},{kind:"atlas",label:"NSD",href:"Atlas_Map.html?at=NSD"},{kind:"atlas",label:"The 10 Principles",href:"Atlas_Map.html?at=The%2010%20Principles"}],
+        intro: 'The five-stage process, also presented as “The 5 Steps of the NSD Transformation Process™”.',
+        sections: [
+          { title: 'The five stages', items: [
+            ['1 · Assessment', 'Read the nervous system, posture, breath, tone and energy field; find the priority distortion and baseline.'],
+            ['2 · Rewire', 'Repattern neural pathways with reframing, submodality shifts, Time Line reimprinting, hypnotic language and future pacing.'],
+            ['3 · Regulate', 'Restore balance between sympathetic and parasympathetic states: breath coherence, tapping, polarity balancing, grounding, heart–brain coherence.'],
+            ['4 · Redefine', 'Align identity, values, meaning and self-concept with the new state through future-self work and affirmation loops.'],
+            ['5 · Integrate', 'Consolidate through repetition, reflection, daily practice, follow-up testing and recalibration check-ins.']
+          ] }
+        ]
+      },
+      {
+        id: 'pathway', title: 'Neuro-Somatic Evolution Pathway™',
+        creator: 'Arthur Bablis / Conscious Mastery Academy (NSD™).',
+        links: [{kind:"site",label:"NSD Tool Flows",href:"NSD_Tool_Flows.html"},{kind:"atlas",label:"NSD",href:"Atlas_Map.html?at=NSD"},{kind:"atlas",label:"The 7 Stages of the Trauma Cycle",href:"Atlas_Map.html?at=The%207%20Stages%20of%20the%20Trauma%20Cycle"}],
+        intro: 'The 3-stage nervous-system map of adaptation and healing: Recalibration → Repatterning → Reintegration.',
+        sections: [
+          { title: 'The three stages', items: [
+            ['1 · Recalibration — Survival to Safety', 'Rewire the mind: move from unconscious reactivity to resourcefulness, inner safety and clarity.'],
+            ['2 · Repatterning — Safety to Flow', 'Regulate the body: release stored tension, balance energy and embody emotional rhythm.'],
+            ['3 · Reintegration — Flow to Freedom', 'Redefine the self: unify physical, emotional, mental and spiritual bodies into coherence and purpose.']
+          ] }
+        ]
+      },
+      {
+        id: 'trauma', title: 'Neuro-Somatic Trauma Cycle™',
+        creator: 'Arthur Bablis / Conscious Mastery Academy (NSD™).',
+        links: [{kind:"site",label:"NSD Tool Flows",href:"NSD_Tool_Flows.html"},{kind:"site",label:"Workbench",href:"Living_Atlas_Workbench.html"},{kind:"atlas",label:"The 7 Stages of the Trauma Cycle",href:"Atlas_Map.html?at=The%207%20Stages%20of%20the%20Trauma%20Cycle"},{kind:"atlas",label:"NSD",href:"Atlas_Map.html?at=NSD"}],
+        intro: 'The 7-stage model of how trauma imprints are created, held and alchemised into growth — tracked across neurobiology, somatics and spiritual psychology.',
+        sections: [
+          { title: 'The seven stages', items: [
+            ['1 · Impact & Shock', 'The system is overwhelmed; fight/flight/freeze mobilises and energy freezes at the moment of impact.'],
+            ['2 · Fragmentation & Freeze', 'Protection through disconnection: dissociation, numbness and a split between the four bodies.'],
+            ['3 · Repetition & Survival Loops', 'The body replays the pattern through relationships, work, health and self-identity.'],
+            ['4 · Awareness & Recognition', 'Becoming conscious of triggers and somatic cues; triangular breathing maintains presence.'],
+            ['5 · Regulation & Reconsolidation', 'Emotional release and somatic discharge prepare the system to rewire the memory.'],
+            ['6 · Integration & Embodiment', 'Anchoring the new identity and safe state through coherence breathing and daily practice.'],
+            ['7 · Expansion & Contribution', 'Post-traumatic growth, flow and purpose; connected breathing opens creativity and contribution.']
+          ] }
+        ]
+      },
+      {
+        id: 'principles', title: '10 Foundational Laws & Principles of NSD™',
+        creator: 'Arthur Bablis / Conscious Mastery Academy (NSD™).',
+        links: [{kind:"site",label:"NSD Tool Flows",href:"NSD_Tool_Flows.html"},{kind:"atlas",label:"The 10 Principles",href:"Atlas_Map.html?at=The%2010%20Principles"},{kind:"atlas",label:"NSD",href:"Atlas_Map.html?at=NSD"}],
+        intro: 'The living canon of Neuro-Somatic Dynamics: ten principles that explain how transformation works and how the practitioner holds the field.',
+        sections: [
+          { title: 'The ten principles', items: [
+            ['1 · Coherence Creates Capacity', 'A regulated nervous system can hold more change; safety and coherence come before insight.'],
+            ['2 · Mind–Body–Spirit Integration / The Three Selves', 'Work across cognitive, somatic and spiritual dimensions and honour the three selves.'],
+            ['3 · Identity Before Strategy', 'Who the client is becoming matters before what they do.'],
+            ['4 · The Body Reveals What the Mind Hides', 'The soma stores and speaks what the conscious story leaves out.'],
+            ['5 · Emotion Is Energy in Motion', 'Emotion is treated as moving energy to be regulated and completed, not suppressed.'],
+            ['6 · Patterns Shape Destiny', 'Repeated neural, emotional and behavioural loops create the life; repatterning changes the trajectory.'],
+            ['7 · Evolution Is a Spiral / The 5 Elements', 'Growth is non-linear and cyclical; the five elements provide the compass.'],
+            ['8 · State Shapes Story', 'Change physiology and state first; the story follows the state.'],
+            ['9 · Integration Creates Mastery', 'Insight becomes embodied only through repetition, practice and integration.'],
+            ['10 · The Client Is the Healer', 'The practitioner activates the client’s own healing path; the client remains the healer.']
+          ] }
+        ]
+      },
+      {
+        id: 'paths', title: 'Two Paths of Becoming™',
+        creator: 'Arthur Bablis / Conscious Mastery Academy (NSD™); Three Selves draw on traditional Huna — no single creator of Huna.',
+        links: [{kind:"site",label:"NSD Tool Flows",href:"NSD_Tool_Flows.html"},{kind:"site",label:"Element Wheel",href:"Five_Element_Wheel.html"},{kind:"atlas",label:"Three Selves",href:"Atlas_Map.html?at=Three%20Selves"},{kind:"atlas",label:"Four Bodies",href:"Atlas_Map.html?at=Four%20Bodies"}],
+        intro: 'The journey of the self mapped as two directions of movement — Ascension and Descension — held with the Three Selves.',
+        sections: [
+          { title: 'The two directions', items: [
+            ['Ascension', 'The path of becoming: higher self, mission, conscious mind, insight and expansion.'],
+            ['Descension', 'The path of human experience: soul into person, unconscious mind, wounded self and the lessons of the body.'],
+            ['Three Selves', 'Higher Self (Aumakua / soul), Conscious Mind (Uhane / person) and Unconscious Mind (Unihipili / wounded self) hold the two paths together.']
+          ] }
+        ]
+      },
+      {
+        id: 'matrix', title: 'Neuro-Somatic Matrix™ · Coaching Model',
+        creator: 'Arthur Bablis / Conscious Mastery Academy (NSD™).',
+        links: [{kind:"site",label:"NSD Tool Flows",href:"NSD_Tool_Flows.html"},{kind:"atlas",label:"NSD",href:"Atlas_Map.html?at=NSD"},{kind:"atlas",label:"Coaching",href:"Atlas_Map.html?at=Coaching"}],
+        intro: 'The coaching model for the rise of the aligned modern-day practitioner and entrepreneur: six domains that move from clearing to action.',
+        sections: [
+          { title: 'The six domains', items: [
+            ['Neuro-Somatic Clearing', 'Clear stored charge, fragmentation and incoherence before building.'],
+            ['Neuro-Soma Awareness', 'Read the nervous system, body cues, breath, state and energy profile.'],
+            ['Neuro-Somatic Design', 'Design the life, practice, offer and identity from the regulated state.'],
+            ['Neuro-Somatic Coaching', 'Hold the coaching relationship and process as a co-regulating field.'],
+            ['Neuro-Somatic Alignment', 'Align values, purpose, identity and action so the system stops splitting.'],
+            ['Neuro-Somatic Action', 'Move into embodied, sustained action from coherence rather than force.']
+          ] }
+        ]
+      },
+      {
+        id: 'dimensions', title: 'Three Dimensions of Being™',
+        creator: 'Arthur Bablis / Conscious Mastery Academy (NSD™).',
+        links: [{kind:"site",label:"NSD Tool Flows",href:"NSD_Tool_Flows.html"},{kind:"atlas",label:"NSD",href:"Atlas_Map.html?at=NSD"},{kind:"atlas",label:"Three Selves",href:"Atlas_Map.html?at=Three%20Selves"}],
+        intro: 'An approach to transformation and change across the three dimensions of human experience.',
+        sections: [
+          { title: 'The three dimensions', items: [
+            ['Cognitive', 'Conscious mind, language, perception, meaning and NLP Reimagined™.'],
+            ['Somatic', 'Unconscious mind, body, felt sense, breath and nervous system.'],
+            ['Spiritual', 'Higher self, soul, attunement, alignment and purpose.']
+          ] }
+        ]
+      },
+      {
+        id: 'selves', title: 'Three Selves & NSD Tri-Self Model™ · Four Bodies',
+        creator: 'Arthur Bablis / Conscious Mastery Academy (NSD Tri-Self Model™ / NSD Holo-Somatic Map™); Three Selves and Four Bodies draw on traditional Huna — no single creator of Huna.',
+        links: [{kind:"site",label:"Element Wheel",href:"Five_Element_Wheel.html"},{kind:"site",label:"Workbench",href:"Living_Atlas_Workbench.html"},{kind:"atlas",label:"Three Selves",href:"Atlas_Map.html?at=Three%20Selves"},{kind:"atlas",label:"Four Bodies",href:"Atlas_Map.html?at=Four%20Bodies"}],
+        intro: 'The Huna-derived inner architecture used inside NSD: three selves and four bodies, including the NSD Tri-Self Model™ and NSD Holo-Somatic Map™.',
+        sections: [
+          { title: 'The three selves', items: [
+            ['Higher Self — Aumakua', 'Superconscious guidance, intuition, purpose and spiritual connection.'],
+            ['Conscious Mind — Uhane', 'Reason, choice, language, analysis and interaction with the world.'],
+            ['Unconscious Mind — Unihipili', 'Memory, emotion, habit, body function and the wounded/younger self.'],
+            ['Communication pathways', 'The selves communicate through imagery, sensation, emotion, symbol and impulse — not only words.']
+          ] },
+          { title: 'The four bodies', items: [
+            ['Physical — Kino', 'Organs, tissue, bone and the physical vessel.'],
+            ['Emotional — Unihipili', 'Memory, feeling, automatic response and stored emotion.'],
+            ['Mental — Uhane', 'Reasoning, belief, interpretation and intention.'],
+            ['Spiritual — Aumakua', 'Guidance, purpose, connection and alignment.']
+          ] }
+        ]
+      },
+      {
+        id: 'elements', title: 'Flow of Life · NSD 5-Element Somatic Map™',
+        creator: 'Arthur Bablis / Conscious Mastery Academy (NSD 5-Element Somatic Map™), drawing on traditional Chinese medicine — no single creator of TCM.',
+        links: [{kind:"site",label:"Element Wheel",href:"Five_Element_Wheel.html"},{kind:"site",label:"Workbench",href:"Living_Atlas_Workbench.html"},{kind:"atlas",label:"Five Elements",href:"Atlas_Map.html?at=Five%20Elements"},{kind:"atlas",label:"TCM",href:"Atlas_Map.html?at=TCM"}],
+        intro: 'The five elements of TCM used as a somatic and emotional map: organs, meridians, muscles, emotions, seasons and the Shen/Ko cycles.',
+        sections: [
+          { title: 'The map', items: [
+            ['Law of Five Elements', 'Wood → Fire → Earth → Metal → Water; Shen (nourishing) and Ko (controlling) cycles.'],
+            ['NSD 5-Element Somatic Map™', 'Link body area, muscle response, meridian and emotion to the element, then regulate through breath, movement, tapping, colour or visualisation.'],
+            ['Use', 'A compass for inquiry, not a medical diagnosis: “When one element is loud, check what feeds it and what holds it.”'],
+            ['Soma-Talk', 'The body symptom, the emotion, the element and the meridian are read as one conversation.']
+          ] }
+        ]
+      },
+      {
+        id: 'five', title: 'The 5 Elements of Neuro-Somatic Coaching™',
+        creator: 'Arthur Bablis / Conscious Mastery Academy (NSD™), drawing on the modality traditions it integrates.',
+        links: [{kind:"site",label:"NSD Tool Flows",href:"NSD_Tool_Flows.html"},{kind:"site",label:"Workbench",href:"Living_Atlas_Workbench.html"},{kind:"atlas",label:"NSD",href:"Atlas_Map.html?at=NSD"},{kind:"atlas",label:"Energy Psychology",href:"Atlas_Map.html?at=Energy%20Psychology"}],
+        intro: 'The five modality-elements that make up the NSD synthesis: each contributes a different job to the same session.',
+        sections: [
+          { title: 'The five elements', items: [
+            ['A · NLP and Cognitive Restructuring', 'Language patterns, reframing and belief change shift the cognitive framework.'],
+            ['B · Timeline Therapy for Past Resolution', 'Navigating the timeline releases negative emotion and limiting decisions tied to the past.'],
+            ['C · Coaching and Positive Psychology', 'Strengths-based goal setting, positive emotions, virtues and intentional action.'],
+            ['D · Somatic Techniques for Present Release', 'Breathwork, meditation, grounding and energy psychology release tension held in the body.'],
+            ['E · Quantum Energetics for Future Alignment', 'Intention, visualisation and energetic alignment orient the system to the desired future.']
+          ] }
+        ]
+      },
+      {
+        id: 'breath', title: 'NSD Breathwork Pathway & Breathwork Matrix',
+        creator: 'Arthur Bablis / Conscious Mastery Academy (NSD™).',
+        links: [{kind:"site",label:"Workbench",href:"Living_Atlas_Workbench.html"},{kind:"site",label:"NSD Tool Flows",href:"NSD_Tool_Flows.html"},{kind:"atlas",label:"NSD Breathwork Pathway",href:"Atlas_Map.html?at=NSD%20Breathwork%20Pathway"},{kind:"atlas",label:"Breathwork",href:"Atlas_Map.html?at=Breathwork"}],
+        intro: 'Breath as the fastest route to nervous-system regulation, mapped stage by stage to the Neuro-Somatic Trauma Cycle.',
+        sections: [
+          { title: 'Practices', items: [
+            ['Coherence / 5–5', 'Stabilise baseline safety at Impact & Shock.'],
+            ['Box / 4–4–4–4', 'Restore rhythm and embodiment at Fragmentation & Freeze.'],
+            ['4–8 Breath', 'Vagal reset and calm for survival loops.'],
+            ['Triangular / 4–6–2', 'Mindful presence at Awareness & Recognition.'],
+            ['Somatic Sighs', 'Discharge residual charge before integration.'],
+            ['Coherence / 5–5 hands on body', 'Anchor embodiment at Integration & Embodiment.'],
+            ['Connected Circular Breathing', 'Open flow, insight and contribution at Expansion & Contribution.']
+          ] }
+        ]
+      },
+      {
+        id: 'talk', title: 'Soma-Talk Integration Protocol',
+        creator: 'Arthur Bablis / Conscious Mastery Academy (NSD™), drawing on TCM and kinesiology traditions.',
+        links: [{kind:"site",label:"Element Wheel",href:"Five_Element_Wheel.html"},{kind:"site",label:"Workbench",href:"Living_Atlas_Workbench.html"},{kind:"atlas",label:"TCM",href:"Atlas_Map.html?at=TCM"},{kind:"atlas",label:"Five Elements",href:"Atlas_Map.html?at=Five%20Elements"}],
+        intro: 'A structured NSD coaching flow that combines the 5 Elements, meridians, kinesiology and dialogue.',
+        sections: [
+          { title: 'The nine steps', items: [
+            ['1–3 · Field, observation, body mapping', 'Ground and tune in; notice posture, breath, tone and energy; link tension or pain to element/meridian.'],
+            ['4–5 · Muscle test optional, dialogue', 'Use muscle testing or pendulum if appropriate; invite awareness through reflective questions.'],
+            ['6–7 · Elemental connection and regulation', 'Identify dominant/deficient elements; use breath, tapping, movement, colour or visualisation.'],
+            ['8–9 · Integration and completion', 'Anchor with affirmation or gentle touch; close with gratitude and a re-centering breath.']
+          ] }
+        ]
+      },
+      {
+        id: 'comm', title: 'NSD Communication Model',
+        creator: 'Arthur Bablis / Conscious Mastery Academy (NSD™).',
+        links: [{kind:"site",label:"NSD Tool Flows",href:"NSD_Tool_Flows.html"},{kind:"atlas",label:"NSD",href:"Atlas_Map.html?at=NSD"},{kind:"atlas",label:"The 10 Principles",href:"Atlas_Map.html?at=The%2010%20Principles"}],
+        intro: 'Language as a frequency modulator: trauma-sensitive words that invite rather than instruct.',
+        sections: [
+          { title: 'Upgrades in language', items: [
+            ['“What’s wrong?” → “What are you noticing?”', 'Removes judgment and opens awareness; moves from story to sensation.'],
+            ['“Why do you feel that way?” → “Where do you feel that in your body?”', 'Anchors awareness in the body and resource rather than deficit.'],
+            ['“Try to relax” → “Notice where safety is already present.”', 'Invites the nervous system to find what is already resourced.'],
+            ['“Let it go” → “What’s ready to soften?”', 'Honours pacing and autonomy.'],
+            ['The NSD Triad Recalibration close', 'Cognitive reflection, somatic safety, spiritual anchoring and emotional acknowledgement across the four bodies.']
+          ] }
+        ]
+      },
+      {
+        id: 'arc', title: 'Descension → Ascension Pathway',
+        creator: 'Arthur Bablis / Conscious Mastery Academy (NSD™).',
+        links: [{kind:"site",label:"NSD Tool Flows",href:"NSD_Tool_Flows.html"},{kind:"atlas",label:"NSD",href:"Atlas_Map.html?at=NSD"},{kind:"atlas",label:"The 7 Stages of the Trauma Cycle",href:"Atlas_Map.html?at=The%207%20Stages%20of%20the%20Trauma%20Cycle"}],
+        intro: 'The two-phase arc of coherence: descend into safety and regulation before ascending into purpose and performance.',
+        sections: [
+          { title: 'The two phases', items: [
+            ['Descension — Safety · Regulation · Presence', 'Return to the body, ground the nervous system, feel without collapse, meet truth with compassion and build internal stability.'],
+            ['Ascension — Expansion · Purpose · Performance', 'Access intuition, higher cognition and creativity; embody new identity, align with purpose and sustain performance.'],
+            ['Rule', 'Ascension only stabilises when Descension has been honoured.']
+          ] }
+        ]
+      }
+    ]
   };
 
-  return { HUNA, TCM, HERMETIC, VALUES, OVERVIEW };
+  const NLP = {
+    creator: 'Richard Bandler & John Grinder (NLP); individual models credited in the entries below.',
+    links: [{kind:"site",label:"Workbench",href:"Living_Atlas_Workbench.html"},{kind:"atlas",label:"NLP",href:"Atlas_Map.html?at=NLP"},{kind:"atlas",label:"The Meta Model",href:"Atlas_Map.html?at=The%20Meta%20Model"}],
+    intro: 'The cognitive patterning layer: how language, attention, state and strategy build experience — and how those patterns are changed.',
+    sections: [
+      { title: 'The NLP Communication Model', items: [
+        ['External event → filters → internal representation', 'We delete, distort and generalise the world through language, beliefs, values, memories and meta programs; the internal representation (VAK) plus state drives physiology and behaviour.'],
+        ['Presuppositions', 'The map is not the territory; mind and body are one system; the meaning of communication is the response you get; people have the resources they need; the most flexible behaviour controls the system.'],
+        ['Rapport & sensory acuity', 'Calibrate physiology, predicates, eye patterns and breathing; pace then lead.']
+      ] },
+      { title: 'Language models', items: [
+        ['Meta Model — Bandler & Grinder', 'Richard Bandler & John Grinder (drawing on Noam Chomsky). Precision questions that challenge deletions, distortions and generalisations to recover the deleted information.'],
+        ['Milton Model — Grinder & Bandler', 'John Grinder & Richard Bandler, modeled on Milton H. Erickson. Artfully vague language — presuppositions, embedded commands, nominalisations and metaphor — to access the unconscious.'],
+        ['Sleight of Mouth', 'Verbal reframes that shift meaning at belief level.']
+      ] },
+      { title: 'Structure of experience', items: [
+        ['Representational systems & submodalities', 'VAK, predicates, eye accessing cues, lead/overlap systems and the submodality distinctions that drive intensity.'],
+        ['Strategies & TOTE — Miller, Galanter & Pribram; Bandler & Grinder', 'TOTE from George Miller, Eugene Galanter & Karl Pribram; applied to NLP by Bandler & Grinder. Test–Operate–Test–Exit sequences; elicit, design, install and verify a strategy.'],
+        ['Meta Programs — Bandler & Cameron-Bandler', 'Richard Bandler & Leslie Cameron-Bandler. Habitual filters — direction, chunk size, sorting, frame of reference, motivation, time orientation and more.'],
+        ['Logical levels / Hierarchy of Ideas — Bateson / Dilts', 'Gregory Bateson; Robert Dilts developed the logical-levels map. Environment, behaviour, capability, belief/values, identity and purpose; chunk up or down to reframe.'],
+        ['Values & beliefs', 'Elicit criteria and hierarchies; reframe limiting beliefs and decisions.']
+      ] },
+      { title: 'Change patterns', items: [
+        ['Anchoring', 'Associate a resource state to a trigger; chain, stack or collapse anchors.'],
+        ['Swish Pattern', 'Replace a problem picture with a compelling self-image and future momentum.'],
+        ['Fast Phobia Model', 'Break a phobic response into components and rewire the strategy quickly.'],
+        ['Six-Step Reframe', 'Find the positive intent of an unwanted behaviour and generate new choices for the unconscious.'],
+        ['Change Personal History', 'Re-imprint past memories with present resources.'],
+        ['Parts Integration', 'Negotiate and integrate conflicting parts into one coherent self.']
+      ] }
+    ]
+  };
+
+  const TLT = {
+    creator: 'Tad James (Time Line Therapy™).',
+    links: [{kind:"site",label:"Workbench",href:"Living_Atlas_Workbench.html"},{kind:"atlas",label:"TLT",href:"Atlas_Map.html?at=TLT"},{kind:"atlas",label:"Time Line Therapy — negative emotions",href:"Atlas_Map.html?at=Time%20Line%20Therapy%20%E2%80%94%20negative%20emotions"}],
+    intro: 'Time Line Therapy™: the unconscious timeline where the past is stored, and the future it keeps preventing.',
+    sections: [
+      { title: 'The model', items: [
+        ['The Time Line', 'The unconscious mind stores memories along an internal timeline — often in a particular direction, line or shape; the timeline can be elicited and tested.'],
+        ['Unconscious mind functions', 'Stores memory, runs automatic responses and protects the person; it responds to imagery, symbol and direction.'],
+        ['Negative emotions', 'Anger, sadness, fear, guilt and hurt are treated as stored emotional energy released from the past event rather than managed forever.'],
+        ['Limiting decisions', 'The beliefs a child/person decides at the moment of a difficult event — “I’m not enough”, “people leave” — that later run life from behind the curtain.']
+      ] },
+      { title: 'Processes', items: [
+        ['Elicit & test the timeline', 'Establish storage direction and verify it through the person’s experience.'],
+        ['Release negative emotions', 'Light above the line, release down below the line to the root event/person situation.'],
+        ['Clear limiting decisions', 'Reframe the original event; release the decision and generate new possibilities.'],
+        ['Creating Your Future (CYF)', 'Travel forward along the timeline, create goals and future pace the resources and actions.'],
+        ['Association / dissociation', 'Work associated to let go, dissociated to analyse; choose the stance for the task.'],
+        ['Breakthrough Process', 'The combined TLT session sequence used with clients.']
+      ] }
+    ]
+  };
+
+  const HYPNOSIS = {
+    creator: 'Traditional hypnosis — no single creator; Krasner Method attributed to Krasner.',
+    links: [{kind:"site",label:"Workbench",href:"Living_Atlas_Workbench.html"},{kind:"atlas",label:"Hypnosis",href:"Atlas_Map.html?at=Hypnosis"},{kind:"atlas",label:"Past Life Regression Script",href:"Atlas_Map.html?at=Past%20Life%20Regression%20Script"}],
+    intro: 'Accelerated Conscious Hypnosis: suggestions that reach the unconscious by engaging attention and bypassing the critical faculty.',
+    sections: [
+      { title: 'The mind model', items: [
+        ['Conscious mind', 'The critical, analytical evaluator; holds short-term focus and can reject suggestions that conflict with its model.'],
+        ['Unconscious mind', 'Imagination, emotion, memory and body function; responds to suggestion, imagery and metaphor.'],
+        ['Critical faculty', 'The filter between conscious and unconscious; rapport, relaxation, confusion and overload can relax it.']
+      ] },
+      { title: 'Method', items: [
+        ['The Krasner Method', 'A structured hypnotherapy sequence: pre-talk, induction, deepening, convincers, suggestion/therapeutic work, emergence.'],
+        ['Suggestibility & trance', 'Signs of trance, suggestibility tests, direct and indirect suggestion, pacing and leading, embedded commands.'],
+        ['Deepening & convincers', 'Eye catalepsy, arm levitation, amnesia, time distortion and repeat deepening.'],
+        ['Ethics & safety', 'Consent, contraindications, scope of practice, professional boundaries and emergence.']
+      ] },
+      { title: 'Applications & scripts', items: [
+        ['Format scripts', 'Pre-talk, induction, deepening, therapeutic intervention, future pacing and emergence templates.'],
+        ['Performance enhancement', 'Rehearse best performance; build state, focus and future pacing.'],
+        ['Past Life Regression', 'A symbolic route to the root of a pattern; transition and return scripts; guarded as a metaphor, not a historical claim.']
+      ] }
+    ]
+  };
+
+  const ENERGY = {
+    creator: 'Energy Psychology — no single creator; EFT — Gary Craig; Choices — Patricia Carrington; Positive EFT — Silvia Hartmann; TAT — Tapas Fleming; compiled by Arthur Bablis / Conscious Mastery Academy.',
+    links: [{kind:"site",label:"Element Wheel",href:"Five_Element_Wheel.html"},{kind:"site",label:"Workbench",href:"Living_Atlas_Workbench.html"},{kind:"atlas",label:"Energy Psychology",href:"Atlas_Map.html?at=Energy%20Psychology"},{kind:"atlas",label:"Quantum Energetics",href:"Atlas_Map.html?at=Quantum%20Energetics"}],
+    intro: 'Quantum Energetics and Energy Psychology: the energetic field, the meridian body and the tap/touch protocols used to clear charge.',
+    sections: [
+      { title: 'The energetic frame', items: [
+        ['Quantum Energetics', 'Energy as the medium of change: consciousness, field, resonance, intention and the Hermetic principles as laws.'],
+        ['Hermetic–quantum mapping', 'Mentalism, correspondence, vibration, polarity, rhythm, cause and effect, gender paired with quantum/energetic counterparts.'],
+        ['Five Elements & meridians', 'Yin/Yang, organ/meridian associations, Shen/Ko cycles, horary clock and the five-element body map.'],
+        ['Chakras, aura & layers', 'Energy centres and the human energy field; the seven layers; balancing and grounding practices.']
+      ] },
+      { title: 'Energy Psychology methods', items: [
+        ['EFT — Basic Recipe (Gary Craig)', 'Gary Craig. Setup statement + reminder phrase, tapping the sequence of meridian points, 9-gamut, and re-checking SUD/VOC.'],
+        ['Choices Trio (Patricia Carrington)', 'Patricia Carrington. Three rounds of EFT with the Choices statement; positive choice while acknowledging the problem.'],
+        ['Positive EFT (Silvia Hartmann)', 'Silvia Hartmann. Tap on the positive resource/quality to build the state rather than only clearing the negative.'],
+        ['TAT / Tapas Acupressure (Tapas Fleming)', 'Tapas Fleming. Hold points around the eyes and occiput while naming the event, the opposite, and the integration.'],
+        ['ESR — Emotional Stress Release', 'Frontal/forehead holds to release stress and restore focus.'],
+        ['Psychological Reversal', 'Polarity switching; treat with setup/affirmation before tapping.'],
+        ['SUD / VOC', 'Subjective Units of Distress and Validity of Cognition as pre/post measures.'],
+        ['Muscle testing & pendulum', 'Body dowsing for yes/no, meridian/energy testing, surrogate testing and calibration.']
+      ] },
+      { title: 'Other models in the energy pack', items: [
+        ['Triangle of Health', 'Body, mind and spirit as the three sides of one triangle; the tetrahedron as a symbol of stability.'],
+        ['Time of Day Wheel', 'The horary clock mapped to meridians, organs, emotions and hours.'],
+        ['Spiral Perspective Reframe — Cameron-Bandler / Korzybski', 'Based on Leslie Cameron-Bandler (Emotional Hostage, 1987) and Alfred Korzybski (Science and Sanity, 1933). Reframe emotion through the spiral/observer perspective; meaning and relationship shift.'],
+        ['NAEM / TAPAS', 'Additional energy psychology processes in the EP&SK manual.']
+      ] }
+    ]
+  };
+
+  const COACHING = {
+    creator: 'Coaching — no single creator; Positive Psychology — Martin Seligman & Mihaly Csikszentmihalyi; named models credited below.',
+    links: [{kind:"site",label:"Workbench",href:"Living_Atlas_Workbench.html"},{kind:"site",label:"Wheel of Life",href:"Wheel_Of_Life_Assessment.html"},{kind:"atlas",label:"Coaching",href:"Atlas_Map.html?at=Coaching"},{kind:"atlas",label:"Positive Psychology",href:"Atlas_Map.html?at=Positive%20Psychology"},{kind:"atlas",label:"PERMA Model",href:"Atlas_Map.html?at=PERMA%20Model"},{kind:"atlas",label:"GROW Model",href:"Atlas_Map.html?at=GROW%20Model"}],
+    intro: 'The coaching and positive-psychology models that hold the session and build the client’s strengths and future.',
+    sections: [
+      { title: 'Coaching frames', items: [
+        ['GROW — Whitmore, Alexander & Fine', 'Sir John Whitmore, Graham Alexander & Alan Fine. Goal, Reality, Options, Will — the four-step coaching conversation.'],
+        ['SUCCESS — no single creator', 'A strengths-based coaching frame: Set the goal, Understand the context, Create options, Choose, Execute, Sustain, Support.'],
+        ['SMART Goals — George T. Doran', 'George T. Doran (1981). Specific, Measurable, Achievable, Relevant, Time-bound.'],
+        ['Appreciative Inquiry — Cooperrider & Srivastva', 'David Cooperrider & Suresh Srivastva. Discover, Dream, Design, Destiny — build change from what already works.']
+      ] },
+      { title: 'Positive Psychology', items: [
+        ['PERMA — Martin Seligman', 'Martin Seligman. Positive emotions, Engagement, Relationships, Meaning, Accomplishment.'],
+        ['VIA Character Strengths — Peterson & Seligman', 'Christopher Peterson & Martin Seligman. Identify signature strengths and use them to reach goals.'],
+        ['Happiness Pie', 'Map the areas of life and how much time/energy each receives.'],
+        ['3 Blessings / What Went Well — Martin Seligman', 'Martin Seligman. Daily practice of noticing and savouring what went well.'],
+        ['Loving-Kindness Meditation — traditional Buddhist practice, no single creator', 'Traditional Buddhist practice — no single creator. Cultivate warmth and well-being toward self and others.']
+      ] }
+    ]
+  };
+
+  const METAGENETICS = {
+    creator: 'Arthur Bablis / Conscious Mastery Academy (Reinventing Evolution — Meta-Genetics training slide, 2023–2024).',
+    links: [{kind:"site",label:"Models",href:"Huna_TCM_Hermetic.html#metagenetics"},{kind:"site",label:"Workbench",href:"Living_Atlas_Workbench.html"},{kind:"atlas",label:"Meta-genetics",href:"Atlas_Map.html?at=Meta-genetics"}],
+    intro: 'The Reinventing Evolution / Meta-Genetics model: three eras of how life is understood to be written.',
+    sections: [
+      { title: 'The three eras', items: [
+        ['Era I — Genetics', 'DNA as fate; nature, matter, genetic fatalism; body/brain; local and personal.'],
+        ['Era II — Epigenetics', 'Environment and nurture switch genes on and off; the body-mind interface; positive feeling and thinking; influence of the field.'],
+        ['Era III — Meta-Genetics', 'Consciousness as the origin: spiritual intelligence, self-determinism, intelligent design, transpersonal domain; the body–mind–spirit unity and intentional creation.']
+      ] }
+    ]
+  };
+
+  // shared ground and the honest differences
+  const OVERVIEW = {
+    links: [{kind:"site",label:"Models",href:"Huna_TCM_Hermetic.html#overview"},{kind:"atlas",label:"Models",href:"Atlas_Map.html?at=Models"}],
+    shared: [
+      ['Everything is one field', 'Huna: interconnectedness, a tug on one string is felt everywhere. TCM: the five phases are one cycle, not five separate organs. Hermetic: “the All is Mind”, correspondence above and below. NSD: the nervous system, body, emotion and field are one coherent system.'],
+      ['Polarity', 'Huna: ku and aumakua are not opponents but ends of one axis. TCM: yin and yang, the same organ in two states. Hermetic: principle four, opposites identical in nature and different in degree. NSD: regulate the whole system rather than fight one symptom.'],
+      ['Rhythm', 'Huna: aloha and mana flow with attention. TCM: the seasons and the horary clock. Hermetic: principle five, everything flows out and in. NSD: coherence precedes change; regulation before insight.'],
+      ['Mind shapes the body', 'Huna: makia — attention directs energy. TCM: the emotion belongs to the organ and the organ expresses the emotion. Hermetic: mentalism and correspondence. NSD: state shapes story, the body reveals what the mind hides.'],
+      ['The practitioner works on themselves first', 'Huna: pono begins with self-reflection. TCM: the element you cannot hold is the one you will over-treat. Hermetic: know the law, then use it. NSD: the practitioner’s regulated nervous system is the blueprint the client entrains to.']
+    ],
+    differ: [
+      ['What it is a model of', 'Huna is a tradition about self and relationship. TCM is a clinical observation system about the body. Hermeticism is a metaphysical scheme about causation. NSD is an integrated nervous-system framework for transformation.'],
+      ['Unit of analysis', 'Huna: the three selves. TCM: the phase and its organ pair. Hermetic: the principle that governs the event. NSD: the nervous system, state and identity across the four bodies.'],
+      ['How you know something', 'Huna: through relationship, forgiveness and lived practice. TCM: through signs — pulse, tongue, hour, emotion, tissue. Hermetic: through correspondence and analogy. NSD: through assessment, kinesiology, breath, body and readout.'],
+      ['Where the coach stands', 'Huna makes the coach a participant in an energetic exchange. TCM makes the coach a reader of signs. Hermetic makes the coach a user of law. NSD makes the coach a co-regulating presence who activates the client’s own healing.'],
+      ['The two sets of seven', 'Huna’s seven principles are behavioural — how to be (aware, free, focused, here, loving, strong, healed). The seven hermetic principles are laws of causation — how things work (mentalism, correspondence, vibration, polarity, rhythm, cause and effect, gender). Same count, different job; they are often confused.'],
+      ['Evidence', 'TCM has centuries of clinical record and a defined exam. Huna has lineage and personal testimony. Hermeticism has internal coherence rather than measurement. NSD blends nervous-system science, NLP/TLT/hypnosis and energy psychology and is assessed through the Master Coach examination.']
+    ],
+    table: {
+      head: ['', 'Huna', 'TCM', 'Hermetic', 'NSD'],
+      rows: [
+        ['Creator / origin', 'Traditional — no single creator', 'Traditional — no single creator', 'Hermetic tradition — Hermes Trismegistus / The Kybalion', 'Arthur Bablis / Conscious Mastery Academy'],
+        ['View of the person', 'Three selves and four bodies', 'Five phases in one body', 'A mind in a field of mind', 'A nervous system across mind, body, emotion and field'],
+        ['View of the cause', 'Attention, memory and intention', 'Phase, season and organ', 'Correspondence and polarity', 'Dysregulation, fragmentation and incoherent identity loops'],
+        ['Main tool', 'Ho’oponopono, makia, pono', 'Horary clock, meridian tests, five-element map', 'The seven principles as questions', 'R3 Protocol, Human Recalibration, breathwork, somatic map, TLT/NLP/hypnosis'],
+        ['How it is used here', 'The spiritual layer of a session', 'The assessment and diagnosis layer', 'The frame that keeps the other two honest', 'The method that weaves all the layers into one session'],
+        ['Failure mode', 'Spiritual bypassing', 'Treating the sign and missing the life', 'Believing the model instead of testing it', 'Pushing mindset while the nervous system is dysregulated']
+      ]
+    },
+    closing: 'They are not competing answers. TCM says where in the body to look, Huna says who in the person is speaking, the hermetic principles say what kind of thing the pattern is, and NSD gives the sequence for holding the whole system while it changes. The modalities inside NSD — NLP, TLT, hypnosis, energy psychology, coaching and positive psychology — are the specific tools that do the work.'
+  };
+
+  return { HUNA, TCM, HERMETIC, VALUES, NSD, NLP, TLT, HYPNOSIS, ENERGY, COACHING, METAGENETICS, OVERVIEW };
 })();
 </script>
 <script>
-/* Living Atlas — Huna / TCM / Hermetic tabs and the overview */
+/* Living Atlas — Models tabs and overview */
 (function () {
   const T = window.LA_TRADITIONS;
   const D = window.LIVING_ATLAS;
@@ -1244,8 +1788,20 @@ window.LA_TRADITIONS = (function () {
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  function outline(intro, sections) {
-    return '<p class="tr-intro">' + esc(intro) + '</p>' +
+  function navMenu(links) {
+    const list = links || [];
+    if (!list.length) return '';
+    return '<div class="tr-nav"><button class="tr-nav-toggle" type="button" aria-haspopup="true" aria-expanded="false">Explore · site &amp; atlas <span class="tr-nav-caret" aria-hidden="true">▾</span></button>' +
+      '<div class="tr-nav-menu" hidden>' +
+      list.map(l => '<a class="tr-nav-choice" href="' + esc(l.href) + '"' + (l.kind === 'atlas' ? ' target="_blank" rel="noopener"' : '') +
+        '><span class="tr-nav-kind">' + (l.kind === 'atlas' ? 'Atlas' : 'Site') + '</span>' + esc(l.label) + '</a>').join('') +
+      '</div></div>';
+  }
+
+  function outline(intro, sections, creator, links) {
+    return '<h2 class="tr-smallhead">' + esc(intro) + '</h2>' +
+      (creator ? '<div class="tr-creator"><b>Creator / origin</b> ' + esc(creator) + '</div>' : '') +
+      navMenu(links) +
       sections.map(s => '<div class="tr-sec"><h3>' + esc(s.title) + '</h3><dl class="tr-list">' +
         s.items.map(([term, def]) => '<div class="tr-item"><dt>' + esc(term) + '</dt><dd>' + esc(def) + '</dd></div>').join('') +
         '</dl></div>').join('');
@@ -1254,16 +1810,35 @@ window.LA_TRADITIONS = (function () {
   function hermetic() {
     const H = T.HERMETIC;
     const list = (D && D.HERMETIC) || [];
-    return '<p class="tr-intro">' + esc(H.intro) + '</p>' +
+    return '<h2 class="tr-smallhead">' + esc(H.intro) + '</h2>' +
+      (H.creator ? '<div class="tr-creator"><b>Creator / origin</b> ' + esc(H.creator) + '</div>' : '') +
+      navMenu(H.links) +
       list.map(p => '<div class="tr-p"><h4>' + p.n + '. ' + esc(p.name) + '</h4>' +
         '<p><strong>The law:</strong> ' + esc(p.law) + '</p>' +
         '<p><strong>In quantum energetics:</strong> ' + esc(p.quantum) + '</p>' +
         '<p><strong>In the room:</strong> ' + esc(p.use) + '</p></div>').join('');
   }
 
+  function nsd() {
+    const N = T.NSD;
+    if (!N) return '';
+    const subs = N.sub || [];
+    const chips = '<div class="subtabs" role="tablist" aria-label="NSD models">' +
+      subs.map((s, i) => '<button class="subtab' + (i === 0 ? ' on' : '') + '" type="button" role="tab" aria-selected="' +
+        (i === 0 ? 'true' : 'false') + '" data-sub="' + esc(s.id) + '">' + esc(s.title) + '</button>').join('') + '</div>';
+    const panes = subs.map((s, i) =>
+      '<div class="subpane' + (i === 0 ? '' : ' hidden') + '" id="sub-' + esc(s.id) + '" data-subpane="' + esc(s.id) + '">' +
+      (s.status ? '<span class="tr-status">' + esc(s.status) + '</span>' : '') +
+      outline(s.intro, s.sections, s.creator, s.links) + '</div>').join('');
+    return '<h2 class="tr-smallhead">' + esc(N.intro) + '</h2>' +
+      (N.creator ? '<div class="tr-creator"><b>Creator / origin</b> ' + esc(N.creator) + '</div>' : '') +
+      navMenu(N.links) + chips + panes;
+  }
+
   function overview() {
     const O = T.OVERVIEW;
-    return '<p class="tr-intro">Read down the columns and the three models look similar; read across a row and they separate. That is the useful part.</p>' +
+    return '<h2 class="tr-smallhead">Read down the columns and the models look similar; read across a row and they separate. That is the useful part.</h2>' +
+      navMenu(O.links) +
       '<div class="tr-two">' +
         '<div><div class="tr-sec"><h3>What they share</h3><dl class="tr-list">' +
           O.shared.map(([k, v]) => '<div class="tr-item"><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('') +
@@ -1272,15 +1847,32 @@ window.LA_TRADITIONS = (function () {
           O.differ.map(([k, v]) => '<div class="tr-item"><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('') +
         '</dl></div></div>' +
       '</div>' +
-      '<div class="tr-sec"><h3>Side by side</h3><table class="tr-table"><thead><tr>' +
+      '<div class="tr-sec"><h3>Side by side</h3><div style="overflow-x:auto"><table class="tr-table"><thead><tr>' +
         O.table.head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
         O.table.rows.map(r => '<tr>' + r.map((c, i) => (i === 0 ? '<th>' + esc(c) + '</th>' : '<td>' + esc(c) + '</td>')).join('') + '</tr>').join('') +
-      '</tbody></table></div>' +
+      '</tbody></table></div></div>' +
       '<p class="tr-close">' + esc(O.closing) + '</p>';
   }
 
+  const BODIES = {
+    hunaBody: () => outline(T.HUNA.intro, T.HUNA.sections, T.HUNA.creator, T.HUNA.links),
+    tcmBody: () => outline(T.TCM.intro, T.TCM.sections, T.TCM.creator, T.TCM.links),
+    hermeticBody: hermetic,
+    valuesBody: () => outline(T.VALUES.intro, T.VALUES.sections, T.VALUES.creator, T.VALUES.links),
+    nsdBody: nsd,
+    nlpBody: () => outline(T.NLP.intro, T.NLP.sections, T.NLP.creator, T.NLP.links),
+    tltBody: () => outline(T.TLT.intro, T.TLT.sections, T.TLT.creator, T.TLT.links),
+    hypnosisBody: () => outline(T.HYPNOSIS.intro, T.HYPNOSIS.sections, T.HYPNOSIS.creator, T.HYPNOSIS.links),
+    energyBody: () => outline(T.ENERGY.intro, T.ENERGY.sections, T.ENERGY.creator, T.ENERGY.links),
+    coachingBody: () => outline(T.COACHING.intro, T.COACHING.sections, T.COACHING.creator, T.COACHING.links),
+    metaBody: () => outline(T.METAGENETICS.intro, T.METAGENETICS.sections, T.METAGENETICS.creator, T.METAGENETICS.links),
+    overviewBody: overview
+  };
+
   function setTab(name) {
-    document.querySelectorAll('.tab').forEach(t => {
+    const tabs = [].slice.call(document.querySelectorAll('.tab'));
+    if (!tabs.some(t => t.dataset.tab === name)) name = tabs.length ? tabs[0].dataset.tab : 'huna';
+    tabs.forEach(t => {
       const on = t.dataset.tab === name;
       t.classList.toggle('on', on);
       t.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -1291,17 +1883,62 @@ window.LA_TRADITIONS = (function () {
     }
   }
 
-  function boot() {
-    if ($('#hunaBody')) $('#hunaBody').innerHTML = outline(T.HUNA.intro, T.HUNA.sections);
-    if ($('#tcmBody')) $('#tcmBody').innerHTML = outline(T.TCM.intro, T.TCM.sections);
-    if ($('#valuesBody')) $('#valuesBody').innerHTML = outline(T.VALUES.intro, T.VALUES.sections);
-    if ($('#hermeticBody')) $('#hermeticBody').innerHTML = hermetic();
-    if ($('#overviewBody')) $('#overviewBody').innerHTML = overview();
+  function wireSubs() {
+    const chips = [].slice.call(document.querySelectorAll('#nsdBody .subtab'));
+    const panes = [].slice.call(document.querySelectorAll('#nsdBody .subpane'));
+    chips.forEach(chip => chip.addEventListener('click', () => {
+      const id = chip.dataset.sub;
+      chips.forEach(c => {
+        const on = c.dataset.sub === id;
+        c.classList.toggle('on', on);
+        c.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      panes.forEach(p => p.classList.toggle('hidden', p.dataset.subpane !== id));
+    }));
+  }
 
+  function boot() {
+    Object.keys(BODIES).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = BODIES[id]();
+    });
+    wireSubs();
+    document.addEventListener('click', ev => {
+      const btn = ev.target.closest ? ev.target.closest('.tr-nav-toggle') : null;
+      if (btn) {
+        ev.preventDefault(); ev.stopPropagation();
+        const nav = btn.closest('.tr-nav');
+        const menu = nav ? nav.querySelector('.tr-nav-menu') : null;
+        document.querySelectorAll('.tr-nav-menu').forEach(m => { if (m !== menu) m.hidden = true; });
+        document.querySelectorAll('.tr-nav-toggle').forEach(b => { if (b !== btn) b.setAttribute('aria-expanded', 'false'); });
+        if (menu) {
+          const open = menu.hidden;
+          menu.hidden = !open;
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        return;
+      }
+      if (!ev.target.closest || !ev.target.closest('.tr-nav')) {
+        document.querySelectorAll('.tr-nav-menu').forEach(m => { m.hidden = true; });
+        document.querySelectorAll('.tr-nav-toggle').forEach(b => b.setAttribute('aria-expanded', 'false'));
+      }
+    });
+    document.addEventListener('pointerdown', ev => {
+      if (!ev.target.closest || ev.target.closest('.tr-nav')) return;
+      document.querySelectorAll('.tr-nav-menu').forEach(m => { m.hidden = true; });
+      document.querySelectorAll('.tr-nav-toggle').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    });
+    document.addEventListener('keydown', ev => {
+      if (ev.key === 'Escape') {
+        document.querySelectorAll('.tr-nav-menu').forEach(m => { m.hidden = true; });
+        document.querySelectorAll('.tr-nav-toggle').forEach(b => b.setAttribute('aria-expanded', 'false'));
+      }
+    });
     document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setTab(t.dataset.tab)));
     const hash = (window.location.hash || '').replace('#', '');
-    const first = ['huna', 'tcm', 'hermetic', 'overview'].indexOf(hash) > -1 ? hash : 'huna';
-    setTab(first);
+    const first = [].slice.call(document.querySelectorAll('.tab')).some(t => t.dataset.tab === hash) ? hash :
+      ([].slice.call(document.querySelectorAll('.tab')).some(t => t.dataset.tab === 'huna') ? 'huna' : '');
+    if (first) setTab(first);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
@@ -1409,6 +2046,328 @@ window.LA_TRADITIONS = (function () {
     paint();
     setTimeout(function () { location.href = url.href; }, 170);
   });
+})();
+
+/* Contact dropdown — extra nav item, not a page.
+   Hover style only (no active state). Each entry copies itself; shows a copy
+   confirmation popup, waits 1s, then pulls the dropdown up. Also closes after
+   10 seconds, outside click or Esc. */
+(function () {
+  function init() {
+    var wraps = [].slice.call(document.querySelectorAll('.contact-wrap'));
+    if (!wraps.length) return;
+
+    var toast = document.querySelector('.contact-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'contact-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toast);
+    }
+    var toastTimer = 0;
+    function showToast(msg, btn, label) {
+      toast.innerHTML = '';
+      var tick = document.createElement('span');
+      tick.className = 'contact-tick';
+      tick.setAttribute('aria-hidden', 'true');
+      tick.textContent = '✓';
+      var text = document.createElement('span');
+      text.textContent = msg;
+      toast.appendChild(tick);
+      toast.appendChild(text);
+      if (label) toast.setAttribute('aria-label', msg + ' ' + label); else toast.removeAttribute('aria-label');
+      if (btn && btn.getBoundingClientRect) {
+        var r = btn.getBoundingClientRect();
+        var tr = toast.getBoundingClientRect();
+        var vw = window.innerWidth, vh = window.innerHeight;
+        var left = Math.max(8, Math.min(r.left + r.width / 2 - tr.width / 2, vw - tr.width - 8));
+        var top = r.bottom + 8;
+        if (top + tr.height > vh - 8) top = r.top - tr.height - 8;
+        top = Math.max(8, Math.min(top, vh - tr.height - 8));
+        toast.style.left = Math.round(left) + 'px';
+        toast.style.top = Math.round(top) + 'px';
+      }
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+    }
+
+    function place(btn, drop) {
+      var pad = 8, vw = window.innerWidth, vh = window.innerHeight;
+      var r = btn.getBoundingClientRect();
+      drop.style.position = 'fixed';
+      drop.style.right = 'auto';
+      drop.style.left = '0px';
+      drop.style.top = '0px';
+      drop.style.maxHeight = '';
+      drop.style.overflowY = '';
+      drop.style.width = '';
+      drop.style.minWidth = '0';
+      var naturalW = drop.getBoundingClientRect().width || 260;
+      var w = Math.min(naturalW, vw - pad * 2);
+      drop.style.width = w + 'px';
+      var h = drop.getBoundingClientRect().height;
+      var maxH = vh - pad * 2;
+      var top;
+      if (h > maxH) {
+        drop.style.maxHeight = maxH + 'px';
+        drop.style.overflowY = 'auto';
+        top = pad;
+      } else {
+        top = r.bottom + 8;
+        if (top + h > vh - pad) {
+          var above = r.top - h - 8;
+          top = above >= pad ? above : Math.max(pad, vh - pad - h);
+        }
+      }
+      if (h <= maxH) top = Math.max(pad, Math.min(top, vh - pad - h));
+      var left = Math.max(pad, Math.min(r.right - w, vw - w - pad));
+      drop.style.left = Math.round(left) + 'px';
+      drop.style.top = Math.round(top) + 'px';
+    }
+
+    function copyText(text) {
+      fallbackCopy(text);                       /* works in every browser, inside the gesture */
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          var p = navigator.clipboard.writeText(text);
+          if (p && p.catch) p.catch(function () {});
+        }
+      } catch (e) {}
+    }
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+    }
+
+    wraps.forEach(function (wrap) {
+      var btn = wrap.querySelector('.contact-toggle');
+      var drop = wrap.querySelector('.contact-drop');
+      var note = wrap.querySelector('.contact-copied');
+      if (!btn || !drop) return;
+      if (drop.parentNode !== document.body) document.body.appendChild(drop);
+      var timer = 0, copyTimer = 0, closeTimer = 0;
+
+      function clearTimer() { if (timer) { clearTimeout(timer); timer = 0; } }
+      function clearCopy() { if (copyTimer) { clearTimeout(copyTimer); copyTimer = 0; } }
+      function clearClose() { if (closeTimer) { clearTimeout(closeTimer); closeTimer = 0; } }
+      function close(returnFocus, animate) {
+        if (drop.hidden) return;
+        clearTimer(); clearCopy(); clearClose();
+        var finish = function () {
+          drop.hidden = true;
+          drop.classList.remove('closing');
+          btn.setAttribute('aria-expanded', 'false');
+          if (note) note.textContent = '';
+        };
+        if (animate) {
+          drop.classList.add('closing');
+          closeTimer = setTimeout(finish, 240);
+        } else finish();
+        if (returnFocus) { try { btn.focus(); } catch (e) {} }
+      }
+      function open() {
+        clearTimer(); clearCopy(); clearClose();
+        drop.classList.remove('closing');
+        drop.hidden = false;
+        btn.setAttribute('aria-expanded', 'true');
+        place(btn, drop);
+        timer = setTimeout(function () { close(false); }, 10000);
+      }
+
+      btn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (drop.hidden) open(); else close(false);
+      });
+      btn.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') { ev.stopPropagation(); close(true); }
+      });
+      drop.addEventListener('click', function (ev) {
+        var row = ev.target && ev.target.closest ? ev.target.closest('.contact-row') : null;
+        if (!row) return;
+        ev.preventDefault();
+        var text = row.getAttribute('data-copy') || '';
+        var label = row.getAttribute('data-label') || 'copied';
+        copyText(text);
+        showToast('Copied', btn, label);
+        if (note) note.textContent = '';
+        clearCopy();
+        copyTimer = setTimeout(function () { close(false, true); }, 1000);
+      });
+      drop.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') { ev.stopPropagation(); close(true); }
+      });
+      document.addEventListener('pointerdown', function (ev) {
+        if (!drop.hidden && !wrap.contains(ev.target) && !drop.contains(ev.target)) close(false);
+      }, true);
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && !drop.hidden) close(true);
+      });
+      window.addEventListener('resize', function () {
+        if (!drop.hidden) place(btn, drop);
+      });
+      window.addEventListener('scroll', function () {
+        if (!drop.hidden) place(btn, drop);
+      }, { passive: true });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* Comments dropdown — ideas, improvements, fixes or any other feedback.
+   Opens like Contact; placeholder shows when active and clears when typing.
+   Closes after 5s idle / outside / Esc (keeping unsent draft); Send clears. */
+(function () {
+  function uid() {
+    try {
+      var u = localStorage.getItem('nido.uid') || '';
+      if (!u) {
+        u = (self.crypto && crypto.randomUUID) ? crypto.randomUUID()
+          : 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem('nido.uid', u);
+      }
+      return u;
+    } catch (e) {
+      return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    }
+  }
+  function init() {
+    var wraps = [].slice.call(document.querySelectorAll('.comments-wrap'));
+    if (!wraps.length) return;
+
+    function place(btn, drop) {
+      var pad = 8, vw = window.innerWidth, vh = window.innerHeight;
+      var r = btn.getBoundingClientRect();
+      drop.style.position = 'fixed';
+      drop.style.right = 'auto';
+      drop.style.left = '0px';
+      drop.style.top = '0px';
+      drop.style.maxHeight = '';
+      drop.style.overflowY = '';
+      drop.style.width = '';
+      drop.style.minWidth = '0';
+      var naturalW = drop.getBoundingClientRect().width || 300;
+      var w = Math.min(naturalW, vw - pad * 2);
+      drop.style.width = w + 'px';
+      var h = drop.getBoundingClientRect().height;
+      var maxH = vh - pad * 2;
+      var top;
+      if (h > maxH) {
+        drop.style.maxHeight = maxH + 'px';
+        drop.style.overflowY = 'auto';
+        top = pad;
+      } else {
+        top = r.bottom + 8;
+        if (top + h > vh - pad) {
+          var above = r.top - h - 8;
+          top = above >= pad ? above : Math.max(pad, vh - pad - h);
+        }
+      }
+      if (h <= maxH) top = Math.max(pad, Math.min(top, vh - pad - h));
+      var left = Math.max(pad, Math.min(r.right - w, vw - w - pad));
+      drop.style.left = Math.round(left) + 'px';
+      drop.style.top = Math.round(top) + 'px';
+    }
+
+    wraps.forEach(function (wrap) {
+      var btn = wrap.querySelector('.comments-toggle');
+      var drop = wrap.querySelector('.comments-drop');
+      var text = wrap.querySelector('textarea');
+      var send = wrap.querySelector('.comments-send');
+      var note = wrap.querySelector('.comments-note');
+      if (!btn || !drop || !text || !send) return;
+      if (drop.parentNode !== document.body) document.body.appendChild(drop);
+      var idleTimer = 0;
+      function clearIdle() { if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; } }
+      function closeKeepDraft(returnFocus) {
+        if (drop.hidden) return;
+        clearIdle();
+        drop.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+        if (note) note.textContent = '';
+        if (returnFocus) { try { btn.focus(); } catch (e) {} }
+      }
+      function resetIdle() {
+        clearIdle();
+        idleTimer = setTimeout(function () { closeKeepDraft(false); }, 5000);
+      }
+      function open() {
+        drop.hidden = false;
+        btn.setAttribute('aria-expanded', 'true');
+        place(btn, drop);
+        resetIdle();
+        try { text.focus(); } catch (e) {}
+      }
+      btn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (drop.hidden) open();
+        else { resetIdle(); try { text.focus(); } catch (e) {} }
+      });
+      ['pointerdown','click','keydown','focusin'].forEach(function (evt) {
+        drop.addEventListener(evt, function () { if (!drop.hidden) resetIdle(); }, true);
+      });
+      text.addEventListener('input', function () {
+        if (note && note.textContent) note.textContent = '';
+        resetIdle();
+      });
+      document.addEventListener('pointerdown', function (ev) {
+        if (!drop.hidden && !wrap.contains(ev.target) && !drop.contains(ev.target)) closeKeepDraft(false);
+      }, true);
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && !drop.hidden) { ev.stopPropagation(); closeKeepDraft(true); }
+      });
+      send.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var body = String(text.value || '').trim();
+        if (!body) {
+          if (note) note.textContent = 'Write something first';
+          try { text.focus(); } catch (e) {}
+          return;
+        }
+        send.disabled = true;
+        if (note) note.textContent = 'Sending…';
+        var payload = JSON.stringify({
+          uid: uid(), kind: 'comment', answer: body,
+          ts: new Date().toISOString(), path: location.pathname
+        });
+        fetch('/api/pool', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload, keepalive: true
+        }).then(function (r) {
+          if (!r.ok) throw new Error('http ' + r.status);
+          text.value = '';
+          send.disabled = false;
+          clearIdle();
+          drop.hidden = true;
+          btn.setAttribute('aria-expanded', 'false');
+          if (note) note.textContent = '';
+        }).catch(function () {
+          send.disabled = false;
+          resetIdle();
+          if (note) note.textContent = 'Could not send — try again';
+        });
+      });
+      window.addEventListener('resize', function () {
+        if (!drop.hidden) place(btn, drop);
+      });
+      window.addEventListener('scroll', function () {
+        if (!drop.hidden) place(btn, drop);
+      }, { passive: true });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
 </script>
 </body>

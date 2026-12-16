@@ -77,7 +77,7 @@ module.exports = async function handler(req, res) {
   const uid = clean(b.uid, 64);
   if (!UID_RE.test(uid)) return res.status(400).json({ ok: false, error: "uid" });
   const kind = clean(b.kind, 16);
-  if (!/^(answer|readout|choice|miracle|diag)$/.test(kind)) return res.status(400).json({ ok: false, error: "kind" });
+  if (!/^(answer|readout|choice|miracle|comment|search|contact|diag)$/.test(kind)) return res.status(400).json({ ok: false, error: "kind" });
 
   const reason = clean(b.reason), action = clean(b.action), result = clean(b.result);
   const shown = Array.isArray(b.shown) ? b.shown.slice(0, 3).map(x => clean(x, 80)) : [];
@@ -88,7 +88,7 @@ module.exports = async function handler(req, res) {
     kind,
     ts: new Date().toISOString(),
     step: clean(b.step, 16) || null,
-    answer: (kind === "answer" || kind === "miracle") ? clean(b.answer, 4000) : null,
+    answer: (kind === "answer" || kind === "miracle" || kind === "comment" || kind === "search" || kind === "contact") ? clean(b.answer, 4000) : null,
     reason: reason || null,
     action: action || null,
     result: result || null,

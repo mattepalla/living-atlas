@@ -13,7 +13,7 @@ A person who writes their id to us can have their rows deleted.
 | field | meaning |
 |---|---|
 | `uid` | visitor id |
-| `kind` | `answer` · `readout` · `choice` · `miracle` · `diag` |
+| `kind` | `answer` · `readout` · `choice` · `miracle` · `comment` · `diag` |
 | `ts` | ISO time |
 | `step` | `reason` / `action` / `result` (for `answer`) |
 | `answer` | that field's text, full (for `answer`, and `miracle` records since 16 Dec) |
@@ -55,7 +55,8 @@ Version history lives at the top of `nido/eval.js` (`VERSION`).
 
 - `POST /api/pool` — body is the JSON record above (client: `pool()` in `nido/show/index.html`, beacon on page unload-safe fire-and-forget). Returns `{ok, stored, eval}`. Without a store configured it returns `ok:true, stored:false` — the site keeps working.
 - `GET /api/pool` — header `x-pool-token: <POOL_TOKEN>` (or `?token=`). Returns record count, distinct visitors, per-kind counters, technique counts, door counts, and the last 50 records.
-- `GET /api/report?k=<POOL_TOKEN>` — the private, link-only HTML report (all records, grouped by visitor, question type, technique, door, day, diagnostics). Not linked from the site; any missing/wrong key and any other path returns 404. `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store`, `Referrer-Policy: no-referrer`. The report template has no secret or data in the repo; the key is the env `POOL_TOKEN` and lives only in the link.
+- `GET /report/?k=<POOL_TOKEN>` — **dedicated private visual report** (bookmarkable). Static shell renders a live dashboard: summary cards, completion donut, by-day activity, latest answers, visitor cards with readable answers/comments/search, **Words & topics** (word cloud + ranked words + topic map from all written answers, miracles, comments and door picks) and techniques/doors/days/diagnostics. `comment` records (from the Comments nav dropdown on instrument pages) store their text in `answer`. No links from the site, noindex/no-store/no-referrer; data is fetched from `/api/report?format=json&k=…`; missing/wrong key shows no data.
+- `GET /api/report?k=<POOL_TOKEN>` — older link: browser HTML requests redirect to `/report/?k=<POOL_TOKEN>`; `?format=json` returns the data (including word/topic analytics); `?format=html` still returns the old server-rendered HTML fallback. Not linked from the site; missing/wrong key returns 404. `X-Robots-Tag: noindex, nofollow`, `Cache-Control: no-store`, `Referrer-Policy: no-referrer`. The report template has no secret or data in the repo; the key is env `POOL_TOKEN` and lives only in the link.
 - Env (Vercel project → Settings → Environment Variables):
   - `KV_REST_API_URL`, `KV_REST_API_TOKEN` — attach a KV / Upstash Redis store to the project (Vercel injects these).
   - `POOL_TOKEN` — any long random string, for reading the stats.

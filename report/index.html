@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<title>Nido — private answers report</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#080c11;--panel:#0e151d;--panel2:#121b25;--line:rgba(240,216,144,.16);--line2:rgba(240,216,144,.09);--ink:#f2ede2;--soft:#cfc7b6;--mut:#8b8677;--gold:#e7c86a;--teal:#7fb3a3;--red:#d0705a}
+body{margin:0;background:radial-gradient(1100px 780px at 8% -10%,rgba(0,24,48,.85),transparent 60%),radial-gradient(900px 700px at 96% 0%,rgba(240,200,120,.10),transparent 58%),radial-gradient(1000px 820px at 74% 52%,rgba(0,24,24,.75),transparent 62%),linear-gradient(180deg,#080c11 0%,#0f1620 46%,#080c11 100%);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;min-height:100vh}
+a{color:var(--gold)}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 18px 90px}
+.loading,.fatal{padding:60px 20px;text-align:center;color:var(--mut);font-size:15px}
+.fatal h1{font:500 26px/1.2 Georgia,serif;color:var(--ink);margin:0 0 8px}
+.topbar{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;margin:6px 0 18px}
+.kicker{font:10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+h1{font:500 clamp(26px,4vw,38px)/1.12 Georgia,"Iowan Old Style",serif;margin:5px 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mut);font-size:12.5px;margin:0}
+.private{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);border:1px solid var(--line);border-radius:999px;padding:4px 9px;background:rgba(231,200,106,.06)}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font-family:inherit;cursor:pointer}
+.btn{font-size:12px;border-radius:999px;padding:7px 12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink)}
+.btn:hover{border-color:rgba(240,216,144,.45);color:#f7e9bd;background:rgba(231,200,106,.09)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px;padding:5px;border:1px solid var(--line2);border-radius:14px;background:rgba(255,255,255,.025)}
+.tab{font-size:12px;color:var(--soft);border:1px solid transparent;border-radius:10px;padding:7px 11px;background:transparent}
+.tab:hover{color:#f7e9bd;background:rgba(231,200,106,.08)}
+.tab.on{color:#f7e9bd;background:linear-gradient(180deg,rgba(231,200,106,.22),rgba(231,200,106,.08));border-color:rgba(240,216,144,.42)}
+.hidden{display:none !important}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:0 0 18px}
+.card{background:linear-gradient(180deg,rgba(240,216,144,.055),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:14px;padding:13px 14px}
+.card b{display:block;font:500 28px/1.05 Georgia,serif;color:var(--ink)}
+.card span{display:block;margin-top:4px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.panel{background:rgba(14,21,29,.72);border:1px solid var(--line2);border-radius:16px;padding:16px}
+.panel h2{font:500 20px/1.2 Georgia,serif;margin:0 0 4px}
+.panel h3{font:500 15px/1.3 Georgia,serif;margin:16px 0 8px}
+.note{font-size:12px;color:var(--mut);margin:0 0 12px}
+
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(110px,190px) 1fr auto;gap:10px;align-items:center;font-size:12.5px}
+.bar .lab{color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{height:9px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+.track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--gold));min-width:3px}
+.bar .num{color:var(--mut);font:11px ui-monospace,Menlo,monospace}
+.days{display:flex;gap:8px;align-items:flex-end;height:150px;padding:10px 4px 0;overflow-x:auto}
+.day{flex:1 0 42px;min-width:42px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:100%}
+.day .col{width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--gold),rgba(127,179,163,.55));min-height:3px}
+.day .dl{font:9.5px ui-monospace,Menlo,monospace;color:var(--mut);white-space:nowrap}
+.day .dv{font-size:11px;color:var(--soft)}
+.donut{display:flex;align-items:center;gap:16px;margin:8px 0 4px}
+.donut .ring{width:104px;height:104px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;background:conic-gradient(var(--gold) var(--p),rgba(255,255,255,.07) 0)}
+.donut .inner{width:76px;height:76px;border-radius:50%;background:#0d141c;display:grid;place-items:center;text-align:center;font:500 20px/1 Georgia,serif}
+.donut .inner small{display:block;font:9px/1.2 ui-monospace,Menlo,monospace;color:var(--mut);letter-spacing:.08em;margin-top:3px}
+.legend{font-size:12px;color:var(--soft)}
+.legend b{color:var(--ink)}
+.vlist{display:flex;flex-direction:column;gap:12px}
+.vcard{background:rgba(14,21,29,.72);border:1px solid var(--line2);border-radius:16px;padding:14px}
+.vhead{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
+.vid{font:500 17px/1.1 Georgia,serif;color:var(--gold);margin-right:7px}
+.uid{font:11px ui-monospace,Menlo,monospace;color:var(--mut);word-break:break-all}
+.badges{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+.badge{font-size:10.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--soft)}
+.badge.ok{border-color:rgba(127,179,163,.45);color:var(--teal);background:rgba(127,179,163,.08)}
+.badge.door{border-color:rgba(231,200,106,.4);color:var(--gold);background:rgba(231,200,106,.07)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}
+.field{background:rgba(255,255,255,.025);border:1px solid var(--line2);border-radius:11px;padding:10px}
+.field .k{display:block;font:9.5px ui-monospace,Menlo,monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.ans{margin:0 0 8px}.ans:last-child{margin-bottom:0}
+.ans time{display:block;font:10px ui-monospace,Menlo,monospace;color:var(--mut);margin-bottom:2px}
+.ans p{margin:0;color:var(--ink);white-space:pre-wrap;word-break:break-word;font-size:13px}
+.ans.empty p{color:var(--mut);font-style:italic}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{font-size:11px;padding:3px 7px;border-radius:7px;border:1px solid var(--line2);background:rgba(255,255,255,.03);color:var(--soft)}
+.chip em{font-style:normal;color:var(--mut);margin-left:4px;font-size:10px}
+.cloud{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;line-height:1.25;margin:8px 0 16px}
+.cloud span{color:var(--soft);border-bottom:1px dotted rgba(240,216,144,.25);padding:1px 0;cursor:default}
+.canvas{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:8px}
+.topic{border:1px solid var(--line2);border-radius:12px;padding:11px;background:rgba(255,255,255,.025)}
+.topic h4{margin:0 0 5px;font:500 15px/1.25 Georgia,serif;color:var(--ink)}
+.topic .meta{font:10.5px ui-monospace,Menlo,monospace;color:var(--mut);margin:0 0 7px}
+.topic .ex{margin:8px 0 0;font-size:11.5px;color:var(--soft);line-height:1.45}.topic .ex p{margin:0 0 4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line2);vertical-align:top}
+th{font:9.5px ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:400}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+input[type=search]{width:100%;max-width:360px;margin:0 0 12px;padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:inherit;font-size:13px}
+input[type=search]::placeholder{color:var(--mut)}
+details{margin-top:6px}summary{cursor:pointer;font-size:11.5px;color:var(--mut)}
+pre{background:rgba(255,255,255,.035);border:1px solid var(--line2);border-radius:9px;padding:9px;font:10.5px/1.45 ui-monospace,Menlo,monospace;color:var(--soft);overflow:auto;white-space:pre-wrap;word-break:break-word;max-height:240px}
+.empty{color:var(--mut);font-style:italic;font-size:12.5px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+@media(max-width:560px){.wrap{padding:16px 12px 70px}.bar{grid-template-columns:110px 1fr auto}.panel{padding:13px}}
+
+.tabs.wtabs{margin-bottom:12px}
+.tabs.wtabs .tab{font-size:11.5px}
+.tabs.wtabs .tab em{font-style:normal;color:var(--mut);margin-left:5px;font-size:10px}
+.wtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px}
+.wtools input[type=search]{margin:0;max-width:320px}
+.wdrop{position:relative;display:inline-block}
+.wdrop-btn{font-size:12px;border-radius:999px;padding:8px 12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);cursor:pointer;font-family:inherit}
+.wdrop-btn:hover{border-color:rgba(240,216,144,.45);color:#f7e9bd;background:rgba(231,200,106,.09)}
+.wdrop-menu{display:none;position:absolute;z-index:50;top:calc(100% + 6px);left:0;width:min(540px,calc(100vw - 32px));max-height:calc(15 * 54px);overflow-y:auto;padding:5px;border:1px solid var(--line);border-radius:12px;background:#0e151d;box-shadow:0 20px 44px rgba(0,0,0,.65)}
+.wdrop.open .wdrop-menu{display:block}
+.wdrop-item{display:block;width:100%;max-height:54px;overflow:hidden;text-align:left;padding:8px 9px;border:0;border-bottom:1px solid var(--line2);border-radius:8px;background:none;color:var(--soft);font:inherit;font-size:12px;cursor:pointer;line-height:1.4;white-space:pre-wrap;word-break:break-word}
+.wdrop-item:last-child{border-bottom:0}
+.wdrop-item:hover,.wdrop-item:focus{background:rgba(231,200,106,.08);color:var(--ink);outline:none}
+.wdrop-item time{display:block;font:10px ui-monospace,Menlo,monospace;color:var(--mut);margin-bottom:2px}
+.wdrop-item b{font-weight:500;color:var(--gold);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;margin-right:6px}
+.wscroll{max-height:calc(15 * 72px);overflow-y:auto;padding-right:4px}
+.wdetail{margin:10px 0 0}
+.wdetail:empty{display:none}
+.wdetail .ans{border:1px solid var(--line2);border-radius:11px;padding:10px;background:rgba(255,255,255,.025)}
+.wmore{font-size:11px;color:var(--mut);margin:6px 0 0}
+</style>
+<link rel="stylesheet" href="../mobile.css?v=1"><script src="../scripts/device-setup.js"></script></head>
+<body>
+<div id="app"><div class="loading">Loading private report…</div></div>
+<script>
+const KEY = new URLSearchParams(location.search).get('k') || '';
+const app = document.getElementById('app');
+let DATA = null;
+function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function fmtTs(ts){if(!ts)return '—';const d=new Date(ts);if(isNaN(d))return esc(ts);return d.toISOString().slice(0,16).replace('T',' ')+' UTC';}
+function shortUid(u){u=String(u||'');return u.length>22?u.slice(0,10)+'…'+u.slice(-6):u;}
+function val(v){return v==null||v===''?'—':esc(v);}
+function fatal(title,text){app.innerHTML='<div class="fatal"><h1>'+esc(title)+'</h1><p>'+esc(text)+'</p></div>';}
+function bars(rows,max,unit){
+  if(!rows||!rows.length)return '<p class="empty">No data yet.</p>';
+  max=max||Math.max.apply(null,rows.map(r=>r.count||0))||1;
+  return '<div class="bars">'+rows.map(r=>{
+    const n=Number(r.count)||0;
+    return '<div class="bar"><span class="lab" title="'+esc(r.label)+'">'+esc(r.label)+'</span>'+
+      '<span class="track"><i style="width:'+Math.max(n?2:0,Math.round(100*n/max))+'%"></i></span>'+
+      '<span class="num">'+n+(unit||'')+'</span></div>';
+  }).join('')+'</div>';
+}
+function shell(){
+  app.innerHTML='<div class="wrap">'+
+    '<div class="topbar"><div><div class="kicker">Conscious Mastery · Nido</div>'+
+    '<h1>Visitors &amp; answers</h1><p class="sub" id="generated"></p></div>'+
+    '<div class="actions"><span class="private">Private · link only</span><button class="btn" id="refresh" type="button">Refresh</button></div></div>'+
+    '<nav class="tabs" id="tabs">'+
+      '<button class="tab on" type="button" data-tab="overview">Overview</button>'+
+      '<button class="tab" type="button" data-tab="people">People &amp; answers</button>'+
+      '<button class="tab" type="button" data-tab="words">Words &amp; topics</button>'+
+      '<button class="tab" type="button" data-tab="methods">Techniques &amp; doors</button>'+
+      '<button class="tab" type="button" data-tab="days">Days &amp; diagnostics</button>'+
+    '</nav>'+
+    '<section id="sec-overview"></section>'+
+    '<section id="sec-people" class="hidden"></section>'+
+    '<section id="sec-words" class="hidden"></section>'+
+    '<section id="sec-methods" class="hidden"></section>'+
+    '<section id="sec-days" class="hidden"></section>'+
+    '<p class="note" style="margin-top:28px">Private link-only report · page has no links from the site · noindex · data live from the pool.</p>'+
+  '</div>';
+  document.getElementById('tabs').addEventListener('click',e=>{
+    const b=e.target.closest('.tab'); if(!b)return;
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+    document.querySelectorAll('#app section').forEach(s=>s.classList.add('hidden'));
+    const sec=document.getElementById('sec-'+b.dataset.tab); if(sec)sec.classList.remove('hidden');
+  });
+  document.getElementById('refresh').addEventListener('click',load);
+}
+function load(){
+  if(!KEY){fatal('Private report','This page needs the private key in the address: /report/?k=…');return;}
+  if(!DATA)app.innerHTML='<div class="loading">Loading private report…</div>';
+  fetch('/api/report?format=json&k='+encodeURIComponent(KEY),{cache:'no-store',headers:{'Accept':'application/json'}})
+    .then(r=>{if(r.status===404)throw {code:404};if(!r.ok)throw {code:r.status};return r.json();})
+    .then(d=>{DATA=d;renderAll(d);})
+    .catch(err=>{
+      if(err&&err.code===404)fatal('Not found','This private link is not valid.');
+      else fatal('Could not load the report','The store did not answer. Try Refresh.');
+    });
+}
+function renderAll(d){
+  if(!document.getElementById('tabs'))shell();
+  document.getElementById('generated').textContent='Live snapshot · '+fmtTs(d.generated)+' · '+d.records+' records · '+d.visitors+' visitors';
+  renderOverview(d); renderPeople(d); renderWords(d); renderMethods(d); renderDays(d);
+}
+function renderOverview(d){
+  const a=d.analytics||{};
+  const ans=(d.stepCounts.reason||0)+(d.stepCounts.action||0)+(d.stepCounts.result||0);
+  const cards=[
+    [d.visitors,'unique visitors'],[d.complete,'completed all 3'],[d.records,'records'],[ans,'answers'],
+    [d.kinds.miracle||0,'miracles'],[d.kinds.comment||0,'comments'],[d.kinds.readout||0,'readouts'],[d.kinds.choice||0,'door picks'],
+    [d.kinds.diag||0,'diagnostics'],[a.uniqueWords||0,'unique words']
+  ].map(x=>'<div class="card"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
+  const vd=d.visitorData||[];
+  const complete=vd.filter(v=>v.complete).length;
+  const partial=vd.filter(v=>!v.complete&&(v.answers.reason.length||v.answers.action.length||v.answers.result.length)).length;
+  const none=vd.length-complete-partial;
+  const p=vd.length?Math.round(100*complete/vd.length):0;
+  const types=[
+    ['One · Reasons',d.stepCounts.reason||0],['Two · Actions',d.stepCounts.action||0],['Three · Results',d.stepCounts.result||0],
+    ['Miracles',d.kinds.miracle||0],['Comments',d.kinds.comment||0],['Readouts',d.kinds.readout||0],['Door picks',d.kinds.choice||0],['Diagnostics',d.kinds.diag||0]
+  ].map(x=>({label:x[0],count:x[1]}));
+  const days=[...(d.days||[])].reverse();
+  const dmax=Math.max.apply(null,days.map(x=>x.records).concat([1]));
+  const dayBars=days.map(x=>'<div class="day" title="'+esc(x.day)+' · '+x.records+' records"><span class="dv">'+x.records+'</span><span class="col" style="height:'+Math.max(3,Math.round(100*x.records/dmax))+'%"></span><span class="dl">'+esc(x.day.slice(5))+'</span></div>').join('');
+  const latest=(d.entries||[]).slice(0,10).map(e=>'<tr><td class="num" style="white-space:nowrap">'+fmtTs(e.ts)+'</td><td><span class="badge">'+esc(e.step||'—')+'</span></td><td>'+esc(e.text||'—')+'</td></tr>').join('');
+  const tech=(d.techniques||[]).slice(0,7).map(t=>({label:t.title+' · '+t.modality,count:t.n}));
+  const doors=(d.doors||[]).map(x=>({label:x.name,count:x.count}));
+  document.getElementById('sec-overview').innerHTML=
+    '<div class="cards">'+cards+'</div>'+
+    '<div class="grid2">'+
+      '<div class="panel"><h2>Completion</h2><p class="note">How far visitors got through the three questions.</p>'+
+        '<div class="donut"><div class="ring" style="--p:'+p+'%"><div class="inner">'+p+'%<small>COMPLETE</small></div></div>'+
+        '<div class="legend"><b>'+complete+'</b> completed all three<br><b>'+partial+'</b> partial answers<br><b>'+none+'</b> no answers yet</div></div></div>'+
+      '<div class="panel"><h2>By question type</h2><p class="note">Every record in the pool by kind.</p>'+bars(types)+'</div>'+
+    '</div>'+
+    '<div class="panel" style="margin-top:14px"><h2>Activity by day</h2><p class="note">Records per day (UTC).</p>'+(dayBars?'<div class="days">'+dayBars+'</div>':'<p class="empty">No records yet.</p>')+'</div>'+
+    '<div class="grid2" style="margin-top:14px">'+
+      '<div class="panel"><h2>Latest answers &amp; comments</h2><p class="note">Newest written input first.</p>'+
+        (latest?'<div class="scroll"><table><tr><th>When</th><th>Field</th><th>Text</th></tr>'+latest+'</table></div>':'<p class="empty">No written answers yet.</p>')+'</div>'+
+      '<div class="panel"><h2>Top techniques &amp; doors</h2><p class="note">Served in readers’ latest readout and tap choices.</p>'+
+        '<h3>Techniques</h3>'+bars(tech)+'<h3>Doors</h3>'+bars(doors)+'</div>'+
+    '</div>';
+}
+function renderPeople(d){
+  const vd=d.visitorData||[];
+  function ansBlock(list,empty){
+    if(!list||!list.length)return '<div class="ans empty"><p>'+esc(empty||'—')+'</p></div>';
+    return list.map(r=>'<div class="ans"><time>'+fmtTs(r.ts)+'</time><p>'+esc(r.text==null||r.text===''?'—':r.text)+'</p></div>').join('');
+  }
+  const cards=vd.map(v=>{
+    const dev=v.device||null;
+    const devBadge=dev?[dev.model||dev.kind||dev.deviceType||'',[dev.osName||dev.os,dev.osVersion].filter(Boolean).join(' '),dev.browser||''].filter(Boolean).join(' · '):'';
+    const badges=[];
+    badges.push(v.complete?'<span class="badge ok">all 3 answered</span>':'<span class="badge">'+(v.answers.reason.length||v.answers.action.length||v.answers.result.length?'partial answers':'no answers')+'</span>');
+    if(v.miracles.length)badges.push('<span class="badge">miracle × '+v.miracles.length+'</span>');
+    if(v.comments&&v.comments.length)badges.push('<span class="badge">comment × '+v.comments.length+'</span>');
+    if(v.searches&&v.searches.length)badges.push('<span class="badge">search × '+v.searches.length+'</span>');
+    if(v.contacts&&v.contacts.length)badges.push('<span class="badge">contact × '+v.contacts.length+'</span>');
+    if(v.readouts)badges.push('<span class="badge">readout × '+v.readouts+'</span>');
+    if(v.choices.length)badges.push('<span class="badge door">door: '+esc(v.choices[v.choices.length-1].choice)+'</span>');
+    if(devBadge)badges.push('<span class="badge">'+esc(devBadge)+'</span>');
+    if(v.diags.length)badges.push('<span class="badge">diag × '+v.diags.length+'</span>');
+    const chips=(v.latestReadout&&v.latestReadout.picks.length)?v.latestReadout.picks.map(p=>'<span class="chip">'+esc(p.title)+(p.modality?'<em>'+esc(p.modality)+'</em>':'')+'</span>').join(''):'<span class="empty">No readout served yet.</span>';
+    const doors=v.choices.length?v.choices.map(c=>'<div class="ans"><time>'+fmtTs(c.ts)+'</time><p>'+esc(c.choice||'—')+'</p></div>').join(''):'<div class="ans empty"><p>—</p></div>';
+    const diags=v.diags.length?v.diags.map(g=>'<details><summary>'+esc(g.tag)+' · '+fmtTs(g.ts)+(g.parsed&&g.parsed.kind?' · '+esc(g.parsed.kind):'')+'</summary><pre>'+esc(g.parsed?JSON.stringify(g.parsed,null,2):g.raw)+'</pre></details>').join(''):'<span class="empty">—</span>';
+    return '<article class="vcard" data-vsearch="'+esc([v.uid,v.answers.reason.map(x=>x.text).join(' '),v.answers.action.map(x=>x.text).join(' '),v.answers.result.map(x=>x.text).join(' '),v.miracles.map(x=>x.text||'').join(' '),(v.comments||[]).map(x=>x.text||'').join(' '),(v.searches||[]).map(x=>x.text||'').join(' '),(v.contacts||[]).map(x=>x.text||'').join(' '),v.choices.map(x=>x.choice).join(' '),devBadge,(dev&&dev.brand)||''].join(' ').toLowerCase())+'">'+
+      '<div class="vhead"><div><span class="vid">#'+v.n+'</span><span class="uid">'+esc(v.uid)+'</span></div><span class="sub">first '+fmtTs(v.first)+' · last '+fmtTs(v.last)+' · '+v.records+' records</span></div>'+
+      '<div class="badges">'+badges.join('')+'</div>'+
+      '<div class="vgrid">'+
+        '<div class="field"><span class="k">Why are you here? · Reason</span>'+ansBlock(v.answers.reason)+'</div>'+
+        '<div class="field"><span class="k">How are you going about it? · Action</span>'+ansBlock(v.answers.action)+'</div>'+
+        '<div class="field"><span class="k">What are you set out to achieve? · Result</span>'+ansBlock(v.answers.result)+'</div>'+
+        '<div class="field"><span class="k">Miracle</span>'+ansBlock(v.miracles,'Miracle submitted without text.')+'</div>'+
+        '<div class="field"><span class="k">Comments</span>'+ansBlock(v.comments,'No comment sent yet.')+'</div>'+
+        '<div class="field"><span class="k">Search inputs</span>'+ansBlock(v.searches,'No search query yet.')+'</div>'+
+        '<div class="field"><span class="k">Contact messages</span>'+ansBlock(v.contacts,'No contact message yet.')+'</div>'+
+        '<div class="field"><span class="k">Readout · latest</span>'+(v.latestReadout?'<div class="chips">'+chips+'</div><p class="note" style="margin:7px 0 0">'+fmtTs(v.latestReadout.ts)+(v.readouts>1?' · '+v.readouts+' readout records':'')+'</p>':'<span class="empty">—</span>')+'</div>'+
+        '<div class="field"><span class="k">Door</span>'+doors+'</div>'+
+        '<div class="field"><span class="k">Device &amp; OS</span>'+(dev?'<div class="ans"><p>'+esc(devBadge||'—')+'</p><p class="note" style="margin:4px 0 0">'+(dev.setup?esc(dev.setup)+(dev.viewport?' · '+esc(dev.viewport.join('×')):''):'')+(dev.screen?' · screen '+esc(dev.screen.join('×')):'')+'</p></div>':'<span class="empty">—</span>')+'</div>'+
+        '<div class="field"><span class="k">Diagnostics</span>'+diags+'</div>'+
+      '</div></article>';
+  }).join('');
+  document.getElementById('sec-people').innerHTML='<div class="panel"><h2>People &amp; answers</h2><p class="note">Newest activity first · '+vd.length+' unique visitors. Search below filters by any word in their answers, comments, search queries, contact messages, device or uid.</p>'+
+    '<div class="filters"><input type="search" id="vsearch" placeholder="Search answers, comments, searches, contacts, device, uid…"><span class="note" id="vcount" style="margin:0"></span></div>'+
+    (cards?'<div class="vlist" id="vlist">'+cards+'</div>':'<p class="empty">No visitors yet.</p>')+'</div>';
+  const vs=document.getElementById('vsearch'), count=document.getElementById('vcount');
+  const upd=()=>{const q=(vs.value||'').trim().toLowerCase();let n=0;document.querySelectorAll('#vlist .vcard').forEach(c=>{const hit=!q||(c.dataset.vsearch||'').includes(q);c.style.display=hit?'':'none';if(hit)n++;});count.textContent=n+' of '+vd.length+' shown';};
+  if(vs)vs.addEventListener('input',upd);
+  upd();
+}
+function renderWords(d){
+  const a=d.analytics||{topWords:[],topics:[],texts:[],pools:{}};
+  const texts=(a.texts||[]).slice().sort((x,y)=>String(y.ts).localeCompare(String(x.ts)));
+  const pools=a.pools||{};
+  const poolDefs=[
+    ['all','All together'],
+    ['question','Question fields'],
+    ['search','Search inputs'],
+    ['comment','Comments'],
+    ['contact','Contact messages']
+  ];
+  const poolNote={
+    all:'All written answers, miracles, comments, search queries, contact messages and door picks',
+    question:'Question-field answers (reason/action/result), miracles and door picks',
+    search:'Site search queries (Atlas, Workbench, Answers)',
+    comment:'Messages sent through the Comments dropdown',
+    contact:'Messages sent through the contact/booking sheet'
+  };
+  function labelFor(t){
+    const kind=t.kind||'', c=t.category||'';
+    if(c==='search') return 'search';
+    if(c==='contact') return 'contact message';
+    if(c==='comment') return 'comment';
+    let bits=[kind==='answer'?'question':kind==='miracle'?'miracle':kind==='choice'?'door pick':kind];
+    if(t.step) bits.push(t.step);
+    return bits.join(' · ');
+  }
+  function poolBody(key){
+    const src=pools[key]||(key==='all'?a:{topWords:[],topics:[],textCount:0});
+    const top=src.topWords||[], topics=src.topics||[];
+    const max=top.length?top[0].count||1:1;
+    const cloud=top.slice(0,55).map(w=>{
+      const size=Math.round(11+20*Math.pow((w.count||1)/max,0.55));
+      return '<span style="font-size:'+size+'px;color:'+(w.count>=Math.max(2,max*.6)?'var(--gold)':'var(--soft)')+';opacity:'+(0.62+0.38*(w.count/max))+';" title="'+w.count+' uses">'+esc(w.word)+'</span>';
+    }).join(' ');
+    const wordBars=top.slice(0,30).map(w=>({label:w.word,count:w.count}));
+    const topicHtml=topics.length?topics.map(t=>{
+      const kw=(t.words||[]).map(w=>'<span class="chip">'+esc(w.word)+' <em>'+w.count+'</em></span>').join('');
+      const ex=(t.examples||[]).map(e=>'<p>“'+esc(e.text)+'” <span class="uid">· '+esc(shortUid(e.uid))+'</span></p>').join('');
+      return '<div class="topic"><h4>'+esc(t.name)+'</h4><p class="meta">'+t.mentions+' inputs · '+t.visitors+' visitors</p>'+
+        '<span class="track" style="display:block"><i style="width:'+Math.max(3,Math.round(100*t.mentions/Math.max(1,topics[0].mentions)))+'%"></i></span>'+
+        '<div class="chips" style="margin-top:8px">'+kw+'</div>'+(ex?'<div class="ex">'+ex+'</div>':'')+'</div>';
+    }).join(''):'<p class="empty">No topics detected in this pool yet.</p>';
+    return '<div class="cards">'+
+      '<div class="card"><b>'+(src.textCount||0)+'</b><span>inputs analysed</span></div>'+
+      '<div class="card"><b>'+(src.visitorCount||0)+'</b><span>visitors wrote</span></div>'+
+      '<div class="card"><b>'+(src.wordCount||0)+'</b><span>words counted</span></div>'+
+      '<div class="card"><b>'+(src.uniqueWords||0)+'</b><span>unique words</span></div>'+
+      '<div class="card"><b>'+topics.length+'</b><span>topics referenced</span></div>'+
+    '</div>'+
+    '<div class="grid2">'+
+      '<div class="panel"><h2>Words most used</h2><p class="note">'+esc(poolNote[key]||'')+' — stop words removed. Hover a word for its count.</p>'+
+        (cloud?'<div class="cloud">'+cloud+'</div>':'<p class="empty">No written input in this pool yet.</p>')+
+        '<h3>Ranked</h3>'+bars(wordBars)+'</div>'+
+      '<div class="panel"><h2>Topics referenced</h2><p class="note">Read from the same pool by keyword families; a topic counts a visitor once per matching input.</p>'+topicHtml+'</div>'+
+    '</div>';
+  }
+  const tabs='<div class="tabs wtabs" id="wtabs">'+poolDefs.map(([k,label])=>{
+    const p=pools[k]||(k==='all'?a:{});
+    return '<button class="tab'+(k==='all'?' on':'')+'" type="button" data-pool="'+k+'">'+esc(label)+'<em>'+(p.textCount||0)+'</em></button>';
+  }).join('')+'</div>';
+  function entryRow(t,i){
+    return '<div class="wtext" data-i="'+i+'" data-wsearch="'+esc((t.text+' '+t.uid+' '+t.kind+' '+labelFor(t)).toLowerCase())+'"><div class="ans"><time>'+fmtTs(t.ts)+' · '+esc(labelFor(t))+' · '+esc(shortUid(t.uid))+'</time><p>'+esc(t.text)+'</p></div></div>';
+  }
+  const rowsAll=texts.map((t,i)=>({t,i}));
+  const latestRows=rowsAll.slice(0,5).map(x=>entryRow(x.t,x.i)).join('');
+  const dropItems=texts.map((t,i)=>'<button class="wdrop-item" type="button" data-wi="'+i+'"><time>'+fmtTs(t.ts)+' · '+esc(shortUid(t.uid))+'</time><b>'+esc(labelFor(t))+'</b>'+esc(t.text)+'</button>').join('');
+  document.getElementById('sec-words').innerHTML=
+    tabs+
+    '<div id="wpoolBody">'+poolBody('all')+'</div>'+
+    '<div class="panel" style="margin-top:14px"><h2>All comments &amp; input</h2>'+
+      '<p class="note">5 latest shown by default. Search filters every input across all categories regardless of the 5-latest view. Browse-all dropdown scrolls through all inputs (max 15 rows high).</p>'+
+      '<div class="wtools">'+
+        '<input type="search" id="wsearch" placeholder="Filter all inputs…">'+
+        '<div class="wdrop" id="wdrop"><button class="wdrop-btn" type="button" id="wdropBtn" aria-expanded="false">Browse all inputs ('+texts.length+') ▾</button><div class="wdrop-menu" id="wdropMenu">'+(dropItems||'<p class="empty">No inputs yet.</p>')+'</div></div>'+
+        '<span class="note" id="wcount" style="margin:0"></span>'+
+      '</div>'+
+      '<div id="wdetail" class="wdetail"></div>'+
+      '<div id="wlist"></div>'+
+      '<p class="wmore" id="wmore"></p>'+
+    '</div>';
+  const tabEl=document.getElementById('wtabs');
+  tabEl.addEventListener('click',function(ev){
+    const b=ev.target&&ev.target.closest?ev.target.closest('[data-pool]'):null;
+    if(!b)return;
+    [].slice.call(tabEl.querySelectorAll('[data-pool]')).forEach(x=>x.classList.toggle('on',x===b));
+    document.getElementById('wpoolBody').innerHTML=poolBody(b.getAttribute('data-pool'));
+  });
+  const ws=document.getElementById('wsearch'), wc=document.getElementById('wcount'), wl=document.getElementById('wlist'), wmore=document.getElementById('wmore'), wdetail=document.getElementById('wdetail');
+  const wdrop=document.getElementById('wdrop'), wbtn=document.getElementById('wdropBtn'), wmenu=document.getElementById('wdropMenu');
+  function showDetail(i){ const t=texts[i]; if(!t)return; wdetail.innerHTML='<div class="ans"><time>'+fmtTs(t.ts)+' · '+esc(labelFor(t))+' · '+esc(shortUid(t.uid))+'</time><p>'+esc(t.text)+'</p></div>'; }
+  function setList(list,query){
+    if(!list.length){ wl.innerHTML='<p class="empty">'+(query?'No inputs match that filter.':'No inputs yet.')+'</p>'; wc.textContent='0 of '+texts.length+' shown'; wmore.textContent=''; return; }
+    wl.innerHTML=list.map(x=>entryRow(x.t,x.i)).join('');
+    wl.classList.toggle('wscroll',!!query);
+    wc.textContent=list.length+' of '+texts.length+' shown';
+    if(query) wmore.textContent='Matches from all '+texts.length+' inputs across every category.';
+    else wmore.textContent=texts.length>5?'Showing the 5 latest of '+texts.length+' inputs — search or use Browse all inputs to see the rest.':'';
+  }
+  function upd(){
+    const q=(ws.value||'').trim().toLowerCase();
+    if(!q){ setList(rowsAll.slice(0,5),''); return; }
+    const hits=rowsAll.filter(x=>(x.t.text+' '+x.t.uid+' '+(x.t.kind||'')+' '+labelFor(x.t)).toLowerCase().includes(q));
+    setList(hits,q);
+  }
+  if(ws) ws.addEventListener('input',upd);
+  if(wbtn&&wdrop){
+    wbtn.addEventListener('click',function(ev){ ev.stopPropagation(); const open=wdrop.classList.toggle('open'); wbtn.setAttribute('aria-expanded',open?'true':'false'); });
+    wmenu.addEventListener('click',function(ev){ const b=ev.target&&ev.target.closest?ev.target.closest('[data-wi]'):null; if(!b)return; showDetail(Number(b.getAttribute('data-wi'))); wdrop.classList.remove('open'); wbtn.setAttribute('aria-expanded','false'); });
+    document.addEventListener('click',function(ev){ if(!wdrop.contains(ev.target)){ wdrop.classList.remove('open'); wbtn.setAttribute('aria-expanded','false'); } });
+    document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'){ wdrop.classList.remove('open'); wbtn.setAttribute('aria-expanded','false'); } });
+  }
+  setList(rowsAll.slice(0,5),'');
+}
+function renderMethods(d){
+  const tech=d.techniques||[], total=d.readouts_unique||d.matchedReadouts||0;
+  const tbars=tech.map(t=>({label:t.title+(t.modality?' · '+t.modality:''),count:t.n}));
+  const mods={}; tech.forEach(t=>{if(t.modality)mods[t.modality]=(mods[t.modality]||0)+t.n;});
+  const mbars=Object.entries(mods).sort((a,b)=>b[1]-a[1]).map(x=>({label:x[0],count:x[1]}));
+  const dbars=(d.doors||[]).map(x=>({label:x.name,count:x.count}));
+  const trows=tech.map(t=>'<tr><td>'+esc(t.title)+'</td><td>'+esc(t.modality||'—')+'</td><td class="num">'+t.n+'</td><td class="num">'+(d.matchedReadouts?Math.round(100*t.n/d.matchedReadouts)+'%':'—')+'</td></tr>').join('');
+  document.getElementById('sec-methods').innerHTML=
+    '<div class="grid2">'+
+      '<div class="panel"><h2>Techniques served</h2><p class="note">From each visitor’s latest readout · '+d.matchedReadouts+' matched, '+d.unansweredReadouts+' unmatched.</p>'+bars(tbars)+'</div>'+
+      '<div class="panel"><h2>Doors</h2><p class="note">Which fork was chosen on the final page.</p>'+bars(dbars)+'</div>'+
+    '</div>'+
+    '<div class="grid2" style="margin-top:14px">'+
+      '<div class="panel"><h2>By modality</h2>'+bars(mbars)+'</div>'+
+      '<div class="panel"><h2>Technique table</h2>'+(tech.length?'<div class="scroll"><table><tr><th>Technique</th><th>Modality</th><th>Visitors</th><th>Share</th></tr>'+trows+'</table></div>':'<p class="empty">No matched readouts yet.</p>')+'</div>'+
+    '</div>';
+}
+function renderDays(d){
+  const days=d.days||[];
+  const rows=days.map(x=>'<tr><td>'+esc(x.day)+'</td><td class="num">'+x.visitors+'</td><td class="num">'+x.records+'</td><td class="num">'+x.answers+'</td><td class="num">'+x.miracles+'</td><td class="num">'+(x.comments||0)+'</td><td class="num">'+x.readouts+'</td><td class="num">'+x.choices+'</td><td class="num">'+x.diags+'</td></tr>').join('');
+  const diags=d.diagnostics||[];
+  const dhtml=diags.length?diags.map(g=>'<div class="vcard" style="margin-bottom:9px"><div class="vhead"><b>'+esc(g.tag)+'</b><span class="sub">'+fmtTs(g.ts)+' · '+esc(shortUid(g.uid))+'</span></div><details><summary>Details</summary><pre>'+esc(g.parsed?JSON.stringify(g.parsed,null,2):g.raw)+'</pre></details></div>').join(''):'<p class="empty">No diagnostics.</p>';
+  document.getElementById('sec-days').innerHTML=
+    '<div class="panel"><h2>By day (UTC)</h2><p class="note">Records and unique visitors per day.</p>'+
+      (days.length?'<div class="scroll"><table><tr><th>Day</th><th>Visitors</th><th>Records</th><th>Answers</th><th>Miracles</th><th>Comments</th><th>Readouts</th><th>Doors</th><th>Diag</th></tr>'+rows+'</table></div>':'<p class="empty">No days yet.</p>')+'</div>'+
+    '<div class="panel" style="margin-top:14px"><h2>Diagnostics</h2><p class="note">Self-reported from the opening film when it stalled or a visitor arrived with unusual viewport data.</p>'+dhtml+'</div>';
+}
+load();
+</script>
+</body>
+</html>

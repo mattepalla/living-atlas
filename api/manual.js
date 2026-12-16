@@ -79,6 +79,7 @@ background:#0b121a;color:#e7ecf2;font:inherit;letter-spacing:.18em;outline:none}
 button{padding:11px 16px;border-radius:8px;border:1px solid #e7c86a;background:#e7c86a1a;color:#e7c86a;font:600 12px/1 ui-monospace,Menlo,monospace;
 letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
 .err{color:#ff9aa5;font-size:12.5px;margin:12px 0 0}
+@media (max-width:767.98px){input[type=password]{font-size:16px}button{min-height:44px}}
 </style></head><body><main><small>Living Atlas · resources</small><h1>Manual pages</h1>
 <p>Enter the code to open the resource material. It is asked once per session.</p>
 <form method="post" action="/api/manual">${hidden}

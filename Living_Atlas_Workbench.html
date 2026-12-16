@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Workbench — Living Atlas</title>
-<meta name="description" content="Every tool and technique in the material in one place, with step-by-step guides: the band aid session sequence, energy psychology, NSD, kinesiology, TCM, Huna, NLP, Time Line Therapy, hypnosis, tarot, the twelve pendulum charts, numerology and frequency work.">
+<meta name="description" content="Every tool and technique in one place, with step-by-step guides: the band aid session sequence, energy psychology, NSD, kinesiology, TCM, Huna, NLP, Time Line Therapy, hypnosis, tarot, the twelve pendulum charts, numerology and frequency work.">
 <style>
 /* ============================================================
    Living Atlas — shared watercolour design system
@@ -750,8 +750,102 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
   @keyframes page-out      { from { transform: none } to { transform: translate3d(-100vw,0,0) } }
   @keyframes page-out-back { from { transform: none } to { transform: translate3d(100vw,0,0) } }
 }
+
+/* ── contact dropdown: hover highlight only, no active state ───────────── */
+.contact-wrap{position:relative;display:inline-block}
+.contact-toggle{
+  font-family:var(--sans);font-size:12.4px;font-weight:600;line-height:normal;
+  padding:4px 10px;border:1px solid transparent;border-radius:99px;
+  background:transparent;color:var(--mut);cursor:pointer;-webkit-tap-highlight-color:transparent
+}
+.contact-toggle:hover{color:#f7e9bd !important;background:rgba(231,200,106,.10) !important;border-color:rgba(240,216,144,.34) !important}
+.contact-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.contact-caret{font-size:9px;opacity:.75;margin-left:2px;display:inline-block;transition:transform .18s}
+.contact-toggle[aria-expanded="true"] .contact-caret{transform:rotate(180deg)}
+.contact-drop{
+  position:absolute;right:0;top:calc(100% + 8px);z-index:30;min-width:260px;padding:8px;
+  display:flex;flex-direction:column;gap:4px;border-radius:14px;
+  border:1px solid rgba(240,216,144,.26);background:rgba(10,16,23,.97);
+  box-shadow:0 22px 48px -20px rgba(0,0,0,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)
+}
+.contact-drop[hidden]{display:none}
+.contact-row{
+  display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;
+  padding:9px 10px;border-radius:9px;border:1px solid transparent;background:transparent;
+  color:var(--ink);cursor:pointer;text-align:left;font-family:var(--sans)
+}
+.contact-row:hover{background:rgba(231,200,106,.10);border-color:rgba(240,216,144,.26)}
+.contact-k{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.contact-v{font-size:13px;color:var(--ink);word-break:break-all}
+.contact-copied{font-size:11px;line-height:1.3;color:var(--teal);padding:2px 10px 0;min-height:0}
+.contact-copied:empty{display:none}
+@media (max-width:640px){.contact-drop{min-width:0}}
+
+
+/* search target ripple */
+@keyframes searchPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.70);background:rgba(255,255,255,.20)}100%{box-shadow:0 0 0 16px rgba(255,255,255,0);background:transparent}}
+@keyframes searchRing{0%{transform:scale(.97);opacity:.95}100%{transform:scale(1.035);opacity:0}}
+.search-ripple{position:relative;border-radius:7px;animation:searchPulse 1.7s ease-out 1}
+.search-ripple::after{content:"";position:absolute;inset:-5px;border:2px solid rgba(255,255,255,.9);border-radius:11px;animation:searchRing 1.4s ease-out 1;pointer-events:none}
+
+/* ── comments dropdown: ideas, improvements, fixes; stays until Send ─────── */
+.comments-wrap{position:relative;display:inline-block}
+.comments-toggle{
+  font-family:var(--sans);font-size:12.4px;font-weight:600;line-height:normal;
+  padding:4px 10px;border:1px solid transparent;border-radius:99px;
+  background:transparent;color:var(--mut);cursor:pointer;-webkit-tap-highlight-color:transparent
+}
+.comments-toggle:hover{color:#f7e9bd !important;background:rgba(231,200,106,.10) !important;border-color:rgba(240,216,144,.34) !important}
+.comments-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.comments-caret{font-size:9px;opacity:.75;margin-left:2px;display:inline-block;transition:transform .18s}
+.comments-toggle[aria-expanded="true"] .comments-caret{transform:rotate(180deg)}
+.comments-drop{
+  position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:300px;max-width:calc(100vw - 24px);padding:10px;
+  display:flex;flex-direction:column;gap:8px;border-radius:14px;
+  border:1px solid rgba(240,216,144,.26);background:rgba(10,16,23,.97);
+  box-shadow:0 22px 48px -20px rgba(0,0,0,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)
+}
+.comments-drop[hidden]{display:none}
+.comments-title{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.comments-drop textarea{
+  width:100%;min-height:96px;resize:vertical;border-radius:10px;padding:9px 10px;
+  border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);
+  font:13px/1.45 var(--sans);outline:none
+}
+.comments-drop textarea:focus{border-color:rgba(240,216,144,.5)}
+.comments-drop textarea::placeholder{color:var(--mut)}
+.comments-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.comments-note{font-size:11px;color:var(--mut)}
+.comments-send{
+  border:1px solid rgba(240,216,144,.45);border-radius:999px;padding:7px 14px;
+  background:rgba(231,200,106,.14);color:#f7e9bd;font:600 12px var(--sans);cursor:pointer
+}
+.comments-send:hover{background:rgba(231,200,106,.24);border-color:rgba(240,216,144,.7)}
+.comments-send:disabled{opacity:.55;cursor:default}
+@media (max-width:640px){.comments-drop{width:auto;min-width:0}}
+
+/* contact copy confirmation popup + pull-up close */
+.contact-toast{
+  position:fixed;left:0;top:0;z-index:9999;pointer-events:none;
+  display:inline-flex;align-items:center;gap:7px;
+  transform:translateY(10px);opacity:0;padding:9px 14px;border-radius:999px;
+  border:1px solid rgba(127,179,163,.45);background:rgba(10,16,23,.97);
+  box-shadow:0 18px 42px -18px rgba(0,0,0,.9);color:#d8efe8;
+  font:600 12px/1.2 var(--sans);letter-spacing:.02em;
+  transition:opacity .18s ease,transform .18s ease;white-space:nowrap
+}
+.contact-toast.show{opacity:1;transform:translateY(0)}
+.contact-tick{
+  display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;
+  border-radius:50%;background:rgba(127,179,163,.18);border:1px solid rgba(127,179,163,.55);
+  color:#8ee0c5;font:700 10px/1 var(--sans)
+}
+@keyframes contactPullUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-16px)}}
+.contact-drop.closing{animation:contactPullUp .22s ease-in forwards;pointer-events:none}
 </style>
 <script>try{if(sessionStorage.getItem("atlasDir")==="back")document.documentElement.className+=" back"}catch(e){}</script>
+<link rel="stylesheet" href="./mobile.css?v=1">
+<script src="./scripts/device-setup.js"></script>
 <script>try{if(/[?&]deck=1/.test(location.search))document.documentElement.className+=" deck"}catch(e){}</script>
 </head>
 <body>
@@ -770,13 +864,33 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
   <a class="navlink" href="NSD_Tool_Flows.html">Tool flows</a>
   <a class="navlink here" href="Living_Atlas_Workbench.html">Workbench</a>
   <a class="navlink" href="Huna_TCM_Hermetic.html">Models</a>
+  <div class="contact-wrap">
+    <button class="navlink contact-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="contactDrop">Contact <span class="contact-caret" aria-hidden="true">▾</span></button>
+    <div class="contact-drop" id="contactDrop" hidden role="dialog" aria-label="Contact">
+      <button class="contact-row" type="button" data-copy="mattepalla@gmail.com" data-label="email" title="Click to copy email">
+        <span class="contact-k">Email</span><span class="contact-v">mattepalla@gmail.com</span>
+      </button>
+      <button class="contact-row" type="button" data-copy="+36307471136" data-label="number" title="Click to copy phone number">
+        <span class="contact-k">Phone</span><span class="contact-v">+36307471136</span>
+      </button>
+      <span class="contact-copied" aria-live="polite"></span>
+    </div>
+  </div>
+  <div class="comments-wrap">
+    <button class="navlink comments-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="commentsDrop">Comments <span class="comments-caret" aria-hidden="true">▾</span></button>
+    <div class="comments-drop" id="commentsDrop" hidden role="dialog" aria-label="Comments">
+      <span class="comments-title">Comments</span>
+      <textarea id="commentsText" placeholder="Ideas, improvements, fixes, or any other…" aria-label="Ideas, improvements, fixes, or any other"></textarea>
+      <div class="comments-foot"><span class="comments-note" aria-live="polite"></span><button class="comments-send" type="button">Send</button></div>
+    </div>
+  </div>
 </div></div></header>
 
 <main class="wrap">
   <section class="masthead">
-    <div class="kicker">Workbench · every technique in the material, with steps</div>
+    <div class="kicker">Workbench · every technique in the library, with steps</div>
     <h1>One bench, <em>every tool</em></h1>
-    <p class="lede">Everything the material names, in one place: the band aid session sequence, every clearing and installation instrument, the twelve pendulum charts, and the coach format — what, why, when, how, who, integration, outcome — filled wherever the manuals answer it.</p>
+    <p class="lede">Every technique, in one place: the band aid session sequence, every clearing and installation instrument, the twelve pendulum charts, and the coach format — what, why, when, how, who, integration, outcome — filled wherever the manuals answer it.</p>
     <div class="actions" style="margin-top:14px">
       <button class="btn sm ghost" id="pcOpen" type="button">The twelve pendulum charts</button>
     </div>
@@ -2294,7 +2408,7 @@ window.LA_FILL = {
   }
 
   /* ---------------------------------------------------------------- panel */
-  function open(e) {
+  function open(e, matchTerms) {
     const p = $('#wbPanel');
     if (!p || !e) return;
     const rows = [];
@@ -2306,7 +2420,7 @@ window.LA_FILL = {
     let how = '';
     if (st.length) how += '<ol class="wb-steps">' + st.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>';
     if (FOUND(e, 'how')) how += (st.length ? '<p class="small" style="margin:12px 0 0">' : '<p style="margin:0">') + esc(FOUND(e, 'how')) + '</p>';
-    if (!how) how = '<p class="wb-todo">The material names it without numbering the steps. Set them from a session, or keep it as a reference.</p>';
+    if (!how) how = '<p class="wb-todo">No steps recorded yet. Set them from a session, or keep it as a reference.</p>';
 
     rows.push(['who', 'Who benefits, who is it wrong for?', FOUND(e, 'who')]);
     rows.push(['integration', 'How does it integrate with the rest?', FOUND(e, 'integration')]);
@@ -2314,7 +2428,7 @@ window.LA_FILL = {
 
     let body = rows.map(([k, label, v]) =>
       '<div class="wb-field' + (v ? '' : ' wide') + '"><dt>' + esc(label) + '</dt><dd>' +
-      (v ? esc(v) : '<span class="wb-todo">Not answered in the material.</span>') + '</dd></div>').join('');
+      (v ? esc(v) : '<span class="wb-todo">Not answered yet.</span>') + '</dd></div>').join('');
     body += '<div class="wb-field wide"><dt>How do I facilitate it?</dt><dd>' + how + '</dd></div>';
     if ((e.extra || []).length) {
       body += '<div class="wb-field wide"><dt>The three layers</dt><dd class="small">' +
@@ -2335,7 +2449,30 @@ window.LA_FILL = {
     if (c) c.addEventListener('click', () => p.classList.add('hidden'));
     const ch = $('#wbCharts');
     if (ch) ch.addEventListener('click', () => openCharts(0));
-    p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => {
+      let target = p;
+      const terms = (matchTerms || []).map(t => String(t || '').toLowerCase()).filter(t => t.length >= 2);
+      if (terms.length) {
+        const fields = [].slice.call(p.querySelectorAll('.wb-field'));
+        const scored = fields.map(f => {
+          const t = f.textContent.toLowerCase();
+          const hits = terms.filter(x => t.indexOf(x) > -1).length;
+          return { f, hits, len: t.length };
+        }).filter(x => x.hits > 0).sort((a, b) => b.hits - a.hits || a.len - b.len);
+        if (scored.length) target = scored[0].f;
+      }
+      target.classList.remove('search-ripple');
+      void target.offsetWidth;
+      target.classList.add('search-ripple');
+      setTimeout(() => target.classList.remove('search-ripple'), 3600);
+      p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      try {
+        const r = target.getBoundingClientRect();
+        if (r.top < 70 || r.bottom > window.innerHeight - 40) {
+          window.scrollTo({ top: window.pageYOffset + r.top - 110, behavior: 'smooth' });
+        }
+      } catch (err) {}
+    }, 40);
   }
 
   /* -------------------------------------------------------- pendulum charts */
@@ -2549,11 +2686,15 @@ window.LA_FILL = {
           + (snip ? '<div class="snip">' + esc(snip) + '</div>' : '') + '</div>';
       }).join('');
       results.querySelectorAll('[data-i]').forEach(d => d.addEventListener('click', () => {
-        open(hits[+d.dataset.i].e);
+        open(hits[+d.dataset.i].e, terms);
         results.hidden = true;
       }));
     }
     if (search) search.addEventListener('input', () => { query = search.value.trim().toLowerCase(); render(); paintResults(); });
+    if (search) {
+      search.addEventListener('focus', () => { if (search.value.trim()) paintResults(); });
+      search.addEventListener('click', () => { if (search.value.trim() && results && results.hidden) paintResults(); });
+    }
     if (search && results) {
       search.addEventListener('keydown', ev => {
         if (ev.key === 'Escape') { search.blur(); results.hidden = true; return; }
@@ -2566,7 +2707,8 @@ window.LA_FILL = {
         }
         if (ev.key === 'Enter' && hits[cursor]) {
           ev.preventDefault();
-          open(hits[cursor].e);
+          const terms = [...new Set((search.value || '').toLowerCase().split(/[^a-z0-9']+/).filter(t => t.length >= 2))];
+          open(hits[cursor].e, terms);
           results.hidden = true;
           search.blur();
         }
@@ -2722,6 +2864,328 @@ window.LA_FILL = {
     paint();
     setTimeout(function () { location.href = url.href; }, 170);
   });
+})();
+
+/* Contact dropdown — extra nav item, not a page.
+   Hover style only (no active state). Each entry copies itself; shows a copy
+   confirmation popup, waits 1s, then pulls the dropdown up. Also closes after
+   10 seconds, outside click or Esc. */
+(function () {
+  function init() {
+    var wraps = [].slice.call(document.querySelectorAll('.contact-wrap'));
+    if (!wraps.length) return;
+
+    var toast = document.querySelector('.contact-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'contact-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toast);
+    }
+    var toastTimer = 0;
+    function showToast(msg, btn, label) {
+      toast.innerHTML = '';
+      var tick = document.createElement('span');
+      tick.className = 'contact-tick';
+      tick.setAttribute('aria-hidden', 'true');
+      tick.textContent = '✓';
+      var text = document.createElement('span');
+      text.textContent = msg;
+      toast.appendChild(tick);
+      toast.appendChild(text);
+      if (label) toast.setAttribute('aria-label', msg + ' ' + label); else toast.removeAttribute('aria-label');
+      if (btn && btn.getBoundingClientRect) {
+        var r = btn.getBoundingClientRect();
+        var tr = toast.getBoundingClientRect();
+        var vw = window.innerWidth, vh = window.innerHeight;
+        var left = Math.max(8, Math.min(r.left + r.width / 2 - tr.width / 2, vw - tr.width - 8));
+        var top = r.bottom + 8;
+        if (top + tr.height > vh - 8) top = r.top - tr.height - 8;
+        top = Math.max(8, Math.min(top, vh - tr.height - 8));
+        toast.style.left = Math.round(left) + 'px';
+        toast.style.top = Math.round(top) + 'px';
+      }
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+    }
+
+    function place(btn, drop) {
+      var pad = 8, vw = window.innerWidth, vh = window.innerHeight;
+      var r = btn.getBoundingClientRect();
+      drop.style.position = 'fixed';
+      drop.style.right = 'auto';
+      drop.style.left = '0px';
+      drop.style.top = '0px';
+      drop.style.maxHeight = '';
+      drop.style.overflowY = '';
+      drop.style.width = '';
+      drop.style.minWidth = '0';
+      var naturalW = drop.getBoundingClientRect().width || 260;
+      var w = Math.min(naturalW, vw - pad * 2);
+      drop.style.width = w + 'px';
+      var h = drop.getBoundingClientRect().height;
+      var maxH = vh - pad * 2;
+      var top;
+      if (h > maxH) {
+        drop.style.maxHeight = maxH + 'px';
+        drop.style.overflowY = 'auto';
+        top = pad;
+      } else {
+        top = r.bottom + 8;
+        if (top + h > vh - pad) {
+          var above = r.top - h - 8;
+          top = above >= pad ? above : Math.max(pad, vh - pad - h);
+        }
+      }
+      if (h <= maxH) top = Math.max(pad, Math.min(top, vh - pad - h));
+      var left = Math.max(pad, Math.min(r.right - w, vw - w - pad));
+      drop.style.left = Math.round(left) + 'px';
+      drop.style.top = Math.round(top) + 'px';
+    }
+
+    function copyText(text) {
+      fallbackCopy(text);                       /* works in every browser, inside the gesture */
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          var p = navigator.clipboard.writeText(text);
+          if (p && p.catch) p.catch(function () {});
+        }
+      } catch (e) {}
+    }
+    function fallbackCopy(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+    }
+
+    wraps.forEach(function (wrap) {
+      var btn = wrap.querySelector('.contact-toggle');
+      var drop = wrap.querySelector('.contact-drop');
+      var note = wrap.querySelector('.contact-copied');
+      if (!btn || !drop) return;
+      if (drop.parentNode !== document.body) document.body.appendChild(drop);
+      var timer = 0, copyTimer = 0, closeTimer = 0;
+
+      function clearTimer() { if (timer) { clearTimeout(timer); timer = 0; } }
+      function clearCopy() { if (copyTimer) { clearTimeout(copyTimer); copyTimer = 0; } }
+      function clearClose() { if (closeTimer) { clearTimeout(closeTimer); closeTimer = 0; } }
+      function close(returnFocus, animate) {
+        if (drop.hidden) return;
+        clearTimer(); clearCopy(); clearClose();
+        var finish = function () {
+          drop.hidden = true;
+          drop.classList.remove('closing');
+          btn.setAttribute('aria-expanded', 'false');
+          if (note) note.textContent = '';
+        };
+        if (animate) {
+          drop.classList.add('closing');
+          closeTimer = setTimeout(finish, 240);
+        } else finish();
+        if (returnFocus) { try { btn.focus(); } catch (e) {} }
+      }
+      function open() {
+        clearTimer(); clearCopy(); clearClose();
+        drop.classList.remove('closing');
+        drop.hidden = false;
+        btn.setAttribute('aria-expanded', 'true');
+        place(btn, drop);
+        timer = setTimeout(function () { close(false); }, 10000);
+      }
+
+      btn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (drop.hidden) open(); else close(false);
+      });
+      btn.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') { ev.stopPropagation(); close(true); }
+      });
+      drop.addEventListener('click', function (ev) {
+        var row = ev.target && ev.target.closest ? ev.target.closest('.contact-row') : null;
+        if (!row) return;
+        ev.preventDefault();
+        var text = row.getAttribute('data-copy') || '';
+        var label = row.getAttribute('data-label') || 'copied';
+        copyText(text);
+        showToast('Copied', btn, label);
+        if (note) note.textContent = '';
+        clearCopy();
+        copyTimer = setTimeout(function () { close(false, true); }, 1000);
+      });
+      drop.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') { ev.stopPropagation(); close(true); }
+      });
+      document.addEventListener('pointerdown', function (ev) {
+        if (!drop.hidden && !wrap.contains(ev.target) && !drop.contains(ev.target)) close(false);
+      }, true);
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && !drop.hidden) close(true);
+      });
+      window.addEventListener('resize', function () {
+        if (!drop.hidden) place(btn, drop);
+      });
+      window.addEventListener('scroll', function () {
+        if (!drop.hidden) place(btn, drop);
+      }, { passive: true });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* Comments dropdown — ideas, improvements, fixes or any other feedback.
+   Opens like Contact; placeholder shows when active and clears when typing.
+   Closes after 5s idle / outside / Esc (keeping unsent draft); Send clears. */
+(function () {
+  function uid() {
+    try {
+      var u = localStorage.getItem('nido.uid') || '';
+      if (!u) {
+        u = (self.crypto && crypto.randomUUID) ? crypto.randomUUID()
+          : 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem('nido.uid', u);
+      }
+      return u;
+    } catch (e) {
+      return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    }
+  }
+  function init() {
+    var wraps = [].slice.call(document.querySelectorAll('.comments-wrap'));
+    if (!wraps.length) return;
+
+    function place(btn, drop) {
+      var pad = 8, vw = window.innerWidth, vh = window.innerHeight;
+      var r = btn.getBoundingClientRect();
+      drop.style.position = 'fixed';
+      drop.style.right = 'auto';
+      drop.style.left = '0px';
+      drop.style.top = '0px';
+      drop.style.maxHeight = '';
+      drop.style.overflowY = '';
+      drop.style.width = '';
+      drop.style.minWidth = '0';
+      var naturalW = drop.getBoundingClientRect().width || 300;
+      var w = Math.min(naturalW, vw - pad * 2);
+      drop.style.width = w + 'px';
+      var h = drop.getBoundingClientRect().height;
+      var maxH = vh - pad * 2;
+      var top;
+      if (h > maxH) {
+        drop.style.maxHeight = maxH + 'px';
+        drop.style.overflowY = 'auto';
+        top = pad;
+      } else {
+        top = r.bottom + 8;
+        if (top + h > vh - pad) {
+          var above = r.top - h - 8;
+          top = above >= pad ? above : Math.max(pad, vh - pad - h);
+        }
+      }
+      if (h <= maxH) top = Math.max(pad, Math.min(top, vh - pad - h));
+      var left = Math.max(pad, Math.min(r.right - w, vw - w - pad));
+      drop.style.left = Math.round(left) + 'px';
+      drop.style.top = Math.round(top) + 'px';
+    }
+
+    wraps.forEach(function (wrap) {
+      var btn = wrap.querySelector('.comments-toggle');
+      var drop = wrap.querySelector('.comments-drop');
+      var text = wrap.querySelector('textarea');
+      var send = wrap.querySelector('.comments-send');
+      var note = wrap.querySelector('.comments-note');
+      if (!btn || !drop || !text || !send) return;
+      if (drop.parentNode !== document.body) document.body.appendChild(drop);
+      var idleTimer = 0;
+      function clearIdle() { if (idleTimer) { clearTimeout(idleTimer); idleTimer = 0; } }
+      function closeKeepDraft(returnFocus) {
+        if (drop.hidden) return;
+        clearIdle();
+        drop.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+        if (note) note.textContent = '';
+        if (returnFocus) { try { btn.focus(); } catch (e) {} }
+      }
+      function resetIdle() {
+        clearIdle();
+        idleTimer = setTimeout(function () { closeKeepDraft(false); }, 5000);
+      }
+      function open() {
+        drop.hidden = false;
+        btn.setAttribute('aria-expanded', 'true');
+        place(btn, drop);
+        resetIdle();
+        try { text.focus(); } catch (e) {}
+      }
+      btn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (drop.hidden) open();
+        else { resetIdle(); try { text.focus(); } catch (e) {} }
+      });
+      ['pointerdown','click','keydown','focusin'].forEach(function (evt) {
+        drop.addEventListener(evt, function () { if (!drop.hidden) resetIdle(); }, true);
+      });
+      text.addEventListener('input', function () {
+        if (note && note.textContent) note.textContent = '';
+        resetIdle();
+      });
+      document.addEventListener('pointerdown', function (ev) {
+        if (!drop.hidden && !wrap.contains(ev.target) && !drop.contains(ev.target)) closeKeepDraft(false);
+      }, true);
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && !drop.hidden) { ev.stopPropagation(); closeKeepDraft(true); }
+      });
+      send.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var body = String(text.value || '').trim();
+        if (!body) {
+          if (note) note.textContent = 'Write something first';
+          try { text.focus(); } catch (e) {}
+          return;
+        }
+        send.disabled = true;
+        if (note) note.textContent = 'Sending…';
+        var payload = JSON.stringify({
+          uid: uid(), kind: 'comment', answer: body,
+          ts: new Date().toISOString(), path: location.pathname
+        });
+        fetch('/api/pool', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload, keepalive: true
+        }).then(function (r) {
+          if (!r.ok) throw new Error('http ' + r.status);
+          text.value = '';
+          send.disabled = false;
+          clearIdle();
+          drop.hidden = true;
+          btn.setAttribute('aria-expanded', 'false');
+          if (note) note.textContent = '';
+        }).catch(function () {
+          send.disabled = false;
+          resetIdle();
+          if (note) note.textContent = 'Could not send — try again';
+        });
+      });
+      window.addEventListener('resize', function () {
+        if (!drop.hidden) place(btn, drop);
+      });
+      window.addEventListener('scroll', function () {
+        if (!drop.hidden) place(btn, drop);
+      }, { passive: true });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
 </script>
 </body>
