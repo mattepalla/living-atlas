@@ -115,17 +115,13 @@ body{padding:0;overflow:hidden;height:100%}
 .gate .chips{margin-top:auto}
 .gate .welcome em{font-family:Burgundia,Georgia,serif}
 .gate .welcome{text-align:center}
-.gate .chips.round.pair{justify-content:center;align-items:center}
+.gate .chips.round.pair{justify-content:center;align-items:center;gap:44px}
 .gate .chip{display:inline-flex;align-items:center;gap:8px}
-.gate .mapchip{display:inline-flex;align-items:center}
-.gate .mapchip img{display:block;height:196px;width:auto;opacity:.9;transition:opacity .2s ease}
-.gate .mapchip:hover img{opacity:1}
+.gate .mark{display:inline-flex;color:#e9e3d6;opacity:.92;transition:opacity .2s ease}
+.gate .mark:hover{opacity:1}
+.gate .mark svg{display:block;width:96px;height:96px}
 .gate .chip svg{width:15px;height:15px;flex:0 0 auto}
 .q3{display:flex;gap:26px;align-items:flex-start;width:100%;text-align:center;margin-top:clamp(20px,5vh,52px)}
-@media (max-height:860px){
-  .gate{gap:clamp(12px,2.8vh,26px);margin-top:clamp(10px,3.6vh,34px)}
-  .q3{margin-top:clamp(8px,2.2vh,24px)}
-}
 .qcol .arr{font-size:15px;line-height:1;opacity:.35;margin:8px 0 5px}
 .qcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center}
 .qcol .echo{margin:0;font-size:clamp(12.5px,1.5vw,15px)}
@@ -708,8 +704,8 @@ function render(n) {
     const link = h => `<a href="${at(h[0])}" style="color:inherit;border-bottom:1px solid rgba(255,255,255,.35)">${esc(h[0])}</a>`;
     const cols = [0, 1, 2].map(i => picks.find(p => p.by === i) || null);
     const doors = `<div class="chips round pair">
-        <a id="gAtlas" class="mapchip" href="${ATLAS}" aria-label="Atlas"><img src="atlas-nodes.png?v=1" alt=""></a>
-        <a class="chip in" id="gInstruments" href="${PAGES}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.2"/><path d="M12 12l4.6-4.6" stroke="#e7c86a" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="1.5" fill="#e7c86a"/><path d="M12 3.5v2M20.5 12h-2M12 20.5v-2M3.5 12h2" stroke="currentColor" stroke-width="1.2"/></svg><span>Instruments</span></a>
+        <a id="gAtlas" class="mark" href="${ATLAS}" aria-label="Atlas"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="21" stroke="currentColor" stroke-width="2.4"/><path d="M32 5v54M11 32h42" stroke="currentColor" stroke-width="1.8" opacity=".8"/></svg></a>
+        <a id="gInstruments" class="mark" href="${PAGES}" aria-label="Instruments"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 8L56 32 32 56 8 32Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 8v48" stroke="currentColor" stroke-width="1.4" opacity=".65"/><path d="M32 32l13-13" stroke="#e7c86a" stroke-width="2.4" stroke-linecap="round"/></svg></a>
       </div>`;
     if (root.parentElement && root.parentElement.classList) root.parentElement.classList.add("qfit");
     root.classList.add("qfit");
@@ -730,7 +726,7 @@ function render(n) {
       </div>
       ${doors}
     </div>`;
-    root.querySelectorAll("#gAtlas,.chip").forEach(el => {
+    root.querySelectorAll("#gAtlas,#gInstruments").forEach(el => {
       el.onclick = () => {
         const c = el.id === "gAtlas" ? "atlas" : "instruments";
         set("picked", c);
