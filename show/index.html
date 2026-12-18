@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-visual">
 <title>i Know What i'M lookiNg foR — Nido de Dragón</title>
 <link rel="icon" href="../nido-dot.ico"><link rel="shortcut icon" href="../nido-dot.ico"><link rel="icon" type="image/png" sizes="32x32" href="../nido-dot-32.png"><link rel="icon" type="image/png" sizes="192x192" href="../nido-dot-192.png"><link rel="apple-touch-icon" href="../nido-dot-touch.png">
 <link rel="stylesheet" href="../door.css?v=74">
@@ -15,6 +15,7 @@
 /* the vertical deck: all six pages in one column, moved as one plane */
 html{overflow:hidden;height:100%}
 body{padding:0;overflow:hidden;height:100%}
+@supports (overflow: clip){ html,body{overflow:clip} }
 :root{--vh-page:100vh}
 @supports (height: 100svh){:root{--vh-page:100svh}}
 #deck{width:100%;display:flex;flex-direction:column;will-change:transform;transition:transform .62s cubic-bezier(.22,.61,.36,1)}
@@ -893,6 +894,76 @@ if (!(window.CSS && CSS.supports && CSS.supports("height", "100svh"))) {
 beat(1);
 addEventListener("resize", () => placeDeck(true));
 addEventListener("orientationchange", () => setTimeout(() => placeDeck(true), 120));
+
+/* keep the focused field 15px above the keyboard: shift only its page wrap up
+   by the needed pixels, and put it back when the keyboard closes */
+(function () {
+  let field = null, wrap = null, shift = 0, raf = 0;
+  const setShift = (v) => {
+    shift = Math.max(0, v);
+    if (!wrap) return;
+    if (shift > 0.5) {
+      wrap.style.transition = "transform .12s ease-out";
+      wrap.style.transform = "translate3d(0,-" + shift.toFixed(1) + "px,0)";
+    } else {
+      wrap.style.transition = "transform .16s ease-out";
+      wrap.style.transform = "";
+    }
+  };
+  const measure = () => {
+    raf = 0;
+    if (!field || !wrap || !field.isConnected) return;
+    const vv = window.visualViewport;
+    const kbTop = (vv ? vv.offsetTop + vv.height : innerHeight);
+    const r = field.getBoundingClientRect();
+    let next = 0;
+    const delta = r.bottom - (kbTop - 15);
+    if (delta > 0) next = shift + delta;
+    /* never push the field above the top of the visible screen */
+    if (next > 0) {
+      const maxShift = Math.max(0, r.top - 12 + shift);
+      if (next > maxShift) next = maxShift;
+    }
+    if (Math.abs(next - shift) > 0.4 || (next === 0 && shift !== 0)) setShift(next);
+  };
+  const schedule = () => {
+    if (!field) return;
+    if (document.body.scrollTop) document.body.scrollTop = 0;
+    if (document.documentElement.scrollTop) document.documentElement.scrollTop = 0;
+    if (raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(measure);
+  };
+  document.addEventListener("focusin", (e) => {
+    const t = e.target;
+    if (!t || !t.matches || !t.matches("input,textarea") || !t.closest("#deck")) return;
+    field = t;
+    const pg = t.closest(".page");
+    wrap = pg ? pg.querySelector(":scope > .wrap") : null;
+    shift = 0;
+    if (wrap) { wrap.style.transition = ""; wrap.style.transform = ""; }
+    schedule();
+    setTimeout(schedule, 250);
+  });
+  document.addEventListener("focusout", (e) => {
+    if (e.target !== field) return;
+    field = null;
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (wrap) { wrap.style.transition = "transform .16s ease-out"; wrap.style.transform = ""; }
+    wrap = null; shift = 0;
+  });
+  window.addEventListener("resize", schedule);
+  if (window.visualViewport) {
+    visualViewport.addEventListener("resize", schedule);
+    visualViewport.addEventListener("scroll", schedule);
+  }
+  if (window.ResizeObserver) {
+    let lastH = pages[0].getBoundingClientRect().height;
+    new ResizeObserver(() => {
+      const h = pages[0].getBoundingClientRect().height;
+      if (Math.abs(h - lastH) > 0.5) { lastH = h; placeDeck(true); schedule(); }
+    }).observe(pages[0]);
+  }
+})();
 
 /* ---- pages 2-6 are connected again on this branch ---- */
 const WALK_ON = true;
