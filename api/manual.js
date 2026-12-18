@@ -107,10 +107,18 @@ module.exports = async function handler(req, res) {
     }
     const slug = "/" + t.rec.slug.replace(/^\/+/, "");
     res.setHeader("Set-Cookie", `${COOKIE}=${sessionToken(slug)}; Path=${slug}; HttpOnly; Secure; SameSite=Lax`);
-    const loc = slug + (t.page ? "#page=" + t.page : "");
-    res.statusCode = 302;
-    res.setHeader("Location", loc);
-    return res.end();
+    const loc = slug + (t.page ? "?p=" + t.page + "#page=" + t.page : "");
+    // Hand off from HTML rather than a 302 so the #page fragment survives on
+    // every browser (Safari/iOS and tablet PDF viewers included).
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    return res.status(200).send(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="refresh" content="0;url=${esc(loc)}">
+<title>Opening manual…</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0c131b;color:#e7ecf2;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}a{color:#e7c86a}</style>
+</head><body><p>Opening <a id="go" href="${esc(loc)}">${esc(t.rec.name || "the manual")}${t.page ? " · p." + esc(t.page) : ""}</a>…</p>
+<script>location.replace(${JSON.stringify(loc)});</script></body></html>`);
   }
 
   if (req.method !== "GET" && req.method !== "HEAD") return res.status(405).send("Not found");

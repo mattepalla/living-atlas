@@ -31,6 +31,8 @@ export default async function middleware(request) {
   if (hasUnlockCookie(request.headers.get('cookie'), want)) return next();
   const gate = new URL('/api/manual', url.origin);
   gate.searchParams.set('next', url.pathname);
+  const page = url.searchParams.get('p') || '';
+  if (/^\d{1,5}$/.test(page)) gate.searchParams.set('p', page);
   return Response.redirect(gate.toString(), 302);
 }
 

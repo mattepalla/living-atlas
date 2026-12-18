@@ -193,7 +193,7 @@ html.short-page .gate .mark svg{width:78px;height:78px}
 @media (max-width:719px){.cards .card{padding:6px 2px;gap:2px}.cards b{font-size:16px}.cards p{font-size:12.5px;line-height:1.35}.cards i{font-size:10.5px}}
 @media (max-width:719px) and (max-height:760px){.gate{gap:8px !important}.gate > .sub:last-child,.echo{display:none}#give{gap:6px}#give .do{font-size:12px;line-height:1.35}.cards .card{padding:4px 2px}.cards p{font-size:11.5px;line-height:1.3}}
 </style>
-<link rel="stylesheet" href="../mobile.css?v=6"><script src="../scripts/device-setup.js?v=6"></script></head>
+<link rel="stylesheet" href="../mobile.css?v=15"><script src="../scripts/device-setup.js?v=15"></script></head>
 <body>
 <div class="top" style="opacity:0;transition:opacity .9s ease;position:fixed;top:0;left:0;right:0;z-index:6;padding:clamp(20px,5vw,64px) clamp(20px,5vw,64px) 0">
   <span id="stepNo" style="position:absolute;left:50%;transform:translateX(-50%)">01 / 07</span>
@@ -202,7 +202,7 @@ html.short-page .gate .mark svg{width:78px;height:78px}
 <div id="bg" aria-hidden="true"><div class="sky"></div><div class="atlas"><div class="lp-g"><div class="lp-w w1"></div><div class="lp-w w2"></div><div class="lp-w w3"></div><div class="lp-w w4"></div><div class="lp-w w5"></div></div></div></div>
 <div id="panama" class="peek" aria-hidden="true"><img src="panama.png?v=5" alt=""></div>
 <div id="panamaRim" class="peek-rim" aria-hidden="true"></div>
-<div id="atlasPeek" class="peek" aria-hidden="true"><img src="atlas-nodes.png?v=1" alt=""></div>
+<div id="atlasPeek" class="peek" aria-hidden="true"><img src="atlas-nodes.png?v=2" alt=""></div>
 <div id="atlasRim" class="peek-rim" aria-hidden="true"></div>
 <div id="deck">
   <section class="page" data-n="1"><div class="wrap"><div class="root"></div></div></section>
@@ -332,6 +332,7 @@ function beat(n) {
   const topbar = document.querySelector(".top");
   if (topbar && n !== 1) topbar.style.opacity = ".55";
   try { history.replaceState(null, "", "?p=" + n + (window.__moveMode ? "&move=1" : "")); } catch (e) {}
+  if (was === 2 && n !== 2 && window.__closeShowPeeks) window.__closeShowPeeks();
   if (was === 1 && n !== 1) { p1run++; leftFirst = true; }    // page 1 stops where it is; its timers die
   if (was === 3 && n !== 3) p3run++;                            // page 3's breath stops too
   if (n === 3 && startP3) startP3();                            // and starts when the page is on screen
@@ -539,15 +540,10 @@ function render(n) {
         const naturalBottom = row.bottom + peekShift;
         const vh = innerHeight;
         const desired = Math.max(170, Math.min(innerWidth * 0.62, vh * 0.30, 260));
-        const room0 = vh - naturalBottom - 14 - 16;
-        const firstEl = wrap2 ? wrap2.querySelector("h1") : null;
-        const firstTop = firstEl ? firstEl.getBoundingClientRect().top + peekShift : naturalBottom - 400;
-        const maxShift = Math.max(0, firstTop - 54);
-        let shift = Math.max(0, Math.min(desired - room0, maxShift));
-        if (desired - room0 < 0) shift = 0;
-        const room = room0 + shift;
-        size = Math.max(130, Math.min(desired, room));
+        const room0 = vh - naturalBottom - 28;
+        const shift = Math.max(0, desired - room0);
         setWrapShift(Math.ceil(shift));
+        size = desired;
         topY = naturalBottom - peekShift + 14;
       } else {
         const b = pairRow.getBoundingClientRect();
@@ -603,6 +599,7 @@ function render(n) {
         if (isTouch()) openPeek(key, { tap: true });
       });
     });
+    window.__closeShowPeeks = () => ["nido", "atlas"].forEach(closePeek);
     document.addEventListener("click", (ev) => {
       if (!isTouch()) return;
       if (ev.target && ev.target.closest && ev.target.closest("#next,#toMap")) return;
@@ -628,6 +625,17 @@ function render(n) {
     const carryBox = root.querySelector("#carryBox");
     const carryForm = root.querySelector("#carryForm");
     const askEl = root.querySelector("#ask");
+    const askForm = root.querySelector("#carryForm");
+    const askBox = root.querySelector("#carryBox");
+    const alignAsk = () => {
+      if (!askEl || !askForm || !askBox) return;
+      const spare = askForm.getBoundingClientRect().width - askBox.getBoundingClientRect().width;
+      askEl.style.marginRight = Math.max(0, spare).toFixed(2) + "px";
+    };
+    alignAsk();
+    requestAnimationFrame(alignAsk);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(alignAsk);
+    addEventListener("resize", alignAsk);
     const ring = root.querySelector("#ring");
     let t3 = 0, liveWords = [], p3idle = true, miracleBusy = false;
     const hush = () => {

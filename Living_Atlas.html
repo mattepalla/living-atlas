@@ -761,7 +761,7 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 .contact-wrap{position:relative;display:inline-block}
 .contact-toggle{
   font-family:var(--sans);font-size:12.4px;font-weight:600;line-height:normal;
-  padding:4px 10px;border:1px solid transparent;border-radius:99px;
+  padding:4px 10px 4px 0;margin-left:-1px;border:1px solid transparent;border-radius:99px;
   background:transparent;color:var(--mut);cursor:pointer;-webkit-tap-highlight-color:transparent
 }
 .contact-toggle:hover{color:#f7e9bd !important;background:rgba(231,200,106,.10) !important;border-color:rgba(240,216,144,.34) !important}
@@ -851,8 +851,8 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 </style>
 <script>try{if(sessionStorage.getItem("atlasDir")==="back")document.documentElement.className+=" back"}catch(e){}</script>
 <script>try{if(/[?&]deck=1/.test(location.search))document.documentElement.className+=" deck"}catch(e){}</script>
-<link rel="stylesheet" href="./mobile.css?v=6">
-<script src="./scripts/device-setup.js?v=6"></script>
+<link rel="stylesheet" href="./mobile.css?v=15">
+<script src="./scripts/device-setup.js?v=15"></script>
 <style>
 /* ── the deck ────────────────────────────────────────────────────────────
    all the pages are bound into one surface: a track of full-width slides.
@@ -1075,7 +1075,7 @@ var ORDER_LEN = 10;
 
   function swipeIgnored(el, w, d) {
     if (!el || !el.closest) return false;
-    if (el.closest('input,textarea,select,button,a[href],label,[data-no-deck-swipe],.skyframe,#skySvg')) return true;
+    if (el.closest('input,textarea,select,[data-no-deck-swipe],.skyframe,#skySvg')) return true;
     var p = el;
     while (p && p !== d.body && p !== d.documentElement) {
       if (p.scrollWidth > p.clientWidth + 4) {
@@ -1101,9 +1101,11 @@ var ORDER_LEN = 10;
       if (!tracking) return;
       var t = ev.touches[0]; if (!t) return;
       var dx = t.clientX - sx, dy = t.clientY - sy;
-      if (!horiz && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.25) horiz = true;
-      if (horiz && ev.cancelable) ev.preventDefault();
-    }, { passive: false });
+      if (!horiz) {
+        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.25) horiz = true;
+        else if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) tracking = false;   // vertical scroll: hands off
+      }
+    }, { passive: true });
     d.addEventListener('touchend', function (ev) {
       if (!tracking) return;
       tracking = false;
@@ -1117,6 +1119,49 @@ var ORDER_LEN = 10;
     d.addEventListener('touchcancel', function () { tracking = false; }, { passive: true });
   }
 
+  /* desktop trackpad / horizontal wheel: one page per gesture, both ways,
+     sliding on the same track as a click; never lets the browser's own
+     horizontal swipe leave the deck or skip several pages at once. */
+  var wAcc = 0, wDir = 0, wLast = 0, wLock = 0;
+  function wheelIgnored(el, w, d) {
+    if (!el || !el.closest) return false;
+    if (el.closest('input,textarea,select,[data-no-deck-swipe],.skyframe,#skySvg')) return true;
+    var p = el;
+    while (p && p !== d.body && p !== d.documentElement) {
+      if (p.scrollWidth > p.clientWidth + 4) {
+        var st = w.getComputedStyle(p);
+        if (/(auto|scroll)/.test(st.overflowX)) return true;
+      }
+      p = p.parentElement;
+    }
+    return false;
+  }
+  function wireWheel(d, w) {
+    if (!d || d.__deckWheel) return;
+    d.__deckWheel = 1;
+    d.addEventListener('wheel', function (ev) {
+      if (ev.ctrlKey) return;
+      var dx = ev.deltaX, dy = ev.deltaY;
+      if (ev.deltaMode === 1) { dx *= 16; dy *= 16; }
+      else if (ev.deltaMode === 2) { dx *= Math.max(1, w.innerWidth); dy *= Math.max(1, w.innerHeight); }
+      if (Math.abs(dx) < 2 || Math.abs(dx) <= Math.abs(dy) * 1.2) return;
+      if (wheelIgnored(ev.target, w, d)) return;
+      if (ev.cancelable) ev.preventDefault();
+      var now = Date.now();
+      if (now < wLock) return;
+      if (now - wLast > 220) { wAcc = 0; wDir = 0; }
+      var dir = dx > 0 ? 1 : -1;
+      if (dir !== wDir) { wAcc = 0; wDir = dir; }
+      wLast = now;
+      wAcc += dx;
+      if (Math.abs(wAcc) < 44) return;
+      wAcc = 0; wDir = 0;
+      wLock = now + 900;
+      if (dir > 0) { if (at < slides.length - 1) go(at + 1); }
+      else { if (at > 0) go(at - 1); }
+    }, { passive: false });
+  }
+
   function onframe(f) {
     try {
       var w = f.contentWindow, d = w.document;
@@ -1124,6 +1169,7 @@ var ORDER_LEN = 10;
       f.setAttribute('data-wired', '1');
       d.addEventListener('click', clickIn, true);
       wireSwipe(d, w);
+      wireWheel(d, w);
       w.addEventListener('scroll', function () {
         if (frame(at) === f) { readScroll(); paint(); }
       }, { passive: true });
@@ -1137,6 +1183,7 @@ var ORDER_LEN = 10;
   });
 
   wireSwipe(document, window);
+  wireWheel(document, window);
   lift();
   go(fromURL(), true);
 })();

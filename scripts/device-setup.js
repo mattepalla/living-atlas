@@ -394,6 +394,9 @@
     var warmed = false;
     function warm() {
       if (warmed) return;
+      // never pull the 6 MB map down in the background while an instrument
+      // page is still loading its frames
+      if (/Atlas_Map\.html(?:[?#]|$)/.test(href)) return;
       warmed = true;
       try {
         if (!document.querySelector('link[rel="prefetch"][data-viewwarm]')) {
@@ -401,18 +404,6 @@
           l.rel = 'prefetch'; l.href = href; l.as = 'document';
           l.setAttribute('data-viewwarm', '1');
           document.head.appendChild(l);
-        }
-      } catch (e) {}
-      try {
-        var conn = navigator.connection;
-        if (!(conn && conn.saveData)) fetch(href, { cache: 'force-cache' }).catch(function () {});
-      } catch (e) {}
-      try {
-        if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
-          var sc = document.createElement('script');
-          sc.type = 'speculationrules';
-          sc.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [href], eagerness: 'moderate' }] });
-          document.head.appendChild(sc);
         }
       } catch (e) {}
     }
@@ -452,9 +443,6 @@
       });
       a.addEventListener('click', arm(a));
     });
-    var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (fine) warm(); else setTimeout(warm, 900);
-    if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 2500 });
     window.addEventListener('pageshow', function () {
       var bar = document.getElementById('viewProgress');
       if (bar) bar.remove();

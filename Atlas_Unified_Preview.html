@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living Atlas — unified overview</title>
+<style>
+  :root {
+    --bar-h: 50px;
+    --page-bg: #080c11;
+    --cream: #f2ede2;
+    --gold: #e7c86a;
+    --mut: #8b8677;
+    --line: rgba(240,216,144,.16);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--page-bg); overflow: hidden; }
+  body { font-family: var(--sans); }
+
+  .ubar {
+    position: fixed; inset: 0 0 auto 0; z-index: 100;
+    height: var(--bar-h);
+    background-color: var(--page-bg);
+    background-image: radial-gradient(900px 360px at 96% 0%, rgba(240,200,120,.06), transparent 58%);
+  }
+  .ubar-inner {
+    height: 100%; max-width: 1120px; margin: 0 auto;
+    padding: 0 28px;
+    display: flex; align-items: center; gap: 18px;
+  }
+  .ubrand {
+    display: block;
+    color: var(--cream); text-decoration: none;
+    font-family: var(--serif); font-size: 18px; line-height: 1.2;
+    letter-spacing: .01em; white-space: nowrap;
+    border-bottom: 0;
+  }
+  .ubrand .atlas { color: var(--gold); }
+  .ubrand .beta {
+    color: #86d3c6; font-family: var(--serif); font-size: 10.5px;
+    margin-left: 5px; vertical-align: 2px; line-height: 1; font-weight: 400;
+  }
+  .utoggle {
+    display: flex; align-items: center; gap: 2px;
+    padding: 3px;
+    background: rgba(255,255,255,.035);
+    border: 1px solid var(--line);
+    border-radius: 99px;
+  }
+  .utoggle button {
+    appearance: none; border: 1px solid transparent; background: transparent;
+    color: var(--mut); cursor: pointer;
+    font: 600 12.4px/1.2 var(--sans);
+    letter-spacing: 0;
+    padding: 6px 11px; border-radius: 99px;
+    white-space: nowrap;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .utoggle button:hover { color: var(--cream); background: rgba(231,200,106,.08); }
+  .utoggle button[aria-pressed="true"] {
+    background: var(--gold); color: #08110f; border-color: var(--gold);
+  }
+  .utoggle button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  .upanes { position: fixed; inset: var(--bar-h) 0 0 0; background: var(--page-bg); }
+  .upane {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    border: 0;
+    visibility: hidden; pointer-events: none; opacity: 0;
+    background: var(--page-bg);
+  }
+  .upane.active { visibility: visible; pointer-events: auto; opacity: 1; }
+
+  @media (max-width: 620px) {
+    :root { --bar-h: 46px; }
+    .ubar-inner { padding: 0 12px; gap: 8px; }
+    .ubrand { font-size: 16px; }
+    .utoggle button { padding: 6px 8px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+  <header class="ubar">
+    <div class="ubar-inner">
+      <div class="ubrand" aria-label="Living Atlas">Living <span class="atlas">Atlas</span><span class="beta">β</span></div>
+      <div class="utoggle" role="group" aria-label="View mode">
+        <button type="button" id="btnTools" data-mode="tools" aria-pressed="true">Interactive tools</button>
+        <button type="button" id="btnAtlas" data-mode="atlas" aria-pressed="false">Atlas graphic</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="upanes">
+    <iframe id="frameTools" class="upane active" src="Living_Atlas_Home.html" title="Interactive tools — Living Atlas pages"></iframe>
+    <iframe id="frameAtlas" class="upane" src="Atlas_Map.html" title="Atlas graphic"></iframe>
+  </main>
+
+<script>
+(function(){
+  var frameTools = document.getElementById('frameTools');
+  var frameAtlas = document.getElementById('frameAtlas');
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.utoggle button'));
+  var lastToolsUrl = 'Living_Atlas_Home.html';
+  var mode = 'tools';
+
+  function isAtlasPath(href) {
+    try {
+      var u = new URL(href, window.location.href);
+      return /\/Atlas_Map\.html$/i.test(u.pathname);
+    } catch (e) { return /Atlas_Map\.html/i.test(String(href)); }
+  }
+  function isToolPage(href) {
+    try {
+      var u = new URL(href, window.location.href);
+      return u.origin === window.location.origin && /\.html$/i.test(u.pathname) && !/\/Atlas_Map\.html$/i.test(u.pathname);
+    } catch (e) { return false; }
+  }
+
+  function setMode(next, opts) {
+    opts = opts || {};
+    mode = next === 'atlas' ? 'atlas' : 'tools';
+    document.getElementById('btnTools').setAttribute('aria-pressed', mode === 'tools' ? 'true' : 'false');
+    document.getElementById('btnAtlas').setAttribute('aria-pressed', mode === 'atlas' ? 'true' : 'false');
+    frameTools.classList.toggle('active', mode === 'tools');
+    frameAtlas.classList.toggle('active', mode === 'atlas');
+    if (!opts.fromHash) {
+      try { history.replaceState(null, '', '#' + mode); } catch (e) { location.hash = mode; }
+    }
+    try { localStorage.setItem('living-atlas-view', mode); } catch (e) {}
+  }
+
+  function bindFrame(frame, which) {
+    try {
+      var doc = frame.contentDocument;
+      if (!doc) return;
+      if (!doc.getElementById('unified-hide-brand')) {
+        var st = doc.createElement('style');
+        st.id = 'unified-hide-brand';
+        st.textContent = which === 'tools'
+          ? '.topnav .brand{display:none!important} .topnav .row{flex-wrap:wrap!important} .unified-contact-comments{display:flex;align-items:center;gap:4px;flex-basis:100%;}' +
+            '.about-wrap{position:relative;display:inline-block}' +
+            '.about-toggle{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-size:12.4px;font-weight:600;line-height:normal;padding:4px 10px;border:1px solid transparent;border-radius:99px;background:transparent;color:var(--mut);cursor:pointer}' +
+            '.about-toggle:hover{color:#f7e9bd!important;background:rgba(231,200,106,.10)!important;border-color:rgba(240,216,144,.34)!important}' +
+            '.about-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}' +
+            '.about-caret{font-size:9px;opacity:.75;margin-left:2px;display:inline-block;transition:transform .18s}' +
+            '.about-toggle[aria-expanded="true"] .about-caret{transform:rotate(180deg)}' +
+            '.about-drop{position:absolute;left:0;top:calc(100% + 8px);z-index:30;width:330px;max-width:calc(100vw - 24px);padding:12px 13px;display:flex;flex-direction:column;gap:5px;border-radius:14px;border:1px solid rgba(240,216,144,.26);background:rgba(10,16,23,.97);box-shadow:0 22px 48px -20px rgba(0,0,0,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}' +
+            '.about-drop[hidden]{display:none}' +
+            '.about-kicker{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}' +
+            '.about-name{font-family:var(--serif,Georgia,serif);font-size:19px;color:var(--ink);margin:0}' +
+            '.about-body{font-size:12.5px;line-height:1.5;color:var(--mut);margin:0}' +
+            '.about-note{font-size:11px;line-height:1.4;color:var(--mut);opacity:.8;margin:0}'
+          : '#sitebrand a{display:none!important} #sitebrand .binfo{margin-left:0!important}';
+        (doc.head || doc.documentElement).appendChild(st);
+      }
+      if (which === 'tools') {
+        var contactWrap = doc.querySelector('.topnav .contact-wrap');
+        var commentsWrap = doc.querySelector('.topnav .comments-wrap');
+        if (contactWrap && commentsWrap && !doc.querySelector('.unified-contact-comments') && contactWrap.parentNode === commentsWrap.parentNode) {
+          var group = doc.createElement('div');
+          group.className = 'unified-contact-comments';
+          contactWrap.parentNode.insertBefore(group, contactWrap);
+          group.appendChild(contactWrap);
+          group.appendChild(commentsWrap);
+          if (!group.querySelector('.about-wrap')) {
+            var aw = doc.createElement('div'); aw.className = 'about-wrap';
+            var ab = doc.createElement('button'); ab.type = 'button'; ab.className = 'about-toggle';
+            ab.setAttribute('aria-haspopup', 'true'); ab.setAttribute('aria-expanded', 'false'); ab.setAttribute('aria-controls', 'aboutDrop');
+            ab.innerHTML = 'About me <span class="about-caret" aria-hidden="true">▾</span>';
+            var ad = doc.createElement('div'); ad.className = 'about-drop'; ad.id = 'aboutDrop'; ad.hidden = true;
+            ad.setAttribute('role', 'dialog'); ad.setAttribute('aria-label', 'About me');
+            ad.innerHTML = '<span class="about-kicker">About me</span><p class="about-name">Máté Pálla</p><p class="about-body">Creator of the Living Atlas and Nido. This panel is ready for your bio, photo and links.</p><p class="about-note">Draft placeholder for the overview.</p>';
+            aw.appendChild(ab); aw.appendChild(ad); group.appendChild(aw);
+            ab.addEventListener('click', function(ev) {
+              ev.stopPropagation();
+              var open = ad.hidden;
+              ad.hidden = !open;
+              ab.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+            ad.addEventListener('click', function(ev) { ev.stopPropagation(); });
+            doc.addEventListener('click', function() {
+              if (!ad.hidden) { ad.hidden = true; ab.setAttribute('aria-expanded', 'false'); }
+            });
+          }
+        }
+      }
+      if (which === 'tools') {
+        try { lastToolsUrl = frame.contentWindow.location.pathname.split('/').pop() + frame.contentWindow.location.search + frame.contentWindow.location.hash; } catch (e) {}
+      }
+      doc.addEventListener('click', function(ev) {
+        var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+        if (!a) return;
+        var href = a.getAttribute('href');
+        if (!href || /^(#|javascript:|mailto:|tel:)/i.test(href)) return;
+        if (which === 'tools' && isAtlasPath(a.href)) {
+          ev.preventDefault();
+          setMode('atlas');
+        } else if (which === 'atlas' && isToolPage(a.href)) {
+          ev.preventDefault();
+          var dest = a.href;
+          if (/\/Living_Atlas\.html$/i.test(dest)) dest = new URL('Living_Atlas_Home.html', location.href).href;
+          lastToolsUrl = dest;
+          frameTools.src = dest;
+          setMode('tools');
+        }
+      }, true);
+    } catch (e) {}
+  }
+
+  // If the atlas iframe itself navigates to a tool page (canvas node click), pull it into the tools pane and restore atlas.
+  var restoringAtlas = false;
+  function handleAtlasLoad() {
+    try {
+      var path = frameAtlas.contentWindow.location.pathname;
+      if (!/\/Atlas_Map\.html$/i.test(path) && !restoringAtlas) {
+        var target = frameAtlas.contentWindow.location.href;
+        if (isToolPage(target)) {
+          if (/\/Living_Atlas\.html$/i.test(target)) target = new URL('Living_Atlas_Home.html', location.href).href;
+          lastToolsUrl = target;
+          frameTools.src = target;
+          restoringAtlas = true;
+          frameAtlas.src = 'Atlas_Map.html';
+          setMode('tools');
+          return;
+        }
+      }
+    } catch (e) {}
+    restoringAtlas = false;
+    bindFrame(frameAtlas, 'atlas');
+  }
+
+  frameTools.addEventListener('load', function() {
+    try {
+      var p = frameTools.contentWindow.location.pathname;
+      if (isAtlasPath(p)) {
+        setMode('atlas');
+        frameTools.src = lastToolsUrl || 'Living_Atlas_Home.html';
+        return;
+      }
+    } catch (e) {}
+    bindFrame(frameTools, 'tools');
+  });
+  frameAtlas.addEventListener('load', handleAtlasLoad);
+
+  buttons.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      setMode(btn.getAttribute('data-mode'));
+      if (btn.getAttribute('data-mode') === 'tools') {
+        try { frameTools.contentWindow.focus(); } catch (e) {}
+      } else {
+        try { frameAtlas.contentWindow.focus(); } catch (e) {}
+      }
+    });
+  });
+
+  window.addEventListener('hashchange', function() {
+    var h = location.hash.replace('#', '').toLowerCase();
+    if (h === 'atlas' || h === 'tools') setMode(h, {fromHash: true});
+  });
+
+  var initial = location.hash.replace('#', '').toLowerCase();
+  if (initial !== 'atlas' && initial !== 'tools') {
+    try { initial = localStorage.getItem('living-atlas-view') || 'tools'; } catch (e) { initial = 'tools'; }
+  }
+  setMode(initial === 'atlas' ? 'atlas' : 'tools', {fromHash: true});
+
+})();
+</script>
+</body>
+</html>

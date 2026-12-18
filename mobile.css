@@ -47,8 +47,8 @@
     grid-template-columns: max-content 1fr;
     grid-template-rows: 26px 30px;
     align-items: center;
-    gap: 0 6px;
-    height: 56px;
+    gap: 5px 6px;
+    height: auto;
     padding: 0;
     overflow: visible;
   }
@@ -102,6 +102,11 @@
     font-size: 12.5px;
   }
   .topnav .navtail { display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto; }
+
+  /* content heading sits halfway up toward the fixed menu bar */
+  .masthead { padding-top: 64px; }
+  body .hero { padding-top: 0; }
+  body .hero .masthead { padding-top: 34px; }
 
   /* tap targets */
   .btn, .tab, .chip, .contact-row {
@@ -203,7 +208,6 @@
   #search { top: 58px !important; }
   #results { top: 110px !important; max-height: 44vh; }
   #motionPill { top: 112px !important; left: 16px !important; min-height: 32px !important; padding: 7px 11px !important; display: inline-flex; align-items: center; }
-  #zoomPill { top: 112px !important; left: auto !important; right: 16px !important; padding: 7px 11px !important; display: inline-flex; align-items: center; }
   #crumb { top: 154px !important; line-height: 1.45; }
   #questions .chip { min-width: 44px; min-height: 44px; }
   .wl-dot { width: 36px; height: 36px; min-width: 36px; min-height: 36px; }
@@ -269,4 +273,18 @@
     border-radius: 2px;
     background: #314555;
   }
+}
+
+/* Instrument deck frames: vertical scroll stays on the compositor; a horizontal
+   drag is reserved for the deck's own page swipe, except inside real horizontal scrollers. */
+@media (max-width: 767.98px), (max-width: 1024px) and (pointer: coarse) {
+  html.deck, html.deck body { touch-action: pan-y; }
+  html.deck .tablewrap,
+  html.deck .mtxwrap,
+  html.deck .table-scroll,
+  html.deck .placelist,
+  html.deck .pcgrid,
+  html.deck .skyframe,
+  html.deck [data-no-deck-swipe],
+  html.deck [style*="overflow-x"] { touch-action: pan-x pan-y; }
 }
