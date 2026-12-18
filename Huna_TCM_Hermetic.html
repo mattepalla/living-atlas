@@ -253,20 +253,12 @@ label.fl{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-t
 
 /* nav */
 .topnav{position:relative;z-index:2;padding:14px 0 0}
-.topnav .row{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
-.topnav .brand{font-family:var(--serif);font-size:18px;margin-right:10px;color:var(--ink);white-space:nowrap;border-bottom:0;text-decoration:none}
+.topnav .row{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.topnav .brand{font-family:var(--serif);font-size:18px;margin-right:12px;color:var(--ink);white-space:nowrap;border-bottom:0;text-decoration:none}
 .topnav .brand:hover{border-bottom:0;color:var(--accent)}
+@media (min-width:1240px){.topnav .row{flex-wrap:nowrap}}
 .topnav .brand span{color:var(--accent)}
 .topnav .brand span.beta{color:#86d3c6;font-family:var(--serif,Georgia,serif);font-size:10.5px;margin-left:5px;vertical-align:2px;line-height:1;font-weight:400}
-.navtail{display:flex;align-items:center;gap:3px;flex-basis:100%;min-width:0}
-/* the two-view switch sitting to the right of the brand: whole pill switches view */
-.viewswitch{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;padding:2px;margin-right:2px;border:1px solid var(--line);border-radius:999px;
-  background:rgba(255,255,255,.035);text-decoration:none;white-space:nowrap;line-height:1;vertical-align:middle;transition:border-color .15s ease,background .15s ease}
-.viewswitch:hover{border-color:rgba(240,216,144,.5);background:rgba(231,200,106,.07)}
-.viewswitch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.viewswitch .vs-opt{font:600 9px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase;
-  padding:4px 6px;border-radius:999px;color:var(--mut);border:1px solid transparent}
-.viewswitch .vs-opt.on{background:var(--accent);color:#08110f;border-color:var(--accent)}
 .navlink{
   font-size:12.4px;padding:7px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap;
   color:var(--ink-soft);border-bottom:1px solid transparent
@@ -504,7 +496,7 @@ a:hover{color:#f3dc9a}
 /* nav */
 .topnav .brand{color:var(--ink)}
 .topnav .brand span{color:var(--accent)}
-.navlink{color:var(--mut);border:1px solid transparent;border-radius:99px;padding:4px 5px}
+.navlink{color:var(--mut);border:1px solid transparent;border-radius:99px;padding:4px 10px}
 .navlink:hover{color:var(--ink);border-color:var(--line)}
 .navlink.here{color:#08110f;background:var(--accent);border-color:var(--accent)}
 
@@ -852,8 +844,8 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 .contact-drop.closing{animation:contactPullUp .22s ease-in forwards;pointer-events:none}
 </style>
 <script>try{if(sessionStorage.getItem("atlasDir")==="back")document.documentElement.className+=" back"}catch(e){}</script>
-<link rel="stylesheet" href="./mobile.css?v=4">
-<script src="./scripts/device-setup.js?v=4"></script>
+<link rel="stylesheet" href="./mobile.css?v=1">
+<script src="./scripts/device-setup.js"></script>
 <script>try{if(/[?&]deck=1/.test(location.search))document.documentElement.className+=" deck"}catch(e){}</script>
 </head>
 <body>
@@ -862,7 +854,6 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 <div id="page">
 <header class="topnav"><div class="wrap"><div class="row">
   <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
-  <a class="viewswitch is-tools" data-view-switch href="Atlas_Map.html" title="Switch to Atlas graphic" aria-label="Switch to Atlas graphic"><span class="vs-opt on">Tools</span><span class="vs-opt">Atlas</span></a>
   <a class="navlink" href="Living_Atlas.html">Home</a>
   <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
   <a class="navlink" href="VAKAd_Representational_Test.html">Rep. System Test</a>
@@ -873,7 +864,6 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
   <a class="navlink" href="NSD_Tool_Flows.html">Tool flows</a>
   <a class="navlink" href="Living_Atlas_Workbench.html">Workbench</a>
   <a class="navlink here" href="Huna_TCM_Hermetic.html">Models</a>
-  <div class="navtail">
   <div class="contact-wrap">
     <button class="navlink contact-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="contactDrop">Contact <span class="contact-caret" aria-hidden="true">▾</span></button>
     <div class="contact-drop" id="contactDrop" hidden role="dialog" aria-label="Contact">
@@ -893,7 +883,6 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
       <textarea id="commentsText" placeholder="Ideas, improvements, fixes, or any other…" aria-label="Ideas, improvements, fixes, or any other"></textarea>
       <div class="comments-foot"><span class="comments-note" aria-live="polite"></span><button class="comments-send" type="button">Send</button></div>
     </div>
-  </div>
   </div>
 </div></div></header>
 
@@ -1369,27 +1358,7 @@ window.LA_TRADITIONS = (function () {
     creator: 'Hermetic tradition — attributed to Hermes Trismegistus; modern presentation The Kybalion by the Three Initiates.',
     links: [{kind:"site",label:"Workbench",href:"Living_Atlas_Workbench.html"},{kind:"site",label:"Models",href:"Huna_TCM_Hermetic.html#hermetic"},{kind:"atlas",label:"Hermetic Principles",href:"Atlas_Map.html?at=Hermetic%20Principles"}],
     intro: 'The seven principles, as the tradition presents them — each paired with its reading in quantum energetics and the practical instruction that follows.',
-    principles: null,
-    trivium: {
-      title: 'Trivium — the three arts of language',
-      intro: 'The first half of the classical seven liberal arts. The word means “three ways”: the arts that train the mind to read, test and speak before it turns to number.',
-      items: [
-        ['Grammar', 'The art of symbols: the structure of words, signs and forms — how something is built and how it is read.'],
-        ['Logic · Dialectic', 'The art of reasoning: definition, inference, contradiction and proof — how statements hold together or fall apart.'],
-        ['Rhetoric', 'The art of expression: fitting language to the listener so what is known can be said, understood and acted on.']
-      ]
-    },
-    quadrivium: {
-      title: 'Quadrivium — the four arts of number',
-      intro: 'The second half of the seven liberal arts, studied after the Trivium: number in itself, in space, in time and in motion.',
-      items: [
-        ['Arithmetic', 'Number in itself — quantity, ratio and proportion.'],
-        ['Geometry', 'Number in space — shape, measure and the order of the world.'],
-        ['Music · Harmonics', 'Number in time — interval, rhythm and the harmony of proportion.'],
-        ['Astronomy', 'Number in motion — the cycles of the heavens and the clock of the sky.']
-      ]
-    },
-    artsNote: 'The seven liberal arts are the classical curriculum, not Hermetic in origin — Renaissance Hermeticists adopted them as the groundwork for natural philosophy, astrology and alchemy. The Trivium trains the reader of signs and speech; the Quadrivium trains the reader of number, harmony and the heavens. Together they sit naturally beside the Hermetic principles: correspondence read as order, vibration read as harmony, rhythm read as cycle.'
+    principles: null
   };
 
   const NSD = {
@@ -1847,19 +1816,7 @@ window.LA_TRADITIONS = (function () {
       list.map(p => '<div class="tr-p"><h4>' + p.n + '. ' + esc(p.name) + '</h4>' +
         '<p><strong>The law:</strong> ' + esc(p.law) + '</p>' +
         '<p><strong>In quantum energetics:</strong> ' + esc(p.quantum) + '</p>' +
-        '<p><strong>In the room:</strong> ' + esc(p.use) + '</p></div>').join('') +
-      ((H.trivium || H.quadrivium) ?
-        '<div class="tr-sec" style="margin-top:30px;border-top:1px solid var(--line);padding-top:20px">' +
-          '<h3>The seven liberal arts</h3>' +
-          '<p class="small mut" style="margin:0 0 4px">' + esc(H.artsNote || '') + '</p>' +
-        '</div>' +
-        [H.trivium, H.quadrivium].filter(Boolean).map(a =>
-          '<div class="tr-sec"><h3>' + esc(a.title) + '</h3>' +
-            '<p class="small mut" style="margin:-4px 0 12px">' + esc(a.intro || '') + '</p>' +
-            '<dl class="tr-list">' + (a.items || []).map(([term, def]) =>
-              '<div class="tr-item"><dt>' + esc(term) + '</dt><dd>' + esc(def) + '</dd></div>').join('') +
-            '</dl></div>').join('')
-        : '');
+        '<p><strong>In the room:</strong> ' + esc(p.use) + '</p></div>').join('');
   }
 
   function nsd() {

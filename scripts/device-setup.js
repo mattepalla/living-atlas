@@ -221,27 +221,10 @@
       }).catch(function () {});
     } catch (e) {}
   }
-  function sendTest(o) {
-    if (!o) return;
-    try {
-      var body = {
-        uid: getUid(), kind: 'test',
-        test: String(o.test || '').slice(0, 40),
-        title: String(o.title || '').slice(0, 120),
-        summary: String(o.summary || '').slice(0, 1200),
-        data: typeof o.data === 'string' ? o.data.slice(0, 8000) : JSON.stringify(o.data || {}).slice(0, 8000)
-      };
-      fetch('/api/pool', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body), keepalive: true
-      }).catch(function () {});
-    } catch (e) {}
-  }
   window.NidoPool = {
     send: sendPool,
     contact: function (text, extra) { sendPool('contact', text, extra); },
-    search: function (text) { sendPool('search', text); },
-    test: sendTest
+    search: function (text) { sendPool('search', text); }
   };
 
   function wireSearchPool() {
@@ -272,87 +255,9 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wireSearchPool);
   else wireSearchPool();
 
-  function initViewSwitch() {
-    var sw = document.querySelector('[data-view-switch]');
-    if (!sw) return;
-    var href = sw.href;
-    if (!href) return;
-    if (window.top !== window.self) return;   // deck iframes leave warming to the deck itself
-    var warmed = false;
-    function warm() {
-      if (warmed) return;
-      warmed = true;
-      try {
-        if (!document.querySelector('link[rel="prefetch"][data-viewwarm]')) {
-          var l = document.createElement('link');
-          l.rel = 'prefetch'; l.href = href; l.as = 'document';
-          l.setAttribute('data-viewwarm', '1');
-          document.head.appendChild(l);
-        }
-      } catch (e) {}
-      try {
-        var conn = navigator.connection;
-        if (!(conn && conn.saveData)) fetch(href, { cache: 'force-cache' }).catch(function () {});
-      } catch (e) {}
-      try {
-        if (window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
-          var sc = document.createElement('script');
-          sc.type = 'speculationrules';
-          sc.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [href], eagerness: 'moderate' }] });
-          document.head.appendChild(sc);
-        }
-      } catch (e) {}
-    }
-    function links() {
-      var out = [sw];
-      var all = document.querySelectorAll('.topnav .brand, #sitebrand a');
-      for (var i = 0; i < all.length; i++) if (all[i].href === href) out.push(all[i]);
-      return out;
-    }
-    function progress() {
-      if (window.top !== window.self) return;
-      try {
-        if (!document.getElementById('viewProgressStyle')) {
-          var st = document.createElement('style');
-          st.id = 'viewProgressStyle';
-          st.textContent = '@keyframes viewProgress{0%{transform:scaleX(.05)}55%{transform:scaleX(.72)}100%{transform:scaleX(.92)}}';
-          document.head.appendChild(st);
-        }
-        if (!document.getElementById('viewProgress')) {
-          var bar = document.createElement('div');
-          bar.id = 'viewProgress';
-          bar.style.cssText = 'position:fixed;left:0;top:0;height:2px;width:100%;z-index:2147483647;pointer-events:none;transform-origin:0 50%;transform:scaleX(.04);background:linear-gradient(90deg,#e7c86a,#7fb3a3);animation:viewProgress .8s cubic-bezier(.2,.7,.2,1) forwards';
-          document.body.appendChild(bar);
-        }
-      } catch (e) {}
-    }
-    function arm(a) {
-      return function (ev) {
-        if (ev && (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button)) return;
-        progress();
-        warm();
-      };
-    }
-    links().forEach(function (a) {
-      ['pointerenter', 'focus', 'touchstart'].forEach(function (ev) {
-        a.addEventListener(ev, warm, { passive: true });
-      });
-      a.addEventListener('click', arm(a));
-    });
-    var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (fine) warm(); else setTimeout(warm, 900);
-    if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 2500 });
-    window.addEventListener('pageshow', function () {
-      var bar = document.getElementById('viewProgress');
-      if (bar) bar.remove();
-    });
-  }
-
   var d = parseDevice(navigator.userAgent || '');
   apply(d);
   window.NidoDeviceParsed = d;
   window.NidoDevice = d;
   sendDevice(d);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initViewSwitch);
-  else initViewSwitch();
 })();

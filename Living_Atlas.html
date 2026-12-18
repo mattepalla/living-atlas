@@ -4,8 +4,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="./mobile.css?v=4">
-<script src="./scripts/device-setup.js?v=4"></script>
+<link rel="stylesheet" href="./mobile.css?v=1">
+<script src="./scripts/device-setup.js"></script>
 <title>The Living Atlas</title>
 <style>
 /* ============================================================
@@ -254,20 +254,12 @@ label.fl{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-t
 
 /* nav */
 .topnav{position:relative;z-index:2;padding:14px 0 0}
-.topnav .row{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
-.topnav .brand{font-family:var(--serif);font-size:18px;margin-right:10px;color:var(--ink);white-space:nowrap;border-bottom:0;text-decoration:none}
+.topnav .row{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.topnav .brand{font-family:var(--serif);font-size:18px;margin-right:12px;color:var(--ink);white-space:nowrap;border-bottom:0;text-decoration:none}
 .topnav .brand:hover{border-bottom:0;color:var(--accent)}
+@media (min-width:1240px){.topnav .row{flex-wrap:nowrap}}
 .topnav .brand span{color:var(--accent)}
 .topnav .brand span.beta{color:#86d3c6;font-family:var(--serif,Georgia,serif);font-size:10.5px;margin-left:5px;vertical-align:2px;line-height:1;font-weight:400}
-.navtail{display:flex;align-items:center;gap:3px;flex-basis:100%;min-width:0}
-/* the two-view switch sitting to the right of the brand: whole pill switches view */
-.viewswitch{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;padding:2px;margin-right:2px;border:1px solid var(--line);border-radius:999px;
-  background:rgba(255,255,255,.035);text-decoration:none;white-space:nowrap;line-height:1;vertical-align:middle;transition:border-color .15s ease,background .15s ease}
-.viewswitch:hover{border-color:rgba(240,216,144,.5);background:rgba(231,200,106,.07)}
-.viewswitch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.viewswitch .vs-opt{font:600 9px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase;
-  padding:4px 6px;border-radius:999px;color:var(--mut);border:1px solid transparent}
-.viewswitch .vs-opt.on{background:var(--accent);color:#08110f;border-color:var(--accent)}
 .navlink{
   font-size:12.4px;padding:7px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap;
   color:var(--ink-soft);border-bottom:1px solid transparent
@@ -505,7 +497,7 @@ a:hover{color:#f3dc9a}
 /* nav */
 .topnav .brand{color:var(--ink)}
 .topnav .brand span{color:var(--accent)}
-.navlink{color:var(--mut);border:1px solid transparent;border-radius:99px;padding:4px 5px}
+.navlink{color:var(--mut);border:1px solid transparent;border-radius:99px;padding:4px 10px}
 .navlink:hover{color:var(--ink);border-color:var(--line)}
 .navlink.here{color:#08110f;background:var(--accent);border-color:var(--accent)}
 
@@ -887,7 +879,6 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 <div id="paper" aria-hidden="true"><div class="ground"><div class="wash w1"></div><div class="wash w2"></div><div class="wash w3"></div><div class="wash w4"></div><div class="wash w5"></div></div></div>
 <div id="decknav"><header class="topnav"><div class="wrap"><div class="row">
 <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
-<a class="viewswitch is-tools" data-view-switch href="Atlas_Map.html" title="Switch to Atlas graphic" aria-label="Switch to Atlas graphic"><span class="vs-opt on">Tools</span><span class="vs-opt">Atlas</span></a>
 <a class="navlink" href="Living_Atlas_Home.html">Home</a>
 <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
 <a class="navlink" href="VAKAd_Representational_Test.html">Rep. System Test</a>
@@ -898,7 +889,6 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 <a class="navlink" href="NSD_Tool_Flows.html">Tool flows</a>
 <a class="navlink" href="Living_Atlas_Workbench.html">Workbench</a>
 <a class="navlink" href="Huna_TCM_Hermetic.html">Models</a>
-<div class="navtail">
 <div class="contact-wrap">
 <button class="navlink contact-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="contactDrop">Contact <span class="contact-caret" aria-hidden="true">▾</span></button>
 <div class="contact-drop" id="contactDrop" hidden role="dialog" aria-label="Contact">
@@ -913,7 +903,6 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 <textarea id="commentsText" placeholder="Ideas, improvements, fixes, or any other…" aria-label="Ideas, improvements, fixes, or any other"></textarea>
 <div class="comments-foot"><span class="comments-note" aria-live="polite"></span><button class="comments-send" type="button">Send</button></div>
 </div></div>
-</div>
 </div></div></header></div>
 <div id="deckclip"><div id="deck">
 <section class="slide" data-slug="home" data-file="Living_Atlas_Home.html" data-title="Home"></section>
@@ -1053,57 +1042,12 @@ var ORDER_LEN = 10;
   }
   document.addEventListener('click', clickIn);
 
-  function swipeIgnored(el, w, d) {
-    if (!el || !el.closest) return false;
-    if (el.closest('input,textarea,select,button,a[href],label,[data-no-deck-swipe],.skyframe,#skySvg')) return true;
-    var p = el;
-    while (p && p !== d.body && p !== d.documentElement) {
-      if (p.scrollWidth > p.clientWidth + 4) {
-        var st = w.getComputedStyle(p);
-        if (/(auto|scroll)/.test(st.overflowX)) return true;
-      }
-      p = p.parentElement;
-    }
-    return false;
-  }
-
-  function wireSwipe(d, w) {
-    if (!d || d.__deckSwipe) return;
-    d.__deckSwipe = 1;
-    var sx = 0, sy = 0, tracking = false, horiz = false;
-    d.addEventListener('touchstart', function (ev) {
-      if (ev.touches.length !== 1) { tracking = false; return; }
-      if (swipeIgnored(ev.target, w, d)) { tracking = false; return; }
-      tracking = true; horiz = false;
-      sx = ev.touches[0].clientX; sy = ev.touches[0].clientY;
-    }, { passive: true });
-    d.addEventListener('touchmove', function (ev) {
-      if (!tracking) return;
-      var t = ev.touches[0]; if (!t) return;
-      var dx = t.clientX - sx, dy = t.clientY - sy;
-      if (!horiz && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.25) horiz = true;
-      if (horiz && ev.cancelable) ev.preventDefault();
-    }, { passive: false });
-    d.addEventListener('touchend', function (ev) {
-      if (!tracking) return;
-      tracking = false;
-      if (!horiz) return;
-      var t = ev.changedTouches[0]; if (!t) return;
-      var dx = t.clientX - sx, dy = t.clientY - sy;
-      if (Math.abs(dx) < 58 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
-      if (dx < 0) { if (at < slides.length - 1) go(at + 1); }
-      else { if (at > 0) go(at - 1); }
-    }, { passive: true });
-    d.addEventListener('touchcancel', function () { tracking = false; }, { passive: true });
-  }
-
   function onframe(f) {
     try {
       var w = f.contentWindow, d = w.document;
       if (f.getAttribute('data-wired')) return;
       f.setAttribute('data-wired', '1');
       d.addEventListener('click', clickIn, true);
-      wireSwipe(d, w);
       w.addEventListener('scroll', function () {
         if (frame(at) === f) { readScroll(); paint(); }
       }, { passive: true });
@@ -1116,7 +1060,6 @@ var ORDER_LEN = 10;
     else if (e.key === 'ArrowLeft') go(at - 1);
   });
 
-  wireSwipe(document, window);
   lift();
   go(fromURL(), true);
 })();

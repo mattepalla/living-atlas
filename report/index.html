@@ -116,7 +116,7 @@ pre{background:rgba(255,255,255,.035);border:1px solid var(--line2);border-radiu
 .wdetail .ans{border:1px solid var(--line2);border-radius:11px;padding:10px;background:rgba(255,255,255,.025)}
 .wmore{font-size:11px;color:var(--mut);margin:6px 0 0}
 </style>
-<link rel="stylesheet" href="../mobile.css?v=4"><script src="../scripts/device-setup.js?v=4"></script></head>
+<link rel="stylesheet" href="../mobile.css?v=1"><script src="../scripts/device-setup.js"></script></head>
 <body>
 <div id="app"><div class="loading">Loading private report…</div></div>
 <script>
@@ -126,10 +126,6 @@ let DATA = null;
 function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function fmtTs(ts){if(!ts)return '—';const d=new Date(ts);if(isNaN(d))return esc(ts);return d.toISOString().slice(0,16).replace('T',' ')+' UTC';}
 function shortUid(u){u=String(u||'');return u.length>22?u.slice(0,10)+'…'+u.slice(-6):u;}
-const TEST_LABELS={'five-element':'5 Element Assessment','wheel-of-life':'Wheel of Life','vakad':'Rep. System Test','birth-chart':'Birth Chart','numerology':'Numerology','tarot':'Tarot','diamond-mining':'Diamond Mining'};
-const TEST_IDS=['five-element','wheel-of-life','vakad','birth-chart','numerology','tarot','diamond-mining'];
-function testLabel(t){t=t||{};return TEST_LABELS[t.test]||t.title||t.test||'Test';}
-function testDataText(d){if(d==null||d==='')return '';return typeof d==='string'?d:JSON.stringify(d,null,2);}
 function val(v){return v==null||v===''?'—':esc(v);}
 function fatal(title,text){app.innerHTML='<div class="fatal"><h1>'+esc(title)+'</h1><p>'+esc(text)+'</p></div>';}
 function bars(rows,max,unit){
@@ -150,14 +146,12 @@ function shell(){
     '<nav class="tabs" id="tabs">'+
       '<button class="tab on" type="button" data-tab="overview">Overview</button>'+
       '<button class="tab" type="button" data-tab="people">People &amp; answers</button>'+
-      '<button class="tab" type="button" data-tab="tests">Tests</button>'+
       '<button class="tab" type="button" data-tab="words">Words &amp; topics</button>'+
       '<button class="tab" type="button" data-tab="methods">Techniques &amp; doors</button>'+
       '<button class="tab" type="button" data-tab="days">Days &amp; diagnostics</button>'+
     '</nav>'+
     '<section id="sec-overview"></section>'+
     '<section id="sec-people" class="hidden"></section>'+
-    '<section id="sec-tests" class="hidden"></section>'+
     '<section id="sec-words" class="hidden"></section>'+
     '<section id="sec-methods" class="hidden"></section>'+
     '<section id="sec-days" class="hidden"></section>'+
@@ -185,7 +179,7 @@ function load(){
 function renderAll(d){
   if(!document.getElementById('tabs'))shell();
   document.getElementById('generated').textContent='Live snapshot · '+fmtTs(d.generated)+' · '+d.records+' records · '+d.visitors+' visitors';
-  renderOverview(d); renderPeople(d); renderTests(d); renderWords(d); renderMethods(d); renderDays(d);
+  renderOverview(d); renderPeople(d); renderWords(d); renderMethods(d); renderDays(d);
 }
 function renderOverview(d){
   const a=d.analytics||{};
@@ -193,7 +187,7 @@ function renderOverview(d){
   const cards=[
     [d.visitors,'unique visitors'],[d.complete,'completed all 3'],[d.records,'records'],[ans,'answers'],
     [d.kinds.miracle||0,'miracles'],[d.kinds.comment||0,'comments'],[d.kinds.readout||0,'readouts'],[d.kinds.choice||0,'door picks'],
-    [d.kinds.test||0,'finished tests'],[d.kinds.diag||0,'diagnostics'],[a.uniqueWords||0,'unique words']
+    [d.kinds.diag||0,'diagnostics'],[a.uniqueWords||0,'unique words']
   ].map(x=>'<div class="card"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
   const vd=d.visitorData||[];
   const complete=vd.filter(v=>v.complete).length;
@@ -202,7 +196,7 @@ function renderOverview(d){
   const p=vd.length?Math.round(100*complete/vd.length):0;
   const types=[
     ['One · Reasons',d.stepCounts.reason||0],['Two · Actions',d.stepCounts.action||0],['Three · Results',d.stepCounts.result||0],
-    ['Miracles',d.kinds.miracle||0],['Comments',d.kinds.comment||0],['Readouts',d.kinds.readout||0],['Door picks',d.kinds.choice||0],['Finished tests',d.kinds.test||0],['Diagnostics',d.kinds.diag||0]
+    ['Miracles',d.kinds.miracle||0],['Comments',d.kinds.comment||0],['Readouts',d.kinds.readout||0],['Door picks',d.kinds.choice||0],['Diagnostics',d.kinds.diag||0]
   ].map(x=>({label:x[0],count:x[1]}));
   const days=[...(d.days||[])].reverse();
   const dmax=Math.max.apply(null,days.map(x=>x.records).concat([1]));
@@ -232,10 +226,6 @@ function renderPeople(d){
     if(!list||!list.length)return '<div class="ans empty"><p>'+esc(empty||'—')+'</p></div>';
     return list.map(r=>'<div class="ans"><time>'+fmtTs(r.ts)+'</time><p>'+esc(r.text==null||r.text===''?'—':r.text)+'</p></div>').join('');
   }
-  function testBlock(list,empty){
-    if(!list||!list.length)return '<div class="ans empty"><p>'+esc(empty||'No finished test yet.')+'</p></div>';
-    return list.map(t=>'<div class="ans"><time>'+fmtTs(t.ts)+' · '+esc(testLabel(t))+'</time><p>'+esc(t.summary||'')+'</p>'+(t.data?'<details><summary>data</summary><pre>'+esc(testDataText(t.data))+'</pre></details>':'')+'</div>').join('');
-  }
   const cards=vd.map(v=>{
     const dev=v.device||null;
     const devBadge=dev?[dev.model||dev.kind||dev.deviceType||'',[dev.osName||dev.os,dev.osVersion].filter(Boolean).join(' '),dev.browser||''].filter(Boolean).join(' · '):'';
@@ -246,14 +236,13 @@ function renderPeople(d){
     if(v.searches&&v.searches.length)badges.push('<span class="badge">search × '+v.searches.length+'</span>');
     if(v.contacts&&v.contacts.length)badges.push('<span class="badge">contact × '+v.contacts.length+'</span>');
     if(v.readouts)badges.push('<span class="badge">readout × '+v.readouts+'</span>');
-    if(v.tests&&v.tests.length)badges.push('<span class="badge">tests × '+v.tests.length+'</span>');
     if(v.choices.length)badges.push('<span class="badge door">door: '+esc(v.choices[v.choices.length-1].choice)+'</span>');
     if(devBadge)badges.push('<span class="badge">'+esc(devBadge)+'</span>');
     if(v.diags.length)badges.push('<span class="badge">diag × '+v.diags.length+'</span>');
     const chips=(v.latestReadout&&v.latestReadout.picks.length)?v.latestReadout.picks.map(p=>'<span class="chip">'+esc(p.title)+(p.modality?'<em>'+esc(p.modality)+'</em>':'')+'</span>').join(''):'<span class="empty">No readout served yet.</span>';
     const doors=v.choices.length?v.choices.map(c=>'<div class="ans"><time>'+fmtTs(c.ts)+'</time><p>'+esc(c.choice||'—')+'</p></div>').join(''):'<div class="ans empty"><p>—</p></div>';
     const diags=v.diags.length?v.diags.map(g=>'<details><summary>'+esc(g.tag)+' · '+fmtTs(g.ts)+(g.parsed&&g.parsed.kind?' · '+esc(g.parsed.kind):'')+'</summary><pre>'+esc(g.parsed?JSON.stringify(g.parsed,null,2):g.raw)+'</pre></details>').join(''):'<span class="empty">—</span>';
-    return '<article class="vcard" data-vsearch="'+esc([v.uid,v.answers.reason.map(x=>x.text).join(' '),v.answers.action.map(x=>x.text).join(' '),v.answers.result.map(x=>x.text).join(' '),v.miracles.map(x=>x.text||'').join(' '),(v.comments||[]).map(x=>x.text||'').join(' '),(v.searches||[]).map(x=>x.text||'').join(' '),(v.contacts||[]).map(x=>x.text||'').join(' '),v.choices.map(x=>x.choice).join(' '),(v.tests||[]).map(x=>[testLabel(x),x.summary||'',testDataText(x.data)].join(' ')).join(' '),devBadge,(dev&&dev.brand)||''].join(' ').toLowerCase())+'">'+
+    return '<article class="vcard" data-vsearch="'+esc([v.uid,v.answers.reason.map(x=>x.text).join(' '),v.answers.action.map(x=>x.text).join(' '),v.answers.result.map(x=>x.text).join(' '),v.miracles.map(x=>x.text||'').join(' '),(v.comments||[]).map(x=>x.text||'').join(' '),(v.searches||[]).map(x=>x.text||'').join(' '),(v.contacts||[]).map(x=>x.text||'').join(' '),v.choices.map(x=>x.choice).join(' '),devBadge,(dev&&dev.brand)||''].join(' ').toLowerCase())+'">'+
       '<div class="vhead"><div><span class="vid">#'+v.n+'</span><span class="uid">'+esc(v.uid)+'</span></div><span class="sub">first '+fmtTs(v.first)+' · last '+fmtTs(v.last)+' · '+v.records+' records</span></div>'+
       '<div class="badges">'+badges.join('')+'</div>'+
       '<div class="vgrid">'+
@@ -264,7 +253,6 @@ function renderPeople(d){
         '<div class="field"><span class="k">Comments</span>'+ansBlock(v.comments,'No comment sent yet.')+'</div>'+
         '<div class="field"><span class="k">Search inputs</span>'+ansBlock(v.searches,'No search query yet.')+'</div>'+
         '<div class="field"><span class="k">Contact messages</span>'+ansBlock(v.contacts,'No contact message yet.')+'</div>'+
-        '<div class="field"><span class="k">Finished tests</span>'+testBlock(v.tests,'No finished test yet.')+'</div>'+
         '<div class="field"><span class="k">Readout · latest</span>'+(v.latestReadout?'<div class="chips">'+chips+'</div><p class="note" style="margin:7px 0 0">'+fmtTs(v.latestReadout.ts)+(v.readouts>1?' · '+v.readouts+' readout records':'')+'</p>':'<span class="empty">—</span>')+'</div>'+
         '<div class="field"><span class="k">Door</span>'+doors+'</div>'+
         '<div class="field"><span class="k">Device &amp; OS</span>'+(dev?'<div class="ans"><p>'+esc(devBadge||'—')+'</p><p class="note" style="margin:4px 0 0">'+(dev.setup?esc(dev.setup)+(dev.viewport?' · '+esc(dev.viewport.join('×')):''):'')+(dev.screen?' · screen '+esc(dev.screen.join('×')):'')+'</p></div>':'<span class="empty">—</span>')+'</div>'+
@@ -278,34 +266,6 @@ function renderPeople(d){
   const upd=()=>{const q=(vs.value||'').trim().toLowerCase();let n=0;document.querySelectorAll('#vlist .vcard').forEach(c=>{const hit=!q||(c.dataset.vsearch||'').includes(q);c.style.display=hit?'':'none';if(hit)n++;});count.textContent=n+' of '+vd.length+' shown';};
   if(vs)vs.addEventListener('input',upd);
   upd();
-}
-function renderTests(d){
-  const vd=d.visitorData||[];
-  const all=[];
-  vd.forEach(v=>(v.tests||[]).forEach(t=>all.push(Object.assign({uid:v.uid,n:v.n},t))));
-  all.sort((a,b)=>String(b.ts).localeCompare(String(a.ts)));
-  const counts={};
-  TEST_IDS.forEach(id=>{counts[id]=0;});
-  all.forEach(t=>{const k=(t.test&&TEST_LABELS[t.test])?t.test:(t.test||'other'); counts[k]=(counts[k]||0)+1;});
-  const typeRows=TEST_IDS.map(id=>({label:TEST_LABELS[id],count:counts[id]||0})).concat(Object.keys(counts).filter(k=>!TEST_LABELS[k]).map(k=>({label:k,count:counts[k]})));
-  const typesDone=TEST_IDS.filter(id=>counts[id]>0).length;
-  const visitorsWith=vd.filter(v=>(v.tests||[]).length).length;
-  const cards=[
-    [all.length,'finished tests'],[visitorsWith,'visitors tested'],[typesDone+' / '+TEST_IDS.length,'test types completed'],
-    [all.length?fmtTs(all[0].ts):'—','latest test']
-  ].map(x=>'<div class="card"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>').join('');
-  const vcards=vd.filter(v=>(v.tests||[]).length).map(v=>{
-    const tests=(v.tests||[]).slice().sort((a,b)=>String(b.ts).localeCompare(String(a.ts))).map(t=>{
-      return '<div class="field"><span class="k">'+esc(testLabel(t))+' · '+fmtTs(t.ts)+'</span>'+
-        '<div class="ans"><p>'+esc(t.summary||'')+'</p>'+(t.data?'<details><summary>data</summary><pre>'+esc(testDataText(t.data))+'</pre></details>':'')+'</div></div>';
-    }).join('');
-    return '<article class="vcard"><div class="vhead"><div><span class="vid">#'+v.n+'</span><span class="uid">'+esc(v.uid)+'</span></div><span class="sub">'+(v.tests||[]).length+' finished test'+((v.tests||[]).length===1?'':'s')+' · last '+fmtTs(v.last)+'</span></div><div class="vgrid">'+tests+'</div></article>';
-  }).join('');
-  document.getElementById('sec-tests').innerHTML=
-    '<div class="cards">'+cards+'</div>'+
-    '<div class="panel"><h2>Finished tests by type</h2><p class="note">Every completed test saved to the visitor id.</p>'+bars(typeRows)+'</div>'+
-    '<div class="panel" style="margin-top:14px"><h2>Finished tests per visitor</h2><p class="note">Newest visitors first · each finished run with its summary and stored result data.</p>'+
-      (vcards?'<div class="vlist" style="margin-top:10px">'+vcards+'</div>':'<p class="empty">No finished tests yet.</p>')+'</div>';
 }
 function renderWords(d){
   const a=d.analytics||{topWords:[],topics:[],texts:[],pools:{}};
@@ -440,12 +400,12 @@ function renderMethods(d){
 }
 function renderDays(d){
   const days=d.days||[];
-  const rows=days.map(x=>'<tr><td>'+esc(x.day)+'</td><td class="num">'+x.visitors+'</td><td class="num">'+x.records+'</td><td class="num">'+x.answers+'</td><td class="num">'+x.miracles+'</td><td class="num">'+(x.comments||0)+'</td><td class="num">'+x.readouts+'</td><td class="num">'+x.choices+'</td><td class="num">'+(x.tests||0)+'</td><td class="num">'+x.diags+'</td></tr>').join('');
+  const rows=days.map(x=>'<tr><td>'+esc(x.day)+'</td><td class="num">'+x.visitors+'</td><td class="num">'+x.records+'</td><td class="num">'+x.answers+'</td><td class="num">'+x.miracles+'</td><td class="num">'+(x.comments||0)+'</td><td class="num">'+x.readouts+'</td><td class="num">'+x.choices+'</td><td class="num">'+x.diags+'</td></tr>').join('');
   const diags=d.diagnostics||[];
   const dhtml=diags.length?diags.map(g=>'<div class="vcard" style="margin-bottom:9px"><div class="vhead"><b>'+esc(g.tag)+'</b><span class="sub">'+fmtTs(g.ts)+' · '+esc(shortUid(g.uid))+'</span></div><details><summary>Details</summary><pre>'+esc(g.parsed?JSON.stringify(g.parsed,null,2):g.raw)+'</pre></details></div>').join(''):'<p class="empty">No diagnostics.</p>';
   document.getElementById('sec-days').innerHTML=
     '<div class="panel"><h2>By day (UTC)</h2><p class="note">Records and unique visitors per day.</p>'+
-      (days.length?'<div class="scroll"><table><tr><th>Day</th><th>Visitors</th><th>Records</th><th>Answers</th><th>Miracles</th><th>Comments</th><th>Readouts</th><th>Doors</th><th>Tests</th><th>Diag</th></tr>'+rows+'</table></div>':'<p class="empty">No days yet.</p>')+'</div>'+
+      (days.length?'<div class="scroll"><table><tr><th>Day</th><th>Visitors</th><th>Records</th><th>Answers</th><th>Miracles</th><th>Comments</th><th>Readouts</th><th>Doors</th><th>Diag</th></tr>'+rows+'</table></div>':'<p class="empty">No days yet.</p>')+'</div>'+
     '<div class="panel" style="margin-top:14px"><h2>Diagnostics</h2><p class="note">Self-reported from the opening film when it stalled or a visitor arrived with unusual viewport data.</p>'+dhtml+'</div>';
 }
 load();

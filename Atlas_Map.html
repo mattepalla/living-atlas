@@ -31,14 +31,6 @@
   #sitebrand a { color:#f2ede2; text-decoration:none; border-bottom:0; }
   #sitebrand a { transition: color .16s ease; }
   #sitebrand a:hover { color:#e7c86a; }
-  #sitebrand .viewswitch { display:inline-flex; align-items:center; gap:2px; padding:2px; margin-left:10px; vertical-align:middle;
-    border:1px solid rgba(240,216,144,.20); border-radius:999px; background:rgba(255,255,255,.035); text-decoration:none;
-    line-height:1; white-space:nowrap; transition:border-color .15s ease, background .15s ease; }
-  #sitebrand .viewswitch:hover { border-color:rgba(240,216,144,.55); background:rgba(231,200,106,.08); }
-  #sitebrand .viewswitch:focus-visible { outline:2px solid #e7c86a; outline-offset:2px; }
-  #sitebrand .viewswitch .vs-opt { font:600 9px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
-    letter-spacing:.05em; text-transform:uppercase; padding:4px 6px; border-radius:999px; color:#8b8677; border:1px solid transparent; }
-  #sitebrand .viewswitch .vs-opt.on { background:#e7c86a; color:#08110f; border-color:#e7c86a; }
   #sitebrand span { color:#e7c86a; }
   #sitebrand .beta { font-style: normal; font-size: 10.5px; color: #86d3c6; margin-left: 5px; vertical-align: 2px; }
   #sitebrand .binfo { font-family: ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: .08em;
@@ -167,10 +159,10 @@
   .search-ripple{position:relative;border-radius:7px;animation:searchPulse 1.7s ease-out 1}
   .search-ripple::after{content:"";position:absolute;inset:-5px;border:2px solid rgba(255,255,255,.9);border-radius:11px;animation:searchRing 1.4s ease-out 1;pointer-events:none}
 </style>
-<link rel="stylesheet" href="./mobile.css?v=4"><script src="./scripts/device-setup.js?v=4"></script></head>
+<link rel="stylesheet" href="./mobile.css?v=1"><script src="./scripts/device-setup.js"></script></head>
 <body>
 <canvas id="c"></canvas>
-<div id="sitebrand"><a href="Living_Atlas.html" title="The atlas pages">Living <span>Atlas</span><i class="beta">β</i></a><a class="viewswitch is-atlas" data-view-switch href="Living_Atlas.html" title="Switch to instrument pages" aria-label="Switch to instrument pages"><span class="vs-opt">Tools</span><span class="vs-opt on">Atlas</span></a><span class="binfo" id="brandinfo"></span></div>
+<div id="sitebrand"><a href="Living_Atlas.html" title="The atlas pages">Living <span>Atlas</span><i class="beta">β</i></a><span class="binfo" id="brandinfo"></span></div>
 <input id="search" placeholder="search techniques and modalities   (press /)" autocomplete="off">
 <div id="results" hidden></div>
 <div id="searchShield" hidden></div>
@@ -1080,72 +1072,21 @@ addEventListener('pointermove', e => {
   last = { x: p.x, y: p.y };
   start();
 });
-// Keep the point under (sx, sy) fixed while zooming. Shared by wheel and Safari pinch.
-function zoomAt(sx, sy, factor) {
-  if (!isFinite(factor) || factor <= 0) return;
-  sx = Math.max(0, Math.min(W, sx));
-  sy = Math.max(0, Math.min(H, sy));
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const sx = e.clientX, sy = e.clientY;
+  const wx = (sx - W / 2) / cam.z + cam.x, wy = (sy - H / 2) / cam.z + cam.y;
   const MAXZ = ZFIT * 8;
-  const curZ = cam.z;
-  const nz = Math.min(MAXZ, Math.max(0.16, curZ * factor));
-  if (Math.abs(nz - curZ) < 0.00001) return;
-  const wx = (sx - W / 2) / curZ + cam.x, wy = (sy - H / 2) / curZ + cam.y;
   tween = null;                      // the hand takes over from the camera
+  const nz = Math.min(MAXZ, Math.max(0.16, cam.z * (1 - e.deltaY * (window.__zoomSpeed || 0.0022))));
+  if (nz === cam.z) return;
   goal.z = nz;
   goal.x = wx - (sx - W / 2) / nz;     // whatever is under the cursor stays there
   goal.y = wy - (sy - H / 2) / nz;
   cam.x = goal.x; cam.y = goal.y;
   zoomAnchor = [sx, sy, wx, wy];
   start();
-}
-
-canvas.addEventListener('wheel', e => {
-  e.preventDefault();
-  e.stopPropagation();
-  let dy = e.deltaY;
-  if (e.deltaMode === 1) dy *= 16;           // lines
-  else if (e.deltaMode === 2) dy *= Math.max(1, innerHeight); // pages
-  const speed = window.__zoomSpeed || 0.0022;
-  // exponential + capped so Safari's much larger wheel deltas cannot jump or flip the zoom
-  const log = Math.max(-0.28, Math.min(0.28, -dy * speed));
-  if (Math.abs(log) < 0.0001) return;
-  zoomAt(e.clientX, e.clientY, Math.exp(log));
 }, { passive: false });
-
-// Safari trackpad pinch fires proprietary gesture events instead of wheel; stop the page zoom
-// and run the map's own cursor-anchored zoom instead.
-let safariGestureScale = 1, safariGestureActive = false;
-function mapGestureAllowed(ev) {
-  const t = ev.target;
-  if (!t || t === document.body || t === document.documentElement) return true;
-  if (t === canvas) return true;
-  if (t.closest && t.closest('#search,#results,#panel,#side,#manualBar,#toggles,#crumb,h1,header')) return false;
-  return true;
-}
-window.addEventListener('gesturestart', e => {
-  if (!mapGestureAllowed(e)) return;
-  e.preventDefault();
-  safariGestureActive = true;
-  safariGestureScale = 1;
-  tween = null;
-}, { passive: false, capture: true });
-window.addEventListener('gesturechange', e => {
-  if (!mapGestureAllowed(e)) return;
-  e.preventDefault();
-  const sc = Number(e.scale) || 1;
-  const factor = sc / (safariGestureScale || 1);
-  safariGestureScale = sc;
-  if (Math.abs(factor - 1) < 0.0005) return;
-  const gx = typeof e.clientX === 'number' && e.clientX ? e.clientX : W / 2;
-  const gy = typeof e.clientY === 'number' && e.clientY ? e.clientY : H / 2;
-  zoomAt(gx, gy, factor);
-}, { passive: false, capture: true });
-window.addEventListener('gestureend', e => {
-  if (!mapGestureAllowed(e)) return;
-  e.preventDefault();
-  safariGestureActive = false;
-  safariGestureScale = 1;
-}, { passive: false, capture: true });
 
 function pick(sx, sy, coarse) {
   // A container (NSD, "the material") is the backdrop the whole figure stands on: it is drawn as a

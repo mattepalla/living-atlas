@@ -253,20 +253,12 @@ label.fl{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-t
 
 /* nav */
 .topnav{position:relative;z-index:2;padding:14px 0 0}
-.topnav .row{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
-.topnav .brand{font-family:var(--serif);font-size:18px;margin-right:10px;color:var(--ink);white-space:nowrap;border-bottom:0;text-decoration:none}
+.topnav .row{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.topnav .brand{font-family:var(--serif);font-size:18px;margin-right:12px;color:var(--ink);white-space:nowrap;border-bottom:0;text-decoration:none}
 .topnav .brand:hover{border-bottom:0;color:var(--accent)}
+@media (min-width:1240px){.topnav .row{flex-wrap:nowrap}}
 .topnav .brand span{color:var(--accent)}
 .topnav .brand span.beta{color:#86d3c6;font-family:var(--serif,Georgia,serif);font-size:10.5px;margin-left:5px;vertical-align:2px;line-height:1;font-weight:400}
-.navtail{display:flex;align-items:center;gap:3px;flex-basis:100%;min-width:0}
-/* the two-view switch sitting to the right of the brand: whole pill switches view */
-.viewswitch{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;padding:2px;margin-right:2px;border:1px solid var(--line);border-radius:999px;
-  background:rgba(255,255,255,.035);text-decoration:none;white-space:nowrap;line-height:1;vertical-align:middle;transition:border-color .15s ease,background .15s ease}
-.viewswitch:hover{border-color:rgba(240,216,144,.5);background:rgba(231,200,106,.07)}
-.viewswitch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.viewswitch .vs-opt{font:600 9px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase;
-  padding:4px 6px;border-radius:999px;color:var(--mut);border:1px solid transparent}
-.viewswitch .vs-opt.on{background:var(--accent);color:#08110f;border-color:var(--accent)}
 .navlink{
   font-size:12.4px;padding:7px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap;
   color:var(--ink-soft);border-bottom:1px solid transparent
@@ -504,7 +496,7 @@ a:hover{color:#f3dc9a}
 /* nav */
 .topnav .brand{color:var(--ink)}
 .topnav .brand span{color:var(--accent)}
-.navlink{color:var(--mut);border:1px solid transparent;border-radius:99px;padding:4px 5px}
+.navlink{color:var(--mut);border:1px solid transparent;border-radius:99px;padding:4px 10px}
 .navlink:hover{color:var(--ink);border-color:var(--line)}
 .navlink.here{color:#08110f;background:var(--accent);border-color:var(--accent)}
 
@@ -852,8 +844,8 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 .contact-drop.closing{animation:contactPullUp .22s ease-in forwards;pointer-events:none}
 </style>
 <script>try{if(sessionStorage.getItem("atlasDir")==="back")document.documentElement.className+=" back"}catch(e){}</script>
-<link rel="stylesheet" href="./mobile.css?v=4">
-<script src="./scripts/device-setup.js?v=4"></script>
+<link rel="stylesheet" href="./mobile.css?v=1">
+<script src="./scripts/device-setup.js"></script>
 <script>try{if(/[?&]deck=1/.test(location.search))document.documentElement.className+=" deck"}catch(e){}</script>
 </head>
 <body>
@@ -862,7 +854,6 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 <div id="page">
 <header class="topnav"><div class="wrap"><div class="row">
   <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
-  <a class="viewswitch is-tools" data-view-switch href="Atlas_Map.html" title="Switch to Atlas graphic" aria-label="Switch to Atlas graphic"><span class="vs-opt on">Tools</span><span class="vs-opt">Atlas</span></a>
   <a class="navlink" href="Living_Atlas.html">Home</a>
   <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
   <a class="navlink" href="VAKAd_Representational_Test.html">Rep. System Test</a>
@@ -873,7 +864,6 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
   <a class="navlink" href="NSD_Tool_Flows.html">Tool flows</a>
   <a class="navlink" href="Living_Atlas_Workbench.html">Workbench</a>
   <a class="navlink" href="Huna_TCM_Hermetic.html">Models</a>
-  <div class="navtail">
   <div class="contact-wrap">
     <button class="navlink contact-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="contactDrop">Contact <span class="contact-caret" aria-hidden="true">▾</span></button>
     <div class="contact-drop" id="contactDrop" hidden role="dialog" aria-label="Contact">
@@ -893,7 +883,6 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
       <textarea id="commentsText" placeholder="Ideas, improvements, fixes, or any other…" aria-label="Ideas, improvements, fixes, or any other"></textarea>
       <div class="comments-foot"><span class="comments-note" aria-live="polite"></span><button class="comments-send" type="button">Send</button></div>
     </div>
-  </div>
   </div>
 </div></div></header>
 
@@ -917,10 +906,8 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
         <div class="dobrow"><input id="hour" inputmode="numeric" maxlength="2" placeholder="HH" aria-label="Birth hour"><input id="minute" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="Birth minute"></div>
       </div>
       <div><label for="place">Place of birth</label>
-        <div class="placefield">
-          <input id="place" placeholder="City, country" autocomplete="off" spellcheck="false" autocapitalize="words" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="placeList">
-          <div id="placeList" class="placelist" role="listbox" aria-label="Suggested places" hidden></div>
-        </div></div>
+        <input id="place" list="places" placeholder="City, country" autocomplete="off" spellcheck="false">
+        <datalist id="places"></datalist></div>
     </form>
     <div class="actions" style="margin-top:16px">
       <button class="btn ghost" id="chartPrint" type="button">Print / save as PDF</button>
@@ -958,7 +945,7 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
     <section class="card">
       <div class="sec-head" style="margin-bottom:10px"><h2 style="margin:0">Sky at birth</h2><span id="skyNote" class="note"></span></div>
       <div class="skywrap">
-        <div class="skyframe" data-no-deck-swipe>
+        <div class="skyframe">
           <div id="skyTip" class="skytip"></div>
           <svg id="skySvg" viewBox="0 0 1080 360" role="img" aria-label="The sky above the birthplace, 360 degrees, starting east"></svg>
         </div>
@@ -1117,16 +1104,6 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 .skytip.on{opacity:1}
 .skytip b{display:block;font-family:var(--serif,Georgia,serif);font-size:12.6px;margin-bottom:2px}
 .skyhit{fill:transparent;cursor:default}
-.signicon{width:1.05em;height:1.05em;display:inline-block;vertical-align:-.14em;fill:currentColor}
-.placefield{position:relative}
-.placelist{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:45;max-height:240px;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid rgba(240,216,144,.25);border-radius:12px;background:#0c131b;box-shadow:0 18px 44px -18px rgba(0,0,0,.9);padding:4px}
-.placelist[hidden]{display:none}
-.placeopt{display:block;width:100%;text-align:left;appearance:none;border:0;background:transparent;color:#e8e2d3;padding:10px 11px;border-radius:8px;font:14px/1.35 inherit;font-family:inherit;cursor:pointer}
-.placeopt:hover,.placeopt:focus,.placeopt[aria-selected="true"]{background:rgba(231,200,106,.14);color:#fff}
-.placeopt b{font-weight:600}
-.placeopt small{display:block;color:#9aa3ad;font-size:11px;margin-top:1px}
-.placenone{padding:10px 11px;color:#9aa3ad;font-size:13px}
-@media (max-width:767.98px){.placeopt{min-height:44px;padding:11px 12px;font-size:15px}.placelist{max-height:220px}}
 .sum{font-size:13.4px;line-height:1.6}
 .sum p{margin:0 0 10px}
 </style>
@@ -2525,7 +2502,6 @@ window.LA_STARS = {"Aquarius":[[[-48.08,-9.5],[-46.84,-8.98],[-37.11,-5.57],[-28
     Libra: '♎', Scorpio: '♏', Ophiuchus: '\u26CE\uFE0E', Sagittarius: '♐',
     Capricorn: '♑', Aquarius: '♒', Pisces: '♓'
   };
-  const SIGN_PATH = {"Aquarius": "M42.0 -8.8 C40.1 -14.0 38.6 -21.4 31.0 -21.4 C19.3 -21.4 22.1 -6.7 15.5 -6.7 C8.9 -6.7 11.7 -21.4 0.0 -21.4 C-11.7 -21.4 -8.9 -6.7 -15.5 -6.7 C-22.1 -6.7 -19.3 -21.4 -31.0 -21.4 C-38.7 -21.4 -40.1 -13.9 -42.0 -8.7 L-37.8 -7.3 C-36.3 -11.9 -35.4 -16.9 -31.0 -16.9 C-22.9 -16.9 -26.7 -2.1 -15.5 -2.1 C-4.3 -2.1 -8.2 -16.9 -0.1 -16.9 C8.1 -16.9 4.3 -2.1 15.5 -2.1 C26.7 -2.1 22.7 -16.9 30.9 -16.9 C35.2 -16.9 36.2 -11.9 37.8 -7.3 Z M42.0 14.7 C40.1 9.5 38.6 2.1 31.0 2.1 C19.3 2.1 22.1 16.9 15.5 16.9 C8.9 16.9 11.7 2.1 0.0 2.1 C-11.7 2.1 -8.9 16.9 -15.5 16.9 C-22.1 16.9 -19.3 2.1 -31.0 2.1 C-38.7 2.1 -40.1 9.6 -42.0 14.8 L-37.8 16.2 C-36.3 11.6 -35.4 6.7 -31.0 6.7 C-22.9 6.7 -26.7 21.4 -15.5 21.4 C-4.3 21.4 -8.2 6.7 -0.1 6.7 C8.1 6.7 4.3 21.4 15.5 21.4 C26.7 21.4 22.7 6.7 30.9 6.7 C35.2 6.7 36.2 11.6 37.8 16.2 Z", "Aries": "M2.6 40.0 C2.9 26.9 5.7 -35.0 26.7 -35.0 C30.8 -35.0 36.9 -31.9 36.9 -23.1 C36.9 -18.0 33.7 -14.0 30.2 -11.5 C30.9 -10.0 31.8 -8.7 32.7 -7.2 C38.4 -10.6 42.0 -16.6 42.0 -23.6 C42.0 -34.0 34.5 -40.0 26.7 -40.0 C7.9 -40.0 2.1 -10.3 0.0 9.1 C-1.9 -10.3 -7.8 -40.0 -26.7 -40.0 C-34.5 -40.0 -42.0 -34.1 -42.0 -23.6 C-42.0 -16.6 -38.4 -10.6 -32.6 -7.2 C-31.7 -8.7 -30.9 -10.0 -30.2 -11.5 C-33.6 -14.0 -36.8 -18.0 -36.8 -23.1 C-36.8 -31.9 -30.8 -35.0 -26.7 -35.0 C-5.6 -35.0 -2.8 26.9 -2.5 40.0 Z", "Cancer": "M23.3 -9.3 C13.2 -9.3 4.8 -0.9 4.8 9.4 C4.8 15.9 8.4 22.5 15.1 25.2 L15.1 25.5 C-4.7 26.6 -27.9 22.5 -40.9 14.1 L-42.0 19.1 C-25.7 27.8 -4.8 30.1 6.4 30.1 C28.6 30.1 42.0 23.4 42.0 9.4 C42.0 -0.7 33.4 -9.3 23.3 -9.3 Z M-23.3 9.3 C-13.2 9.3 -4.8 0.9 -4.8 -9.4 C-4.8 -15.9 -8.4 -22.5 -15.1 -25.2 L-15.1 -25.5 C4.7 -26.6 27.9 -22.5 40.9 -14.1 L42.0 -19.1 C25.7 -27.8 4.8 -30.1 -6.4 -30.1 C-28.6 -30.1 -42.0 -23.4 -42.0 -9.4 C-42.0 0.7 -33.4 9.3 -23.3 9.3 Z M23.3 -4.6 C31.0 -4.6 37.1 1.4 37.1 9.4 C37.1 17.1 31.3 23.1 23.3 23.1 C15.5 23.1 9.7 17.0 9.7 9.4 C9.7 1.4 15.7 -4.6 23.3 -4.6 Z M-23.3 4.6 C-31.0 4.6 -37.1 -1.4 -37.1 -9.4 C-37.1 -17.1 -31.3 -23.1 -23.3 -23.1 C-15.5 -23.1 -9.7 -17.0 -9.7 -9.4 C-9.7 -1.4 -15.7 4.6 -23.3 4.6 Z", "Capricorn": "M-1.1 -9.9 C7.5 -18.8 19.5 -27.5 32.5 -36.8 L32.5 -42.0 C20.9 -40.1 9.2 -38.5 -2.8 -38.5 C-11.0 -38.5 -19.6 -39.3 -28.3 -40.9 L-28.3 -34.8 C-20.3 -33.3 -11.8 -32.5 -2.9 -32.5 C4.6 -32.5 12.5 -33.1 20.0 -34.4 L20.0 -34.2 C8.9 -26.0 -2.7 -17.7 -10.6 -8.1 C-18.8 -5.5 -26.7 -1.2 -32.6 4.1 L-29.4 8.5 C-25.6 5.2 -21.0 2.2 -16.0 -0.1 C-18.8 5.0 -20.4 10.3 -20.4 16.2 C-20.4 32.8 -7.6 42.0 5.6 42.0 C21.2 42.0 32.6 29.5 32.6 14.7 C32.6 1.4 23.4 -10.4 5.4 -10.4 C3.3 -10.4 1.2 -10.3 -1.1 -9.9 Z M-6.9 -3.1 C-3.4 -4.0 0.1 -4.5 3.7 -4.5 C19.6 -4.5 26.1 5.2 26.1 15.1 C26.1 26.4 17.8 35.8 6.0 35.8 C-4.5 35.8 -13.9 28.2 -13.9 15.7 C-13.9 9.2 -11.3 3.0 -6.9 -3.1 Z", "Gemini": "M-42.0 40.3 C-27.9 35.4 -14.0 33.0 0.1 33.0 C14.0 33.0 28.1 35.4 42.0 40.3 L42.0 34.6 C34.1 31.7 26.2 29.7 18.2 28.5 L18.2 -28.5 C26.2 -29.7 34.1 -31.7 42.0 -34.6 L42.0 -40.3 C28.1 -35.4 14.0 -33.0 0.1 -33.0 C-14.0 -33.0 -27.9 -35.4 -42.0 -40.3 L-42.0 -34.6 C-33.9 -31.7 -25.9 -29.7 -17.9 -28.5 L-17.9 28.5 C-25.9 29.7 -33.9 31.7 -42.0 34.6 Z M0.1 -27.2 C4.1 -27.2 8.2 -27.4 12.2 -27.8 L12.2 27.8 C8.2 27.4 4.1 27.2 0.1 27.2 C-4.0 27.2 -7.9 27.4 -12.0 27.8 L-12.0 -27.8 C-7.9 -27.4 -4.0 -27.2 0.1 -27.2 Z", "Leo": "M36.6 30.7 C33.8 34.1 29.9 37.0 25.6 37.0 C20.9 37.0 16.4 34.5 16.4 28.0 C16.4 15.7 31.2 -1.3 31.2 -17.9 C31.2 -31.8 19.8 -42.0 6.2 -42.0 C-6.8 -42.0 -16.7 -34.3 -16.7 -24.5 C-16.7 -21.6 -16.0 -18.6 -14.0 -15.5 L-14.0 -15.3 C-15.6 -15.6 -17.0 -15.7 -18.4 -15.7 C-30.1 -15.7 -39.6 -6.5 -39.6 5.1 C-39.6 17.0 -29.9 26.5 -18.2 26.5 C-6.4 26.5 2.9 16.6 2.9 5.1 C2.9 -4.3 -2.1 -8.5 -6.1 -13.0 C-9.0 -16.0 -11.4 -19.3 -11.4 -24.2 C-11.4 -31.6 -3.7 -37.0 6.1 -37.0 C16.8 -37.0 25.9 -28.6 25.9 -17.3 C25.9 -1.9 11.3 14.1 11.3 28.1 C11.3 37.6 18.1 42.0 25.0 42.0 C31.5 42.0 36.6 38.2 39.6 34.6 Z M-18.3 21.5 C-27.3 21.5 -34.4 13.6 -34.4 5.1 C-34.4 -3.5 -27.5 -10.9 -18.2 -10.9 C-9.3 -10.9 -2.3 -3.4 -2.3 5.1 C-2.3 13.4 -9.4 21.5 -18.3 21.5 Z", "Libra": "M20.4 14.8 C26.5 9.0 31.4 1.4 31.4 -7.8 C31.4 -23.5 17.7 -38.1 0.1 -38.1 C-17.6 -38.1 -31.4 -23.5 -31.4 -7.9 C-31.4 1.4 -26.4 8.9 -20.3 14.8 L-20.3 15.0 L-42.0 15.0 L-42.0 21.1 L-11.1 21.1 L-11.1 15.6 C-19.4 8.9 -24.8 1.3 -24.8 -7.8 C-24.8 -19.1 -16.5 -31.8 -0.2 -31.8 C16.0 -31.8 24.8 -19.1 24.8 -7.7 C24.8 1.3 19.4 8.9 11.1 15.6 L11.1 21.1 L42.0 21.1 L42.0 15.0 L20.4 15.0 Z M42.0 38.1 L42.0 32.0 L-42.0 32.0 L-42.0 38.1 Z", "Ophiuchus": "M-22.8 -40.1 L-22.8 -11.0 C-31.8 -10.4 -38.4 -6.1 -42.0 -0.7 L-37.6 3.3 C-34.0 -1.6 -28.8 -4.5 -22.8 -5.0 L-22.8 13.4 C-22.8 26.6 -18.5 40.1 -0.8 40.1 C16.0 40.1 22.8 27.9 22.8 13.4 L22.8 7.4 C31.8 7.0 38.4 2.7 42.0 -2.6 L37.6 -6.5 C34.0 -1.6 28.8 1.1 22.8 1.5 L22.8 -40.1 L16.8 -40.1 L16.8 1.1 C5.5 -0.9 -4.2 -9.2 -16.8 -10.7 L-16.8 -40.1 Z M-16.8 -4.9 C-5.4 -3.2 4.2 5.2 16.8 7.0 L16.8 13.4 C16.8 27.5 10.2 34.0 -0.5 34.0 C-16.4 34.0 -16.8 19.7 -16.8 13.4 Z", "Pisces": "M34.2 42.0 C29.7 29.1 27.3 15.9 26.9 3.0 L33.3 3.0 L33.3 -3.3 L26.9 -3.3 C27.3 -16.2 29.7 -29.1 34.2 -42.0 L27.4 -42.0 C23.1 -29.1 20.6 -16.2 20.3 -3.3 L-20.1 -3.3 C-20.5 -16.2 -23.1 -29.1 -27.6 -42.0 L-34.2 -42.0 C-29.7 -29.1 -27.3 -16.2 -26.9 -3.3 L-33.3 -3.3 L-33.3 3.0 L-26.9 3.0 C-27.3 16.0 -29.7 29.0 -34.2 42.0 L-27.6 42.0 C-23.1 29.0 -20.5 16.0 -20.1 3.0 L20.3 3.0 C20.6 15.9 23.1 29.1 27.4 42.0 Z", "Sagittarius": "M-37.6 10.0 L-20.7 21.8 L-32.4 38.5 L-27.2 42.0 L-15.5 25.4 L1.4 37.2 L5.4 31.9 L-11.7 19.9 L24.5 -31.2 L30.3 -6.9 L37.6 -8.7 L28.5 -42.0 L-7.2 -36.2 L-6.1 -29.1 L18.2 -33.2 L-16.8 16.4 L-33.5 4.7 Z", "Scorpio": "M16.3 31.4 C25.0 31.4 30.0 23.5 35.1 13.6 L37.8 25.5 L42.0 24.6 L37.1 6.6 L19.9 10.7 L20.6 14.3 L31.5 11.6 C27.3 20.5 23.1 27.6 16.6 27.6 C12.6 27.6 9.5 24.7 9.5 19.1 C9.5 10.1 15.4 -1.5 15.4 -13.8 C15.4 -25.1 11.1 -31.4 2.9 -31.4 C-3.0 -31.4 -6.6 -28.1 -8.6 -23.4 C-10.2 -28.0 -13.5 -31.4 -19.5 -31.4 C-25.4 -31.4 -29.1 -28.0 -31.0 -23.4 C-32.6 -28.0 -35.9 -31.4 -42.0 -31.4 L-42.0 -27.9 C-33.5 -27.9 -33.3 -17.5 -33.3 -13.9 L-33.3 18.9 L-29.6 18.9 L-29.6 -13.1 C-29.6 -22.2 -25.7 -27.6 -19.6 -27.6 C-11.1 -27.6 -10.9 -17.5 -10.9 -13.9 L-10.9 18.9 L-7.2 18.9 L-7.2 -13.1 C-7.2 -22.2 -3.3 -27.6 2.9 -27.6 C9.6 -27.6 11.5 -22.2 11.5 -13.4 C11.5 -1.8 5.6 9.5 5.6 19.3 C5.6 27.4 10.2 31.4 16.3 31.4 Z", "Taurus": "M37.3 -42.0 C28.5 -42.0 25.3 -35.0 22.0 -27.4 C18.1 -18.6 13.9 -9.0 -0.3 -9.0 C-14.4 -9.0 -18.5 -18.6 -22.2 -27.4 C-25.4 -35.0 -28.5 -42.0 -37.3 -42.0 L-37.3 -35.5 C-36.2 -35.5 -35.3 -35.1 -34.4 -34.3 C-26.2 -27.9 -26.9 -10.4 -13.0 -5.4 C-20.8 -1.0 -25.7 7.4 -25.7 16.4 C-25.7 30.6 -14.3 42.0 -0.2 42.0 C13.9 42.0 25.1 30.4 25.1 16.4 C25.1 7.4 20.2 -0.9 12.4 -5.4 C26.6 -10.5 26.2 -28.6 34.8 -34.7 C35.5 -35.2 36.3 -35.5 37.3 -35.5 Z M18.0 16.4 C18.0 26.4 9.9 34.9 -0.2 34.9 C-10.3 34.9 -18.6 26.6 -18.6 16.4 C-18.6 6.3 -10.1 -1.7 -0.2 -1.7 C9.7 -1.7 18.0 6.6 18.0 16.4 Z", "Virgo": "M5.4 25.5 C8.6 25.4 11.8 25.1 14.9 24.6 L14.9 33.1 L18.8 33.1 L18.8 23.8 C32.1 20.3 42.0 11.9 42.0 -4.0 C42.0 -15.5 36.8 -23.4 27.9 -23.4 C23.7 -23.4 20.7 -21.8 18.6 -18.9 C17.7 -26.2 14.5 -33.1 5.7 -33.1 C-0.6 -33.1 -4.5 -29.5 -6.5 -24.5 C-8.1 -29.3 -11.7 -33.1 -18.1 -33.1 C-24.4 -33.1 -28.3 -29.5 -30.3 -24.6 C-32.0 -29.4 -35.5 -33.1 -42.0 -33.1 L-42.0 -29.0 C-32.9 -29.0 -32.9 -18.2 -32.9 -14.5 L-32.9 20.3 L-28.9 20.3 L-28.9 -13.7 C-28.9 -23.4 -24.8 -29.0 -18.2 -29.0 C-9.1 -29.0 -9.0 -18.2 -9.0 -14.5 L-9.0 20.3 L-5.0 20.3 L-5.0 -13.7 C-5.0 -23.4 -1.0 -29.0 5.6 -29.0 C14.7 -29.0 14.9 -18.2 14.9 -14.5 L14.9 20.7 C11.8 21.2 8.6 21.4 5.4 21.6 Z M18.8 19.8 L18.8 -6.8 C18.8 -12.9 21.0 -19.4 28.0 -19.4 C35.0 -19.4 37.8 -12.6 37.8 -4.2 C37.8 10.7 29.5 17.1 18.8 19.8 Z"};
   const ASPECT_COLOUR = {
     Trine: 'rgba(107,160,120,.55)', Sextile: 'rgba(110,150,190,.5)',
     Square: 'rgba(196,120,110,.5)', Opposition: 'rgba(150,120,170,.5)',
@@ -2576,75 +2552,10 @@ window.LA_STARS = {"Aquarius":[[[-48.08,-9.5],[-46.84,-8.98],[-37.11,-5.57],[-28
   }
 
   // ---- form ------------------------------------------------------------
-  function setupPlaces() {
-    const input = $('#place'), list = $('#placeList');
-    if (!input || !list) return;
-    const all = window.LA_PLACES || [];
-    let matches = [], chosenAt = 0;
-    function closeList() {
-      list.hidden = true;
-      input.setAttribute('aria-expanded', 'false');
-    }
-    function openList(q) {
-      const s = String(q || '').trim().toLowerCase();
-      const scored = [];
-      for (let i = 0; i < all.length; i++) {
-        const p = all[i];
-        const city = String(p[1] || '').toLowerCase();
-        const label = placeLabel(p).toLowerCase();
-        let rank = -1;
-        if (!s) rank = 2;
-        else if (city.indexOf(s) === 0 || label.indexOf(s) === 0) rank = 0;
-        else if (city.indexOf(s) > -1 || label.indexOf(s) > -1) rank = 1;
-        if (rank > -1) scored.push([rank, i, p]);
-      }
-      scored.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-      matches = scored.slice(0, 60).map(x => x[2]);
-      list.innerHTML = matches.length
-        ? matches.map((p, i) => '<button type="button" role="option" class="placeopt" id="placeOpt' + i + '" data-i="' + i + '"><b>' +
-            esc(placeLabel(p)) + '</b>' + (p[3] ? '<small>' + esc(p[3]) + '</small>' : '') + '</button>').join('')
-        : '<div class="placenone">No matching city</div>';
-      list.hidden = false;
-      input.setAttribute('aria-expanded', 'true');
-    }
-    function chooseIndex(i, ev) {
-      const p = matches[i];
-      if (!p) return;
-      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-      chosenAt = Date.now();
-      input.value = placeLabel(p);
-      closeList();
-      run();
-      try { input.blur(); } catch (e) {}
-    }
-    list.addEventListener('pointerdown', ev => {
-      const btn = ev.target && ev.target.closest ? ev.target.closest('.placeopt') : null;
-      if (!btn) return;
-      chooseIndex(+btn.getAttribute('data-i'), ev);
-    });
-    list.addEventListener('click', ev => {
-      if (Date.now() - chosenAt < 500) return;
-      const btn = ev.target && ev.target.closest ? ev.target.closest('.placeopt') : null;
-      if (!btn) return;
-      chooseIndex(+btn.getAttribute('data-i'), ev);
-    });
-    input.addEventListener('focus', () => openList(input.value));
-    input.addEventListener('input', () => openList(input.value));
-    input.addEventListener('keydown', ev => {
-      if (ev.key === 'Escape') { closeList(); return; }
-      if (ev.key === 'Enter' && !list.hidden && matches.length) {
-        ev.preventDefault();
-        chooseIndex(0, ev);
-      }
-    });
-    input.addEventListener('blur', () => {
-      setTimeout(() => { if (document.activeElement !== input) closeList(); }, 180);
-    });
-    document.addEventListener('pointerdown', ev => {
-      if (list.hidden) return;
-      if (ev.target === input || list.contains(ev.target)) return;
-      closeList();
-    });
+  function fillPlaces() {
+    const list = $('#places');
+    if (!list) return;
+    list.innerHTML = (window.LA_PLACES || []).map(p => '<option value="' + esc(placeLabel(p)) + '"></option>').join('');
   }
 
   function readForm() {
@@ -2707,23 +2618,6 @@ window.LA_STARS = {"Aquarius":[[[-48.08,-9.5],[-46.84,-8.98],[-37.11,-5.57],[-28
     for (const k in attrs) n.setAttribute(k, attrs[k]);
     return n;
   }
-  function signGlyphEl(sign, x, y, size, cls, fill) {
-    const d = SIGN_PATH[sign];
-    if (d) {
-      return svgEl('path', {
-        d: d, class: cls, fill: fill || 'currentColor',
-        transform: 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ') scale(' + (size / 100).toFixed(4) + ')'
-      });
-    }
-    const t = svgEl('text', { x: x, y: y, class: cls, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: fill || 'currentColor' });
-    t.textContent = SIGN_GLYPH[sign] || '';
-    return t;
-  }
-  function signInline(sign) {
-    const d = SIGN_PATH[sign];
-    if (!d) return SIGN_GLYPH[sign] || '';
-    return '<svg class="signicon" viewBox="-50 -50 100 100" aria-hidden="true"><path d="' + d + '"/></svg>';
-  }
   function angleOf(lon, asc) { return (180 + (norm(lon) - asc)) * Math.PI / 180; }
   function pt(lon, asc, r) {
     const a = angleOf(lon, asc);
@@ -2767,7 +2661,9 @@ window.LA_STARS = {"Aquarius":[[[-48.08,-9.5],[-46.84,-8.98],[-37.11,-5.57],[-28
       host.appendChild(svgEl('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: 'cboundw' }));
       const mid = s.start + s.span / 2;
       const gl = pt(mid, asc, (R_SIGN + R_OUT) / 2 + 2);
-      host.appendChild(signGlyphEl(s.sign, gl.x, gl.y, 21, 'csign', hueInk(mid)));
+      const t = svgEl('text', { x: gl.x, y: gl.y, class: 'csign', 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: hueInk(mid) });
+      t.textContent = SIGN_GLYPH[s.sign] || '';
+      host.appendChild(t);
     });
 
     // degree ticks
@@ -2892,7 +2788,9 @@ window.LA_STARS = {"Aquarius":[[[-48.08,-9.5],[-46.84,-8.98],[-37.11,-5.57],[-28
       const x = xOf(sec.start);
       host.appendChild(svgEl('line', { x1: x, y1: 0, x2: x, y2: H, class: 'skygrid' }));
       const mid = sec.start + sec.span / 2;
-      host.appendChild(signGlyphEl(sec.sign, xOf(mid), yOf(0) - 13, 15, 'skysign', '#dfe6f2'));
+      const t = svgEl('text', { x: xOf(mid), y: yOf(0) - 8, class: 'skysign', 'text-anchor': 'middle' });
+      t.textContent = SIGN_GLYPH[sec.sign] || '';
+      host.appendChild(t);
     });
 
     // hover bands: name + a one-line reading. Narrow signs are drawn last so
@@ -3029,7 +2927,7 @@ window.LA_STARS = {"Aquarius":[[[-48.08,-9.5],[-46.84,-8.98],[-37.11,-5.57],[-28
       return '<div class="swcard" style="--e:' + hueInk(p.tropical) + ';--ew:' + hueFill(p.tropical) + '">' +
         '<div class="swhead"><span class="swglyph" style="color:' + hueInk(p.tropical) + '">' + glyph + '</span>' +
         '<div><h4>' + esc(k) + ' in ' + esc(p.sign) + '</h4>' +
-        '<div class="tiny mut">' + p.degInSign.toFixed(1) + '° · ' + signInline(p.sign) + ' ' + esc(p.sign) +
+        '<div class="tiny mut">' + p.degInSign.toFixed(1) + '° · ' + SIGN_GLYPH[p.sign] + ' ' + esc(p.sign) +
         (ruler ? ' · ruled by ' + esc(ruler) : '') + '</div></div></div>' +
         signBlock(p.sign, A) +
         neighbours(c, p).map(nb => '<div class="nbblock"><div class="tiny mut">On the edge of ' + esc(nb) + '</div>' + signBlock(nb, A) + '</div>').join('') +
@@ -3133,41 +3031,6 @@ window.LA_STARS = {"Aquarius":[[[-48.08,-9.5],[-46.84,-8.98],[-37.11,-5.57],[-28
     meta.innerHTML = lines.map(r => '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>').join('');
   }
 
-  // ---- save finished chart ---------------------------------------------
-  let chartSaveTimer = 0, chartSavedSig = "";
-  function scheduleChartSave(c, f) {
-    const place = f.place || { label: 'Greenwich', city: 'Greenwich', lat: 51.48, lon: 0, zone: 'UTC' };
-    const sig = [f.d, f.m, f.y, f.hour, f.minute, place.label, place.lat, place.lon, f.name || ''].join('|');
-    if (sig === chartSavedSig) return;
-    clearTimeout(chartSaveTimer);
-    chartSaveTimer = setTimeout(() => {
-      if (sig === chartSavedSig) return;
-      if (!window.NidoPool || !window.NidoPool.test) return;
-      chartSavedSig = sig;
-      const placements = {};
-      ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'North Node'].forEach(b => {
-        const p = c.positions[b];
-        if (p) placements[b] = { sign: p.sign, degree: +p.degInSign.toFixed(1), house: p.house };
-      });
-      ['Ascendant', 'Midheaven'].forEach(b => {
-        const p = c.positions[b];
-        if (p) placements[b] = { sign: p.sign, degree: +p.degInSign.toFixed(1) };
-      });
-      const summary = pad(f.d) + '.' + pad(f.m) + '.' + f.y + ' · ' + pad(f.hour) + ':' + pad(f.minute) + ' · ' + place.label +
-        ' · Sun ' + c.positions.Sun.sign + ' · Moon ' + c.positions.Moon.sign + ' · Ascendant ' + c.positions.Ascendant.sign;
-      window.NidoPool.test({
-        test: 'birth-chart',
-        title: 'Sidereal Birth Chart',
-        summary: summary,
-        data: {
-          name: f.name || '', date: f.y + '-' + pad(f.m) + '-' + pad(f.d), time: pad(f.hour) + ':' + pad(f.minute),
-          place: { label: place.label, lat: +place.lat.toFixed(4), lon: +place.lon.toFixed(4), zone: place.zone },
-          utcOffset: f.offset, placements: placements
-        }
-      });
-    }, 1100);
-  }
-
   // ---- run -------------------------------------------------------------
   function run() {
     const f = readForm();
@@ -3198,11 +3061,10 @@ window.LA_STARS = {"Aquarius":[[[-48.08,-9.5],[-46.84,-8.98],[-37.11,-5.57],[-28
         ' · ' + (f.place ? f.place.label : 'place not recognised');
     }
     if (out) out.classList.remove('hidden');
-    scheduleChartSave(c, f);
   }
 
   function boot() {
-    setupPlaces();
+    fillPlaces();
 
     // progressive: digits only, auto-advance, and every keystroke re-runs the chart
     [['#day', '#month', 2], ['#month', '#year', 2], ['#year', '#hour', 4],

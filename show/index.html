@@ -193,7 +193,7 @@ html.short-page .gate .mark svg{width:78px;height:78px}
 @media (max-width:719px){.cards .card{padding:6px 2px;gap:2px}.cards b{font-size:16px}.cards p{font-size:12.5px;line-height:1.35}.cards i{font-size:10.5px}}
 @media (max-width:719px) and (max-height:760px){.gate{gap:8px !important}.gate > .sub:last-child,.echo{display:none}#give{gap:6px}#give .do{font-size:12px;line-height:1.35}.cards .card{padding:4px 2px}.cards p{font-size:11.5px;line-height:1.3}}
 </style>
-<link rel="stylesheet" href="../mobile.css?v=4"><script src="../scripts/device-setup.js?v=4"></script></head>
+<link rel="stylesheet" href="../mobile.css?v=1"><script src="../scripts/device-setup.js"></script></head>
 <body>
 <div class="top" style="opacity:0;transition:opacity .9s ease;position:fixed;top:0;left:0;right:0;z-index:6;padding:clamp(20px,5vw,64px) clamp(20px,5vw,64px) 0">
   <span id="stepNo" style="position:absolute;left:50%;transform:translateX(-50%)">01 / 07</span>
@@ -232,9 +232,9 @@ html.short-page .gate .mark svg{width:78px;height:78px}
 <script>
 /* same facts block as the door — keep the two in step */
 const NIDO = { book: "", place: "", contact: "" };
-const ATLAS = "../Atlas_Map.html";       // the Living Atlas, newest (6.300)
-const MAP   = "../Atlas_Map.html";        // the newest mind map (6.300)
-const PAGES = "../Living_Atlas.html";     // the newest instrument pages (the ten-page deck)
+const ATLAS = "../../Atlas_Map.html";      // the Living Atlas, newest (6.300)
+const MAP   = "../../Atlas_Map.html";       // the newest mind map (6.300)
+const PAGES = "../../Living_Atlas.html";    // the newest instrument pages (the ten-page deck)
 const LSK = "nido.";
 const set = (k, v) => { try { localStorage.setItem(LSK + k, v); } catch (e) {} };
 const get = (k, d) => { try { return localStorage.getItem(LSK + k) || d; } catch (e) { return d; } };
@@ -481,33 +481,45 @@ function render(n) {
       <p class="sub" style="opacity:.55;translate:0 -6px">Nido de Dragón is the other half: the physical space, yet to be built, in Cerro Brujo, Bocas del Toro, Panamá. When it's ready, you will also find it here.</p>
       <p class="sub" style="opacity:.55;translate:0 -6px">Shelves are still being filled, when you find one empty, trust that it's under way.</p>
       <div class="chips round pair">
-        <a class="chip in" id="next" role="button" tabindex="0"><span>Nido</span></a>
-        <a class="chip in" id="toMap" role="button" tabindex="0"><span>Atlas</span></a>
+        <a class="chip in" id="next"><span>Nido</span></a>
+        <a class="chip in" id="toMap"><span>Atlas</span></a>
       </div>
     </div>`;
     const nidoChip = root.querySelector("#next");
+    nidoChip.onclick = () => beat(3);
     const atlasChip = root.querySelector("#toMap");
     const peeks = {
-      nido:  { circle: document.getElementById("panama"),    rim: document.getElementById("panamaRim"), chip: nidoChip,  timer: 0, hideTimer: 0 },
-      atlas: { circle: document.getElementById("atlasPeek"), rim: document.getElementById("atlasRim"),  chip: atlasChip, timer: 0, hideTimer: 0 }
+      nido:  { circle: document.getElementById("panama"),    rim: document.getElementById("panamaRim"), chip: nidoChip,  timer: 0 },
+      atlas: { circle: document.getElementById("atlasPeek"), rim: document.getElementById("atlasRim"),  chip: atlasChip, timer: 0 }
+    };
+    const openPeek = (key) => {
+      const p = peeks[key];
+      if (!p || !p.circle) return;
+      const b = p.chip.parentNode.getBoundingClientRect();       // the row of two doors
+      const size = circleSize();
+      balance(size);
+      [p.circle, p.rim].forEach(el => {
+        if (!el) return;
+        el.style.width = el.style.height = size + "px";
+        el.style.left = ((innerWidth - size) / 2) + "px";       // the circle sits in the middle of the page
+        el.style.top = (b.bottom + 14) + "px";
+        el.classList.remove("fade");
+        el.classList.add("on");
+      });
+      clearTimeout(p.timer);
+      p.timer = setTimeout(() => {                               // the zoom's last two seconds
+        [p.circle, p.rim].forEach(el => el && el.classList.add("fade"));
+      }, 8000);   // 9s zoom: the last second fades out
+    };
+    const closePeek = (key) => {
+      const p = peeks[key];
+      if (!p) return;
+      clearTimeout(p.timer);
+      [p.circle, p.rim].forEach(el => el && el.classList.remove("on", "fade"));
     };
     const pairRow = nidoChip.parentNode;
-    const page2 = pairRow.closest(".page");
-    const wrap2 = page2 ? page2.querySelector(".wrap") : null;
-    let peekShift = 0;
-    const isTouch = () => (window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches) ||
-      document.documentElement.classList.contains("is-mobile");
-    const setWrapShift = (px) => {
-      if (!wrap2) return;
-      if (Math.abs(px - peekShift) < 0.5) return;
-      peekShift = px;
-      wrap2.style.transition = px ? "transform .36s cubic-bezier(.22,.61,.36,1)" : "transform .3s ease";
-      wrap2.style.transform = px ? "translateY(-" + px + "px)" : "";
-    };
-    const anyPeekOpen = () => Object.keys(peeks).some(k => peeks[k].circle && peeks[k].circle.classList.contains("on"));
-    const resetViewIfNoneOpen = () => { if (!anyPeekOpen()) setWrapShift(0); };
     const circleSize = () => {
-      const pg = page2.getBoundingClientRect();
+      const pg = pairRow.closest(".page").getBoundingClientRect();
       const br = pairRow.getBoundingClientRect();
       const bottom = br.bottom - pg.top;                          // where the row sits inside its page
       return Math.max(130, Math.min(innerWidth * 0.31, innerHeight * 0.31, 260, innerHeight - bottom - 30));
@@ -520,94 +532,17 @@ function render(n) {
       nidoChip.style.marginLeft = Math.max(0, (w - span) / 2) + "px";
       atlasChip.style.marginLeft = Math.max(0, gap - 14) + "px";
     };
-    const openPeek = (key, opts) => {
-      opts = opts || {};
-      const p = peeks[key];
-      if (!p || !p.circle) return;
-      const touch = isTouch();
-      if (touch) {
-        Object.keys(peeks).forEach(k => {
-          if (k === key) return;
-          const q = peeks[k];
-          clearTimeout(q.timer); clearTimeout(q.hideTimer);
-          [q.circle, q.rim].forEach(el => el && el.classList.remove("on", "fade"));
-        });
-      }
-      let size, topY;
-      if (touch) {
-        const row = pairRow.getBoundingClientRect();
-        const naturalBottom = row.bottom + peekShift;
-        const vh = innerHeight;
-        const desired = Math.max(170, Math.min(innerWidth * 0.62, vh * 0.30, 260));
-        const room0 = vh - naturalBottom - 14 - 16;
-        const firstEl = wrap2 ? wrap2.querySelector("h1") : null;
-        const firstTop = firstEl ? firstEl.getBoundingClientRect().top + peekShift : naturalBottom - 400;
-        const maxShift = Math.max(0, firstTop - 54);
-        let shift = Math.max(0, Math.min(desired - room0, maxShift));
-        if (desired - room0 < 0) shift = 0;
-        const room = room0 + shift;
-        size = Math.max(130, Math.min(desired, room));
-        setWrapShift(Math.ceil(shift));
-        topY = naturalBottom - peekShift + 14;
-      } else {
-        const b = pairRow.getBoundingClientRect();
-        size = circleSize();
-        topY = b.bottom + 14;
-      }
-      balance(size);
-      [p.circle, p.rim].forEach(el => {
-        if (!el) return;
-        if (touch && opts.tap) {
-          el.classList.remove("on", "fade");
-          void el.offsetWidth;
-        }
-        el.style.width = el.style.height = size + "px";
-        el.style.left = ((innerWidth - size) / 2) + "px";       // the circle sits in the middle of the page
-        el.style.top = topY + "px";
-        el.classList.remove("fade");
-        el.classList.add("on");
-      });
-      clearTimeout(p.timer); clearTimeout(p.hideTimer);
-      p.timer = setTimeout(() => {                               // the zoom's last second fades out
-        [p.circle, p.rim].forEach(el => el && el.classList.add("fade"));
-        p.hideTimer = setTimeout(() => {
-          [p.circle, p.rim].forEach(el => el && el.classList.remove("on", "fade"));
-          resetViewIfNoneOpen();
-        }, 1050);
-      }, 8000);   // 9s zoom: the last second fades out
-    };
-    const closePeek = (key) => {
-      const p = peeks[key];
-      if (!p) return;
-      clearTimeout(p.timer); clearTimeout(p.hideTimer);
-      [p.circle, p.rim].forEach(el => el && el.classList.remove("on", "fade"));
-      resetViewIfNoneOpen();
-    };
     balance();
     addEventListener("resize", () => balance());
     ["nido", "atlas"].forEach(key => {
       const chip = peeks[key].chip;
       if (!chip) return;
-      // desktop: hover opens the zoom; click never navigates or advances
-      chip.addEventListener("pointerenter", (ev) => {
-        if (ev.pointerType === "touch" || isTouch()) return;
-        openPeek(key);
-      });
-      chip.addEventListener("pointerleave", (ev) => {
-        if (ev.pointerType === "touch" || isTouch()) return;
-        closePeek(key);
-      });
-      // phone/tablet: a tap plays the zoom for that door and brings the circle into view
-      chip.addEventListener("click", (ev) => {
-        ev.preventDefault(); ev.stopPropagation();
-        if (isTouch()) openPeek(key, { tap: true });
-      });
+      chip.addEventListener("pointerenter", () => openPeek(key));
+      chip.addEventListener("pointerleave", () => closePeek(key));
+      chip.addEventListener("focus", () => openPeek(key));
+      chip.addEventListener("blur", () => closePeek(key));
     });
-    document.addEventListener("click", (ev) => {
-      if (!isTouch()) return;
-      if (ev.target && ev.target.closest && ev.target.closest("#next,#toMap")) return;
-      ["nido", "atlas"].forEach(closePeek);
-    });
+    root.querySelector("#toMap").onclick = () => { location.href = MAP; };
   }
 
   if (n === 3) {
@@ -853,14 +788,10 @@ function render(n) {
       ${doors}
     </div>`;
     root.querySelectorAll("#gAtlas,#gInstruments").forEach(el => {
-      el.onclick = (ev) => {
+      el.onclick = () => {
         const c = el.id === "gAtlas" ? "atlas" : "instruments";
         set("picked", c);
         pool({ kind: "choice", choice: c, reason: raw.reason, action: raw.action, result: raw.result, shown: picks.map(p => p.title) });
-        if (ev && (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button)) return;
-        ev.preventDefault();
-        const href = el.getAttribute("href");
-        if (href) location.href = href;
       };
     });
   }
@@ -910,7 +841,7 @@ let tStartX = 0, tStartY = 0, tTrack = false, tId = null;
 addEventListener("touchstart", e => {
   if (e.touches.length !== 1) { tTrack = false; return; }
   const el = e.target;
-  if (el && el.closest && el.closest("input,textarea,select,button,a[href],#placeFoot,#next,#toMap")) { tTrack = false; return; }
+  if (el && el.closest && el.closest("input,textarea,select,button,a[href],#placeFoot")) { tTrack = false; return; }
   if (document.body.classList.contains("booking")) { tTrack = false; return; }
   const t = e.touches[0];
   tStartX = t.clientX; tStartY = t.clientY; tId = t.identifier; tTrack = true;
