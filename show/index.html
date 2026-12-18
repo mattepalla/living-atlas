@@ -104,6 +104,12 @@ body{padding:0;overflow:hidden;height:100%}
 #panama.on img{transform:translate(-100%,-186.76%) scale(6);transition:transform 9s cubic-bezier(.60,.12,.80,1)}
 #atlasPeek img{transform:translate(-291.44%,-291.44%) scale(6.8288)}
 #atlasPeek.on img{transform:translate(-30.81%,-30.81%) scale(1.6162);transition:transform 9s ease-out}
+/* Safari rasterises a transformed img at its layout box; use a 4x layout box and scaled transforms so the zoom stays sharp */
+html.is-safari .peek img{inset:auto;left:-150%;top:-150%;width:400%;height:400%;image-rendering:-webkit-optimize-contrast}
+html.is-safari #panama img{transform:translate(32.25%,32.25%) scale(.355)}
+html.is-safari #panama.on img{transform:translate(12.5%,-9.19%) scale(1.5)}
+html.is-safari #atlasPeek img{transform:translate(-35.36%,-35.36%) scale(1.7072)}
+html.is-safari #atlasPeek.on img{transform:translate(29.7975%,29.7975%) scale(.40405)}
 @media (prefers-reduced-motion:reduce){.peek,.peek img,.peek-rim{transition:none}}
 /* page 2's two doors: side by side, and twice the size */
 .chips.round.pair{flex-direction:row;gap:14px;justify-content:center}
@@ -200,9 +206,9 @@ html.short-page .gate .mark svg{width:78px;height:78px}
 </div>
 
 <div id="bg" aria-hidden="true"><div class="sky"></div><div class="atlas"><div class="lp-g"><div class="lp-w w1"></div><div class="lp-w w2"></div><div class="lp-w w3"></div><div class="lp-w w4"></div><div class="lp-w w5"></div></div></div></div>
-<div id="panama" class="peek" aria-hidden="true"><img src="panama.png?v=5" alt=""></div>
+<div id="panama" class="peek" aria-hidden="true"><img src="panama.png?v=7" alt=""></div>
 <div id="panamaRim" class="peek-rim" aria-hidden="true"></div>
-<div id="atlasPeek" class="peek" aria-hidden="true"><img src="atlas-nodes.png?v=2" alt=""></div>
+<div id="atlasPeek" class="peek" aria-hidden="true"><img src="atlas-nodes.png?v=5" alt=""></div>
 <div id="atlasRim" class="peek-rim" aria-hidden="true"></div>
 <div id="deck">
   <section class="page" data-n="1"><div class="wrap"><div class="root"></div></div></section>
@@ -230,6 +236,8 @@ html.short-page .gate .mark svg{width:78px;height:78px}
 </div>
 <script src="../eval.js"></script>
 <script>
+if (/Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|FxiOS|Edg|OPR/.test(navigator.userAgent))
+  document.documentElement.classList.add("is-safari");
 /* same facts block as the door — keep the two in step */
 const NIDO = { book: "", place: "", contact: "" };
 const ATLAS = "../Atlas_Map.html";       // the Living Atlas, newest (6.300)
@@ -497,6 +505,7 @@ function render(n) {
     const wrap2 = page2 ? page2.querySelector(".wrap") : null;
     let peekShift = 0;
     const isTouch = () => (window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches) ||
+      (window.matchMedia && window.matchMedia("(max-width: 767.98px)").matches) ||
       document.documentElement.classList.contains("is-mobile");
     const setWrapShift = (px) => {
       if (!wrap2) return;

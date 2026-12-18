@@ -1099,6 +1099,21 @@ function zoomAt(sx, sy, factor) {
   start();
 }
 
+const IS_SAFARI = /Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|FxiOS|Edg|OPR/.test(navigator.userAgent);
+let safariWheelDy = 0, safariWheelX = 0, safariWheelY = 0, safariWheelRaf = 0;
+function flushSafariWheel() {
+  safariWheelRaf = 0;
+  if (!safariWheelDy) return;
+  const speed = window.__zoomSpeed || 0.0022;
+  const log = Math.max(-0.28, Math.min(0.28, -safariWheelDy * speed));
+  safariWheelDy = 0;
+  if (Math.abs(log) < 0.0001) return;
+  const gx = Math.max(0, Math.min(W, safariWheelX));
+  const gy = Math.max(0, Math.min(H, safariWheelY));
+  // use Brave's exact wheel path (camera-based easing), just fed one coalesced
+  // batch per frame so Safari's rapid events cannot overwrite each other
+  zoomAt(gx, gy, Math.exp(log));
+}
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
   e.stopPropagation();
@@ -1106,7 +1121,16 @@ canvas.addEventListener('wheel', e => {
   if (e.deltaMode === 1) dy *= 16;           // lines
   else if (e.deltaMode === 2) dy *= Math.max(1, innerHeight); // pages
   const speed = window.__zoomSpeed || 0.0022;
-  // exponential + capped so Safari's much larger wheel deltas cannot jump or flip the zoom
+  if (IS_SAFARI) {
+    // Safari delivers many small wheel events between frames; combine that
+    // frame's events into one step, then use Brave's exact camera easing.
+    safariWheelDy += dy;
+    safariWheelX = e.clientX;
+    safariWheelY = e.clientY;
+    if (!safariWheelRaf) safariWheelRaf = requestAnimationFrame(flushSafariWheel);
+    return;
+  }
+  // exponential + capped so very large wheel deltas cannot jump or flip the zoom
   const log = Math.max(-0.28, Math.min(0.28, -dy * speed));
   if (Math.abs(log) < 0.0001) return;
   zoomAt(e.clientX, e.clientY, Math.exp(log));
@@ -1127,53 +1151,59 @@ function mapGestureAllowed(ev) {
   if (t.closest && t.closest('#search,#results,#panel,#side,#manualBar,#toggles,#crumb,h1,header')) return false;
   return true;
 }
-/* Safari's pinch runs through the same cursor-anchored, goal-based zoom the
-   wheel uses, but accumulates on the intended zoom instead of the easing cam;
-   Wheels/pointers stay exactly as they are for Brave and the touch path. */
-function zoomGestureAt(sx, sy, factor) {
-  if (!isFinite(factor) || factor <= 0) return;
-  sx = Math.max(0, Math.min(W, sx));
-  sy = Math.max(0, Math.min(H, sy));
-  const MAXZ = ZFIT * 8, MINZ = Math.max(0.16, ZFIT * 0.35);
-  const curZ = goal.z || cam.z;
-  const nz = Math.min(MAXZ, Math.max(MINZ, curZ * factor));
-  if (Math.abs(nz - curZ) < 0.00001) return;
-  const wx = (sx - W / 2) / curZ + goal.x;
-  const wy = (sy - H / 2) / curZ + goal.y;
+/* Safari trackpad pinch: same cursor-anchored easing as the wheel, but driven
+   from the gesture's cumulative scale against its starting zoom. Goal.y/x and
+   the anchor are recomputed from that base on every change, so rapid gesture
+   events cannot stack on a stale camera or drift the point under the cursor. */
+let safariGesture = null;
+function safariGesturePoint(ev) {
+  return {
+    x: (typeof ev.clientX === 'number' && ev.clientX) ? ev.clientX : lastPointer.x,
+    y: (typeof ev.clientY === 'number' && ev.clientY) ? ev.clientY : lastPointer.y
+  };
+}
+function beginSafariGesture(ev) {
+  const p = safariGesturePoint(ev);
+  const gx = Math.max(0, Math.min(W, p.x));
+  const gy = Math.max(0, Math.min(H, p.y));
+  const z0 = cam.z;
+  safariGesture = {
+    gx, gy, z0,
+    wx: (gx - W / 2) / z0 + cam.x,
+    wy: (gy - H / 2) / z0 + cam.y
+  };
+  safariGestureScale = 1;
   tween = null;
-  goal.z = nz;
-  goal.x = wx - (sx - W / 2) / nz;
-  goal.y = wy - (sy - H / 2) / nz;
-  cam.x = goal.x; cam.y = goal.y;
-  zoomAnchor = [sx, sy, wx, wy];
-  start();
 }
 window.addEventListener('gesturestart', e => {
   if (!mapGestureAllowed(e)) return;
   e.preventDefault();
-  if (pointers.size >= 2) { safariGestureActive = false; safariGestureScale = 1; return; }
-  safariGestureActive = true;
-  safariGestureScale = 1;
-  tween = null;
+  if (pointers.size >= 2) { safariGesture = null; safariGestureScale = 1; return; }
+  safariWheelDy = 0;
+  beginSafariGesture(e);
 }, { passive: false, capture: true });
 window.addEventListener('gesturechange', e => {
   if (!mapGestureAllowed(e)) return;
   e.preventDefault();
-  if (pointers.size >= 2) return;       // touch pinch is handled by pointers, same as Brave
+  if (pointers.size >= 2) { safariGesture = null; return; }   // touch pinch uses pointers, like Brave
   const sc = Number(e.scale) || 1;
-  const factor = sc / (safariGestureScale || 1);
+  if (!safariGesture) beginSafariGesture(e);
+  if (Math.abs(sc - safariGestureScale) < 0.00001) return;
   safariGestureScale = sc;
-  if (Math.abs(factor - 1) < 0.0005) return;
-  if (!safariGestureActive) { safariGestureActive = true; tween = null; }
-  const gx = (typeof e.clientX === 'number' && e.clientX) ? e.clientX : lastPointer.x;
-  const gy = (typeof e.clientY === 'number' && e.clientY) ? e.clientY : lastPointer.y;
-  const step = Math.exp(Math.max(-0.28, Math.min(0.28, Math.log(factor))));
-  zoomGestureAt(gx, gy, step);
+  const g = safariGesture;
+  const MAXZ = ZFIT * 8, MINZ = Math.max(0.16, ZFIT * 0.35);
+  const nz = Math.min(MAXZ, Math.max(MINZ, g.z0 * sc));
+  tween = null;
+  goal.z = nz;
+  goal.x = g.wx - (g.gx - W / 2) / nz;
+  goal.y = g.wy - (g.gy - H / 2) / nz;
+  zoomAnchor = [g.gx, g.gy, g.wx, g.wy];
+  start();
 }, { passive: false, capture: true });
 window.addEventListener('gestureend', e => {
   if (!mapGestureAllowed(e)) return;
   e.preventDefault();
-  safariGestureActive = false;
+  safariGesture = null;
   safariGestureScale = 1;
 }, { passive: false, capture: true });
 
