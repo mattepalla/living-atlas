@@ -288,3 +288,30 @@
   html.deck [data-no-deck-swipe],
   html.deck [style*="overflow-x"] { touch-action: pan-x pan-y; }
 }
+
+/* Instrument deck on mobile: keep the active frame light while it scrolls.
+   The blurred/mixed paper layers, backdrop filters and offscreen frame paints
+   are what made vertical scroll and page slides lag. */
+@media (max-width: 767.98px), (max-width: 1024px) and (pointer: coarse) {
+  html.deck-host, html.deck-host body { touch-action: pan-y; }
+  html.deck-host #paper .ground { transition: none !important; will-change: auto !important; }
+  html.deck-host #paper .wash,
+  html.deck-host #paper::after { display: none !important; }
+  html.deck-host #decknav {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: #080c11 !important;
+  }
+  html.deck-host #deck { will-change: auto !important; }
+  html.deck-host #deck > .slide:not(.live):not(.leaving) { visibility: hidden !important; }
+  html.deck #page {
+    animation: none !important;
+    will-change: auto !important;
+    backface-visibility: visible !important;
+  }
+  html.deck body::after { display: none !important; }
+  html.deck * {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}

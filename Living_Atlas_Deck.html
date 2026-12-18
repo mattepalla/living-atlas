@@ -851,8 +851,9 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 </style>
 <script>try{if(sessionStorage.getItem("atlasDir")==="back")document.documentElement.className+=" back"}catch(e){}</script>
 <script>try{if(/[?&]deck=1/.test(location.search))document.documentElement.className+=" deck"}catch(e){}</script>
-<link rel="stylesheet" href="./mobile.css?v=15">
-<script src="./scripts/device-setup.js?v=15"></script>
+<link rel="stylesheet" href="./mobile.css?v=16">
+<script src="./scripts/device-setup.js?v=16"></script>
+<script>document.documentElement.classList.add("deck-host")</script>
 <style>
 /* ── the deck ────────────────────────────────────────────────────────────
    all the pages are bound into one surface: a track of full-width slides.
@@ -942,8 +943,14 @@ var ORDER_LEN = 10;
   var decknav = document.getElementById('decknav');
   var navlinks = decknav ? [].slice.call(decknav.querySelectorAll('.navlink')) : [];
   var sx = 0, sy = 0, SCALE = 1.24, at = 0, pendingHash = {};
+  var lightMq = window.matchMedia ? window.matchMedia('(max-width: 767.98px), (max-width: 1024px) and (pointer: coarse)') : null;
+  function light() {
+    return (lightMq && lightMq.matches) || document.documentElement.classList.contains('is-mobile');
+  }
+  var sideTimer = 0, leaveTimer = 0;
 
   function paint() {
+    if (light()) return;
     if (ground)
       ground.style.transform = 'translate3d(0,' + sy.toFixed(1) + 'px,0) scale(' + SCALE + ')';
     for (var i = 0; i < washes.length; i++)
@@ -973,6 +980,7 @@ var ORDER_LEN = 10;
   function win(i) { var f = frame(i); try { return f ? f.contentWindow : null; } catch (e) { return null; } }
 
   function readScroll() {
+    if (light()) { sy = 0; return; }
     var w = win(at), y = 0;
     try { y = w ? (w.pageYOffset || w.document.documentElement.scrollTop || 0) : 0; } catch (e) {}
     sy = -Math.max(-80, Math.min(80, y * 0.11));
@@ -1014,7 +1022,14 @@ var ORDER_LEN = 10;
     } catch (e) {}
   }
 
-  function settle(i) {
+  function scheduleSides(delay) {
+    clearTimeout(sideTimer);
+    sideTimer = setTimeout(function () {
+      mount(at - 1); mount(at + 1); trim();
+    }, delay);
+  }
+
+  function settle(i, instant) {
     var was = at;
     at = Math.max(0, Math.min(slides.length - 1, i));
     if (was !== at) quiet(was);
@@ -1022,18 +1037,29 @@ var ORDER_LEN = 10;
       slides[j].classList.toggle('live', j === at);
     try { history.replaceState(null, '', '?at=' + slugs[at]); } catch (e) {}
     markHere(); readScroll(); paint();
-    mount(at - 1); mount(at); mount(at + 1); trim();
+    mount(at);
+    if (light()) scheduleSides(instant ? 250 : 650);
+    else { mount(at - 1); mount(at + 1); trim(); }
   }
 
   function go(i, instant) {
     i = Math.max(0, Math.min(slides.length - 1, i));
     if (i === at && !instant) return;
+    var was = at;
     var dir = i > at ? 1 : -1;
     track.style.transition = instant ? 'none' : '';
     track.style.transform = 'translate3d(-' + (i * 100) + 'vw,0,0)';
     sx = dir > 0 ? -150 : 150;      /* the ground gives way as the pages pass */
     paint();
-    settle(i);
+    settle(i, instant);
+    if (light() && !instant && was !== at && slides[was]) {
+      for (var k = 0; k < slides.length; k++) slides[k].classList.remove('leaving');
+      slides[was].classList.add('leaving');
+      clearTimeout(leaveTimer);
+      leaveTimer = setTimeout(function () {
+        for (var k = 0; k < slides.length; k++) slides[k].classList.remove('leaving');
+      }, 700);
+    }
     setTimeout(function () { sx = 0; paint(); }, 520);
     if (instant) setTimeout(function () { track.style.transition = ''; }, 30);
   }
@@ -1170,7 +1196,7 @@ var ORDER_LEN = 10;
       d.addEventListener('click', clickIn, true);
       wireSwipe(d, w);
       wireWheel(d, w);
-      w.addEventListener('scroll', function () {
+      if (!light()) w.addEventListener('scroll', function () {
         if (frame(at) === f) { readScroll(); paint(); }
       }, { passive: true });
     } catch (err) {}
