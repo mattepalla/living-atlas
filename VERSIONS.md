@@ -259,3 +259,16 @@ number`), shows “Copied email + number”; closes after 10s, outside click or 
 - `middleware.js` validates the path-scoped v2 cookie; `/api/manual` POST rejects missing target before setting a cookie (404). Gate copy now says every reference file asks again.
 - Atlas search results (node hits and manual/doc hits): `.snip` is now block with a small top gap, so snippets break onto a new line after the category label.
 - Note: the static GitHub Pages mirror (`mattepalla.github.io/living-atlas/manuals/...`) cannot run middleware and still serves direct PDF URLs unprotected unless Pages is disabled or manuals are moved out of its branch.
+
+## Full update pass — mobile/desktop fixes, saved tests, switch + nav alignment (18 December)
+- **Welcome film**: throttled scroll-seeking to one seek in flight per video, capped seek rate (~24fps desktop / ~18fps mobile), exponential wheel/delta normalization, mobile rim sync, desktop wheel/key unlock — fixes decoder overload/freezing on scroll.
+- **Show**: page 2 Nido/Atlas hover/tap no longer navigates; desktop hover plays the peek zoom, mobile tap plays it for both and shifts the view so the circle fits; page 7 Atlas icon explicitly opens Atlas; page 7 icons tested desktop/mobile.
+- **Show/tarot/mobile CSS**: mobile show page compact fixes; `mobile.css` bumped to `v=4` (bottom sheet for Atlas panel; Atlas top controls respaced; view switch mobile sizing).
+- **Atlas**: mobile node panel is a bottom sheet (~34dvh), wheel/click zoom anchored to cursor, Safari gesture/pinch handling + page-zoom prevention; selected-node crumb no longer overlaps motion/zoom pills; view switch beside the brand.
+- **Tarot**: mobile taps flip only (no sticky hover zoom); reading/library card images rounded 10px on desktop and mobile; finished spreads saved per visitor.
+- **Instrument deck**: horizontal swipe between pages on touch, constellation map + horizontal scrollers override deck swipe; new view switch right of the brand on instrument pages and Atlas (both navigate like the logo; prefetch/fetch/prerender warm-up + instant progress bar).
+- **Nav alignment**: Contact/Comments grouped in `.navtail` on row two aligned to the page edge; primary links fit row one with the switch; mobile keeps the single scrollable row.
+- **Birth chart**: custom tap-friendly city suggestion list (draft-fill bug fixed); all 13 zodiac glyphs drawn from uniform vector paths (Ophiuchus matches); completed charts saved per visitor.
+- **Five Element / Wheel of Life / VAKAd / Numerology / Tarot / Diamond Mining** finished tests now saved to the pool as `kind:"test"` records per visitor (`api/pool.js`, `scripts/device-setup.js`), with a runnable Diamond Mining ranking test in Workbench.
+- **Diagnostics**: `/api/report` + `/report/` + Nido Report Mac app now include a **Tests** tab, per-visitor finished tests, counts/JSON fields, legacy HTML section and search; `device-setup.js` bumped to `v=4`.
+- **Hermetic Models tab**: added Trivium and Quadrivium sections; Models page rebuilt + synced.

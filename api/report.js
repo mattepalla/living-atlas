@@ -70,6 +70,13 @@ function deviceFromDiag(r) {
     screen: Array.isArray(p.screen) ? p.screen : null, viewport: Array.isArray(p.viewport) ? p.viewport : null };
 }
 
+function parseTestData(r) {
+  try {
+    const d = JSON.parse(r.data || "");
+    return d && typeof d === "object" ? d : (r.data || null);
+  } catch (e) { return r.data || null; }
+}
+
 function build(records) {
   const vis = new Map();
   const days = new Map();
@@ -78,7 +85,7 @@ function build(records) {
     if (!vis.has(uid)) vis.set(uid, {
       uid, first: r.ts, last: r.ts, records: [],
       answers: { reason: [], action: [], result: [] },
-      miracles: [], comments: [], searches: [], contacts: [], readouts: [], choices: [], diags: []
+      miracles: [], comments: [], searches: [], contacts: [], readouts: [], choices: [], diags: [], tests: []
     });
     const v = vis.get(uid);
     v.records.push(r);
@@ -92,9 +99,10 @@ function build(records) {
     else if (r.kind === "readout") v.readouts.push(r);
     else if (r.kind === "choice") v.choices.push(r);
     else if (r.kind === "diag") v.diags.push(r);
+    else if (r.kind === "test") v.tests.push(r);
 
     const day = (r.ts || "").slice(0, 10) || "unknown";
-    if (!days.has(day)) days.set(day, { day, n: 0, uids: new Set(), answers: 0, miracles: 0, comments: 0, searches: 0, contacts: 0, readouts: 0, choices: 0, diags: 0 });
+    if (!days.has(day)) days.set(day, { day, n: 0, uids: new Set(), answers: 0, miracles: 0, comments: 0, searches: 0, contacts: 0, readouts: 0, choices: 0, diags: 0, tests: 0 });
     const d = days.get(day);
     d.n++; d.uids.add(uid);
     if (r.kind === "answer") d.answers++;
@@ -105,6 +113,7 @@ function build(records) {
     else if (r.kind === "readout") d.readouts++;
     else if (r.kind === "choice") d.choices++;
     else if (r.kind === "diag") d.diags++;
+    else if (r.kind === "test") d.tests++;
   }
   const visitors = [...vis.values()].sort((a, b) => String(b.last).localeCompare(String(a.last)));
   visitors.forEach((v, i) => { v.id = "v" + (i + 1); v.n = i + 1; });
@@ -121,7 +130,8 @@ function build(records) {
   }
   const index = new Map(visitors.map(v => [v.uid, v]));
 
-  const kinds = { answer: 0, miracle: 0, comment: 0, search: 0, contact: 0, readout: 0, choice: 0, diag: 0 };
+  const kinds = { answer: 0, miracle: 0, comment: 0, search: 0, contact: 0, readout: 0, choice: 0, diag: 0, test: 0 };
+  const testCounts = {};
   const stepCounts = { reason: 0, action: 0, result: 0 };
   const choiceCounts = {};
   const tech = new Map();
@@ -131,6 +141,10 @@ function build(records) {
     if (kinds[r.kind] != null) kinds[r.kind]++;
     if (r.kind === "answer" && STEPS.includes(r.step)) stepCounts[r.step]++;
     if (r.kind === "choice" && r.choice) choiceCounts[r.choice] = (choiceCounts[r.choice] || 0) + 1;
+    if (r.kind === "test") {
+      const key = r.test || r.title || "test";
+      testCounts[key] = (testCounts[key] || 0) + 1;
+    }
   }
   for (const v of visitors) {
     if (v.readouts.length) readoutVisitors.add(v.uid);
@@ -150,7 +164,7 @@ function build(records) {
     }
   }
   const complete = visitors.filter(v => STEPS.every(s => v.answers[s].length)).length;
-  return { records, visitors, index, kinds, stepCounts, choiceCounts, tech, days, readouts, matchedReadouts, unansweredReadouts, readoutVisitors, complete };
+  return { records, visitors, index, kinds, stepCounts, choiceCounts, tech, days, readouts, matchedReadouts, unansweredReadouts, readoutVisitors, complete, testCounts };
 }
 
 const CSS = `
@@ -216,6 +230,7 @@ function headerHtml(d, records) {
   <div class="card"><b>${d.kinds.readout}</b><span>readouts</span></div>
   <div class="card"><b>${d.kinds.choice}</b><span>door picks</span></div>
   <div class="card"><b>${d.kinds.diag}</b><span>diagnostics</span></div>
+  <div class="card"><b>${d.kinds.test || 0}</b><span>finished tests</span></div>
 </div>
 <table>
 <tr><th>Question type</th><th>Records</th></tr>
@@ -226,11 +241,12 @@ function headerHtml(d, records) {
 <tr><td>Readout</td><td>${d.kinds.readout} (${d.matchedReadouts} visitors matched, ${d.unansweredReadouts} unmatched)</td></tr>
 <tr><td>Door choice</td><td>${doors}</td></tr>
 <tr><td>Diagnostics</td><td>${d.kinds.diag}</td></tr>
+<tr><td>Finished tests</td><td>${d.kinds.test || 0}</td></tr>
 </table>
 <nav class="toc">
   <a href="#visitors">By visitor</a><a href="#types">By question type</a>
   <a href="#techniques">By technique</a><a href="#doors">By door</a>
-  <a href="#days">By day</a><a href="#diag">Diagnostics</a>
+  <a href="#tests">Finished tests</a><a href="#days">By day</a><a href="#diag">Diagnostics</a>
 </nav>
 </header>`;
 }
@@ -273,6 +289,7 @@ function visitorHtml(d) {
     if (door) badges.push(`<span class="badge door">door: ${esc(door)}</span>`);
     if (v.miracles.length) badges.push(`<span class="badge">miracle × ${v.miracles.length}</span>`);
     if (v.readouts.length) badges.push(`<span class="badge">readout × ${v.readouts.length}</span>`);
+    if (v.tests && v.tests.length) badges.push(`<span class="badge">tests × ${v.tests.length}</span>`);
     if (v.diags.length) badges.push(`<span class="badge">diag × ${v.diags.length}</span>`);
     if (v.device) badges.push(`<span class="badge">${esc(deviceLabel(v.device))}</span>`);
 
@@ -281,6 +298,11 @@ function visitorHtml(d) {
     const doorLine = v.choices.length
       ? v.choices.map(c => `<div class="entry"><time>${when(c.ts)}</time>${esc(c.choice)}</div>`).join("")
       : `<span class="note">—</span>`;
+    const tests = v.tests && v.tests.length ? v.tests.map(r => {
+      const data = parseTestData(r);
+      const dataHtml = data ? `<details><summary>data</summary><pre>${esc(typeof data === "string" ? data : JSON.stringify(data, null, 2))}</pre></details>` : "";
+      return `<div class="entry"><time>${when(r.ts)}</time><b>${esc(r.title || r.test || "Test")}</b> — ${esc(r.summary || "")}${dataHtml}</div>`;
+    }).join("") : `<span class="note">—</span>`;
     const diags = v.diags.length ? v.diags.map(r => {
       let parsed = null;
       try { parsed = JSON.parse(r.diag || ""); } catch (e) {}
@@ -305,6 +327,7 @@ function visitorHtml(d) {
   <dt>Readout</dt><dd>${readout}</dd>
   <dt>Door</dt><dd>${doorLine}</dd>
   <dt>Device & OS</dt><dd>${v.device ? esc(deviceLabel(v.device)) + (v.device.setup ? ` · <span class="note">${esc(v.device.setup)}</span>` : "") : `<span class="note">—</span>`}</dd>
+  <dt>Finished tests</dt><dd>${tests}</dd>
   <dt>Diagnostics</dt><dd>${diags}</dd>
 </dl>
 </article>`;
@@ -340,6 +363,22 @@ ${qRows}
 <h3>Miracle <span class="note">· ${d.kinds.miracle}</span></h3>${miracleRows}
 <h3>Readouts served <span class="note">· ${d.kinds.readout} records</span></h3>${roTable}
 </section>`;
+}
+
+function testsHtml(records, d) {
+  const list = records.filter(r => r.kind === "test").slice().reverse();
+  if (!list.length) return `<section id="tests"><h2>Finished tests</h2><p class="note">None yet.</p></section>`;
+  const counts = {};
+  list.forEach(r => { const k = r.title || r.test || "Test"; counts[k] = (counts[k] || 0) + 1; });
+  const summary = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)}: ${v}`).join(" · ");
+  const rows = list.map(r => {
+    const data = parseTestData(r);
+    const dataHtml = data ? `<details><summary>data</summary><pre>${esc(typeof data === "string" ? data : JSON.stringify(data, null, 2))}</pre></details>` : "";
+    return `<tr><td class="t">${when(r.ts)}</td><td class="u">${vlink(d, r.uid)}</td><td>${esc(r.title || r.test || "Test")}</td><td class="txt">${esc(r.summary || "")}${dataHtml}</td></tr>`;
+  }).join("");
+  return `<section id="tests"><h2>Finished tests <span class="note">· ${list.length} records</span></h2>
+<p class="note">${summary}</p>
+<table><tr><th>When</th><th>Visitor</th><th>Test</th><th>Result</th></tr>${rows}</table></section>`;
 }
 
 function diagHtml(records) {
@@ -510,6 +549,10 @@ function jsonReport(d, records) {
       readouts: v.readouts.length,
       latestReadout: ro ? { ts: ro.ts, picks: pickTitles(ro), raw: ro } : null,
       device: v.device || null,
+      tests: (v.tests || []).map(r => {
+        const data = parseTestData(r);
+        return { ts: r.ts, test: r.test || "", title: r.title || "", summary: r.summary || "", data: data, raw: r.data || "" };
+      }),
       diags: v.diags.map(r => {
         let parsed = null; try { parsed = JSON.parse(r.diag || ""); } catch (e) {}
         return { ts: r.ts, tag: parsed && parsed.tag ? parsed.tag : "diag", parsed, raw: r.diag || "" };
@@ -518,7 +561,7 @@ function jsonReport(d, records) {
   });
   const days = [...d.days.values()].map(x => ({
     day: x.day, visitors: x.uids.size, records: x.n, answers: x.answers,
-    miracles: x.miracles, comments: x.comments || 0, searches: x.searches || 0, contacts: x.contacts || 0, readouts: x.readouts, choices: x.choices, diags: x.diags
+    miracles: x.miracles, comments: x.comments || 0, searches: x.searches || 0, contacts: x.contacts || 0, readouts: x.readouts, choices: x.choices, diags: x.diags, tests: x.tests || 0
   })).sort((a, b) => b.day.localeCompare(a.day));
   const diag = records.filter(r => r.kind === "diag").slice().reverse().map(r => {
     let parsed = null; try { parsed = JSON.parse(r.diag || ""); } catch (e) {}
@@ -548,6 +591,11 @@ function jsonReport(d, records) {
     techniques: [...d.tech.values()].sort((a, b) => b.n - a.n || a.title.localeCompare(b.title)),
     visitorData: visitors,
     days,
+    tests: records.filter(r => r.kind === "test").slice().reverse().map(r => {
+      const data = parseTestData(r);
+      return { ts: r.ts, uid: r.uid, test: r.test || "", title: r.title || "", summary: r.summary || "", data: data };
+    }),
+    testCounts: Object.entries(d.testCounts || {}).sort((a, b) => b[1] - a[1]).map(([name, count]) => ({ test: name, count: count })),
     diagnostics: diag,
     entries: wins.reverse(),
     analytics: analytics(records)
@@ -594,6 +642,7 @@ ${visitorHtml(d)}
 ${typesHtml(records, d)}
 ${techHtml(d)}
 ${doorsHtml(records, d)}
+${testsHtml(records, d)}
 ${daysHtml(d)}
 ${diagHtml(records)}
 <footer>Private link-only report · ${records.length} records · generated ${esc(new Date().toISOString())}</footer>

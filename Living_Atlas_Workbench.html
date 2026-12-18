@@ -253,12 +253,20 @@ label.fl{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-t
 
 /* nav */
 .topnav{position:relative;z-index:2;padding:14px 0 0}
-.topnav .row{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
-.topnav .brand{font-family:var(--serif);font-size:18px;margin-right:12px;color:var(--ink);white-space:nowrap;border-bottom:0;text-decoration:none}
+.topnav .row{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
+.topnav .brand{font-family:var(--serif);font-size:18px;margin-right:10px;color:var(--ink);white-space:nowrap;border-bottom:0;text-decoration:none}
 .topnav .brand:hover{border-bottom:0;color:var(--accent)}
-@media (min-width:1240px){.topnav .row{flex-wrap:nowrap}}
 .topnav .brand span{color:var(--accent)}
 .topnav .brand span.beta{color:#86d3c6;font-family:var(--serif,Georgia,serif);font-size:10.5px;margin-left:5px;vertical-align:2px;line-height:1;font-weight:400}
+.navtail{display:flex;align-items:center;gap:3px;flex-basis:100%;min-width:0}
+/* the two-view switch sitting to the right of the brand: whole pill switches view */
+.viewswitch{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;padding:2px;margin-right:2px;border:1px solid var(--line);border-radius:999px;
+  background:rgba(255,255,255,.035);text-decoration:none;white-space:nowrap;line-height:1;vertical-align:middle;transition:border-color .15s ease,background .15s ease}
+.viewswitch:hover{border-color:rgba(240,216,144,.5);background:rgba(231,200,106,.07)}
+.viewswitch:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.viewswitch .vs-opt{font:600 9px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase;
+  padding:4px 6px;border-radius:999px;color:var(--mut);border:1px solid transparent}
+.viewswitch .vs-opt.on{background:var(--accent);color:#08110f;border-color:var(--accent)}
 .navlink{
   font-size:12.4px;padding:7px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap;
   color:var(--ink-soft);border-bottom:1px solid transparent
@@ -496,7 +504,7 @@ a:hover{color:#f3dc9a}
 /* nav */
 .topnav .brand{color:var(--ink)}
 .topnav .brand span{color:var(--accent)}
-.navlink{color:var(--mut);border:1px solid transparent;border-radius:99px;padding:4px 10px}
+.navlink{color:var(--mut);border:1px solid transparent;border-radius:99px;padding:4px 5px}
 .navlink:hover{color:var(--ink);border-color:var(--line)}
 .navlink.here{color:#08110f;background:var(--accent);border-color:var(--accent)}
 
@@ -844,8 +852,8 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 .contact-drop.closing{animation:contactPullUp .22s ease-in forwards;pointer-events:none}
 </style>
 <script>try{if(sessionStorage.getItem("atlasDir")==="back")document.documentElement.className+=" back"}catch(e){}</script>
-<link rel="stylesheet" href="./mobile.css?v=1">
-<script src="./scripts/device-setup.js"></script>
+<link rel="stylesheet" href="./mobile.css?v=4">
+<script src="./scripts/device-setup.js?v=4"></script>
 <script>try{if(/[?&]deck=1/.test(location.search))document.documentElement.className+=" deck"}catch(e){}</script>
 </head>
 <body>
@@ -854,6 +862,7 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 <div id="page">
 <header class="topnav"><div class="wrap"><div class="row">
   <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
+  <a class="viewswitch is-tools" data-view-switch href="Atlas_Map.html" title="Switch to Atlas graphic" aria-label="Switch to Atlas graphic"><span class="vs-opt on">Tools</span><span class="vs-opt">Atlas</span></a>
   <a class="navlink" href="Living_Atlas.html">Home</a>
   <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
   <a class="navlink" href="VAKAd_Representational_Test.html">Rep. System Test</a>
@@ -864,6 +873,7 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
   <a class="navlink" href="NSD_Tool_Flows.html">Tool flows</a>
   <a class="navlink here" href="Living_Atlas_Workbench.html">Workbench</a>
   <a class="navlink" href="Huna_TCM_Hermetic.html">Models</a>
+  <div class="navtail">
   <div class="contact-wrap">
     <button class="navlink contact-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="contactDrop">Contact <span class="contact-caret" aria-hidden="true">▾</span></button>
     <div class="contact-drop" id="contactDrop" hidden role="dialog" aria-label="Contact">
@@ -883,6 +893,7 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
       <textarea id="commentsText" placeholder="Ideas, improvements, fixes, or any other…" aria-label="Ideas, improvements, fixes, or any other"></textarea>
       <div class="comments-foot"><span class="comments-note" aria-live="polite"></span><button class="comments-send" type="button">Send</button></div>
     </div>
+  </div>
   </div>
 </div></div></header>
 
@@ -955,6 +966,18 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 .wb-todo{color:rgba(200,190,175,.4);font-style:italic;font-size:12.4px;margin:0}
 .wb-src{font-size:11px;opacity:.42;margin-top:14px}
 .wb-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.wb-dm{margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.03)}
+.wb-dm h3{margin:0 0 4px;font-size:16px}
+.wb-dm label{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:12px 0 5px}
+.wb-dm-areas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:560px){.wb-dm-areas{grid-template-columns:1fr}}
+.wb-dm-row{display:flex;gap:6px;align-items:center}
+.wb-dm input,.wb-dm textarea{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:inherit;font-size:13px}
+.wb-dm-name{flex:1 1 auto;min-width:0}
+.wb-dm-score{flex:0 0 64px;width:64px !important;text-align:center}
+.wb-dm-item{margin:0 0 6px}
+.wb-dm-change{margin:0 0 10px}
+.wb-dm input:focus,.wb-dm textarea:focus{outline:none;border-color:rgba(231,200,106,.45)}
 
 /* ---------- order ---------- */
 .wb-order{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
@@ -2407,6 +2430,70 @@ window.LA_FILL = {
     if (s) s.textContent = withSteps + ' with written steps';
   }
 
+  function diamondMiningHtml() {
+    const defaults = ['Health', 'Career', 'Relationships', 'Finances'];
+    return '<section class="wb-dm" id="wbDm">' +
+      '<h3>Run the test</h3>' +
+      '<p class="small mut" style="margin:0 0 10px">Rank where you are now (0–10) in four life areas, then name three things you already do in your strongest area that you are not doing in your weakest.</p>' +
+      '<div class="wb-dm-areas">' +
+        defaults.map((n, i) => '<div class="wb-dm-row"><input type="text" class="wb-dm-name" value="' + n + '" aria-label="Area ' + (i + 1) + ' name">' +
+          '<input type="number" min="0" max="10" step="1" class="wb-dm-score" inputmode="numeric" placeholder="0–10" aria-label="' + n + ' score"></div>').join('') +
+      '</div>' +
+      '<label>Three things you do in the strongest area that you are not doing in the weakest</label>' +
+      '<input type="text" class="wb-dm-item" placeholder="1 — e.g. time">' +
+      '<input type="text" class="wb-dm-item" placeholder="2 — e.g. focus">' +
+      '<input type="text" class="wb-dm-item" placeholder="3 — e.g. commitment">' +
+      '<label class="wb-dm-change-label">How would the weakest area change if you did these? <span style="text-transform:none;letter-spacing:0;opacity:.65">(optional)</span></label>' +
+      '<textarea class="wb-dm-change" rows="2" placeholder="..."></textarea>' +
+      '<div class="wb-actions"><button class="btn sm" id="wbDmSave" type="button" disabled>Finish Diamond Mining</button><span class="small mut" id="wbDmMsg"></span></div>' +
+    '</section>';
+  }
+
+  function setupDiamondMining(p) {
+    const box = p.querySelector('#wbDm');
+    if (!box) return;
+    const rows = [].slice.call(box.querySelectorAll('.wb-dm-row'));
+    const items = [].slice.call(box.querySelectorAll('.wb-dm-item'));
+    const change = box.querySelector('.wb-dm-change');
+    const btn = box.querySelector('#wbDmSave');
+    const msg = box.querySelector('#wbDmMsg');
+    let saved = false;
+    function readState() {
+      const areas = rows.map(function (r, i) {
+        const name = (r.querySelector('.wb-dm-name').value || '').trim() || ('Area ' + (i + 1));
+        const raw = r.querySelector('.wb-dm-score').value;
+        const val = raw === '' ? null : Number(raw);
+        const score = (val != null && isFinite(val) && val >= 0 && val <= 10) ? val : null;
+        return { name: name, score: score };
+      });
+      const list = items.map(function (el) { return el.value.trim(); });
+      return { areas: areas, list: list, complete: areas.every(function (a) { return a.score !== null; }) && list.every(Boolean) };
+    }
+    function sync() { if (btn) btn.disabled = saved || !readState().complete; }
+    box.addEventListener('input', sync);
+    box.addEventListener('change', sync);
+    if (btn) btn.addEventListener('click', function () {
+      const st = readState();
+      if (!st.complete || saved) return;
+      const sorted = st.areas.slice().sort(function (a, b) { return b.score - a.score; });
+      const hi = sorted[0], lo = sorted[sorted.length - 1];
+      const summary = 'Strongest ' + hi.name + ' (' + hi.score + '/10) · weakest ' + lo.name + ' (' + lo.score + '/10) · ' + st.list.join(', ');
+      try {
+        if (window.NidoPool && window.NidoPool.test) {
+          window.NidoPool.test({
+            test: 'diamond-mining', title: 'Diamond Mining for Success', summary: summary,
+            data: { areas: st.areas, strongest: hi, weakest: lo, movers: st.list, change: change ? change.value.trim() : '' }
+          });
+        }
+        saved = true;
+        btn.disabled = true;
+        btn.textContent = 'Finished';
+        if (msg) msg.textContent = 'Saved to diagnostics.';
+      } catch (e) {}
+    });
+    sync();
+  }
+
   /* ---------------------------------------------------------------- panel */
   function open(e, matchTerms) {
     const p = $('#wbPanel');
@@ -2435,16 +2522,19 @@ window.LA_FILL = {
         e.extra.map(x => esc(x)).join(' <span style="opacity:.3">·</span> ') + '</dd></div>';
     }
 
+    const dmHtml = e.name === 'Diamond Mining' ? diamondMiningHtml() : '';
     p.innerHTML = '<div class="sec-head"><h2 style="margin:0">' + esc(e.name) + '</h2>' +
       '<span class="note">' + esc(e.area) + '</span></div>' +
       '<p class="small mut" style="margin:0 0 14px">' + (FOUND(e, 'what') ? '' : '') +
       (countFields(e) + '/7 coach fields answered' + (st.length ? ' · ' + st.length + ' steps' : '')) + '</p>' +
       '<dl class="wb-fields">' + body + '</dl>' +
+      dmHtml +
       (e.source ? '<p class="wb-src">Source: ' + esc(e.source) + '</p>' : '') +
       '<div class="wb-actions">' +
       (e.charts ? '<button class="btn sm" id="wbCharts" type="button">Open the charts</button>' : '') +
       '<button class="btn sm ghost" id="wbClose" type="button">Close</button></div>';
     p.classList.remove('hidden');
+    setupDiamondMining(p);
     const c = $('#wbClose');
     if (c) c.addEventListener('click', () => p.classList.add('hidden'));
     const ch = $('#wbCharts');
