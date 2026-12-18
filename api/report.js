@@ -387,7 +387,9 @@ function diagHtml(records) {
   const rows = list.map(r => {
     let p = null; try { p = JSON.parse(r.diag || ""); } catch (e) {}
     const tag = p && p.tag ? p.tag : "diag";
-    const dev = p ? `${p.kind || "?"} · ${p.iw || "?"}×${p.ih || "?"} · dpr ${p.dpr || "?"}` : "";
+    const dev = p && p.tag === "download"
+      ? `download · ${p.file || p.label || ""}${p.page ? " · " + p.page : ""}`
+      : p ? `${p.kind || "?"} · ${p.iw || "?"}×${p.ih || "?"} · dpr ${p.dpr || "?"}` : "";
     const vid = String(r.uid || "").slice(0, 18);
     return `<div class="visitor"><div class="vhead"><b>${esc(tag)}</b><span class="note">${when(r.ts)} · ${esc(vid)} ${esc(dev)}</span></div>
 <details><summary>raw</summary><pre>${esc(p ? JSON.stringify(p, null, 2) : r.diag || "")}</pre></details></div>`;

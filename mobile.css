@@ -5,10 +5,12 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     overflow-x: clip;
+    overscroll-behavior-x: none;
   }
   body {
     overflow-x: clip;
     max-width: 100%;
+    overscroll-behavior-x: none;
   }
 
   /* watercolour washes must never widen the Android layout viewport */
@@ -33,31 +35,72 @@
     min-width: 0;
   }
 
-  /* top nav: one scrollable row instead of 4–5 stacked lines */
-  .topnav { padding-top: 10px; }
+  /* top nav: brand + view switch on row 1, scrollable menu on row 2,
+     inside the same 56px header height as before */
+  .topnav { padding: 0; }
   .topnav .wrap {
     padding-left: max(16px, env(safe-area-inset-left));
     padding-right: max(16px, env(safe-area-inset-right));
   }
   .topnav .row {
-    flex-wrap: nowrap !important;
-    overflow-x: auto;
-    gap: 3px;
-    padding: 2px 0 4px;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    grid-template-rows: 26px 30px;
+    align-items: center;
+    gap: 0 6px;
+    height: 56px;
+    padding: 0;
+    overflow: visible;
   }
-  .topnav .row::-webkit-scrollbar { display: none; }
-  .topnav .row > * { flex: 0 0 auto; }
-  .topnav .brand, .navlink, .contact-toggle, .comments-toggle {
-    min-height: 40px;
+  .topnav .brand {
+    grid-column: 1;
+    grid-row: 1;
     display: inline-flex;
     align-items: center;
-    padding: 8px 10px;
-    font-size: 13px;
+    min-height: 0;
+    height: 26px;
+    padding: 0;
+    margin: 0;
+    font-size: 15px;
   }
-  .topnav .viewswitch { min-height: 34px; padding: 3px; margin-right: 0; }
+  .topnav .viewswitch {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+    min-height: 24px;
+    height: 24px;
+    padding: 2px;
+    margin-right: 0;
+  }
+  .topnav .viewswitch .vs-opt { padding: 3px 5px; }
+  .topnav .navrow {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    width: 100%;
+    min-width: 0;
+    height: 30px;
+    padding: 0;
+    box-sizing: border-box;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    overscroll-behavior-x: none;
+    touch-action: pan-x;
+  }
+  .topnav .navrow::-webkit-scrollbar { display: none; }
+  .topnav .navrow > * { flex: 0 0 auto; }
+  .topnav .navrow .navlink {
+    min-height: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    font-size: 12.5px;
+  }
   .topnav .navtail { display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto; }
 
   /* tap targets */

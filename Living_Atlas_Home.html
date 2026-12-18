@@ -254,6 +254,7 @@ label.fl{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-t
 /* nav */
 .topnav{position:relative;z-index:2;padding:14px 0 0}
 .topnav .row{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
+.navrow{display:contents}
 .topnav .brand{font-family:var(--serif);font-size:18px;margin-right:10px;color:var(--ink);white-space:nowrap;border-bottom:0;text-decoration:none}
 .topnav .brand:hover{border-bottom:0;color:var(--accent)}
 .topnav .brand span{color:var(--accent)}
@@ -692,8 +693,6 @@ section{background-color:transparent}
 .wl-dot.on{color:#0a0f14 !important}
 .chip.on{background:linear-gradient(160deg,#3f8f88,#2b6a64) !important;color:#f7e9bd !important}
 .summary,.take,.cta{color:var(--accent) !important}
-.hero-meta,.hero-meta span,.hero-meta b,.hero-meta strong{color:var(--mut) !important}
-.hero-meta b,.hero-meta strong{color:var(--ink-soft) !important}
 .wb-onum{color:var(--accent) !important}
 
 .toolgo{color:var(--accent) !important}
@@ -852,8 +851,8 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 .contact-drop.closing{animation:contactPullUp .22s ease-in forwards;pointer-events:none}
 </style>
 <script>try{if(sessionStorage.getItem("atlasDir")==="back")document.documentElement.className+=" back"}catch(e){}</script>
-<link rel="stylesheet" href="./mobile.css?v=4">
-<script src="./scripts/device-setup.js?v=4"></script>
+<link rel="stylesheet" href="./mobile.css?v=6">
+<script src="./scripts/device-setup.js?v=6"></script>
 <script>try{if(/[?&]deck=1/.test(location.search))document.documentElement.className+=" deck"}catch(e){}</script>
 </head>
 <body>
@@ -863,6 +862,7 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 <header class="topnav"><div class="wrap"><div class="row">
   <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
   <a class="viewswitch is-tools" data-view-switch href="Atlas_Map.html" title="Switch to Atlas graphic" aria-label="Switch to Atlas graphic"><span class="vs-opt on">Tools</span><span class="vs-opt">Atlas</span></a>
+  <div class="navrow">
   <a class="navlink here" href="Living_Atlas.html">Home</a>
   <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
   <a class="navlink" href="VAKAd_Representational_Test.html">Rep. System Test</a>
@@ -895,6 +895,7 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
     </div>
   </div>
   </div>
+  </div>
 </div></div></header>
 
 <main>
@@ -904,17 +905,14 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
     <h1>Read the body as a map<br><em>of the life.</em></h1>
     <p class="lede">One page of working tools a working set for sessions: rate yourself against the five elements, read your name in numbers, and move from the reading into the work. No accounts, no server, nothing leaves your browser.</p>
     </div>
-    <div class="actions hero-actions">
-      <a class="btn" href="Five_Element_Wheel.html#test">Take the element test</a>
-      <a class="btn soft" href="Five_Element_Wheel.html">Open the element wheel</a>
-      <a class="btn ghost" href="NSD_Numerology_Tool.html">Numerology</a>
-    </div>
-    <div class="hero-meta">
-      <span><b>5</b> elements mapped</span>
-      <span><b>100</b> assessment statements</span>
-      <span><b>21</b> TCM correspondences</span>
-      <span><b>3</b> views, one page</span>
-    </div>
+    <nav class="tabs hero-tests" aria-label="Tests">
+      <a class="tab" href="Five_Element_Wheel.html#test">Element test</a>
+      <a class="tab" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
+      <a class="tab" href="VAKAd_Representational_Test.html">Rep. System Test</a>
+      <a class="tab" href="Sidereal_Birth_Chart.html">Birth Chart</a>
+      <a class="tab" href="NSD_Numerology_Tool.html">Numerology</a>
+      <a class="tab" href="Tarot_Major_Arcana.html">Tarot</a>
+    </nav>
   </div></section>
 
   <section class="wrap sec" id="tools">
@@ -1037,9 +1035,8 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 .hero{padding:64px 0 40px;position:relative;overflow:hidden}
 .hero h1{margin:0 0 18px;font-size:clamp(34px,5.2vw,58px)}
 .hero .lede{max-width:62ch}
-.hero-actions{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap}
-.hero-meta{display:flex;gap:26px;flex-wrap:wrap;margin-top:30px;font-size:12.4px;color:rgba(50,45,38,.66)}
-.hero-meta b{font-family:var(--serif,Georgia,serif);font-size:17px;color:rgba(50,45,38,.9);margin-right:5px}
+.hero-tests{display:flex;flex-wrap:wrap;margin:22px 0 0;padding:4px;width:fit-content;max-width:100%}
+.tabs a.tab{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;line-height:1.2}
 /* 26px 0 10px killed .wrap's `margin:0 auto`, so every .sec block sat 80px
    left of the hero at 1280. Keep the vertical rhythm, keep the centring. */
 .sec{margin:26px auto 10px}

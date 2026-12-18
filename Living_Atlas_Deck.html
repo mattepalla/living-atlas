@@ -4,8 +4,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="./mobile.css?v=4">
-<script src="./scripts/device-setup.js?v=4"></script>
 <title>The Living Atlas</title>
 <style>
 /* ============================================================
@@ -255,6 +253,7 @@ label.fl{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-t
 /* nav */
 .topnav{position:relative;z-index:2;padding:14px 0 0}
 .topnav .row{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
+.navrow{display:contents}
 .topnav .brand{font-family:var(--serif);font-size:18px;margin-right:10px;color:var(--ink);white-space:nowrap;border-bottom:0;text-decoration:none}
 .topnav .brand:hover{border-bottom:0;color:var(--accent)}
 .topnav .brand span{color:var(--accent)}
@@ -693,8 +692,6 @@ section{background-color:transparent}
 .wl-dot.on{color:#0a0f14 !important}
 .chip.on{background:linear-gradient(160deg,#3f8f88,#2b6a64) !important;color:#f7e9bd !important}
 .summary,.take,.cta{color:var(--accent) !important}
-.hero-meta,.hero-meta span,.hero-meta b,.hero-meta strong{color:var(--mut) !important}
-.hero-meta b,.hero-meta strong{color:var(--ink-soft) !important}
 .wb-onum{color:var(--accent) !important}
 
 .toolgo{color:var(--accent) !important}
@@ -854,6 +851,8 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 </style>
 <script>try{if(sessionStorage.getItem("atlasDir")==="back")document.documentElement.className+=" back"}catch(e){}</script>
 <script>try{if(/[?&]deck=1/.test(location.search))document.documentElement.className+=" deck"}catch(e){}</script>
+<link rel="stylesheet" href="./mobile.css?v=6">
+<script src="./scripts/device-setup.js?v=6"></script>
 <style>
 /* ── the deck ────────────────────────────────────────────────────────────
    all the pages are bound into one surface: a track of full-width slides.
@@ -888,6 +887,7 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 <div id="decknav"><header class="topnav"><div class="wrap"><div class="row">
 <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
 <a class="viewswitch is-tools" data-view-switch href="Atlas_Map.html" title="Switch to Atlas graphic" aria-label="Switch to Atlas graphic"><span class="vs-opt on">Tools</span><span class="vs-opt">Atlas</span></a>
+<div class="navrow">
 <a class="navlink" href="Living_Atlas_Home.html">Home</a>
 <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
 <a class="navlink" href="VAKAd_Representational_Test.html">Rep. System Test</a>
@@ -913,6 +913,7 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 <textarea id="commentsText" placeholder="Ideas, improvements, fixes, or any other…" aria-label="Ideas, improvements, fixes, or any other"></textarea>
 <div class="comments-foot"><span class="comments-note" aria-live="polite"></span><button class="comments-send" type="button">Send</button></div>
 </div></div>
+</div>
 </div>
 </div></div></header></div>
 <div id="deckclip"><div id="deck">
@@ -940,7 +941,7 @@ var ORDER_LEN = 10;
   var washes = [].slice.call(document.querySelectorAll('#paper .wash'));
   var decknav = document.getElementById('decknav');
   var navlinks = decknav ? [].slice.call(decknav.querySelectorAll('.navlink')) : [];
-  var sx = 0, sy = 0, SCALE = 1.24, at = 0;
+  var sx = 0, sy = 0, SCALE = 1.24, at = 0, pendingHash = {};
 
   function paint() {
     if (ground)
@@ -957,7 +958,9 @@ var ORDER_LEN = 10;
     i = Math.max(0, Math.min(slides.length - 1, i));
     if (frame(i)) return;
     var f = document.createElement('iframe');
-    f.src = files[i] + '?deck=1';
+    var src = files[i] + '?deck=1';
+    if (pendingHash[i]) { src += pendingHash[i]; delete pendingHash[i]; }
+    f.src = src;
     f.setAttribute('title', slides[i].getAttribute('data-title') || files[i]);
     f.addEventListener('load', function () { onframe(f); });
     slides[i].appendChild(f);
@@ -982,6 +985,16 @@ var ORDER_LEN = 10;
     for (var j = 0; j < navlinks.length; j++) {
       var n = (navlinks[j].getAttribute('href') || '').split('/').pop();
       navlinks[j].classList.toggle('here', n === file);
+    }
+    if (window.NidoCenterNav) window.NidoCenterNav(true);
+    else {
+      var sc = decknav && decknav.querySelector('.navrow');
+      var act = sc && sc.querySelector('.navlink.here');
+      if (sc && act) {
+        var sr = sc.getBoundingClientRect(), ar = act.getBoundingClientRect();
+        sc.scrollLeft = Math.max(0, Math.min(sc.scrollWidth - sc.clientWidth,
+          sc.scrollLeft + (ar.left + ar.width / 2) - (sr.left + sr.width / 2)));
+      }
     }
   }
   function lift() {
@@ -1048,6 +1061,13 @@ var ORDER_LEN = 10;
     if (url.origin !== location.origin) return;
     var i = indexOfFile(url.pathname.split('/').pop());
     if (i < 0) return;
+    var h = url.hash || '';
+    if (h) {
+      var ex = frame(i);
+      if (ex && ex.contentWindow) {
+        try { ex.contentWindow.location.hash = h; } catch (err) { pendingHash[i] = h; }
+      } else pendingHash[i] = h;
+    }
     e.preventDefault();
     go(i);
   }

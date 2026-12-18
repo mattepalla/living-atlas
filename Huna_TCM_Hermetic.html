@@ -254,6 +254,7 @@ label.fl{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-t
 /* nav */
 .topnav{position:relative;z-index:2;padding:14px 0 0}
 .topnav .row{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
+.navrow{display:contents}
 .topnav .brand{font-family:var(--serif);font-size:18px;margin-right:10px;color:var(--ink);white-space:nowrap;border-bottom:0;text-decoration:none}
 .topnav .brand:hover{border-bottom:0;color:var(--accent)}
 .topnav .brand span{color:var(--accent)}
@@ -692,8 +693,6 @@ section{background-color:transparent}
 .wl-dot.on{color:#0a0f14 !important}
 .chip.on{background:linear-gradient(160deg,#3f8f88,#2b6a64) !important;color:#f7e9bd !important}
 .summary,.take,.cta{color:var(--accent) !important}
-.hero-meta,.hero-meta span,.hero-meta b,.hero-meta strong{color:var(--mut) !important}
-.hero-meta b,.hero-meta strong{color:var(--ink-soft) !important}
 .wb-onum{color:var(--accent) !important}
 
 .toolgo{color:var(--accent) !important}
@@ -852,8 +851,8 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 .contact-drop.closing{animation:contactPullUp .22s ease-in forwards;pointer-events:none}
 </style>
 <script>try{if(sessionStorage.getItem("atlasDir")==="back")document.documentElement.className+=" back"}catch(e){}</script>
-<link rel="stylesheet" href="./mobile.css?v=4">
-<script src="./scripts/device-setup.js?v=4"></script>
+<link rel="stylesheet" href="./mobile.css?v=6">
+<script src="./scripts/device-setup.js?v=6"></script>
 <script>try{if(/[?&]deck=1/.test(location.search))document.documentElement.className+=" deck"}catch(e){}</script>
 </head>
 <body>
@@ -863,6 +862,7 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
 <header class="topnav"><div class="wrap"><div class="row">
   <a class="brand" href="Atlas_Map.html" title="The atlas map">Living <span>Atlas</span><span class="beta">β</span></a>
   <a class="viewswitch is-tools" data-view-switch href="Atlas_Map.html" title="Switch to Atlas graphic" aria-label="Switch to Atlas graphic"><span class="vs-opt on">Tools</span><span class="vs-opt">Atlas</span></a>
+  <div class="navrow">
   <a class="navlink" href="Living_Atlas.html">Home</a>
   <a class="navlink" href="Wheel_Of_Life_Assessment.html">The Life Wheel</a>
   <a class="navlink" href="VAKAd_Representational_Test.html">Rep. System Test</a>
@@ -893,6 +893,7 @@ html.deck .topnav { display: none }          /* the travel must not open a scrol
       <textarea id="commentsText" placeholder="Ideas, improvements, fixes, or any other…" aria-label="Ideas, improvements, fixes, or any other"></textarea>
       <div class="comments-foot"><span class="comments-note" aria-live="polite"></span><button class="comments-send" type="button">Send</button></div>
     </div>
+  </div>
   </div>
   </div>
 </div></div></header>

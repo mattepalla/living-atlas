@@ -116,7 +116,7 @@ pre{background:rgba(255,255,255,.035);border:1px solid var(--line2);border-radiu
 .wdetail .ans{border:1px solid var(--line2);border-radius:11px;padding:10px;background:rgba(255,255,255,.025)}
 .wmore{font-size:11px;color:var(--mut);margin:6px 0 0}
 </style>
-<link rel="stylesheet" href="../mobile.css?v=4"><script src="../scripts/device-setup.js?v=4"></script></head>
+<link rel="stylesheet" href="../mobile.css?v=6"><script src="../scripts/device-setup.js?v=6"></script></head>
 <body>
 <div id="app"><div class="loading">Loading private report…</div></div>
 <script>
@@ -252,8 +252,8 @@ function renderPeople(d){
     if(v.diags.length)badges.push('<span class="badge">diag × '+v.diags.length+'</span>');
     const chips=(v.latestReadout&&v.latestReadout.picks.length)?v.latestReadout.picks.map(p=>'<span class="chip">'+esc(p.title)+(p.modality?'<em>'+esc(p.modality)+'</em>':'')+'</span>').join(''):'<span class="empty">No readout served yet.</span>';
     const doors=v.choices.length?v.choices.map(c=>'<div class="ans"><time>'+fmtTs(c.ts)+'</time><p>'+esc(c.choice||'—')+'</p></div>').join(''):'<div class="ans empty"><p>—</p></div>';
-    const diags=v.diags.length?v.diags.map(g=>'<details><summary>'+esc(g.tag)+' · '+fmtTs(g.ts)+(g.parsed&&g.parsed.kind?' · '+esc(g.parsed.kind):'')+'</summary><pre>'+esc(g.parsed?JSON.stringify(g.parsed,null,2):g.raw)+'</pre></details>').join(''):'<span class="empty">—</span>';
-    return '<article class="vcard" data-vsearch="'+esc([v.uid,v.answers.reason.map(x=>x.text).join(' '),v.answers.action.map(x=>x.text).join(' '),v.answers.result.map(x=>x.text).join(' '),v.miracles.map(x=>x.text||'').join(' '),(v.comments||[]).map(x=>x.text||'').join(' '),(v.searches||[]).map(x=>x.text||'').join(' '),(v.contacts||[]).map(x=>x.text||'').join(' '),v.choices.map(x=>x.choice).join(' '),(v.tests||[]).map(x=>[testLabel(x),x.summary||'',testDataText(x.data)].join(' ')).join(' '),devBadge,(dev&&dev.brand)||''].join(' ').toLowerCase())+'">'+
+    const diags=v.diags.length?v.diags.map(g=>'<details><summary>'+diagHead(g)+' · '+fmtTs(g.ts)+'</summary><pre>'+esc(g.parsed?JSON.stringify(g.parsed,null,2):g.raw)+'</pre></details>').join(''):'<span class="empty">—</span>';
+    return '<article class="vcard" data-vsearch="'+esc([v.uid,v.answers.reason.map(x=>x.text).join(' '),v.answers.action.map(x=>x.text).join(' '),v.answers.result.map(x=>x.text).join(' '),v.miracles.map(x=>x.text||'').join(' '),(v.comments||[]).map(x=>x.text||'').join(' '),(v.searches||[]).map(x=>x.text||'').join(' '),(v.contacts||[]).map(x=>x.text||'').join(' '),v.choices.map(x=>x.choice).join(' '),(v.tests||[]).map(x=>[testLabel(x),x.summary||'',testDataText(x.data)].join(' ')).join(' '),(v.diags||[]).map(x=>x.raw||'').join(' '),devBadge,(dev&&dev.brand)||''].join(' ').toLowerCase())+'">'+
       '<div class="vhead"><div><span class="vid">#'+v.n+'</span><span class="uid">'+esc(v.uid)+'</span></div><span class="sub">first '+fmtTs(v.first)+' · last '+fmtTs(v.last)+' · '+v.records+' records</span></div>'+
       '<div class="badges">'+badges.join('')+'</div>'+
       '<div class="vgrid">'+
@@ -272,7 +272,7 @@ function renderPeople(d){
       '</div></article>';
   }).join('');
   document.getElementById('sec-people').innerHTML='<div class="panel"><h2>People &amp; answers</h2><p class="note">Newest activity first · '+vd.length+' unique visitors. Search below filters by any word in their answers, comments, search queries, contact messages, device or uid.</p>'+
-    '<div class="filters"><input type="search" id="vsearch" placeholder="Search answers, comments, searches, contacts, device, uid…"><span class="note" id="vcount" style="margin:0"></span></div>'+
+    '<div class="filters"><input type="search" id="vsearch" placeholder="Search answers, comments, searches, contacts, downloads, device, uid…"><span class="note" id="vcount" style="margin:0"></span></div>'+
     (cards?'<div class="vlist" id="vlist">'+cards+'</div>':'<p class="empty">No visitors yet.</p>')+'</div>';
   const vs=document.getElementById('vsearch'), count=document.getElementById('vcount');
   const upd=()=>{const q=(vs.value||'').trim().toLowerCase();let n=0;document.querySelectorAll('#vlist .vcard').forEach(c=>{const hit=!q||(c.dataset.vsearch||'').includes(q);c.style.display=hit?'':'none';if(hit)n++;});count.textContent=n+' of '+vd.length+' shown';};
@@ -438,15 +438,22 @@ function renderMethods(d){
       '<div class="panel"><h2>Technique table</h2>'+(tech.length?'<div class="scroll"><table><tr><th>Technique</th><th>Modality</th><th>Visitors</th><th>Share</th></tr>'+trows+'</table></div>':'<p class="empty">No matched readouts yet.</p>')+'</div>'+
     '</div>';
 }
+function diagHead(g){
+  const p=g.parsed||{};
+  let s=esc(g.tag||'diag');
+  if(p.tag==='download'){const x=p.file||p.label||p.href||'';if(x)s+=' · '+esc(x);}
+  else if(p.kind)s+=' · '+esc(p.kind);
+  return s;
+}
 function renderDays(d){
   const days=d.days||[];
   const rows=days.map(x=>'<tr><td>'+esc(x.day)+'</td><td class="num">'+x.visitors+'</td><td class="num">'+x.records+'</td><td class="num">'+x.answers+'</td><td class="num">'+x.miracles+'</td><td class="num">'+(x.comments||0)+'</td><td class="num">'+x.readouts+'</td><td class="num">'+x.choices+'</td><td class="num">'+(x.tests||0)+'</td><td class="num">'+x.diags+'</td></tr>').join('');
   const diags=d.diagnostics||[];
-  const dhtml=diags.length?diags.map(g=>'<div class="vcard" style="margin-bottom:9px"><div class="vhead"><b>'+esc(g.tag)+'</b><span class="sub">'+fmtTs(g.ts)+' · '+esc(shortUid(g.uid))+'</span></div><details><summary>Details</summary><pre>'+esc(g.parsed?JSON.stringify(g.parsed,null,2):g.raw)+'</pre></details></div>').join(''):'<p class="empty">No diagnostics.</p>';
+  const dhtml=diags.length?diags.map(g=>'<div class="vcard" style="margin-bottom:9px"><div class="vhead"><b>'+diagHead(g)+'</b><span class="sub">'+fmtTs(g.ts)+' · '+esc(shortUid(g.uid))+'</span></div><details><summary>Details</summary><pre>'+esc(g.parsed?JSON.stringify(g.parsed,null,2):g.raw)+'</pre></details></div>').join(''):'<p class="empty">No diagnostics.</p>';
   document.getElementById('sec-days').innerHTML=
     '<div class="panel"><h2>By day (UTC)</h2><p class="note">Records and unique visitors per day.</p>'+
       (days.length?'<div class="scroll"><table><tr><th>Day</th><th>Visitors</th><th>Records</th><th>Answers</th><th>Miracles</th><th>Comments</th><th>Readouts</th><th>Doors</th><th>Tests</th><th>Diag</th></tr>'+rows+'</table></div>':'<p class="empty">No days yet.</p>')+'</div>'+
-    '<div class="panel" style="margin-top:14px"><h2>Diagnostics</h2><p class="note">Self-reported from the opening film when it stalled or a visitor arrived with unusual viewport data.</p>'+dhtml+'</div>';
+    '<div class="panel" style="margin-top:14px"><h2>Diagnostics</h2><p class="note">Self-reported from the opening film, device checks, and clicked downloads.</p>'+dhtml+'</div>';
 }
 load();
 </script>
